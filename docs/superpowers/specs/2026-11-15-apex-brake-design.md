@@ -385,6 +385,16 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 
 ---
 
+### 12.8 Faz 3 kararları (2026-12-06) [K]
+- **Süre:** ortalama bir oyuncu Çöl'ün 10 bölümünü yaklaşık **1 saatte** bitirir (≈ 45–65 yarış; bölüm başına ortalama 4–6 deneme). Bu, §5.3'teki "2–4 deneme" hedefinin yerini alır.
+- **Eski bölümler:** geçilmiş bölümler ana ekrandan seçilip tekrar oynanabilir.
+- **Yükseltme hissi:** genelde her 1–2 yarışta bir alım yapılabilir; her alımın etkisi küçüktür (motor/hız/lastik için birkaç yüzde).
+- Yükseltmeler fiziksel değerlere bağlanır (§12.1): İvme → motor kuvveti, Hız → hız tavanı, Lastik → lastik sürtünmesi; Gelir → ödül çarpanı.
+- Ödül formülünde Perfect/Good bonusu yoktur (boost kaldırıldı, §12.5).
+- Bölüm geçme şartı değişmedi: 1. olmak.
+
+---
+
 ### 11.5 Reklamsız (No Ads) [K]
 §1'deki "reklamları kaldır satın alımı yok" kararı geri alındı: oyunda tek seferlik **Reklamsız** satın alımı olacak. **[Ö]** Kapsamı: bölüm arası geçiş reklamlarını kalıcı olarak kaldırır; sonsuz modda kasaya aktarım için izlenen ödüllü reklam kalır (o reklam bir ödül karşılığıdır). Satın alım hesaba bağlıdır ve yeniden yüklemede geri yüklenir. Faz 7'de reklamlarla birlikte uygulanır (Unity IAP).
 
