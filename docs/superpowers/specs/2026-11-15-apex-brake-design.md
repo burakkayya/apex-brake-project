@@ -392,6 +392,7 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - Yükseltmeler fiziksel değerlere bağlanır (§12.1): İvme → motor kuvveti, Hız → hız tavanı, Lastik → lastik sürtünmesi; Gelir → ödül çarpanı.
 - Ödül formülünde Perfect/Good bonusu yoktur (boost kaldırıldı, §12.5).
 - Bölüm geçme şartı değişmedi: 1. olmak.
+- **Daralma (2026-12-09):** botlar yol vermez, kimse başka araç yüzünden fren yapmaz; birleşmeyi fizik belirler. İtilip yol dışına çıkan araç oyun dışıdır.
 
 ---
 
