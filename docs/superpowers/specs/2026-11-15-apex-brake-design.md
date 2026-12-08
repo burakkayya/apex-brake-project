@@ -129,7 +129,7 @@ Bir sahnede hiçbir görsel öğe doğrudan atanmaz; hepsi aktif temadan okunur.
 | # | Dünya | Dünyaya özgü küçük fark |
 |---|---|---|
 | 1 | Çöl | Yok — temel mekanik öğretilir |
-| 2 | Kar | Fren mesafesi uzar, savrulma bandı genişler |
+| 2 | Kar | Kaygan yol yüzeyi (düşük sürtünme): fren mesafesi uzar, araç daha kolay kayar |
 | 3 | Şehir | Daha çok daralma, trafik teması yoğun |
 | 4 | Volkan | Lav boşluklu uzun rampalar |
 | 5 | Yer Altı Suları | Periyodik fışkıran gayzerler: zamanlamalı geçiş |
@@ -137,9 +137,9 @@ Bir sahnede hiçbir görsel öğe doğrudan atanmaz; hepsi aktif temadan okunur.
 | 7 | Orman | Arka arkaya tümsekler |
 | 8 | Sahil / Ada | Islak zemin bölümleri (kısa kaygan alanlar) |
 | 9 | Şeker Diyarı | Zıplatan yüzeyler |
-| 10 | Neon Gece | En yüksek hızlar, en dar güvenli hız bantları |
+| 10 | Neon Gece | En yüksek hızlar, en keskin viraj dizileri |
 
-Dünya farkları yeni kod değil, tema dosyasındaki fizik ayarları ve 1–2 yeni parça türüdür.
+Dünya farkları yeni kod değil, tema dosyasındaki fiziksel değerler (yüzey sürtünmesi, yerçekimi) ve 1–2 yeni parça türüdür; hız eşiği kuralı yoktur (§12.1).
 
 ### 4.4 Ücretsiz varlık paketleri
 Hepsi Kenney.nl, CC0 lisanslı. Kesin liste her dünyanın fazında doğrulanır; kullanıcı indirip `Assets/ThirdParty/Kenney/` altına koyar.
@@ -301,12 +301,12 @@ Her fazın sonunda çalışan bir Android derlemesi ve kullanıcı onayı vardı
 |---|---|---|
 | **0 — Kurulum** | Unity projesi, depo bağlantısı, Android modülü, temel görsel ayar, Android CI derlemesi | Boş sahne telefonda açılıyor |
 | **1 — Gri kutu çekirdek** | Parça + tarif sistemi, araç simülasyonu, fren, iki kademeli hata, rampa/tümsek, kamera | Tek araçla bir test pisti oynanıyor ve fren hissi onaylandı |
-| **2 — Yarış** | 4 bot, şerit içi temas, daralmalar, Perfect Brake Boost, mini harita, sonuç ekranı | 5 araçlı yarış baştan sona oynanıyor |
-| **3 — Döngü** | Ödül, 3 yükseltme, ana ekran, yerel kayıt, TR/EN, 10 Çöl bölümü, denge aracı | **Çekirdek döngü kanıtı:** 10 bölüm, bölüm başına 2–4 denemeyle bitiyor |
+| **2 — Yarış** (2, 2b, 2c) | 4 bot, temas, daralmalar, sollama, mini harita, sonuç ekranı; 2c'de araç dinamiği gerçek fiziğe taşındı (§12), boost kaldırıldı | ✅ Tamamlandı: 5 fizik araçlı yarış baştan sona oynanıyor |
+| **3 — Döngü** | Bot düzeltmeleri, ödül, 4 yükseltme (İvme, Hız, Lastik, Gelir), ana ekran ve bölüm seçimi, yerel kayıt, TR/EN, 10 Çöl bölümü, fizik ölçümüyle denge | **Çekirdek döngü kanıtı:** ortalama oyuncu Çöl'ü ≈ 1 saatte bitiriyor (§12.8). Plan: `plans/2026-12-06-faz-3-dongu.md` |
 | **4 — Çöl kimliği** | Tema sistemi, Kenney varlıkları, efekt, ses, titreşim, arayüz cilası | Çöl dünyası yayınlanabilir görünüyor |
-| **5 — Çevrimiçi temel** | Anonim hesap, bulut kayıt, hayalet kayıt/oynatma, hayaletli multiplayer | Hayaletlere karşı çevrimiçi yarış |
-| **6 — Canlı multiplayer** | Oda + Relay, canlı senkron, boş koltuğa hayalet | İki telefon aynı yarışta |
-| **7 — Sonsuz mod + reklam** | Sonsuz pist üretimi, LevelPlay, ödüllü ve geçiş reklamı, gizlilik onayı | Test reklamıyla kasaya aktarım çalışıyor |
+| **5 — Çevrimiçi temel** | Anonim hesap, bulut kayıt, multiplayer odası; boş koltuklara bot (hayalet yok, §12.4) | Botlarla doldurulmuş çevrimiçi oda |
+| **6 — Canlı multiplayer** | Relay, canlı senkron, çarpışma, eleme yerine yeniden doğma | İki telefon aynı yarışta |
+| **7 — Sonsuz mod + reklam** | Sonsuz pist üretimi, LevelPlay, ödüllü ve geçiş reklamı, Reklamsız satın alımı (§11.5), gizlilik onayı | Test reklamıyla kasaya aktarım çalışıyor |
 | **8 — İçerik** | Dünya 2–10: tema, 10 bölüm, dünya farkı, geçiş sekansı | 100 bölüm oynanabilir |
 | **9 — Yayın** | iOS CI derlemesi ve kontrolü, performans, mağaza görselleri, kapalı test | Mağazaya gönderime hazır |
 
