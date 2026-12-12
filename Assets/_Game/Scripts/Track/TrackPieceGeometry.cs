@@ -55,6 +55,11 @@ namespace ApexBrake.Track
         public const float BumpLength = 12f;
         public const float BumpHeight = 0.8f;
 
+        /// <summary>Yol dokusunun boyuna tekrar periyodu (m): şerit çizgisi bir çizgi + bir boşluk.</summary>
+        public const float RoadUvPeriod = 9f;
+        /// <summary>Banket döşeme dokusunun bir tekrarının kenarı (m).</summary>
+        public const float ShoulderUvTile = 3f;
+
         public static float HalfWidth(int laneCount) => laneCount * LaneWidth * 0.5f;
 
         /// <summary>Şerit yarı genişliği (banket hariç). 5'ten az şeritli parça iki ucunda 15 m'de 5 şeride açılır.</summary>
@@ -218,13 +223,19 @@ namespace ApexBrake.Track
         sealed class MeshAccum
         {
             public readonly List<Vector3> Verts = new List<Vector3>();
+            public readonly List<Vector2> Uvs = new List<Vector2>();
             public readonly List<int>[] Tris = { new List<int>(), new List<int>(), new List<int>() };
 
             /// <summary>Dörtgen a-b-c-d (çevre sırası), ön yüz normali <paramref name="normal"/> yönünde.</summary>
-            public void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
+            public void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal) =>
+                Quad(sub, a, b, c, d, normal, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+
+            /// <summary>UV'li dörtgen (UV'ler köşe sırasıyla).</summary>
+            public void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
             {
                 int i = Verts.Count;
                 Verts.Add(a); Verts.Add(b); Verts.Add(c); Verts.Add(d);
+                Uvs.Add(ua); Uvs.Add(ub); Uvs.Add(uc); Uvs.Add(ud);
                 Tri(sub, i, i + 1, i + 2, normal);
                 Tri(sub, i, i + 2, i + 3, normal);
             }
@@ -270,9 +281,18 @@ namespace ApexBrake.Track
                     Vector3 R0 = c[i] + rt[i] * hw[i], R1 = c[j] + rt[j] * hw[j];
                     Vector3 LO0 = c[i] - rt[i] * (hw[i] + ShoulderWidth), LO1 = c[j] - rt[j] * (hw[j] + ShoulderWidth);
                     Vector3 RO0 = c[i] + rt[i] * (hw[i] + ShoulderWidth), RO1 = c[j] + rt[j] * (hw[j] + ShoulderWidth);
-                    acc.Quad(0, L0, L1, R1, R0, Vector3.up);
-                    acc.Quad(1, LO0, LO1, L1, L0, Vector3.up);
-                    acc.Quad(1, R0, R1, RO1, RO0, Vector3.up);
+                    // UV: yol yüzeyinde u = soldan şerit sayısı (şerit sınırları tam sayılarda), v = metre / RoadUvPeriod;
+                    // banket yüzeyinde u ve v metre / ShoulderUvTile (döşeme dokusu için).
+                    float di = Mathf.Lerp(from, to, i / (float)segs), dj = Mathf.Lerp(from, to, j / (float)segs);
+                    float vi = di / RoadUvPeriod, vj = dj / RoadUvPeriod;
+                    float ui = 2f * hw[i] / LaneWidth, uj = 2f * hw[j] / LaneWidth;
+                    acc.Quad(0, L0, L1, R1, R0, Vector3.up,
+                        new Vector2(0f, vi), new Vector2(0f, vj), new Vector2(uj, vj), new Vector2(ui, vi));
+                    float si = di / ShoulderUvTile, sj = dj / ShoulderUvTile, sw = ShoulderWidth / ShoulderUvTile;
+                    acc.Quad(1, LO0, LO1, L1, L0, Vector3.up,
+                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sw, sj), new Vector2(sw, si));
+                    acc.Quad(1, R0, R1, RO1, RO0, Vector3.up,
+                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sw, sj), new Vector2(sw, si));
                     // yan etekler: yol kenarından Ground'un altına kadar
                     acc.Quad(2, RO0, RO1, Floor(RO1, floor), Floor(RO0, floor), rt[i]);
                     acc.Quad(2, LO0, LO1, Floor(LO1, floor), Floor(LO0, floor), -rt[i]);
@@ -285,6 +305,7 @@ namespace ApexBrake.Track
             var mesh = new Mesh();
             mesh.indexFormat = acc.Verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(acc.Verts);
+            mesh.SetUVs(0, acc.Uvs);
             mesh.subMeshCount = 3;
             for (int s = 0; s < 3; s++) mesh.SetTriangles(acc.Tris[s], s);
             mesh.RecalculateNormals();

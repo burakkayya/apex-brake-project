@@ -18,13 +18,15 @@ namespace ApexBrake.Simulation
         public float TopSpeedFactor = 1f;      // VehicleUpgrades.TopSpeed
         public float TireFactor = 1f;          // VehicleUpgrades.Tire
 
-        public static BotProfile Master() => new BotProfile { Name = "Usta", Skill = 0.9f, Courage = 1.0f,
-            MistakeChance = 0.02f, HeroChance = 0.25f, ReactionTime = 0.06f, Wander = 0.25f };
-        public static BotProfile Balanced() => new BotProfile { Name = "Dengeli", Skill = 0.7f, Courage = 0.95f,
-            MistakeChance = 0.06f, HeroChance = 0.10f, ReactionTime = 0.10f };
+        // Rekabetçi kadro: hepsi oyuncuyla aynı araçla yarışabilecek kadar iyi sürer; farkı kişilik ve hata oranı yaratır.
+        public static BotProfile Master() => new BotProfile { Name = "Usta", Skill = 0.92f, Courage = 1.02f,
+            MistakeChance = 0.015f, HeroChance = 0.30f, ReactionTime = 0.05f, Wander = 0.22f };
+        public static BotProfile Balanced() => new BotProfile { Name = "Dengeli", Skill = 0.85f, Courage = 1.0f,
+            MistakeChance = 0.03f, HeroChance = 0.18f, ReactionTime = 0.07f, Wander = 0.28f };
+        // Atak bilerek riskli kalır: bazı yarışlarda yoldan çıkar, çıkmadığında hızlıdır (BotDriverTests bunu denetler).
         public static BotProfile Reckless() => new BotProfile { Name = "Atak", Skill = 0.45f, Courage = 1.15f,
             MistakeChance = 0.15f, HeroChance = 0.12f, ReactionTime = 0.12f, Wander = 0.45f };
-        public static BotProfile Slow() => new BotProfile { Name = "Yavas", Skill = 0.6f, Courage = 0.85f,
-            MistakeChance = 0.05f, HeroChance = 0.05f, ReactionTime = 0.16f, EngineFactor = 0.92f, TopSpeedFactor = 0.94f };
+        public static BotProfile Slow() => new BotProfile { Name = "Yavas", Skill = 0.75f, Courage = 0.95f,
+            MistakeChance = 0.04f, HeroChance = 0.10f, ReactionTime = 0.11f, EngineFactor = 0.97f, TopSpeedFactor = 0.98f };
     }
 }

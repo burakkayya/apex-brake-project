@@ -56,7 +56,7 @@ Tek parmakla oynanan, dikey ekranlı, low-poly stilize 3D arcade yarış oyunu (
 
 ### 3.1 Yarış formatı [K]
 - 5 araç: oyuncu + 4 rakip. Aynı hizadan başlar.
-- Bölüm süresi 30–45 sn (pist uzunluğu yaklaşık 900–1300 m).
+- Bölüm süresi 45–60 sn (pist uzunluğu yaklaşık 1650–2050 m; §12.9).
 - Arkadan takip kamerası, dikey ekran.
 
 ### 3.2 Araç hareketi [Ö]
@@ -378,7 +378,7 @@ Kayıttan oynayan hayalet rakipler kaldırıldı. Multiplayer'da boş koltuklara
 Perfect Brake Boost tamamen kaldırıldı. **Not:** kullanıcı boost'u ileride başka bir biçimde geri eklemek istiyor; tasarımı o zaman birlikte yapılacak, yüzde/eşik tabanlı olmayacak.
 
 ### 12.6 Botlar
-Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki viraja, eğime ve kendi becerilerine bakarak), hata yapınca gerçekten kayar ya da yoldan çıkarlar. Her yarış farklı geçer. Lastik bant yok.
+Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki viraja, eğime ve kendi becerilerine bakarak), hata yapınca gerçekten kayar ya da yoldan çıkarlar. Her yarış farklı geçer. Lastik bant yok; yalnızca geride kalan botlara yetişme desteği var (§12.9).
 
 ### 12.7 Sonraya kalanlar
 - Faz 3 planı (`2026-11-16-faz-3-dongu.md`) bu revizyondan önce yazıldı; denge simülatörü kısmı gerçek fizikle çalışmaz. Kullanıcı onay verince yeniden yazılacak; Faz 2b'den yarım kalan görünüm/kamera işleri de Faz 3'e eklenecek.
@@ -393,6 +393,13 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - Ödül formülünde Perfect/Good bonusu yoktur (boost kaldırıldı, §12.5).
 - Bölüm geçme şartı değişmedi: 1. olmak.
 - **Daralma (2026-12-09):** botlar yol vermez, kimse başka araç yüzünden fren yapmaz; birleşmeyi fizik belirler. İtilip yol dışına çıkan araç oyun dışıdır.
+
+### 12.9 Oynanış kararları (2026-12-12) [K]
+- **Bölüm süresi 45–60 sn** (§3.1'deki 30–45 sn'nin yerini alır); pist 1650–2050 m. Engel sayısı da orantılı artar: bölüm 1 en çok 7, bölüm 10 en az 14.
+- **Hız hissi yalnızca görseldir:** fizik değerleri değişmez. Kamera yüksek hızda alçalır ve yaklaşır, FOV 62°→88° genişler, hafif hız titremesi, ekran kenarında hız çizgileri; yol kenarı nesneleri daha yakın ve sık.
+- **Rekabetçi botlar:** bot profilleri daha iyi sürer (daha az hata). Yükseltme ekranı gelene dek oyuncu taban güçte olduğundan botların gücü bölüme göre oyuncunun tabanına göre −2…+3 yükseltme seviyesidir; yükseltme ekranı gelince `RivalLevel` tablosu devreye girer.
+- **Yetişme desteği (yalnızca geride kalanlara):** oyuncunun 20 m'den fazla gerisindeki botun motor kuvveti ve hız tavanı çarpanı, 140 m geride tam olacak şekilde en çok %10 / %6 artar. Lastik değişmez, öndeki botlar asla yavaşlatılmaz. (§12.6'daki "lastik bant yok" kuralının tek istisnası.)
+- **Görsel varlıklar geçicidir:** şehir görünümü SimplePoly City, araçlar Mobile Optimize-Free Low Poly Cars (ücretsiz Asset Store paketleri; lisans gereği repoya konmaz). Pist kendi eğrisel meshidir; paketin yol dokuları bu meshe uygulanır.
 
 ---
 

@@ -79,6 +79,9 @@ namespace ApexBrake.Editor
             camData.renderPostProcessing = true;
             var rig = camGo.AddComponent<ChaseCameraRig>();
             rig.race = race;
+            var lines = camGo.AddComponent<SpeedLines>();
+            lines.race = race;
+            lines.lineMaterial = SpeedLineMaterial();
 
             var staging = raceGo.AddComponent<RaceStaging>();
             staging.race = race; staging.input = input; staging.cameraRig = rig;
@@ -247,6 +250,28 @@ namespace ApexBrake.Editor
             img.sprite = sprite;
             img.raycastTarget = false;
             return img;
+        }
+
+        static Material SpeedLineMaterial()
+        {
+            const string path = "Assets/_Game/Materials/SpeedLine.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetInt("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         internal static TMPro.TMP_Text Text(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, float fontSize, TMPro.TextAlignmentOptions align)

@@ -269,6 +269,52 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator CatchUp_OnlyBotsBehindPlayer_EngineAndTopSpeed_NotTire()
+        {
+            var r = New(OutPolicy.Eliminate, OutPolicy.Eliminate, k => Straight(k, 1500f));
+            yield return r.UntilRacing(0.5f);
+            // Oyuncuyu grubun 200 m önüne koy: tüm botlar tam destek almalı.
+            float ahead = r.Race.Racers.Max(e => e.Distance) + 200f;
+            var f = r.Track.Path.ForwardAt(ahead); f.y = 0f;
+            r[0].Motor.PlaceAt(r.Track.Path.PointAt(ahead, 0f), Quaternion.LookRotation(f.normalized, Vector3.up));
+            yield return r.Run(0.3f);
+            Assert.AreEqual(0f, r[0].CatchUp, "oyuncuya destek yok");
+            for (int i = 1; i < r.Race.Racers.Count; i++)
+            {
+                var e = r[i];
+                Assert.AreEqual(1f, e.CatchUp, 0.03f, $"bot {i} tam destek");
+                Assert.AreEqual(e.BaseUpgrades.Engine * (1f + r.Race.catchUpEngine), e.Motor.Upgrades.Engine, 0.01f, $"bot {i} motor");
+                Assert.AreEqual(e.BaseUpgrades.TopSpeed * (1f + r.Race.catchUpTopSpeed), e.Motor.Upgrades.TopSpeed, 0.01f, $"bot {i} hız");
+                Assert.AreEqual(e.BaseUpgrades.Tire, e.Motor.Upgrades.Tire, 1e-4f, $"bot {i} lastik değişmez");
+            }
+            // Oyuncu en arkaya düşünce öndeki botlar desteksiz ve yavaşlatılmamış (taban güçte) olmalı.
+            float behind = r.Race.Racers.Where(e => !e.IsPlayer).Min(e => e.Distance) - 60f;
+            f = r.Track.Path.ForwardAt(behind); f.y = 0f;
+            r[0].Motor.PlaceAt(r.Track.Path.PointAt(behind, 0f), Quaternion.LookRotation(f.normalized, Vector3.up));
+            yield return r.Run(0.3f);
+            for (int i = 1; i < r.Race.Racers.Count; i++)
+            {
+                Assert.AreEqual(0f, r[i].CatchUp, $"bot {i} önde → destek yok");
+                Assert.AreEqual(r[i].BaseUpgrades.Engine, r[i].Motor.Upgrades.Engine, 1e-4f, $"bot {i} taban motor");
+                Assert.AreEqual(r[i].BaseUpgrades.TopSpeed, r[i].Motor.Upgrades.TopSpeed, 1e-4f, $"bot {i} taban hız");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BotPower_ScalesBotsOnly()
+        {
+            var r = New(OutPolicy.Eliminate, OutPolicy.Eliminate, k => Straight(k, 600f));
+            r.Race.botPower = new VehicleUpgrades { Engine = 1.2f, TopSpeed = 1.1f, Tire = 1.05f };
+            r.Race.Restart();
+            yield return r.Run(0.1f);
+            Assert.AreEqual(1f, r[0].Motor.Upgrades.Engine, 1e-4f, "oyuncu taban");
+            var master = BotDriver.UpgradesFor(r[1].Bot.Profile);
+            Assert.AreEqual(master.Engine * 1.2f, r[1].Motor.Upgrades.Engine, 1e-4f);
+            Assert.AreEqual(master.TopSpeed * 1.1f, r[1].Motor.Upgrades.TopSpeed, 1e-4f);
+            Assert.AreEqual(master.Tire * 1.05f, r[1].Motor.Upgrades.Tire, 1e-4f);
+        }
+
+        [UnityTest]
         public IEnumerator Eliminate_StopsCar_KeepsDistance_RankDrops()
         {
             var r = New(OutPolicy.Eliminate, OutPolicy.Eliminate, k => Straight(k, 1200f));

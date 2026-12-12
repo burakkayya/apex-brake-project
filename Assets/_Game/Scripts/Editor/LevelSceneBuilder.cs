@@ -37,6 +37,7 @@ namespace ApexBrake.Editor
 
             int converted = ConvertLegacyMaterials(CityFolderKeys) + ConvertLegacyMaterials(CarFolderKeys);
             if (converted > 0) Debug.Log($"[LevelSceneBuilder] {converted} eski (built-in) malzeme URP/Lit'e çevrildi.");
+            var cityRoad = CityRoadMaterials();
             var cityPrefabs = PrefabsIn(CityFolderKeys);
             var carPrefabs = PrefabsIn(CarFolderKeys);
             var near = Filter(cityPrefabs, BuildingKeys, NearExclude);
@@ -54,12 +55,22 @@ namespace ApexBrake.Editor
                 builder.world = 1;
                 builder.level = 1;
                 builder.groundMaterial = GroundMaterial();
+                if (cityRoad != null)
+                {
+                    builder.roadSurface = cityRoad.Value.road;
+                    builder.shoulderSurface = cityRoad.Value.shoulder;
+                    builder.skirtSurface = cityRoad.Value.skirt;
+                }
 
                 var deco = builder.gameObject.AddComponent<TrackDecorator>();
                 deco.nearProps = near.ToArray();
                 deco.smallProps = small.ToArray();
                 deco.farProps = far.ToArray();
                 deco.seed = 7;
+                // Yola yakın ve sık nesneler hız hissini artırır (yanından geçen her direk/bina bir hız işaretidir).
+                deco.clearance = 3.5f;
+                deco.nearSpacing = 17f;
+                deco.smallSpacing = 6.5f;
 
                 if (cars.Count > 0) race.carSkins = cars.Take(5).ToArray();
 
@@ -78,6 +89,91 @@ namespace ApexBrake.Editor
             EditorBuildSettings.scenes = scenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("[LevelSceneBuilder] " + ScenePath + " üretildi.");
+        }
+
+        const string CityMatDir = "Assets/_Game/Materials/City";
+
+        /// <summary>
+        /// Şehir paketinin yol görünümünü pistin kendi (eğrisel) meshine uygular: asfalt ve şerit çizgisi renkleri paketin
+        /// Road.png paletinden alınıp şerit dokusu üretilir, banket paketin beton döşeme dokusunu kullanır. Paketin hazır yol
+        /// parçaları ızgara karolarıdır (90° köşe, kavşak); pistin 45°/180° ve farklı yarıçaplı virajlarına oturmadığı için
+        /// mesh olarak değil doku olarak kullanılır. Paket yoksa null (pist gri kutu renklerinde kalır).
+        /// </summary>
+        static (Material road, Material shoulder, Material skirt)? CityRoadMaterials()
+        {
+            var folders = FoldersFor(CityFolderKeys);
+            if (folders.Length == 0) return null;
+            string palettePath = null, concretePath = null;
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", folders))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                var file = System.IO.Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                if (file == "road") palettePath = path;
+                else if (file == "road concrete tile") concretePath = path;
+            }
+            if (palettePath == null) return null;
+
+            // Paleti içe aktarma ayarlarından bağımsız oku (okunabilir olmasa da).
+            var palette = new Texture2D(2, 2);
+            palette.LoadImage(System.IO.File.ReadAllBytes(palettePath));
+            Color Sample(float u, float vFromTop) => palette.GetPixelBilinear(u, 1f - vFromTop);
+            Color asphalt = Sample(0.62f, 0.80f);
+            Color marking = Sample(0.56f, 0.10f);
+            Color curb = Sample(0.25f, 0.50f);
+            Object.DestroyImmediate(palette);
+
+            EnsureFolder(CityMatDir);
+            const string lanePath = CityMatDir + "/RoadLanes.png";
+            const int W = 64, H = 128;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, true);
+            var px = new Color[W * H];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    // u tam sayılarında şerit sınırı: dokunun iki kenarında yarım çizgi; v'nin ilk yarısı çizgi, ikinci yarısı boşluk.
+                    bool line = (x < 2 || x >= W - 2) && y < H / 2;
+                    float n = Mathf.PerlinNoise(x * 0.35f, y * 0.35f) * 0.04f - 0.02f;
+                    var c = line ? marking : asphalt;
+                    px[y * W + x] = new Color(c.r + n, c.g + n, c.b + n, 1f);
+                }
+            tex.SetPixels(px); tex.Apply();
+            System.IO.File.WriteAllBytes(lanePath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(lanePath, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(lanePath) is TextureImporter ti)
+            {
+                ti.wrapMode = TextureWrapMode.Repeat; ti.anisoLevel = 4; ti.mipmapEnabled = true;
+                ti.SaveAndReimport();
+            }
+
+            var road = LitMat(CityMatDir + "/Road_City_Asphalt.mat", Color.white, AssetDatabase.LoadAssetAtPath<Texture2D>(lanePath));
+            var shoulder = LitMat(CityMatDir + "/Road_City_Sidewalk.mat", Color.white,
+                concretePath != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(concretePath) : null);
+            var skirt = LitMat(CityMatDir + "/Road_City_Curb.mat", curb * 0.8f, null);
+            return (road, shoulder, skirt);
+        }
+
+        static Material LitMat(string path, Color color, Texture tex)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetColor("_BaseColor", color); m.color = color;
+            m.SetTexture("_BaseMap", tex); m.mainTexture = tex;
+            m.SetFloat("_Smoothness", 0.1f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            var parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
         }
 
         static Material GroundMaterial()

@@ -18,12 +18,12 @@ namespace ApexBrake.Racing
 
         [Header("Hiz")]
         public Vector3 slowOffset = new Vector3(0f, 4.2f, -8f);     // hız 0
-        public Vector3 fastOffset = new Vector3(0f, 5.6f, -11f);    // hız fastSpeed
+        public Vector3 fastOffset = new Vector3(0f, 3.6f, -9.2f);   // hız fastSpeed: alçak ve yakın → yol daha hızlı akar
         [Tooltip("Geri sayımda: grid görünsün diye yüksek ve geride; start ile yarış ofsetine süzülür")]
         public Vector3 countdownOffset = new Vector3(0f, 8.5f, -17f);
         public float fastSpeed = 40f;                               // m/s
         public float fovSlow = 62f;
-        public float fovFast = 78f;
+        public float fovFast = 88f;
         public float lookHeight = 0.6f;                             // aracın üstünde bakılan nokta
         public float lookAheadPerSpeed = 0.12f;                     // bakış noktası hızla öne kayar (m / (m/s))
 
@@ -43,6 +43,9 @@ namespace ApexBrake.Racing
         public float shakeDuration = 0.28f;
         public float shakeAmplitude = 0.18f;                        // m, en çok
         public float hardLandingSpeed = 5f;                         // m/s düşey hızla inince sarsıntı (yalnızca sunum)
+        [Tooltip("Yüksek hızda sürekli hafif titreme (m, tam hızda); rumbleFrom oranının altında yok")]
+        public float rumbleAmplitude = 0.045f;
+        [Range(0f, 1f)] public float rumbleFrom = 0.45f;
 
         [Header("Eleme")]
         public float outStopTime = 0.7f;
@@ -224,6 +227,17 @@ namespace ApexBrake.Racing
                     shake = new Vector3(Mathf.Sin(w * 23f), Mathf.Sin(w * 31f + 1.3f) * 0.7f, 0f) * (shakeAmplitude * _shakeScale * env);
                 }
                 else _shakeStart = -1f;
+            }
+
+            // Hız titremesi: hız arttıkça yol yüzeyinden gelen ince, düzensiz titreşim (yalnızca sunum).
+            if (racing && !_out && !_finished && rumbleAmplitude > 0f)
+            {
+                float rk = Mathf.Clamp01((sp - rumbleFrom) / Mathf.Max(1f - rumbleFrom, 0.01f));
+                if (rk > 0f)
+                {
+                    float tt = Time.time * 14f;
+                    shake += new Vector3(Mathf.PerlinNoise(tt, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, tt) - 0.5f, 0f) * (2f * rumbleAmplitude * rk * rk);
+                }
             }
 
             var rot = Quaternion.LookRotation(lookAt - _pos, Vector3.up) * Quaternion.Euler(0f, 0f, _dutch);

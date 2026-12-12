@@ -228,6 +228,9 @@ namespace ApexBrake.Racing
             }
         }
 
+        /// <summary>Görsel tekerlek tutucusu (0 FL, 1 FR, 2 RL, 3 RR); tekerleğin dönüşü ve direksiyonu bunu sürer.</summary>
+        public Transform WheelVisual(int i) => wheelVisuals != null && i >= 0 && i < wheelVisuals.Length ? wheelVisuals[i] : null;
+
         internal void Bind(WheelCollider[] w, Transform[] visuals)
         {
             wheels = w;

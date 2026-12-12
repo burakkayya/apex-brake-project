@@ -29,6 +29,16 @@ namespace ApexBrake.Racing
         public float carSkinYaw;
         [Tooltip("Araç başına yükseltme (dizin = yarışçı); boşsa taban")]
         public VehicleUpgrades[] racerUpgrades;
+        [Tooltip("Tüm botların araç gücüne çarpan (bölüme göre LevelSequence ayarlar). racerUpgrades doluysa kullanılmaz.")]
+        public VehicleUpgrades botPower = VehicleUpgrades.Base;
+
+        [Header("Yetisme destegi (yalnizca geride kalan botlar)")]
+        [Tooltip("Oyuncunun bu kadar (m) gerisinde destek başlar")]
+        public float catchUpStart = 20f;
+        [Tooltip("Oyuncunun bu kadar (m) gerisinde destek tam")]
+        public float catchUpFull = 140f;
+        [Tooltip("Tam destekte motor kuvveti / hız tavanı çarpanına eklenen oran. Öndeki botlar hiç yavaşlatılmaz.")]
+        public float catchUpEngine = 0.10f, catchUpTopSpeed = 0.06f;
         public float startDistance = 10f;
         [Tooltip("Yarışçı sayısı (en çok 5; testler için daha az)")]
         public int racerCount = RacerCount;
@@ -189,7 +199,9 @@ namespace ApexBrake.Racing
                 e.Policy = e.IsPlayer ? playerPolicy : botPolicy;
                 e.Driver.Path = track.Path;
                 var ups = racerUpgrades != null && e.Index < racerUpgrades.Length ? racerUpgrades[e.Index]
-                    : e.IsPlayer ? VehicleUpgrades.Base : BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null);
+                    : e.IsPlayer ? VehicleUpgrades.Base : Scale(BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null), botPower);
+                e.BaseUpgrades = ups;
+                e.CatchUp = 0f;
                 e.Motor.Apply(ups);
                 e.IsOvertaking = false;
                 if (e.Bot != null) { e.Bot.Driving = false; e.Bot.Begin((uint)CurrentSeed * 7919u + (uint)e.Index * 104729u); }
@@ -253,6 +265,7 @@ namespace ApexBrake.Racing
             else
             {
                 _raceTime += dt;
+                UpdateCatchUp();
                 var p = Player;
                 bool playerDone = p.Finished || (p.IsOut && p.Policy != OutPolicy.Respawn);
                 if (!playerDone) ElapsedTime += dt;
@@ -397,6 +410,36 @@ namespace ApexBrake.Racing
             e.OutElapsed = 0f;
             e.Detector.Reset();
             e.Motor.EngineOn = State != RaceState.Countdown;
+        }
+
+        static VehicleUpgrades Scale(VehicleUpgrades a, VehicleUpgrades b) =>
+            new VehicleUpgrades { Engine = a.Engine * b.Engine, TopSpeed = a.TopSpeed * b.TopSpeed, Tire = a.Tire * b.Tire };
+
+        /// <summary>
+        /// Geride kalan botlara yetişme desteği: oyuncunun <see cref="catchUpStart"/> m'den fazla gerisindeki botun motor ve
+        /// hız tavanı çarpanı, <see cref="catchUpFull"/> m'de tam desteğe ulaşacak şekilde artar. Lastik (viraj tutunması)
+        /// değişmez; öndeki botlar yavaşlatılmaz. Oyuncu bitirince veya oyun dışıyken destek kalkar.
+        /// </summary>
+        void UpdateCatchUp()
+        {
+            var p = Player;
+            bool playerActive = p != null && !p.Finished && !p.IsOut && !p.IsRespawning;
+            foreach (var e in _racers)
+            {
+                if (e.IsPlayer || e.Bot == null) continue;
+                float k = 0f;
+                if (playerActive && !e.Finished && !e.IsOut && catchUpFull > catchUpStart)
+                    k = Mathf.Clamp01((p.Distance - e.Distance - catchUpStart) / (catchUpFull - catchUpStart));
+                if (Mathf.Abs(k - e.CatchUp) < 0.02f && !(k == 0f && e.CatchUp > 0f)) continue;
+                e.CatchUp = k;
+                var b = e.BaseUpgrades;
+                e.Motor.Apply(new VehicleUpgrades
+                {
+                    Engine = b.Engine * (1f + catchUpEngine * k),
+                    TopSpeed = b.TopSpeed * (1f + catchUpTopSpeed * k),
+                    Tire = b.Tire,
+                });
+            }
         }
 
         void UpdateRanks()

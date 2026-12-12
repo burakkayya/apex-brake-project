@@ -9,7 +9,7 @@ namespace ApexBrake.Game
     /// </summary>
     public static class TrackLayoutCheck
     {
-        public const float MinLength = 1100f, MaxLength = 1500f;
+        public const float MinLength = 1650f, MaxLength = 2050f;
         public const float RampRunUp = 100f, RampRunOut = 50f, RampRunOutTight = 100f, TightRadius = 40f;
         public const float NarrowRunOut = 50f, ObstacleGap = 25f, SameDirectionGap = 50f, LastStraight = 50f;
         /// <summary>Bitişik olmayan parçaların yol kenarları (banket dahil) arası en az mesafe.</summary>
@@ -40,7 +40,7 @@ namespace ApexBrake.Game
 
             float total = 0f;
             foreach (var s in shapes) total += s.Length;
-            if (total < MinLength - 0.01f || total > MaxLength + 0.01f) v.Add($"{RuleLength} @-: {total:0.0} m (1100–1500)");
+            if (total < MinLength - 0.01f || total > MaxLength + 0.01f) v.Add($"{RuleLength} @-: {total:0.0} m (1650–2050)");
             if (ids[0] != PieceIds.Straight100) v.Add($"{RuleFirstPiece} @0: {ids[0]} (Straight100 olmalı)");
             float tail = StraightRunBefore(shapes, shapes.Length);
             if (tail < LastStraight) v.Add($"{RuleLastStraight} @{shapes.Length - 1}: {tail:0} m düz (≥ {LastStraight})");
@@ -170,7 +170,7 @@ namespace ApexBrake.Game
 
         // ---- zorluk --------------------------------------------------------------------
 
-        /// <summary>Bölüm başına en az / en çok engel: 1. bölüm ≤ 5, 10. bölüm ≥ 10; aradaki artış LevelCatalog testinde denetlenir.</summary>
+        /// <summary>Bölüm başına en az / en çok engel: 1. bölüm ≤ 7, 10. bölüm ≥ 14; aradaki artış LevelCatalog testinde denetlenir.</summary>
         static void CheckDifficulty(int level, PieceShape[] shapes, List<string> v)
         {
             int ramps = 0, narrows = 0, r25 = 0, hairpins = 0, obstacles = 0;
@@ -193,8 +193,8 @@ namespace ApexBrake.Game
             if (level >= 4 && ramps == 0) v.Add($"{RuleDifficulty} @-: bölüm {level}'de en az bir rampa olmalı");
             if (level >= 5 && r25 == 0) v.Add($"{RuleDifficulty} @-: bölüm {level}'de en az bir R 25 olmalı");
             if (level >= 7 && hairpins == 0) v.Add($"{RuleDifficulty} @-: bölüm {level}'de en az bir 180° olmalı");
-            if (level == 1 && obstacles > 5) v.Add($"{RuleObstacleCount} @-: bölüm 1'de {obstacles} engel (≤ 5)");
-            if (level == 10 && obstacles < 10) v.Add($"{RuleObstacleCount} @-: bölüm 10'da {obstacles} engel (≥ 10)");
+            if (level == 1 && obstacles > 7) v.Add($"{RuleObstacleCount} @-: bölüm 1'de {obstacles} engel (≤ 7)");
+            if (level == 10 && obstacles < 14) v.Add($"{RuleObstacleCount} @-: bölüm 10'da {obstacles} engel (≥ 14)");
         }
 
         public static int ObstacleCount(LevelDef level)

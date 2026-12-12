@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ApexBrake.Game;
 using UnityEngine.Splines;
 using ApexBrake.Simulation;
 
@@ -16,6 +17,11 @@ namespace ApexBrake.Track
         public int level;
         [Tooltip("Yol dışı zemin görünümü (boşsa çalışma anında düz renk)")]
         public Material groundMaterial;
+        /// <summary>
+        /// İsteğe bağlı yüzey teması (alt mesh sırası: yol, banket, etek). Boş bırakılan malzeme parçanın kendi malzemesini korur.
+        /// Rampa ve tümsekte yol yüzeyi değişmez (renkli kalır ki oyuncu engeli uzaktan görsün); banket ve etek yine temalanır.
+        /// </summary>
+        public Material roadSurface, shoulderSurface, skirtSurface;
         [Tooltip("Zeminin pistin dış sınırlarından taşma payı (m)")]
         public float groundMargin = 150f;
 
@@ -45,6 +51,22 @@ namespace ApexBrake.Track
 
         /// <summary>Çocukları temizler, parçaları uç uca dizer, Layout ve Path üretir, altına Ground zeminini kurar.
         /// Geçersiz tarifte ArgumentException fırlatır (yalnızca üretilen çocukları temizleyip yeniden fırlatır).</summary>
+        void ApplySurface(GameObject go, TrackPieceAsset asset)
+        {
+            if (roadSurface == null && shoulderSurface == null && skirtSurface == null) return;
+            bool obstacleSurface = !string.IsNullOrEmpty(asset.id) && PieceIds.IsKnown(asset.id)
+                && (PieceIds.Shape(asset.id).Kind == ShapeKind.Ramp || PieceIds.Shape(asset.id).Kind == ShapeKind.Bump);
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = mr.sharedMaterials;
+                if (mats.Length < 3) continue;
+                if (roadSurface != null && !obstacleSurface) mats[0] = roadSurface;
+                if (shoulderSurface != null) mats[1] = shoulderSurface;
+                if (skirtSurface != null) mats[2] = skirtSurface;
+                mr.sharedMaterials = mats;
+            }
+        }
+
         public void Build()
         {
             if (library != null && level > 0)
@@ -80,6 +102,7 @@ namespace ApexBrake.Track
                     var go = Instantiate(asset.prefab, pos, rot, transform);
                     go.SetActive(true);
                     go.name = $"{i:00}_{asset.name}";
+                    ApplySurface(go, asset);
                     var container = go.GetComponent<SplineContainer>();
                     if (container == null)
                         throw new ArgumentException($"Recipe rule: prefab of piece {i} needs a SplineContainer.");

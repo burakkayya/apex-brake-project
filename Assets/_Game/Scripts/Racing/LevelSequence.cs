@@ -7,7 +7,7 @@ using ApexBrake.Track;
 namespace ApexBrake.Racing
 {
     /// <summary>
-    /// Bölüm sırası (geçici; Görev 7'deki ana ekran/bölüm seçimi gelene dek): pist LevelCatalog'dan kurulur, oyuncu ilk 3'te
+    /// Bölüm sırası (geçici; Görev 7'deki ana ekran/bölüm seçimi gelene dek): pist LevelCatalog'dan kurulur, oyuncu 1.
     /// bitirirse sonraki bölüm açılır. Komut satırı: -level N ile başlangıç bölümü. autoAdvance açıkken yarış bitince
     /// birkaç saniye sonra sonuçtan bağımsız sonraki bölüme geçer (çekim için).
     /// </summary>
@@ -21,6 +21,9 @@ namespace ApexBrake.Racing
         public int startLevel = 1;
         public bool autoAdvance;
         public float advanceDelay = 3f;
+        [Tooltip("Bölüme göre bot araç gücü (yükseltme seviyesi, oyuncunun tabanına göre). Yükseltme ekranı gelene dek oyuncu tabanda;" +
+                 " o gelince Economy.RivalFactors (BalanceTable.RivalLevel) bunun yerini alır.")]
+        public int[] botPowerLevel = { -2, -1, 0, 0, 1, 1, 2, 2, 3, 3 };
 
         public int Level { get; private set; }
         public event Action<int> LevelChanged;
@@ -31,7 +34,16 @@ namespace ApexBrake.Racing
         {
             Level = Mathf.Clamp(ArgInt("-level", startLevel), 1, LevelCatalog.LevelCount(world));
             if (track != null) { track.world = world; track.level = Level; }
+            ApplyBotPower();
             UpdateLabel();
+        }
+
+        void ApplyBotPower()
+        {
+            if (race == null || botPowerLevel == null || botPowerLevel.Length == 0) return;
+            int n = botPowerLevel[Mathf.Clamp(Level - 1, 0, botPowerLevel.Length - 1)];
+            var f = Economy.FactorsForLevel(new BalanceTable(), n);
+            race.botPower = new VehicleUpgrades { Engine = f.Engine, TopSpeed = f.TopSpeed, Tire = f.Tire };
         }
 
         void OnEnable() { if (race != null) race.Ended += OnEnded; }
@@ -40,8 +52,8 @@ namespace ApexBrake.Racing
         void OnEnded()
         {
             var p = race.Player;
-            bool podium = p != null && p.Finished && p.Rank <= 3;
-            if (autoAdvance || podium) _advanceAt = Time.time + advanceDelay;
+            bool won = p != null && p.Finished && p.Rank == 1;   // geçme şartı 1. olmak (spec §12.8)
+            if (autoAdvance || won) _advanceAt = Time.time + advanceDelay;
         }
 
         void Update()
@@ -60,6 +72,7 @@ namespace ApexBrake.Racing
             track.world = world;
             track.level = Level;
             track.Build();
+            ApplyBotPower();
             race.Restart();
             UpdateLabel();
             LevelChanged?.Invoke(Level);

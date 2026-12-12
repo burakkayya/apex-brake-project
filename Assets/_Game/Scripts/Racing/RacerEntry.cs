@@ -33,6 +33,10 @@ namespace ApexBrake.Racing
         public BotDriver Bot { get; internal set; }
 
         internal int Index;
+        /// <summary>Yarış başında uygulanan güç; yetişme desteği bunun üstüne eklenir.</summary>
+        public VehicleUpgrades BaseUpgrades { get; internal set; } = VehicleUpgrades.Base;
+        /// <summary>Yetişme desteği (0..1): bot oyuncunun gerisindeyken artar. Oyuncuda ve öndeki botlarda 0.</summary>
+        public float CatchUp { get; internal set; }
         internal float LineTarget;          // kademeli izlenen çizgi (planlanan çizgiye doğru)
         internal readonly OutDetector Detector = new OutDetector();
         internal float OutElapsed;          // oyun dışı kalalı geçen süre
