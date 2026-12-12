@@ -410,6 +410,14 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - **Yerelleştirme hafif tablo ile:** Unity Localization paketi yerine kodda TR/EN dize tablosu (Addressables gerekmez); kayıtlı dil cihaz dilini ezer, cihaz dili TR/EN dışındaysa İngilizce. Hız birimi Türkçede "km/sa".
 - Dünya 1'in görünümü şehir olduğundan arayüzde "Çöl" yerine "Bölüm"/"Şehir" geçer.
 
+### 12.11 Drift (2026-12-12) [K]
+- **Kendiliğinden:** araç yerdeyken ve yeterli hızda kayma açısı 8°'yi aşınca kontrollü drift başlar; açı 3,5°'nin altına inince biter. Oyuncunun ek bir girdisi yoktur (tek kontrol hâlâ fren).
+- **Kontrol:** driftte ön tekerler kayma açısının bir kısmı kadar otomatik kontra direksiyon yapar, arka teker yanal tutunması hafif düşer, 24°'yi aşan açıda burnu hız yönüne çeviren tork artar.
+- **Risk/ödül:** kayma açısıyla artan ileri itki savrulurken kaybolan hızın bir kısmını geri verir (ustaca drift virajdan yardımsız kaymaya göre daha hızlı çıkarır). Açı 38°'yi aşarsa drift kontrolden çıkar, yardım kesilir: savrulma ve yol dışı riski.
+- **Botlar kişiliğine göre:** bazı virajlara bilerek hızlı girip drift atarlar (Atak sık ve riskli, Usta yerinde, Dengeli ara sıra, Yavaş nadiren).
+- Driftte göstergede "DRIFT", arka tekerlerden duman ve yolda kalan lastik izi.
+- Fizik kuralı (§12.1): drift yalnızca kuvvet, tork, direksiyon ve lastik sürtünmesi çarpanı uygular; hız/konum yazılmaz.
+
 ---
 
 ### 11.5 Reklamsız (No Ads) [K]

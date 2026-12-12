@@ -8,13 +8,13 @@ namespace ApexBrake.Game
     public sealed class BalanceTable
     {
         public long[] BaseCost = { 73, 73, 73, 86 };
-        public double CostGrowth = 1.1173;
+        public double CostGrowth = 1.1350;
         public double EngineStep = 1.03, TopSpeedStep = 1.02, TireStep = 1.02, IncomeStep = 0.0441;
-        public double LevelRewardBase = 34.69, LevelRewardGrowth = 1.0598;
+        public double LevelRewardBase = 34.69, LevelRewardGrowth = 1.0571;
         public double[] RankMultiplier = { 2.0, 1.5, 1.2, 1.0, 0.8 };
         // Bölüm başına kazanmak için gereken güç ≈ 3·RivalLevel + sabit; bölümler arası eşit zorluk için bölüm bölüm ayarlandı
         // (ilk plan: −6, −3, 0, 3, … 21; ölçüm turları docs/balance/campaign-report.md).
-        public int[] RivalLevel = { -2, 0, 1, 2, 2, 3, 5, 5, 6, 7 };
+        public int[] RivalLevel = { -1, 0, 0, 2, 2, 4, 5, 6, 7, 7 };
 
         /// <summary>Planın ilk değerleri (ekonomi formüllerinin sabit sayılarla testi için).</summary>
         public static BalanceTable Initial() => new BalanceTable

@@ -342,9 +342,11 @@ namespace ApexBrake.Editor
             set.skidMaterial = skidMat;
             set.engineClip = engine; set.screechClip = screech;
             var grad = new Gradient();
-            grad.SetKeys(new[] { new GradientColorKey(new Color(0.07f, 0.07f, 0.07f), 0f), new GradientColorKey(new Color(0.12f, 0.12f, 0.12f), 1f) },
-                new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0.45f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            grad.SetKeys(new[] { new GradientColorKey(new Color(0.05f, 0.05f, 0.06f), 0f), new GradientColorKey(new Color(0.08f, 0.08f, 0.09f), 1f) },
+                new[] { new GradientAlphaKey(0.7f, 0f), new GradientAlphaKey(0.55f, 0.75f), new GradientAlphaKey(0f, 1f) });
             set.skidColor = grad;
+            set.skidWidth = 0.26f;
+            set.skidTime = 10f;
             EditorUtility.SetDirty(set);
             Debug.Log($"[LevelSceneBuilder] efekt: duman {(smoke != null ? smoke.name : "yok")}, motor {(engine != null ? engine.name : "yok")}, lastik {(screech != null ? screech.name : "yok")}");
             return set;
@@ -391,6 +393,8 @@ namespace ApexBrake.Editor
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             m.SetColor("_BaseColor", color);
+            // Çift yüzlü: yere yatık iz şeridinin üstten görünen yüzü "arka" yüz olabilir; tek yüzlüde hiç çizilmez.
+            m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
             EditorUtility.SetDirty(m);
             return m;
         }

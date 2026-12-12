@@ -15,14 +15,16 @@ MonoBehaviour:
   smokePrefab: {fileID: 4121091811543088291, guid: ddf4ea2625767fd4bb4153e7e4009ad5, type: 3}
   smokeMaterial: {fileID: 2100000, guid: dc2b16ff4e2a64440be9b59f2ac4738c, type: 2}
   smokeBillboard: 1
+  smokeSize: 3
+  smokeLifetime: 1.6
   smokeRate: 45
   skidMaterial: {fileID: 2100000, guid: 1f6b3b55f00bc7b4eb3131443c56208a, type: 2}
-  skidWidth: 0.24
-  skidTime: 8
+  skidWidth: 0.26
+  skidTime: 10
   skidColor:
     serializedVersion: 2
-    key0: {r: 0.07, g: 0.07, b: 0.07, a: 0.6}
-    key1: {r: 0.12, g: 0.12, b: 0.12, a: 0.45}
+    key0: {r: 0.05, g: 0.05, b: 0.06, a: 0.7}
+    key1: {r: 0.08, g: 0.08, b: 0.09, a: 0.55}
     key2: {r: 0, g: 0, b: 0, a: 0}
     key3: {r: 0, g: 0, b: 0, a: 0}
     key4: {r: 0, g: 0, b: 0, a: 0}
@@ -38,7 +40,7 @@ MonoBehaviour:
     ctime6: 0
     ctime7: 0
     atime0: 0
-    atime1: 45875
+    atime1: 49151
     atime2: 65535
     atime3: 0
     atime4: 0

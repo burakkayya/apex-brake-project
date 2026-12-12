@@ -143,6 +143,7 @@ namespace ApexBrake.Tests.PlayMode
             Debug.Log($"[VehicleFeel] kilit: iz {skid}, parça {vfx.ActiveSegments}, duman {particles}, kayma {string.Join(",", vfx.Slip.Select(s => s.ToString("F2")))}");
             Assert.IsTrue(skid, "iz başladı");
             Assert.Greater(vfx.ActiveSegments, 0);
+            Assert.LessOrEqual(vfx.ActiveSegments, 4, "kilitli her teker tek, kesintisiz iz bırakır (titreyen kısa parçalar yok)");
             Assert.Greater(particles, 0, "duman çıktı");
 
             r.Motor.Brake = false;

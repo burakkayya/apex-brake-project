@@ -23,6 +23,9 @@ namespace ApexBrake.Racing
         float _classPitch = 1f;
         readonly ParticleSystem[] _smoke = new ParticleSystem[4];
         readonly TrailRenderer[] _skid = new TrailRenderer[4];
+        readonly float[] _skidOffTimer = new float[4];
+        /// <summary>İz başlama / bitme eşikleri (kayma şiddeti); arada kalınca iz kopmaz (titreyen kısa parçalar olmasın).</summary>
+        public const float SkidOn = 0.2f, SkidOff = 0.08f, SkidOffDelay = 0.15f;
         readonly Queue<GameObject> _segments = new Queue<GameObject>();
         AudioSource _engine, _screech;
         float _shiftDip;
@@ -57,6 +60,8 @@ namespace ApexBrake.Racing
                 var main = ps.main;
                 main.simulationSpace = ParticleSystemSimulationSpace.World;
                 main.playOnAwake = true;
+                main.startSizeMultiplier *= fx.smokeSize;
+                main.startLifetimeMultiplier *= fx.smokeLifetime;
                 var em = ps.emission;
                 em.rateOverTime = 0f;
                 em.rateOverDistance = 0f;                          // ışınlamada (start/yeniden doğma) duman patlamasın
@@ -124,6 +129,7 @@ namespace ApexBrake.Racing
                     float fwd = Mathf.InverseLerp(_fx.forwardSlipStart, _fx.forwardSlipFull, Mathf.Abs(hit.forwardSlip));
                     float drift = Mathf.InverseLerp(7f, 18f, slipAngle);
                     k = Mathf.Max(side, fwd, drift);
+                    if (_motor.Drifting) k = Mathf.Max(k, VehicleMotor.IsFront(i) ? 0.15f : 0.85f);   // driftte arka tekerler iz ve duman bırakır; öndekiler yalnızca kendileri kayarsa
                 }
                 Slip[i] = k;
                 maxSlip = Mathf.Max(maxSlip, k);
@@ -136,7 +142,10 @@ namespace ApexBrake.Racing
                     em.rateOverTime = k * _fx.smokeRate * (VehicleMotor.IsFront(i) ? 0.5f : 1f);
                 }
 
-                UpdateSkid(i, grounded, hit, k > 0.15f);
+                bool on = _skid[i] != null ? k > SkidOff : k > SkidOn;
+                if (_skid[i] != null && !on) { _skidOffTimer[i] += Time.deltaTime; on = _skidOffTimer[i] < SkidOffDelay; }
+                else _skidOffTimer[i] = 0f;
+                UpdateSkid(i, grounded, hit, on);
             }
 
             UpdateAudio(dt, maxSlip, speed);

@@ -30,6 +30,7 @@ namespace ApexBrake.Racing
         public static string SlideText => LanguageService.Get("hud_sliding");
         public static string AirText => LanguageService.Get("hud_airborne");
         public static string ContactText => LanguageService.Get("hud_contact");
+        public static string DriftText => LanguageService.Get("hud_drift");
 
         RaceManager _subscribed;
         Rect _lastSafe;
@@ -150,6 +151,7 @@ namespace ApexBrake.Racing
             if (active && tel != null && tel.IsSliding) _slideHold = 0.35f; else _slideHold -= dt;
             string fb = "";
             if (active && tel != null && tel.IsAirborne) fb = AirText;
+            else if (active && player.Motor != null && player.Motor.Drifting) fb = DriftText;
             else if (active && _slideHold > 0f) fb = SlideText;
             else if (_contactTimer > 0f && !player.IsOut) fb = ContactText;
             SetFeedback(fb);

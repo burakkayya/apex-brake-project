@@ -47,9 +47,15 @@ namespace ApexBrake.Tests.EditMode
             Assert.Throws<ArgumentException>(() => CampaignModel.Run(t, Table, 5, 1));
         }
 
-        [Test] public void EveryLevel_WinSlopePositive()
+        /// <summary>Bölüm 1 öğreticidir: yükseltmesiz de kazanılır (drift sonrası tüm ölçümlerde kazanıldı, eğim tanımsız).</summary>
+        [Test] public void Level1_IsWinnableWithoutUpgrades()
         {
-            for (int l = 1; l <= 10; l++) Assert.Greater(WinCurve.Fit(Table.Rows(l)).WinSlope, 0, $"bölüm {l}");
+            Assert.GreaterOrEqual(WinCurve.Fit(Table.Rows(1)).WinProb(0), 0.5);
+        }
+
+        [Test] public void Levels2To10_WinSlopePositive()
+        {
+            for (int l = 2; l <= 10; l++) Assert.Greater(WinCurve.Fit(Table.Rows(l)).WinSlope, 0, $"bölüm {l}");
         }
 
         [Test] public void City_StaysInsideMeasuredRange() => Assert.IsFalse(Stats.LeftMeasuredRange);

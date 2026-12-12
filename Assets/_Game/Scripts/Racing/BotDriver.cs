@@ -75,6 +75,9 @@ namespace ApexBrake.Racing
         public static VehicleUpgrades UpgradesFor(BotProfile p) => p == null ? VehicleUpgrades.Base
             : new VehicleUpgrades { Engine = p.EngineFactor, TopSpeed = p.TopSpeedFactor, Tire = p.TireFactor };
 
+        /// <summary>Bu yarışta bilerek drift atmak için hızlı girilecek viraj sayısı.</summary>
+        public int DriftPlanned { get; private set; }
+
         /// <summary>Yeni yarış: tohumdan form, start tepkisi, gezinme ve her engel için kanaat/hata/kusursuz geçiş zarları.</summary>
         public void Begin(uint seed)
         {
@@ -113,6 +116,20 @@ namespace ApexBrake.Racing
                     shift = 0f;
                 }
                 _grip[k] = g; _shift[k] = shift;
+            }
+
+            // Drift: kişiliğe göre bazı virajlara bilerek daha hızlı girer (araç kayınca drift yardımı devreye girer).
+            // Ayrı zar akışı: drift olasılığı diğer kararları değiştirmez.
+            var driftRnd = new SimRandom(seed * 2246822519u + 77u);
+            DriftPlanned = 0;
+            for (int k = 0; k < n; k++)
+            {
+                var def = Track.Layout.SpanAt(k).Def;
+                bool corner = def.Kind == PieceKind.Corner && def.Radius >= p.DriftMinRadius;
+                float roll = driftRnd.NextFloat();
+                if (!corner || _mistake[k] || roll >= p.DriftChance) continue;
+                _grip[k] *= 1f + p.DriftPush;
+                DriftPlanned++;
             }
 
             int delay = Mathf.Max(0, Mathf.RoundToInt(p.ReactionTime / 0.02f));

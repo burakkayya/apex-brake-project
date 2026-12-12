@@ -96,6 +96,25 @@ namespace ApexBrake.Racing
         public float airPitchAlign = 14f;
         [Tooltip("Hedef açı: 0 = yatay, 1 = tam uçuş yönü (inişte burun en çok bu oranla aşağı bakar)")]
         [Range(0f, 1f)] public float airPitchFollow = 0.3f;
+
+        [Header("Drift (kayarken kendiliğinden, kontrollü)")]
+        public bool driftEnabled = true;
+        [Tooltip("Kayma açısı (derece) bunu aşınca drift başlar; exit'in altına düşünce biter")]
+        public float driftEnterAngle = 8f, driftExitAngle = 3.5f;
+        [Tooltip("Drift için en düşük hız (m/s)")]
+        public float driftMinSpeed = 12f;
+        [Tooltip("Bu açıya kadar drift serbest; üstünde burnu hız yönüne çeviren tork artar")]
+        public float driftHoldAngle = 24f;
+        [Tooltip("Bu açıyı aşan drift kontrolden çıkar: yardım kesilir (savrulma, yol dışı riski)")]
+        public float driftMaxAngle = 38f;
+        [Tooltip("Otomatik kontra direksiyon: kayma açısının bu oranı ön tekere eklenir")]
+        public float driftCountersteer = 0.55f;
+        [Tooltip("Drift sırasında arka teker yanal tutunma çarpanı (arka kayar)")]
+        [Range(0.5f, 1f)] public float driftRearGrip = 0.85f;
+        [Tooltip("Drift itkisi (m/s²): kayarken kaybolan hızın bir kısmını geri verir; driftThrustAngle'da tam")]
+        public float driftThrust = 2.5f, driftThrustAngle = 18f;
+        [Tooltip("Tutma açısını aşınca burnu hız yönüne çeviren açısal ivme (1/sn² / rad) ve sapma sönümü (1/sn)")]
+        public float driftYawAssist = 6f, driftYawDamping = 1.2f;
     }
 
     /// <summary>Yükseltmeler: 1 = taban. Motor kuvvetine, hız tavanına ve lastik sürtünmesine çarpan olarak uygulanır.</summary>

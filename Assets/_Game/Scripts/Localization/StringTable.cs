@@ -25,6 +25,7 @@ namespace ApexBrake.Localization
             ["hud_sliding"] = ("KAYIYORSUN", "SLIDING"),
             ["hud_airborne"] = ("HAVADA", "AIRBORNE"),
             ["hud_contact"] = ("TEMAS", "CONTACT"),
+            ["hud_drift"] = ("DRIFT", "DRIFT"),
             ["hud_overtake"] = ("SOLLAMA", "OVERTAKE"),
             ["res_out"] = ("OYUN DIŞI", "OUT"),
             ["res_time"] = ("{0} sn", "{0} s"),

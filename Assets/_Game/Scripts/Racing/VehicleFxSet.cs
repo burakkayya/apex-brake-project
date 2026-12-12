@@ -14,12 +14,14 @@ namespace ApexBrake.Racing
         public Material smokeMaterial;
         [Tooltip("Duman parçacıkları kameraya dönük yumuşak sprite olarak çizilir (paketin küre meshi yerine)")]
         public bool smokeBillboard = true;
+        [Tooltip("Paket dumanının boyut ve ömür çarpanı (sprite olarak çizilince küçük kalmasın)")]
+        public float smokeSize = 3f, smokeLifetime = 1.6f;
         [Tooltip("Tam kaymada teker başına saniyede duman parçacığı")]
         public float smokeRate = 45f;
 
         [Header("Iz")]
         public Material skidMaterial;
-        public float skidWidth = 0.24f;
+        public float skidWidth = 0.3f;
         [Tooltip("İzin yolda kalma süresi (sn)")]
         public float skidTime = 8f;
         public Gradient skidColor;

@@ -47,6 +47,14 @@ namespace ApexBrake.Racing
         public event System.Action<int, int> GearChanged;
         /// <summary>Son adımda kaç teker yerdeydi.</summary>
         public int GroundedWheels { get; private set; }
+        /// <summary>Kontrollü drift sürüyor mu (kayma açısı giriş eşiğini aştı, henüz toparlanmadı ve sınır aşılmadı).</summary>
+        public bool Drifting { get; private set; }
+        /// <summary>Drift kontrolden çıktı (açı sınırı aşıldı); toparlanana kadar yardım yok.</summary>
+        public bool DriftLost { get; private set; }
+        /// <summary>Kayma açısı (derece; + = hız burnun sağında).</summary>
+        public float DriftAngle { get; private set; }
+        public event System.Action<bool> DriftChanged;
+        float _driftCalm;
 
         public void SetGearbox(GearboxSpec spec)
         {
@@ -103,7 +111,7 @@ namespace ApexBrake.Racing
             for (int i = 0; i < 4; i++) SetFriction(i, 1f);
         }
 
-        void SetFriction(int i, float surface)
+        void SetFriction(int i, float surface, float sideScale = 1f)
         {
             var w = wheels[i];
             if (w == null) return;
@@ -118,7 +126,7 @@ namespace ApexBrake.Racing
             {
                 extremumSlip = config.sideExtremumSlip, extremumValue = config.sideExtremumValue,
                 asymptoteSlip = config.sideAsymptoteSlip, asymptoteValue = config.sideAsymptoteValue,
-                stiffness = (IsFront(i) ? config.frontSideStiffness : config.rearSideStiffness) * tire,
+                stiffness = (IsFront(i) ? config.frontSideStiffness : config.rearSideStiffness) * tire * sideScale,
             };
         }
 
@@ -134,6 +142,7 @@ namespace ApexBrake.Racing
             Body.rotation = rotation;
             SteerAngle = 0f;
             Gearbox?.Reset();
+            SetDrift(false); DriftLost = false; _driftCalm = 0f;
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
             Body.WakeUp();
@@ -146,16 +155,19 @@ namespace ApexBrake.Racing
             var rb = Body;
             float dt = Time.fixedDeltaTime;
 
+            UpdateDrift(rb, dt);
+
             // Yüzey sürtünmesi: her tekerin değdiği malzemenin sürtünme oranı (WheelCollider malzemeyi kendisi okumaz).
             for (int i = 0; i < 4; i++)
             {
                 float surface = 1f;
                 if (wheels[i].GetGroundHit(out var hit)) surface = TrackLayers.FrictionRatio(hit.collider);
-                SetFriction(i, surface);
+                SetFriction(i, surface, Drifting && !IsFront(i) ? config.driftRearGrip : 1f);
             }
 
-            // Direksiyon: açı ve dönüş hızı sınırlı.
+            // Direksiyon: açı ve dönüş hızı sınırlı; driftte kayma açısı kadar otomatik kontra direksiyon.
             float targetSteer = Mathf.Clamp(SteerInput, -1f, 1f) * config.maxSteerAngle;
+            if (Drifting) targetSteer = Mathf.Clamp(targetSteer + DriftAngle * config.driftCountersteer, -config.maxSteerAngle, config.maxSteerAngle);
             SteerAngle = Mathf.MoveTowards(SteerAngle, targetSteer, config.steerRate * dt);
             wheels[0].steerAngle = SteerAngle;
             wheels[1].steerAngle = SteerAngle;
@@ -202,6 +214,7 @@ namespace ApexBrake.Racing
             foreach (var w in wheels) if (w.isGrounded) grounded++;
             GroundedWheels = grounded;
             if (grounded == 0) AirStabilize(rb, v);
+            else if (Drifting) DriftForces(rb, v);
             rb.AddForce(-transform.up * config.downforceCoefficient * vf * vf, ForceMode.Force);
             if (grounded > 0)
             {
@@ -235,6 +248,61 @@ namespace ApexBrake.Racing
             float pitchRate = Vector3.Dot(rb.angularVelocity, right);
             float acc = config.airPitchAlign * err - config.airPitchDamping * pitchRate;
             rb.AddTorque(right * acc, ForceMode.Acceleration);
+        }
+
+        /// <summary>
+        /// Drift durumu: yerdeyken ve yeterli hızda kayma açısı giriş eşiğini aşınca başlar; açı çıkış eşiğinin altında 0,25 sn
+        /// kalınca biter. Açı sınırı aşılırsa drift kontrolden çıkar (yardım kesilir) ve araç toparlanana kadar yeniden başlamaz.
+        /// </summary>
+        void UpdateDrift(Rigidbody rb, float dt)
+        {
+            Vector3 v = rb.linearVelocity;
+            Vector3 flatV = new Vector3(v.x, 0f, v.z);
+            Vector3 fwd = transform.forward; fwd.y = 0f;
+            float speed = flatV.magnitude;
+            DriftAngle = speed > 1f && fwd.sqrMagnitude > 1e-4f ? Vector3.SignedAngle(fwd, flatV, Vector3.up) : 0f;
+            float a = Mathf.Abs(DriftAngle);
+            bool grounded = GroundedWheels >= 2;
+            if (!config.driftEnabled || !EngineOn) { SetDrift(false); DriftLost = false; return; }
+            if (DriftLost)
+            {
+                if (a < config.driftExitAngle) DriftLost = false;
+                return;
+            }
+            if (!Drifting)
+            {
+                if (grounded && speed >= config.driftMinSpeed && a >= config.driftEnterAngle) { SetDrift(true); _driftCalm = 0f; }
+                return;
+            }
+            if (a > config.driftMaxAngle) { SetDrift(false); DriftLost = true; return; }
+            _driftCalm = a < config.driftExitAngle || speed < config.driftMinSpeed * 0.6f ? _driftCalm + dt : 0f;
+            if (_driftCalm >= 0.25f) SetDrift(false);
+        }
+
+        void SetDrift(bool on)
+        {
+            if (Drifting == on) return;
+            Drifting = on;
+            DriftChanged?.Invoke(on);
+        }
+
+        /// <summary>
+        /// Drift kuvvetleri: kayma açısıyla artan ileri itki (savrulurken kaybolan hızın bir kısmını geri verir; ustaca drift
+        /// virajdan daha hızlı çıkarır) ve tutma açısını aşınca burnu hız yönüne çeviren, sapmayı sönümleyen yalpa torku.
+        /// </summary>
+        void DriftForces(Rigidbody rb, Vector3 v)
+        {
+            float a = Mathf.Abs(DriftAngle);
+            Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
+            float thrust = config.driftThrust * Mathf.Clamp01(a / Mathf.Max(config.driftThrustAngle, 1f));
+            rb.AddForce(fwd * thrust, ForceMode.Acceleration);
+            float over = (a - config.driftHoldAngle) * Mathf.Deg2Rad;
+            float yawRate = Vector3.Dot(rb.angularVelocity, Vector3.up);
+            float acc = 0f;
+            if (over > 0f) acc += Mathf.Sign(DriftAngle) * config.driftYawAssist * over;
+            // Burnu açıdan uzaklaştıran (açıyı büyüten) sapma sönümlenir.
+            if (Mathf.Sign(yawRate) == -Mathf.Sign(DriftAngle)) acc -= yawRate * config.driftYawDamping;
+            rb.AddTorque(Vector3.up * acc, ForceMode.Acceleration);
         }
 
         float DriveShare(int i)
