@@ -19,12 +19,12 @@ MonoBehaviour:
   smokeLifetime: 1.6
   smokeRate: 45
   skidMaterial: {fileID: 2100000, guid: 1f6b3b55f00bc7b4eb3131443c56208a, type: 2}
-  skidWidth: 0.26
+  skidWidth: 0.16
   skidTime: 10
   skidColor:
     serializedVersion: 2
-    key0: {r: 0.05, g: 0.05, b: 0.06, a: 0.7}
-    key1: {r: 0.08, g: 0.08, b: 0.09, a: 0.55}
+    key0: {r: 0.16, g: 0.16, b: 0.17, a: 0.38}
+    key1: {r: 0.2, g: 0.2, b: 0.21, a: 0.28}
     key2: {r: 0, g: 0, b: 0, a: 0}
     key3: {r: 0, g: 0, b: 0, a: 0}
     key4: {r: 0, g: 0, b: 0, a: 0}

@@ -6,7 +6,7 @@ namespace ApexBrake.Racing
     /// <summary>
     /// Araç efektleri ve sesi (sunum; sonucu etkilemez):
     /// - Lastik dumanı: kayan / patinaj yapan / kilitlenen tekerin altından (paket prefab'ı, dünya uzayında).
-    /// - Lastik izi: kayma sürdükçe yola yatık şerit bırakır; kayma bitince iz kopar ve <see cref="VehicleFxSet.skidTime"/>
+    /// - Lastik izi (yalnızca arka tekerler): kayma sürdükçe yola yatık şerit bırakır; kayma bitince iz kopar ve <see cref="VehicleFxSet.skidTime"/>
     ///   sonra silinir (her kayma ayrı parça; araya düz çizgi çekilmez).
     /// - Motor sesi: perde vites kutusunun devrinden; yukarı viteste devir düşer, geçişte ses kısa süre kısılır.
     /// - Lastik sesi: en çok kayan tekerin şiddetiyle.
@@ -142,7 +142,8 @@ namespace ApexBrake.Racing
                     em.rateOverTime = k * _fx.smokeRate * (VehicleMotor.IsFront(i) ? 0.5f : 1f);
                 }
 
-                bool on = _skid[i] != null ? k > SkidOff : k > SkidOn;
+                // Yalnızca arka tekerler iz bırakır (ön teker izleri dağınık ve çirkin görünüyor).
+                bool on = !VehicleMotor.IsFront(i) && (_skid[i] != null ? k > SkidOff : k > SkidOn);
                 if (_skid[i] != null && !on) { _skidOffTimer[i] += Time.deltaTime; on = _skidOffTimer[i] < SkidOffDelay; }
                 else _skidOffTimer[i] = 0f;
                 UpdateSkid(i, grounded, hit, on);

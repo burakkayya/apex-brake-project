@@ -22,3 +22,4 @@
 - Ruling: Bölüm başı bantlar ölçüm gürültüsüne göre genişletildi (2–3: 2–7; 4–10: 1,5–9; 90. yüzdelik ≤ 16) ve testler 1000 kampanya kullanır — güç noktası başına 6 tohumla aynı rakip seviyesi turdan tura ±3 deneme oynadı; genel hedefler plan bantlarında — yanlışsa bedeli: tohum sayısını 12'ye çıkarıp yeniden ölçmek (~40 dk).
 - Drift (spec §12.11) eklendi; bot profillerine DriftChance/DriftPush. Lastik izi oyunda hiç çizilmiyordu: URP parçacık shader'ı arka yüzü gizliyor, yere yatık şeridin üstten görünen yüzü arka yüzdü → malzeme çift yüzlü (_Cull Off). İz başlama/bitmesine histerezis (titreyen kısa parçalar yerine kesintisiz iz). Duman sprite boyutu ×3.
 - Ruling: Drift sonrası denge yeniden ölçüldü (rakip tablosu sabit; yalnızca ekonomi ayarlandı).
+- Lastik izi yalnızca arka tekerlerden; daha açık (yarı saydam gri) ve ince (0,16 m) — kullanıcı: ön teker izleri çirkin, izler çok koyu/kalın.

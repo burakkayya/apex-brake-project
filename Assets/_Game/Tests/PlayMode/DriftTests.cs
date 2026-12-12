@@ -70,6 +70,38 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Drift_LeavesRearSkidMarks_Only()
+        {
+            var r = _rig = new CarTestRig();
+            r.BuildTrack(r.Kit.Straight(120f), r.Kit.Corner(40f, true), r.Kit.Straight(250f));
+            r.SpawnCar(60f, 0f, 28f);
+            var fx = r.Kit.Track(ScriptableObject.CreateInstance<VehicleFxSet>());
+            var smoke = r.Kit.Track(new GameObject("TestSmoke"));
+            smoke.AddComponent<ParticleSystem>();
+            smoke.SetActive(false);
+            fx.smokePrefab = smoke;
+            fx.skidMaterial = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            var vfx = r.Motor.gameObject.AddComponent<VehicleFx>();
+            vfx.Bind(fx, true);
+            bool rear = false, front = false, drifted = false; int maxSeg = 0;
+            float cornerEnd = r.Track.Layout.SpanAt(1).End;
+            yield return r.Run(10f, () => r.Driver.Distance > cornerEnd + 30f, () =>
+            {
+                drifted |= r.Motor.Drifting;
+                rear |= vfx.IsSkidding(2) || vfx.IsSkidding(3);
+                front |= vfx.IsSkidding(0) || vfx.IsSkidding(1);
+                maxSeg = Mathf.Max(maxSeg, vfx.ActiveSegments);
+            });
+            Object.DestroyImmediate(fx.skidMaterial);
+            foreach (var t in Object.FindObjectsByType<TrailRenderer>(FindObjectsSortMode.None)) Object.DestroyImmediate(t.gameObject);
+            Debug.Log($"[Drift] iz: drift {drifted} arka {rear} ön {front} parça {maxSeg}");
+            Assert.IsTrue(drifted);
+            Assert.IsTrue(rear, "driftte arka tekerler iz bırakır");
+            Assert.IsFalse(front, "ön tekerler iz bırakmaz");
+            Assert.LessOrEqual(maxSeg, 6, "kesintisiz iz (titreyen kısa parçalar yok)");
+        }
+
+        [UnityTest]
         public IEnumerator NoDrift_InGentleCorner()
         {
             Run a = default;

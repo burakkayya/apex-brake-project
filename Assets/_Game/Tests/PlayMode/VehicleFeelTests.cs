@@ -114,12 +114,12 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator LockedWheels_LeaveSkidMarks_AndSmoke()
+        public IEnumerator LockedFrontWheels_Smoke_ButNoSkidMarks()
         {
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(600f));
             var cfg = ScriptableObject.CreateInstance<VehicleConfig>();
-            cfg.abs = false;
+            cfg.abs = false;   // ön tekerler kilitlenir
             _owned.Add(cfg);
             r.SpawnCar(10f, 0f, 30f, cfg);
 
@@ -133,22 +133,19 @@ namespace ApexBrake.Tests.PlayMode
             var vfx = r.Motor.gameObject.AddComponent<VehicleFx>();
             vfx.Bind(fx, true);
 
-            bool skid = false; int particles = 0;
+            bool skid = false, frontSkid = false; int particles = 0;
             yield return r.Run(1.0f, null, () =>
             {
                 r.Motor.Brake = true;
                 skid |= Enumerable.Range(0, 4).Any(vfx.IsSkidding);
+                frontSkid |= vfx.IsSkidding(0) || vfx.IsSkidding(1);
                 foreach (var p in r.Motor.GetComponentsInChildren<ParticleSystem>()) if (p.name.StartsWith("TireSmoke")) particles = Mathf.Max(particles, p.particleCount);
             });
             Debug.Log($"[VehicleFeel] kilit: iz {skid}, parça {vfx.ActiveSegments}, duman {particles}, kayma {string.Join(",", vfx.Slip.Select(s => s.ToString("F2")))}");
-            Assert.IsTrue(skid, "iz başladı");
-            Assert.Greater(vfx.ActiveSegments, 0);
-            Assert.LessOrEqual(vfx.ActiveSegments, 4, "kilitli her teker tek, kesintisiz iz bırakır (titreyen kısa parçalar yok)");
+            Assert.Greater(vfx.Slip[0] + vfx.Slip[1], 0.5f, "ön tekerler kilitlendi");
+            Assert.IsFalse(frontSkid, "ön tekerler iz bırakmaz");
+            Assert.AreEqual(0, vfx.ActiveSegments);
             Assert.Greater(particles, 0, "duman çıktı");
-
-            r.Motor.Brake = false;
-            yield return r.Run(2f, null, () => r.Motor.Brake = false);
-            Assert.IsFalse(Enumerable.Range(0, 4).Any(vfx.IsSkidding), "kayma bitince iz kopar");
         }
     }
 }

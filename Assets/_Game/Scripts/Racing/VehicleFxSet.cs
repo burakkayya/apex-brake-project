@@ -21,7 +21,7 @@ namespace ApexBrake.Racing
 
         [Header("Iz")]
         public Material skidMaterial;
-        public float skidWidth = 0.3f;
+        public float skidWidth = 0.16f;
         [Tooltip("İzin yolda kalma süresi (sn)")]
         public float skidTime = 8f;
         public Gradient skidColor;

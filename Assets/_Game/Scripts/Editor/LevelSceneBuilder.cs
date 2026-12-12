@@ -342,10 +342,10 @@ namespace ApexBrake.Editor
             set.skidMaterial = skidMat;
             set.engineClip = engine; set.screechClip = screech;
             var grad = new Gradient();
-            grad.SetKeys(new[] { new GradientColorKey(new Color(0.05f, 0.05f, 0.06f), 0f), new GradientColorKey(new Color(0.08f, 0.08f, 0.09f), 1f) },
-                new[] { new GradientAlphaKey(0.7f, 0f), new GradientAlphaKey(0.55f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            grad.SetKeys(new[] { new GradientColorKey(new Color(0.16f, 0.16f, 0.17f), 0f), new GradientColorKey(new Color(0.2f, 0.2f, 0.21f), 1f) },
+                new[] { new GradientAlphaKey(0.38f, 0f), new GradientAlphaKey(0.28f, 0.75f), new GradientAlphaKey(0f, 1f) });
             set.skidColor = grad;
-            set.skidWidth = 0.26f;
+            set.skidWidth = 0.16f;
             set.skidTime = 10f;
             EditorUtility.SetDirty(set);
             Debug.Log($"[LevelSceneBuilder] efekt: duman {(smoke != null ? smoke.name : "yok")}, motor {(engine != null ? engine.name : "yok")}, lastik {(screech != null ? screech.name : "yok")}");
