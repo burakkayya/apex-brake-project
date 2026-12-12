@@ -2,6 +2,7 @@
   "name": "ApexBrake.Racing",
   "rootNamespace": "ApexBrake.Racing",
   "references": [
+    "ApexBrake.Game",
     "ApexBrake.Simulation",
     "ApexBrake.Track",
     "Unity.InputSystem",

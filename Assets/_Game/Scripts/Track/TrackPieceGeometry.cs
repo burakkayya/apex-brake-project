@@ -103,16 +103,27 @@ namespace ApexBrake.Track
             new BezierKnot(new float3(0, 0, length)),
         };
 
-        public static BezierKnot[] ArcKnots(float radius, bool right)
+        public static BezierKnot[] ArcKnots(float radius, bool right) => ArcKnots(radius, 90f, right);
+
+        /// <summary>
+        /// Dairesel viraj çizgisi: 90°'ye kadar tek Bezier parçası, daha büyük açılar 90°'lik parçalara bölünür (180° → 3 düğüm).
+        /// Tutamaç uzunluğu k = (4/3)·tan(θ/4)·R; bitiş noktası (side·R(1−cosθ), 0, R·sinθ).
+        /// </summary>
+        public static BezierKnot[] ArcKnots(float radius, float angleDeg, bool right)
         {
-            float k = 0.5523f * radius;
             float side = right ? 1f : -1f;
-            var end = Quaternion.LookRotation(new Vector3(side, 0, 0));
-            return new[]
+            int segs = Mathf.Max(1, Mathf.CeilToInt(angleDeg / 90f - 1e-4f));
+            float step = angleDeg / segs;
+            float k = (4f / 3f) * Mathf.Tan(step * Mathf.Deg2Rad / 4f) * radius;
+            var knots = new BezierKnot[segs + 1];
+            for (int i = 0; i <= segs; i++)
             {
-                new BezierKnot(new float3(0, 0, 0), new float3(0, 0, -k), new float3(0, 0, k), quaternion.identity),
-                new BezierKnot(new float3(side * radius, 0, radius), new float3(0, 0, -k), new float3(0, 0, k), end),
-            };
+                float a = step * i * Mathf.Deg2Rad;
+                var pos = new float3(side * radius * (1f - Mathf.Cos(a)), 0f, radius * Mathf.Sin(a));
+                quaternion rot = Quaternion.Euler(0f, side * step * i, 0f);
+                knots[i] = new BezierKnot(pos, new float3(0, 0, -k), new float3(0, 0, k), rot);
+            }
+            return knots;
         }
 
         /// <summary>Düz hat boyunca yükseklik profili (doğrusal knot'lar, 0,5 m aralık).</summary>
@@ -190,7 +201,10 @@ namespace ApexBrake.Track
             CreatePiece(name, StraightKnots(length), laneCount, null, mats);
 
         public static GameObject CreateCorner(string name, float radius, bool right, Materials mats) =>
-            CreatePiece(name, ArcKnots(radius, right), 5, null, mats);
+            CreateCorner(name, radius, 90f, right, mats);
+
+        public static GameObject CreateCorner(string name, float radius, float angleDeg, bool right, Materials mats) =>
+            CreatePiece(name, ArcKnots(radius, angleDeg, right), 5, null, mats);
 
         public static GameObject CreateRamp(string name, Materials mats) =>
             CreatePiece(name, ProfileKnots(RampLength, RampProfile), 5,

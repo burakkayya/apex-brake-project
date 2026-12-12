@@ -18,3 +18,5 @@ MonoBehaviour:
   gapLength: 0
   laneCount: 2
   turnSign: 0
+  id: Narrow2_60
+  turnDegrees: 0

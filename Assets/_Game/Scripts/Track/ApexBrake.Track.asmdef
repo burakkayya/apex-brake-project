@@ -2,6 +2,7 @@
   "name": "ApexBrake.Track",
   "rootNamespace": "ApexBrake.Track",
   "references": [
+    "ApexBrake.Game",
     "ApexBrake.Simulation",
     "Unity.Splines",
     "Unity.Mathematics"

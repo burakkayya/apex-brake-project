@@ -18,3 +18,5 @@ MonoBehaviour:
   gapLength: 0
   laneCount: 5
   turnSign: 1
+  id: CornerR90_R60
+  turnDegrees: 90

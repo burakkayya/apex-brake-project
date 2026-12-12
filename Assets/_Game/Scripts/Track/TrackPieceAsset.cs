@@ -13,6 +13,8 @@ namespace ApexBrake.Track
         public float gapLength;         // Ramp: boşluk uzunluğu (geometri)
         public int laneCount = 5;       // 1, 2, 3 veya 5; yalnızca Straight 5'ten az olabilir
         public int turnSign;            // Corner: -1 sola, +1 sağa; diğerleri 0
+        public string id;               // ApexBrake.Game.PieceIds kimliği (Straight100, CornerR45_R60 ...)
+        public float turnDegrees;       // Corner: 45, 90 veya 180; diğerleri 0
 
         public TrackPieceDef ToDef(float measuredLength)
         {

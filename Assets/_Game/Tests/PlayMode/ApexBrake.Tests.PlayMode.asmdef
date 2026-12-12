@@ -2,6 +2,7 @@
   "name": "ApexBrake.Tests.PlayMode",
   "rootNamespace": "ApexBrake.Tests.PlayMode",
   "references": [
+    "ApexBrake.Game",
     "ApexBrake.Simulation",
     "ApexBrake.Track",
     "ApexBrake.Racing",

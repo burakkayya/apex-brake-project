@@ -177,17 +177,17 @@ MonoBehaviour:
   - m_EditModeType: 1
     m_Knots:
     - Position:
-        x: 0
+        x: -0
         y: 0
         z: 0
       TangentIn:
         x: 0
         y: 0
-        z: -33.138
+        z: -33.137085
       TangentOut:
         x: 0
         y: 0
-        z: 33.138
+        z: 33.137085
       Rotation:
         value:
           x: 0
@@ -195,23 +195,23 @@ MonoBehaviour:
           z: 0
           w: 1
     - Position:
-        x: -60
+        x: -60.000004
         y: 0
         z: 60
       TangentIn:
         x: 0
         y: 0
-        z: -33.138
+        z: -33.137085
       TangentOut:
         x: 0
         y: 0
-        z: 33.138
+        z: 33.137085
       Rotation:
         value:
           x: 0
-          y: -0.7071068
-          z: -0
-          w: 0.7071068
+          y: -0.70710677
+          z: 0
+          w: 0.70710677
     m_MetaData:
     - Mode: 4
       Tension: 0.5

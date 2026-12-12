@@ -18,3 +18,5 @@ MonoBehaviour:
   gapLength: 12
   laneCount: 5
   turnSign: 0
+  id: Ramp
+  turnDegrees: 0

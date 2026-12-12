@@ -34,6 +34,7 @@ namespace ApexBrake.Editor
 
             var pieces = new Dictionary<string, TrackPieceAsset>();
 
+            pieces["Straight25"] = Save(TrackPieceGeometry.CreateStraight("Piece_Straight25", 25f, 5, road), PieceKind.Straight, a => { });
             pieces["Straight50"] = Save(TrackPieceGeometry.CreateStraight("Piece_Straight50", 50f, 5, road), PieceKind.Straight, a => { });
             pieces["Straight100"] = Save(TrackPieceGeometry.CreateStraight("Piece_Straight100", 100f, 5, road), PieceKind.Straight, a => { });
 
@@ -45,7 +46,20 @@ namespace ApexBrake.Editor
                     float r = radius;
                     int sign = right ? 1 : -1;
                     pieces[id] = Save(TrackPieceGeometry.CreateCorner("Piece_" + id, r, right, cornerMat), PieceKind.Corner,
-                        a => { a.radius = r; a.turnSign = sign; });
+                        a => { a.radius = r; a.turnSign = sign; a.turnDegrees = 90f; });
+                }
+            }
+
+            // 45° virajlar (R 60, R 40) ve 180° saç tokası (R 35)
+            foreach (var (deg, radius) in new[] { (45f, 60f), (45f, 40f), (180f, 35f) })
+            {
+                foreach (var right in new[] { false, true })
+                {
+                    string id = (right ? "CornerR" : "CornerL") + (int)deg + "_R" + (int)radius;
+                    float r = radius, d = deg;
+                    int sign = right ? 1 : -1;
+                    pieces[id] = Save(TrackPieceGeometry.CreateCorner("Piece_" + id, r, d, right, cornerMat), PieceKind.Corner,
+                        a => { a.radius = r; a.turnSign = sign; a.turnDegrees = d; });
                 }
             }
 
@@ -61,11 +75,25 @@ namespace ApexBrake.Editor
                     a => { a.laneCount = n; });
             }
 
+            foreach (var kv in pieces) { kv.Value.id = kv.Key; EditorUtility.SetDirty(kv.Value); }
+            WriteLibrary(PieceDir + "/PieceLibrary.asset", pieces);
             WriteRecipe(LevelDir + "/Recipe_Graybox.asset", pieces, GrayboxLayouts.Short);
             WriteRecipe(LevelDir + "/Recipe_Graybox_Race.asset", pieces, GrayboxLayouts.Race);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[GrayboxPieceFactory] Parçalar, Recipe_Graybox ve Recipe_Graybox_Race üretildi.");
+            Debug.Log("[GrayboxPieceFactory] Parçalar, PieceLibrary, Recipe_Graybox ve Recipe_Graybox_Race üretildi.");
+        }
+
+        static void WriteLibrary(string path, Dictionary<string, TrackPieceAsset> pieces)
+        {
+            var lib = LoadOrCreate<PieceLibrary>(path);
+            lib.pieces = new List<TrackPieceAsset>();
+            foreach (var id in ApexBrake.Game.PieceIds.All)
+            {
+                if (!pieces.TryGetValue(id, out var a)) throw new System.InvalidOperationException("Parça üretilmedi: " + id);
+                lib.pieces.Add(a);
+            }
+            EditorUtility.SetDirty(lib);
         }
 
         static void WriteRecipe(string path, Dictionary<string, TrackPieceAsset> pieces, string[] keys)
@@ -98,7 +126,7 @@ namespace ApexBrake.Editor
             asset.kind = kind;
             asset.prefab = prefab;
             asset.radius = 0f; asset.gapLength = 0f;
-            asset.laneCount = 5; asset.turnSign = 0;
+            asset.laneCount = 5; asset.turnSign = 0; asset.turnDegrees = 0f;
             configure(asset);
             EditorUtility.SetDirty(asset);
             return asset;

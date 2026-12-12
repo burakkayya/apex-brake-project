@@ -9,18 +9,53 @@ namespace ApexBrake.Track
     public sealed class TrackBuilder : MonoBehaviour
     {
         public LevelRecipe recipe;
+        [Tooltip("Doluysa ve level > 0 ise pist LevelCatalog'daki bölümden kurulur (recipe yerine)")]
+        public PieceLibrary library;
+        public int world = 1;
+        [Tooltip("0 = recipe kullanılır; 1..10 = LevelCatalog bölümü")]
+        public int level;
         [Tooltip("Yol dışı zemin görünümü (boşsa çalışma anında düz renk)")]
         public Material groundMaterial;
         [Tooltip("Zeminin pistin dış sınırlarından taşma payı (m)")]
         public float groundMargin = 150f;
 
+        /// <summary>Pist her kurulduğunda (Build/BuildFromIds başarıyla bittiğinde) çağrılır; dekor vb. sunum katmanları için.</summary>
+        public event Action<TrackBuilder> Built;
+
         public TrackLayout Layout { get; private set; }
         public TrackPath Path { get; private set; }
         public GameObject Ground { get; private set; }
 
+        /// <summary>Parça kimliklerinden (ApexBrake.Game.PieceIds) çalışma anı tarifi kurar ve Build() çağırır.</summary>
+        public void BuildFromIds(IReadOnlyList<string> ids, PieceLibrary library)
+        {
+            if (ids == null || library == null) throw new ArgumentException("Recipe rule: ids and library must be set.");
+            var r = ScriptableObject.CreateInstance<LevelRecipe>();
+            r.name = "Runtime_Level";
+            r.pieces = new List<TrackPieceAsset>(ids.Count);
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var a = library.Find(ids[i]);
+                if (a == null) throw new ArgumentException($"Recipe rule: piece id '{ids[i]}' ({i}) is not in the library.");
+                r.pieces.Add(a);
+            }
+            recipe = r;
+            BuildCore();
+        }
+
         /// <summary>Çocukları temizler, parçaları uç uca dizer, Layout ve Path üretir, altına Ground zeminini kurar.
         /// Geçersiz tarifte ArgumentException fırlatır (yalnızca üretilen çocukları temizleyip yeniden fırlatır).</summary>
         public void Build()
+        {
+            if (library != null && level > 0)
+            {
+                BuildFromIds(ApexBrake.Game.LevelCatalog.Get(world, level).Pieces, library);
+                return;
+            }
+            BuildCore();
+        }
+
+        void BuildCore()
         {
             Clear();
             Layout = null;
@@ -70,7 +105,10 @@ namespace ApexBrake.Track
                 path.Finish();
                 Path = path;
                 BuildGround();
+                var deco = GetComponent<TrackDecorator>();
+                if (deco != null && deco.enabled) deco.Decorate(this);
                 Physics.SyncTransforms();
+                Built?.Invoke(this);
             }
             catch
             {

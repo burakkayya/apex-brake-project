@@ -2,6 +2,7 @@
   "name": "ApexBrake.Tests.EditMode",
   "rootNamespace": "ApexBrake.Tests.EditMode",
   "references": [
+    "ApexBrake.Game",
     "ApexBrake.Simulation",
     "ApexBrake.Racing",
     "UnityEngine.TestRunner",

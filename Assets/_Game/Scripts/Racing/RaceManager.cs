@@ -23,6 +23,10 @@ namespace ApexBrake.Racing
         [Tooltip("Boşsa VehicleBuilder ile vehicleConfig'ten kurulur")]
         public GameObject carPrefab;
         public VehicleConfig vehicleConfig;
+        [Tooltip("Araç görünüm modelleri (dizin = yarışçı, döngüsel); boşsa kutu gövde")]
+        public GameObject[] carSkins;
+        [Tooltip("Modelin ileri yönü +Z değilse düzeltme açısı")]
+        public float carSkinYaw;
         [Tooltip("Araç başına yükseltme (dizin = yarışçı); boşsa taban")]
         public VehicleUpgrades[] racerUpgrades;
         public float startDistance = 10f;
@@ -100,6 +104,7 @@ namespace ApexBrake.Racing
                     Tint(motor, Colors[i]);
                 }
                 else motor = VehicleBuilder.Create(cfg, Colors[i], "Car_" + Names[i]);
+                if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(motor, carSkins[i % carSkins.Length], carSkinYaw);
                 var relay = motor.gameObject.AddComponent<RacerContactRelay>();
                 relay.Manager = this; relay.Index = i;
                 var e = new RacerEntry

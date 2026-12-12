@@ -2,6 +2,7 @@
   "name": "ApexBrake.Editor",
   "rootNamespace": "ApexBrake.Editor",
   "references": [
+    "ApexBrake.Game",
     "ApexBrake.Simulation",
     "ApexBrake.Track",
     "ApexBrake.Racing",

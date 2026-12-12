@@ -19,6 +19,19 @@ namespace ApexBrake.Editor
         [MenuItem("Apex Brake/Graybox/Sahneyi Üret")]
         public static void Build()
         {
+            BuildScene(ScenePath, (builder, race, safe) =>
+            {
+                builder.recipe = AssetDatabase.LoadAssetAtPath<LevelRecipe>("Assets/_Game/Data/Levels/Recipe_Graybox_Race.asset");
+                builder.groundMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Materials/Ground_Grass.mat");
+            });
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            Debug.Log("[GrayboxSceneBuilder] Race_Graybox üretildi.");
+        }
+
+        /// <summary>Yarış sahnesini kurar (ışık, volume, pist, 5 araç, kamera, HUD, sonuç paneli) ve kaydeder.
+        /// <paramref name="configure"/> pist/yarış/arayüz güvenli alanını özelleştirir (kayıttan önce çağrılır).</summary>
+        public static void BuildScene(string scenePath, System.Action<TrackBuilder, RaceManager, RectTransform> configure)
+        {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(CarPrefabPath) == null) CarPrefabFactory.Generate();
             var carPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CarPrefabPath);
             var config = AssetDatabase.LoadAssetAtPath<VehicleConfig>(ConfigPath);
@@ -43,8 +56,6 @@ namespace ApexBrake.Editor
             // Pist (yol dışı zemini TrackBuilder kurar)
             var trackGo = new GameObject("Track");
             var builder = trackGo.AddComponent<TrackBuilder>();
-            builder.recipe = AssetDatabase.LoadAssetAtPath<LevelRecipe>("Assets/_Game/Data/Levels/Recipe_Graybox_Race.asset");
-            builder.groundMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Materials/Ground_Grass.mat");
 
             // Yarış: 5 fizik araç çalışma anında prefab'tan kurulur (oyuncu kırmızı; botlar mavi, sarı, yeşil, mor).
             var raceGo = new GameObject("Race");
@@ -73,11 +84,10 @@ namespace ApexBrake.Editor
             staging.race = race; staging.input = input; staging.cameraRig = rig;
 
             // Arayüz: HUD, mini harita, sonuç paneli
-            BuildUi(race, input, RaceManagerColors);
+            var safeArea = BuildUi(race, input, RaceManagerColors);
+            configure?.Invoke(builder, race, safeArea);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            Debug.Log("[GrayboxSceneBuilder] Race_Graybox üretildi.");
+            EditorSceneManager.SaveScene(scene, scenePath);
         }
 
         static readonly Color[] RaceManagerColors =
@@ -88,7 +98,7 @@ namespace ApexBrake.Editor
 
         // ---- arayüz -------------------------------------------------------------
 
-        static void BuildUi(RaceManager race, TouchBrakeInput input, Color[] dotColors)
+        static RectTransform BuildUi(RaceManager race, TouchBrakeInput input, Color[] dotColors)
         {
             // EventSystem (Input System modülü): TEKRAR düğmesi için
             var esGo = new GameObject("EventSystem");
@@ -216,6 +226,7 @@ namespace ApexBrake.Editor
             label.text = "TEKRAR";
             result.retryButton = button;
             panel.gameObject.SetActive(false);
+            return safe;
         }
 
         static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 pos, Vector2 size)
@@ -238,7 +249,7 @@ namespace ApexBrake.Editor
             return img;
         }
 
-        static TMPro.TMP_Text Text(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, float fontSize, TMPro.TextAlignmentOptions align)
+        internal static TMPro.TMP_Text Text(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size, float fontSize, TMPro.TextAlignmentOptions align)
         {
             var rt = Rect(name, parent, anchor, anchor, pivot, pos, size);
             var t = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();

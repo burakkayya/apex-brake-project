@@ -31,11 +31,14 @@ namespace ApexBrake.Tests.PlayMode
             return a;
         }
 
-        public TrackPieceAsset Corner(float radius, bool right)
+        public TrackPieceAsset Corner(float radius, bool right) => Corner(radius, 90f, right);
+
+        public TrackPieceAsset Corner(float radius, float degrees, bool right)
         {
-            var a = Asset(PieceKind.Corner, TrackPieceGeometry.CreateCorner((right ? "CornerR" : "CornerL") + radius, radius, right, _mats));
+            var a = Asset(PieceKind.Corner, TrackPieceGeometry.CreateCorner((right ? "CornerR" : "CornerL") + degrees + "_R" + radius, radius, degrees, right, _mats));
             a.radius = radius;
             a.turnSign = right ? 1 : -1;
+            a.turnDegrees = degrees;
             return a;
         }
 
@@ -62,22 +65,38 @@ namespace ApexBrake.Tests.PlayMode
 
         public TrackBuilder Build(params TrackPieceAsset[] pieces) => Build(Vector3.zero, 0f, pieces);
 
-        /// <summary>GrayboxLayouts kimliklerinden parça (Straight50, CornerR90_R40, Narrow3_60, Ramp, Bump ...).</summary>
+        /// <summary>Parça kimliğinden (ApexBrake.Game.PieceIds) parça.</summary>
         public TrackPieceAsset ById(string id)
         {
-            if (id.StartsWith("Straight")) return Straight(float.Parse(id.Substring(8), System.Globalization.CultureInfo.InvariantCulture));
-            if (id.StartsWith("Narrow")) return Straight(60f, id[6] - '0');
-            if (id.StartsWith("Corner")) return Corner(float.Parse(id.Substring(id.IndexOf("_R", StringComparison.Ordinal) + 2), System.Globalization.CultureInfo.InvariantCulture), id[6] == 'R');
-            if (id == "Ramp") return Ramp();
-            if (id == "Bump") return Bump();
-            throw new ArgumentException("unknown piece id " + id);
+            var shape = ApexBrake.Game.PieceIds.Shape(id);
+            TrackPieceAsset a;
+            switch (shape.Kind)
+            {
+                case ApexBrake.Game.ShapeKind.Straight: a = Straight(shape.Length); break;
+                case ApexBrake.Game.ShapeKind.Narrow: a = Straight(shape.Length, shape.LaneCount); break;
+                case ApexBrake.Game.ShapeKind.Corner: a = Corner(shape.Radius, Mathf.Abs(shape.TurnDeg), shape.TurnDeg > 0f); break;
+                case ApexBrake.Game.ShapeKind.Ramp: a = Ramp(); break;
+                default: a = Bump(); break;
+            }
+            a.id = id;
+            return a;
+        }
+
+        /// <summary>Kimliklerden kütüphane (yalnızca istenen kimlikler; her biri bir kez kurulur).</summary>
+        public PieceLibrary Library(IEnumerable<string> ids)
+        {
+            var lib = Track(ScriptableObject.CreateInstance<PieceLibrary>());
+            foreach (var id in ids)
+                if (lib.Find(id) == null) lib.pieces.Add(ById(id));
+            return lib;
         }
 
         /// <summary>Gri kutu tarifinin eşdeğeri (ör. GrayboxLayouts.Race).</summary>
-        public TrackBuilder BuildLayout(string[] ids)
+        public TrackBuilder BuildLayout(IReadOnlyList<string> ids)
         {
-            var pieces = new TrackPieceAsset[ids.Length];
-            for (int i = 0; i < ids.Length; i++) pieces[i] = ById(ids[i]);
+            var lib = Library(ids);
+            var pieces = new TrackPieceAsset[ids.Count];
+            for (int i = 0; i < ids.Count; i++) pieces[i] = lib.Find(ids[i]);
             return Build(pieces);
         }
 

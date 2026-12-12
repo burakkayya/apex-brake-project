@@ -68,11 +68,11 @@ MonoBehaviour:
       TangentIn:
         x: 0
         y: 0
-        z: -22.092
+        z: -22.09139
       TangentOut:
         x: 0
         y: 0
-        z: 22.092
+        z: 22.09139
       Rotation:
         value:
           x: 0
@@ -86,17 +86,17 @@ MonoBehaviour:
       TangentIn:
         x: 0
         y: 0
-        z: -22.092
+        z: -22.09139
       TangentOut:
         x: 0
         y: 0
-        z: 22.092
+        z: 22.09139
       Rotation:
         value:
           x: 0
-          y: 0.7071068
+          y: 0.70710677
           z: 0
-          w: 0.7071068
+          w: 0.70710677
     m_MetaData:
     - Mode: 4
       Tension: 0.5

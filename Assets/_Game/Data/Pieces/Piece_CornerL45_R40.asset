@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e53a4a63a10d08b4880d351260956cec, type: 3}
+  m_Name: Piece_CornerL45_R40
+  m_EditorClassIdentifier: ApexBrake.Track::ApexBrake.Track.TrackPieceAsset
+  kind: 1
+  prefab: {fileID: 2356645802974772064, guid: 627e06b6182cb06459d0d370f051bff5, type: 3}
+  radius: 40
+  gapLength: 0
+  laneCount: 5
+  turnSign: -1
+  id: CornerL45_R40
+  turnDegrees: 45
