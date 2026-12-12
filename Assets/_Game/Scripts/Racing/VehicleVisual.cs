@@ -31,6 +31,13 @@ namespace ApexBrake.Racing
 
         internal void Bind(Renderer[] lights, ParticleSystem[] smoke) { brakeLights = lights; tireSmoke = smoke; }
 
+        /// <summary>Yerleşik kutu dumanını kapatır (VehicleFx paket dumanını kullanırken).</summary>
+        public void DisableBuiltInSmoke()
+        {
+            foreach (var ps in tireSmoke) if (ps != null) { ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); ps.gameObject.SetActive(false); }
+            tireSmoke = new ParticleSystem[0];
+        }
+
         void Awake()
         {
             _motor = GetComponent<VehicleMotor>();

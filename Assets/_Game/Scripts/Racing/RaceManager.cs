@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ApexBrake.Game;
 using ApexBrake.Simulation;
 using ApexBrake.Track;
 
@@ -27,9 +28,13 @@ namespace ApexBrake.Racing
         public GameObject[] carSkins;
         [Tooltip("Modelin ileri yönü +Z değilse düzeltme açısı")]
         public float carSkinYaw;
+        [Tooltip("Sınıf kimliği → model ve boya tohumu. Sınıf atanınca tüm yarışçılar bu modelle, kendi renklerine boyanmış yarışır")]
+        public CarModelLibrary carModels;
+        [Tooltip("Lastik dumanı, izi ve motor/lastik sesi; boşsa efekt yok")]
+        public VehicleFxSet fx;
         [Tooltip("Araç başına yükseltme (dizin = yarışçı); boşsa taban")]
         public VehicleUpgrades[] racerUpgrades;
-        [Tooltip("Tüm botların araç gücüne çarpan (bölüme göre LevelSequence ayarlar). racerUpgrades doluysa kullanılmaz.")]
+        [Tooltip("Tüm botların araç gücüne çarpan (geliştirme/test; oyunda RaceSession racerUpgrades kullanır). racerUpgrades doluysa kullanılmaz.")]
         public VehicleUpgrades botPower = VehicleUpgrades.Base;
 
         [Header("Yetisme destegi (yalnizca geride kalan botlar)")]
@@ -48,8 +53,10 @@ namespace ApexBrake.Racing
         public int raceSeed;
         [Tooltip("Bot profilleri (dizin = yarışçı; 0 yok sayılır); boşsa Master, Balanced, Reckless, Slow")]
         public BotProfile[] botProfiles;
-        [Tooltip("Geliştirme/çekim kancası: oyuncu aracını da bir bot sürer (Master profili)")]
+        [Tooltip("Geliştirme/çekim kancası: oyuncu aracını da bir bot sürer")]
         public bool playerAutopilot;
+        [Tooltip("Otomatik pilotun profili (boşsa Master); denge ölçümünde ortalama oyuncu modeli")]
+        public BotProfile playerAutopilotProfile;
 
         public const int PlayerIndex = 0;
         public const int RacerCount = 5;
@@ -82,6 +89,33 @@ namespace ApexBrake.Racing
         public float ElapsedTime { get; private set; }
         public int CurrentSeed { get; private set; }
         public RacerEntry Player => _racers.Count > 0 ? _racers[PlayerIndex] : null;
+        /// <summary>Bu yarışın araç sınıfı (null = sınıfsız: vitessiz, taban güç, carSkins görünümü).</summary>
+        public CarClass CarClass { get; private set; }
+        /// <summary>Yarışçının boya rengi (dizin = yarışçı).</summary>
+        public static Color RacerColor(int i) => Colors[Mathf.Clamp(i, 0, Colors.Length - 1)];
+
+        /// <summary>
+        /// Bölümün araç sınıfını atar: tüm yarışçılar aynı modele geçer (her biri kendi rengine boyanır), vites kutusu ve
+        /// sınıf güç çarpanı sonraki Restart'tan itibaren uygulanır (görünüm ve vites kutusu hemen).
+        /// </summary>
+        public void SetCarClass(CarClass cls)
+        {
+            CarClass = cls;
+            foreach (var e in _racers) ApplyClass(e);
+        }
+
+        void ApplyClass(RacerEntry e)
+        {
+            var entry = CarClass != null && carModels != null ? carModels.Find(CarClass.Id) : null;
+            if (entry != null) CarSkin.Apply(e.Motor, entry.prefab, entry.yaw, Colors[e.Index], entry.paintSeedUv);
+            else if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(e.Motor, carSkins[e.Index % carSkins.Length], carSkinYaw);
+            e.Motor.SetGearbox(CarClass != null ? CarClass.Gearbox() : null);
+            var vfx = e.Motor.GetComponent<VehicleFx>();
+            if (vfx != null) vfx.SetClassPitch(CarClass != null ? (float)CarClass.SoundPitch : 1f);
+        }
+
+        VehicleUpgrades ClassPower => CarClass == null ? VehicleUpgrades.Base
+            : new VehicleUpgrades { Engine = (float)CarClass.Engine, TopSpeed = (float)CarClass.TopSpeed, Tire = 1f };
 
         public event Action<int, OutReason> RacerOut;
         public event Action<int> RacerRespawned;
@@ -114,7 +148,7 @@ namespace ApexBrake.Racing
                     Tint(motor, Colors[i]);
                 }
                 else motor = VehicleBuilder.Create(cfg, Colors[i], "Car_" + Names[i]);
-                if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(motor, carSkins[i % carSkins.Length], carSkinYaw);
+                if (fx != null) motor.gameObject.AddComponent<VehicleFx>().Bind(fx, i == PlayerIndex);
                 var relay = motor.gameObject.AddComponent<RacerContactRelay>();
                 relay.Manager = this; relay.Index = i;
                 var e = new RacerEntry
@@ -125,6 +159,7 @@ namespace ApexBrake.Racing
                     Colliders = motor.GetComponentsInChildren<Collider>(true),
                 };
                 e.Driver.Path = track.Path;
+                ApplyClass(e);
                 if (!e.IsPlayer || playerAutopilot)
                 {
                     var bot = motor.gameObject.AddComponent<BotDriver>();
@@ -138,8 +173,12 @@ namespace ApexBrake.Racing
             _traffic = new TrafficCar[count];
         }
 
+        /// <summary>Yarışçının bot profili (0 = oyuncu: otomatik pilot profili ya da Master).</summary>
+        public BotProfile BotProfileFor(int i) => ProfileFor(i);
+
         BotProfile ProfileFor(int i)
         {
+            if (i == PlayerIndex && playerAutopilotProfile != null) return playerAutopilotProfile;
             if (botProfiles != null && i < botProfiles.Length && botProfiles[i] != null && i != PlayerIndex) return botProfiles[i];
             switch (i)
             {
@@ -198,8 +237,8 @@ namespace ApexBrake.Racing
                 e.OutElapsed = 0f; e.CollisionsDisabled = false; e.Detector.Reset();
                 e.Policy = e.IsPlayer ? playerPolicy : botPolicy;
                 e.Driver.Path = track.Path;
-                var ups = racerUpgrades != null && e.Index < racerUpgrades.Length ? racerUpgrades[e.Index]
-                    : e.IsPlayer ? VehicleUpgrades.Base : Scale(BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null), botPower);
+                var ups = Scale(racerUpgrades != null && e.Index < racerUpgrades.Length ? racerUpgrades[e.Index]
+                    : e.IsPlayer ? VehicleUpgrades.Base : Scale(BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null), botPower), ClassPower);
                 e.BaseUpgrades = ups;
                 e.CatchUp = 0f;
                 e.Motor.Apply(ups);

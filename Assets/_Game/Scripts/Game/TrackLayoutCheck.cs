@@ -9,7 +9,7 @@ namespace ApexBrake.Game
     /// </summary>
     public static class TrackLayoutCheck
     {
-        public const float MinLength = 1650f, MaxLength = 2050f;
+        public const float MinLength = 1650f, MaxLength = 2100f;
         public const float RampRunUp = 100f, RampRunOut = 50f, RampRunOutTight = 100f, TightRadius = 40f;
         public const float NarrowRunOut = 50f, ObstacleGap = 25f, SameDirectionGap = 50f, LastStraight = 50f;
         /// <summary>Bitişik olmayan parçaların yol kenarları (banket dahil) arası en az mesafe.</summary>
@@ -40,7 +40,7 @@ namespace ApexBrake.Game
 
             float total = 0f;
             foreach (var s in shapes) total += s.Length;
-            if (total < MinLength - 0.01f || total > MaxLength + 0.01f) v.Add($"{RuleLength} @-: {total:0.0} m (1650–2050)");
+            if (total < MinLength - 0.01f || total > MaxLength + 0.01f) v.Add($"{RuleLength} @-: {total:0.0} m (1650–2100)");
             if (ids[0] != PieceIds.Straight100) v.Add($"{RuleFirstPiece} @0: {ids[0]} (Straight100 olmalı)");
             float tail = StraightRunBefore(shapes, shapes.Length);
             if (tail < LastStraight) v.Add($"{RuleLastStraight} @{shapes.Length - 1}: {tail:0} m düz (≥ {LastStraight})");

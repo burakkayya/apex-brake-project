@@ -46,6 +46,8 @@ namespace ApexBrake.Racing
         [Tooltip("Yüksek hızda sürekli hafif titreme (m, tam hızda); rumbleFrom oranının altında yok")]
         public float rumbleAmplitude = 0.045f;
         [Range(0f, 1f)] public float rumbleFrom = 0.45f;
+        [Tooltip("Yukarı viteste güç geri gelince FOV itmesi (derece) ve sönme süresi (sn)")]
+        public float shiftFovKick = 3f, shiftKickDecay = 0.5f;
 
         [Header("Eleme")]
         public float outStopTime = 0.7f;
@@ -132,11 +134,22 @@ namespace ApexBrake.Racing
 
         void Shake(float scale) { _shakeStart = Time.time; _shakeScale = scale; }
 
+        VehicleMotor _gearMotor;
+        float _fovKick;
+
+        void OnGear(int from, int to) { if (to > from) _fovKick = shiftFovKick; }
+
         void LateUpdate()
         {
             Subscribe();
             if (race == null || race.Racers.Count == 0) return;
             _player = race.Player;
+            if (_player.Motor != _gearMotor)
+            {
+                if (_gearMotor != null) _gearMotor.GearChanged -= OnGear;
+                _gearMotor = _player.Motor;
+                if (_gearMotor != null) _gearMotor.GearChanged += OnGear;
+            }
             var motor = _player.Motor; var tel = _player.Telemetry;
             if (motor == null) return;
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
@@ -182,6 +195,8 @@ namespace ApexBrake.Racing
 
             float fovWant = Mathf.Lerp(fovSlow, fovFast, sp);
             if (braking) fovWant += brakeFov;
+            _fovKick = Mathf.MoveTowards(_fovKick, 0f, shiftFovKick / Mathf.Max(shiftKickDecay, 0.01f) * dt);
+            fovWant += _fovKick;
             if (_out) fovWant = _outFovBase + outFov * Mathf.Clamp01((Time.time - _outTime) / 2.5f);
             _fov = Mathf.SmoothDamp(_fov, fovWant, ref _fovVel, fovSmooth, Mathf.Infinity, dt);
 

@@ -88,6 +88,14 @@ namespace ApexBrake.Racing
         [Header("Yercekimi")]
         [Tooltip("Araca uygulanan yerçekimi çarpanı (ek kuvvet olarak; arcade ağırlık hissi)")]
         public float gravityMultiplier = 2.5f;
+
+        [Header("Havada (rampa ucusu)")]
+        [Tooltip("Dört teker havadayken burun yunuslama hızının sönümü (1/sn); rampa dudağında kazanılan öne dönmeyi frenler")]
+        public float airPitchDamping = 5f;
+        [Tooltip("Havadayken burnun hedef açıya hizalanma sertliği (1/sn²)")]
+        public float airPitchAlign = 14f;
+        [Tooltip("Hedef açı: 0 = yatay, 1 = tam uçuş yönü (inişte burun en çok bu oranla aşağı bakar)")]
+        [Range(0f, 1f)] public float airPitchFollow = 0.3f;
     }
 
     /// <summary>Yükseltmeler: 1 = taban. Motor kuvvetine, hız tavanına ve lastik sürtünmesine çarpan olarak uygulanır.</summary>

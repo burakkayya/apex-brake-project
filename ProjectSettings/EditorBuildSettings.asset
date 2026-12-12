@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Game/Scenes/Race_Levels.unity
-    guid: 61a0500845f22a640a946aadb98859eb
+    path: Assets/_Game/Scenes/Boot.unity
+    guid: 454c158060ed02d46b9f0e5fee09cb3b
+  - enabled: 1
+    path: Assets/_Game/Scenes/Main.unity
+    guid: 5f28627163c02d94681c63d6dc71e419
+  - enabled: 1
+    path: Assets/_Game/Scenes/Race.unity
+    guid: 4f7da7f859bd1ea469e1dac65ee26e36
   - enabled: 0
     path: Assets/_Game/Scenes/Race_Graybox.unity
     guid: 222a44aadcf037447a640dccbc292c6f

@@ -134,7 +134,7 @@ namespace ApexBrake.Tests.PlayMode
 
         /// <summary>
         /// Usta profilli bot tek başına, 2 tohumla, iki güçte: RivalFactors(bölüm) ve FactorsForLevel(RivalLevel + 12).
-        /// Her güçte en az 1/2 bitirir; bitiş süresi 30–45 sn (spec §3.1). Süreler test çıktısına yazılır.
+        /// Bölümün araç sınıfıyla (vites kutusu + sınıf gücü). Her güçte en az 1/2 bitirir; bitiş süresi 45–60 sn (spec §3.1, §12.9). Süreler test çıktısına yazılır.
         /// </summary>
         [UnityTest, Timeout(240000)]
         public IEnumerator Level_MasterDrivable([NUnit.Framework.Range(1, 10)] int level)
@@ -154,7 +154,10 @@ namespace ApexBrake.Tests.PlayMode
                     foreach (uint seed in new uint[] { 11, 23 })
                     {
                         var r = rig.Add(BotProfile.Master(), seed, lane++ % 5);
-                        r.Motor.Apply(new VehicleUpgrades { Engine = f.Engine, TopSpeed = f.TopSpeed, Tire = f.Tire });
+                        // Bölümün araç sınıfı: vites kutusu ve sınıf güç çarpanı (oyundaki gibi).
+                        var cls = CarClasses.ForLevel(1, level);
+                        r.Motor.SetGearbox(cls.Gearbox());
+                        r.Motor.Apply(new VehicleUpgrades { Engine = f.Engine * (float)cls.Engine, TopSpeed = f.TopSpeed * (float)cls.TopSpeed, Tire = f.Tire });
                         map.Add((name, r));
                     }
                 }

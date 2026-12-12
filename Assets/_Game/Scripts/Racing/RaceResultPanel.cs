@@ -1,10 +1,11 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using ApexBrake.Localization;
 
 namespace ApexBrake.Racing
 {
-    /// <summary>Yarış bitince (Ended) açılır: sıra ya da ELENDIN, süre, 5 satır sıralama (durum: Bitti / Yol disi / Takla / Dustu / Yarista), TEKRAR.</summary>
+    /// <summary>Geliştirme sahnesi (Race_Graybox) için yarış sonu paneli: sıra ya da OYUN DIŞI, süre, 5 satır sıralama, TEKRAR. Oyunda ödül paneli (UI.RewardPanel) kullanılır.</summary>
     public sealed class RaceResultPanel : MonoBehaviour
     {
         public RaceManager race;
@@ -71,8 +72,8 @@ namespace ApexBrake.Racing
             var player = c.Player;
             var inv = CultureInfo.InvariantCulture;
 
-            titleText.text = player.Finished ? player.Rank + "." : "ELENDIN";
-            timeText.text = c.ElapsedTime.ToString("0.0", inv) + " sn";
+            titleText.text = player.Finished ? LanguageService.Ordinal(player.Rank) : LanguageService.Get("res_out");
+            timeText.text = LanguageService.Format("res_time", c.ElapsedTime.ToString("0.0", inv));
 
             int rows = rowName != null ? rowName.Length : 0;
             for (int row = 0; row < rows; row++)
@@ -83,7 +84,7 @@ namespace ApexBrake.Racing
                 bool has = e != null;
                 var col = has && e.IsPlayer ? playerRowColor : rowColor;
                 SetRow(rowRank, row, has ? (row + 1) + "." : "", col);
-                SetRow(rowName, row, has ? e.Name : "", col);
+                SetRow(rowName, row, has ? DisplayName(e) : "", col);
                 SetRow(rowStatus, row, has ? Status(e) : "", col);
             }
             panel.SetActive(true);
@@ -91,15 +92,21 @@ namespace ApexBrake.Racing
 
         public static string Status(RacerEntry e)
         {
-            if (e.Finished) return "Bitti";
-            if (!e.IsOut) return "Yarista";
+            if (e.Finished) return LanguageService.Get("st_finished");
+            if (!e.IsOut) return LanguageService.Get("st_racing");
             switch (e.OutReason)
             {
-                case OutReason.Flipped: return "Takla";
-                case OutReason.Fell: return "Dustu";
-                default: return "Yol disi";
+                case OutReason.Flipped: return LanguageService.Get("st_flipped");
+                case OutReason.Fell: return LanguageService.Get("st_fell");
+                default: return LanguageService.Get("st_offroad");
             }
         }
+
+        static readonly string[] NameKeys = { "name_you", "bot_master", "bot_balanced", "bot_reckless", "bot_slow" };
+
+        /// <summary>Yarışçının yerelleştirilmiş adı (dizin: 0 oyuncu, 1..4 botlar).</summary>
+        public static string DisplayName(RacerEntry e) =>
+            e.Index >= 0 && e.Index < NameKeys.Length ? LanguageService.Get(NameKeys[e.Index]) : e.Name;
 
         static void SetRow(TMP_Text[] texts, int row, string value, Color color)
         {

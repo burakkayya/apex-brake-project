@@ -8,7 +8,8 @@
     "Unity.InputSystem",
     "Unity.Cinemachine",
     "Unity.TextMeshPro",
-    "Unity.Splines"
+    "Unity.Splines",
+    "ApexBrake.Localization"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

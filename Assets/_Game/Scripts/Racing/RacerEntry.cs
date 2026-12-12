@@ -32,7 +32,8 @@ namespace ApexBrake.Racing
         /// <summary>Botun sürücüsü (oyuncuda yalnızca otopilotta dolu).</summary>
         public BotDriver Bot { get; internal set; }
 
-        internal int Index;
+        /// <summary>Yarışçı dizini (0 = oyuncu).</summary>
+        public int Index { get; internal set; }
         /// <summary>Yarış başında uygulanan güç; yetişme desteği bunun üstüne eklenir.</summary>
         public VehicleUpgrades BaseUpgrades { get; internal set; } = VehicleUpgrades.Base;
         /// <summary>Yetişme desteği (0..1): bot oyuncunun gerisindeyken artar. Oyuncuda ve öndeki botlarda 0.</summary>

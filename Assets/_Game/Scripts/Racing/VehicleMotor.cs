@@ -1,4 +1,5 @@
 using UnityEngine;
+using ApexBrake.Game;
 using ApexBrake.Track;
 
 namespace ApexBrake.Racing
@@ -35,6 +36,29 @@ namespace ApexBrake.Racing
         public float DriveForce { get; private set; }       // son adımda istenen toplam itiş (N), ölçüm için
 
         public static bool IsFront(int i) => i < 2;
+
+        /// <summary>Vites kutusu (null = vitessiz, eski pürüzsüz çekiş). Yarış sınıfı atar.</summary>
+        public Gearbox Gearbox { get; private set; }
+        public int Gear => Gearbox != null ? Gearbox.Gear : 1;
+        /// <summary>Normalize motor devri (rölanti … 1); vitessizde hız oranı.</summary>
+        public float Rpm { get; private set; }
+        public bool Shifting => Gearbox != null && Gearbox.Shifting;
+        /// <summary>(eski, yeni vites).</summary>
+        public event System.Action<int, int> GearChanged;
+        /// <summary>Son adımda kaç teker yerdeydi.</summary>
+        public int GroundedWheels { get; private set; }
+
+        public void SetGearbox(GearboxSpec spec)
+        {
+            if (Gearbox != null) Gearbox.Shifted -= OnShifted;
+            Gearbox = spec != null ? new Gearbox(spec.Clone()) : null;
+            if (Gearbox != null) Gearbox.Shifted += OnShifted;
+        }
+
+        void OnShifted(int from, int to) => GearChanged?.Invoke(from, to);
+
+        /// <summary>Geçiş süresi çarpanı: güçlü (yükseltilmiş) araç daha hızlı vites atar.</summary>
+        public float ShiftTimeScale => Mathf.Clamp(Mathf.Pow(Mathf.Max(0.01f, Upgrades.Engine * Upgrades.TopSpeed), -1.2f), 0.35f, 1.2f);
 
         void Awake()
         {
@@ -109,6 +133,7 @@ namespace ApexBrake.Racing
             Body.position = p;
             Body.rotation = rotation;
             SteerAngle = 0f;
+            Gearbox?.Reset();
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
             Body.WakeUp();
@@ -141,6 +166,16 @@ namespace ApexBrake.Racing
             float x = Mathf.Clamp01(Mathf.Abs(vWheel) / Mathf.Max(top, 0.1f));
             float force = config.engineForce * Upgrades.Engine * Mathf.Max(0f, 1f - Mathf.Pow(x, config.torqueCurveExponent));
             bool drive = EngineOn && !Brake;
+            if (Gearbox != null)
+            {
+                // Vites seçimi: teker hızı ile gövdenin ileri hızının büyüğü. Havada ya da inişte serbest dönen tekerler yavaşlayınca
+                // vites düşmez; patinajda (teker gövdeden hızlı) devir yükselir.
+                float vBody = Vector3.Dot(rb.linearVelocity, transform.forward);
+                float speedFrac = Mathf.Max(0f, Mathf.Max(vWheel, vBody)) / Mathf.Max(top, 0.1f);
+                force *= (float)Gearbox.Step(speedFrac, drive, dt, ShiftTimeScale);
+                Rpm = (float)Gearbox.Rpm;
+            }
+            else Rpm = Mathf.Lerp(0.14f, 1f, x);
             DriveForce = drive ? force : 0f;
             for (int i = 0; i < 4; i++)
             {
@@ -165,6 +200,8 @@ namespace ApexBrake.Racing
             float vf = Vector3.Dot(v, transform.forward);
             int grounded = 0;
             foreach (var w in wheels) if (w.isGrounded) grounded++;
+            GroundedWheels = grounded;
+            if (grounded == 0) AirStabilize(rb, v);
             rb.AddForce(-transform.up * config.downforceCoefficient * vf * vf, ForceMode.Force);
             if (grounded > 0)
             {
@@ -175,6 +212,29 @@ namespace ApexBrake.Racing
             // Viraj denge çubuğu
             AntiRoll(0, 1);
             AntiRoll(2, 3);
+        }
+
+        /// <summary>
+        /// Havada yunuslama dengesi: rampa dudağında arka süspansiyonun ittirmesiyle kazanılan öne dönme sönümlenir ve burun
+        /// yatay ile uçuş yönü arasındaki bir açıya (airPitchFollow) yumuşakça hizalanır. Yalnızca tork uygular.
+        /// </summary>
+        void AirStabilize(Rigidbody rb, Vector3 v)
+        {
+            if (config.airPitchDamping <= 0f && config.airPitchAlign <= 0f) return;
+            Vector3 right = transform.right;
+            Vector3 flat = transform.forward; flat.y = 0f;
+            if (flat.sqrMagnitude < 1e-4f) return;
+            flat.Normalize();
+            Vector3 target = flat;
+            if (v.sqrMagnitude > 4f)
+            {
+                Vector3 vd = v.normalized;
+                if (Vector3.Dot(vd, flat) > 0.2f) target = Vector3.Slerp(flat, vd, config.airPitchFollow);
+            }
+            float err = Vector3.SignedAngle(transform.forward, target, right) * Mathf.Deg2Rad;
+            float pitchRate = Vector3.Dot(rb.angularVelocity, right);
+            float acc = config.airPitchAlign * err - config.airPitchDamping * pitchRate;
+            rb.AddTorque(right * acc, ForceMode.Acceleration);
         }
 
         float DriveShare(int i)

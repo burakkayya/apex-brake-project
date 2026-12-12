@@ -1,0 +1,22 @@
+{
+  "name": "ApexBrake.UI",
+  "rootNamespace": "ApexBrake.UI",
+  "references": [
+    "ApexBrake.Game",
+    "ApexBrake.Localization",
+    "ApexBrake.Racing",
+    "ApexBrake.Track",
+    "ApexBrake.Simulation",
+    "Unity.TextMeshPro",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -17,7 +17,7 @@ namespace ApexBrake.Game
 
         static readonly string[][] Desert =
         {
-            // Bölümler 45–60 sn sürecek uzunlukta (1650–2050 m); engel sayısı bölümle artar.
+            // Bölümler 45–60 sn sürecek uzunlukta (1650–2100 m); engel sayısı bölümle artar.
             // 1 — 1723 m, 7 engel: geniş virajlar, bir tümsek
             new[] { S100, S50, R45_60, S100, S100, S50, L90_60, S100, R45_40, S100, S100, L90_40, S100, S100, BUMP, S100, S50, L90_40, S100, S100, R90_40, S100 },
             // 2 — 1746 m, 10 engel: R 40'lar ve 45°'ler
@@ -34,8 +34,8 @@ namespace ApexBrake.Game
             new[] { S100, S50, BUMP, S50, L45_60, S100, RAMP, S100, R45_40, S50, S25, L45_40, S50, S25, L45_40, S50, BUMP, S100, RAMP, S100, N3, S50, S25, N3, S50, L45_40, S100, L180, S50, S25, R90_25, S100, BUMP, S100, S100 },
             // 8 — 1894 m, 15 engel
             new[] { S100, BUMP, S100, RAMP, S100, L90_25, S25, BUMP, S100, R180, S50, N2, S50, S25, R90_60, S50, S25, L45_40, S25, BUMP, S50, R90_25, S100, L90_25, S50, L45_60, S50, S25, N3, S100, RAMP, S50, S25, R90_60, S50 },
-            // 9 — 2015 m, 15 engel
-            new[] { S100, L45_40, S50, L45_40, S100, L45_40, S25, R90_25, S100, RAMP, S100, L180, S100, S50, BUMP, S25, BUMP, S100, RAMP, S100, RAMP, S100, N2, S50, BUMP, S25, N3, S100, S50, BUMP, S100, R90_25, S100, S50 },
+            // 9 — 2065 m, 15 engel
+            new[] { S100, L45_40, S50, L45_40, S100, L45_40, S25, R90_25, S100, RAMP, S100, L180, S100, S50, BUMP, S25, BUMP, S100, RAMP, S100, RAMP, S100, N2, S50, BUMP, S25, N3, S100, S50, BUMP, S100, R90_25, S100, S100 },
             // 10 — 2025 m, 17 engel: final
             new[] { S100, L90_25, S25, N2, S50, BUMP, S100, R45_60, S100, RAMP, S50, BUMP, S25, L45_60, S100, RAMP, S100, RAMP, S50, N3, S100, S50, R180, S50, BUMP, S100, BUMP, S25, L90_25, S25, R45_40, S50, L90_25, S100, L90_25, S100, S25 },
         };

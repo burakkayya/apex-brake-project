@@ -56,7 +56,7 @@ Tek parmakla oynanan, dikey ekranlı, low-poly stilize 3D arcade yarış oyunu (
 
 ### 3.1 Yarış formatı [K]
 - 5 araç: oyuncu + 4 rakip. Aynı hizadan başlar.
-- Bölüm süresi 45–60 sn (pist uzunluğu yaklaşık 1650–2050 m; §12.9).
+- Bölüm süresi 45–60 sn (pist uzunluğu yaklaşık 1650–2100 m; §12.9).
 - Arkadan takip kamerası, dikey ekran.
 
 ### 3.2 Araç hareketi [Ö]
@@ -395,11 +395,20 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - **Daralma (2026-12-09):** botlar yol vermez, kimse başka araç yüzünden fren yapmaz; birleşmeyi fizik belirler. İtilip yol dışına çıkan araç oyun dışıdır.
 
 ### 12.9 Oynanış kararları (2026-12-12) [K]
-- **Bölüm süresi 45–60 sn** (§3.1'deki 30–45 sn'nin yerini alır); pist 1650–2050 m. Engel sayısı da orantılı artar: bölüm 1 en çok 7, bölüm 10 en az 14.
+- **Bölüm süresi 45–60 sn** (§3.1'deki 30–45 sn'nin yerini alır); pist 1650–2100 m. Engel sayısı da orantılı artar: bölüm 1 en çok 7, bölüm 10 en az 14.
 - **Hız hissi yalnızca görseldir:** fizik değerleri değişmez. Kamera yüksek hızda alçalır ve yaklaşır, FOV 62°→88° genişler, hafif hız titremesi, ekran kenarında hız çizgileri; yol kenarı nesneleri daha yakın ve sık.
 - **Rekabetçi botlar:** bot profilleri daha iyi sürer (daha az hata). Yükseltme ekranı gelene dek oyuncu taban güçte olduğundan botların gücü bölüme göre oyuncunun tabanına göre −2…+3 yükseltme seviyesidir; yükseltme ekranı gelince `RivalLevel` tablosu devreye girer.
 - **Yetişme desteği (yalnızca geride kalanlara):** oyuncunun 20 m'den fazla gerisindeki botun motor kuvveti ve hız tavanı çarpanı, 140 m geride tam olacak şekilde en çok %10 / %6 artar. Lastik değişmez, öndeki botlar asla yavaşlatılmaz. (§12.6'daki "lastik bant yok" kuralının tek istisnası.)
 - **Görsel varlıklar geçicidir:** şehir görünümü SimplePoly City, araçlar Mobile Optimize-Free Low Poly Cars (ücretsiz Asset Store paketleri; lisans gereği repoya konmaz). Pist kendi eğrisel meshidir; paketin yol dokuları bu meshe uygulanır.
+
+### 12.10 Araç hissi ve döngü kararları (2026-12-12) [K]
+- **Gerçek vites kutusu:** araçlar otomatik vitesli gibi hızlanır: her viteste tork eğrisi (orta devirde tepe), yukarı geçişte kısa güç kesintisi, aşağı geçiş anında. Azami hız aynıdır; bölüm süreleri 45–60 sn'de kalır. Botlar da aynı vites kutusunu kullanır. Bu, §12.1'deki "fizik değerleri değişmez" kuralının kullanıcı isteğiyle bilinçli istisnasıdır (VehicleConfig değerleri yine değişmez; vites kutusu motor kuvvetine çarpan uygular).
+- **Araç sınıfları:** her bölümün bir araç sınıfı vardır (panelvan → pikap → hatchback → klasik → polis → muscle → spor); bölümdeki 5 aracın hepsi aynı modeldir, renkleriyle ayrılır. Sınıf vites sayısını, geçiş süresini ve küçük bir güç çarpanını belirler; hızlı sınıflar ve yükseltilmiş araçlar daha hızlı vites atar.
+- **Rampa uçuşu:** havadayken burun yunuslaması sönümlenir ve burun yatay ile uçuş yönü arasına hizalanır (dalış en çok ≈ 10°).
+- **Efekt ve ses (PROMETEO paketi):** kayma/patinaj/kilitte lastik dumanı ve yolda kalan lastik izi; motor sesi vites devrinden, lastik sesi kaymadan.
+- **Bölüm geçme şartı 1. olmak** (§12.8) oyunda uygulanır; ödül ekranında SONRAKİ BÖLÜM yalnızca o zaman çıkar.
+- **Yerelleştirme hafif tablo ile:** Unity Localization paketi yerine kodda TR/EN dize tablosu (Addressables gerekmez); kayıtlı dil cihaz dilini ezer, cihaz dili TR/EN dışındaysa İngilizce. Hız birimi Türkçede "km/sa".
+- Dünya 1'in görünümü şehir olduğundan arayüzde "Çöl" yerine "Bölüm"/"Şehir" geçer.
 
 ---
 

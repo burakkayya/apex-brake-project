@@ -8,13 +8,14 @@ using ApexBrake.Track;
 namespace ApexBrake.Editor
 {
     /// <summary>
-    /// Bölüm sahnesi (Race_Levels): pist LevelCatalog'dan (PieceLibrary ile) kurulur, çevre Asset Store paketlerinin
+    /// Bölüm sahnesi (Race): pist LevelCatalog'dan (PieceLibrary ile) kurulur, çevre Asset Store paketlerinin
     /// prefab'larıyla (SimplePoly City) döşenir, araçlar Low Poly Cars modelleriyle giydirilir. Paketler projede yoksa
     /// sahne yine kurulur (kutu araçlar, dekorsuz pist).
     /// </summary>
     public static class LevelSceneBuilder
     {
-        public const string ScenePath = "Assets/_Game/Scenes/Race_Levels.unity";
+        public const string ScenePath = "Assets/_Game/Scenes/Race.unity";
+        const string OldScenePath = "Assets/_Game/Scenes/Race_Levels.unity";
         const string LibraryPath = "Assets/_Game/Data/Pieces/PieceLibrary.asset";
 
         // Paket klasörlerini adlarıyla bulur (Asset Store paketleri farklı kök adlarıyla gelebilir).
@@ -25,6 +26,16 @@ namespace ApexBrake.Editor
         static readonly string[] SmallKeys = { "tree", "lamp", "light", "bush", "sign", "hydrant", "bench", "trash", "bin", "pole", "plant", "mailbox", "cone", "barrier", "fence", "hedge" };
         static readonly string[] CarKeys = { "car", "taxi", "police", "truck", "van", "jeep", "bus", "sedan", "suv", "pickup", "sport", "muscle", "vehicle" };
         static readonly string[] CarExclude = { "turret", "wheel", "tire", "tyre", "door", "parts", "demo", "scene", "camera", "canvas", "ui", "military", "monster", "plane", "air" };
+        static readonly string[] FxFolderKeys = { "prometeo" };
+        /// <summary>Araç sınıfı kimliği → paket prefab adında aranan anahtar.</summary>
+        static readonly (string id, string key)[] ClassModelKeys =
+        {
+            ("van", "n van"), ("pickup", "pick up"), ("hatchback", "hatchback"), ("classic", "classic"),
+            ("police", "police"), ("muscle", "muscle"), ("sport", "sport car"),
+        };
+        const string CarModelsPath = "Assets/_Game/Data/CarModels.asset";
+        const string FxPath = "Assets/_Game/Data/VehicleFx.asset";
+        const string FxMatDir = "Assets/_Game/Materials/Fx";
         static readonly string[] CarPreferred = { "sport", "muscle", "hatchback", "classic", "police", "van", "pick" };
         static readonly string[] NearExclude = { "stadium", "sky", "factory", "floor", "tile" };
         static readonly string[] SmallExclude = { "roof", "tile", "floor", "chair", "billboard", "windmill", "house" };
@@ -38,6 +49,8 @@ namespace ApexBrake.Editor
             int converted = ConvertLegacyMaterials(CityFolderKeys) + ConvertLegacyMaterials(CarFolderKeys);
             if (converted > 0) Debug.Log($"[LevelSceneBuilder] {converted} eski (built-in) malzeme URP/Lit'e çevrildi.");
             var cityRoad = CityRoadMaterials();
+            var carModels = BuildCarModels();
+            var fxSet = BuildFxSet();
             var cityPrefabs = PrefabsIn(CityFolderKeys);
             var carPrefabs = PrefabsIn(CarFolderKeys);
             var near = Filter(cityPrefabs, BuildingKeys, NearExclude);
@@ -73,20 +86,34 @@ namespace ApexBrake.Editor
                 deco.smallSpacing = 6.5f;
 
                 if (cars.Count > 0) race.carSkins = cars.Take(5).ToArray();
+                race.carModels = carModels;
+                race.fx = fxSet;
 
                 var label = GrayboxSceneBuilder.Text("Level", safe, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -40),
                     new Vector2(700, 110), 70, TMPro.TextAlignmentOptions.Center);
                 label.color = new Color(1f, 1f, 1f, 0.9f);
 
-                var seq = race.gameObject.AddComponent<LevelSequence>();
-                seq.race = race; seq.track = builder; seq.levelText = label;
-                var cap = race.gameObject.AddComponent<GameplayCapture>();
-                cap.race = race; cap.sequence = seq;
-            });
+                var session = race.gameObject.AddComponent<RaceSession>();
+                session.race = race; session.track = builder; session.levelText = label;
 
-            var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
-            scenes.Add(new EditorBuildSettingsScene("Assets/_Game/Scenes/Race_Graybox.unity", false));
-            EditorBuildSettings.scenes = scenes.ToArray();
+                // Oyunda ödül paneli (geliştirme sahnesinin sonuç paneli kaldırılır).
+                var oldPanel = safe.GetComponentInChildren<RaceResultPanel>(true);
+                if (oldPanel != null) Object.DestroyImmediate(oldPanel.gameObject);
+                var reward = safe.gameObject.AddComponent<ApexBrake.UI.RewardPanel>();
+                reward.session = session;
+                reward.parent = safe;
+            });
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(OldScenePath) != null) AssetDatabase.DeleteAsset(OldScenePath);
+
+            FlowSceneBuilder.BuildBoot();
+            FlowSceneBuilder.BuildMain(carModels);
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(FlowSceneBuilder.BootPath, true),
+                new EditorBuildSettingsScene(FlowSceneBuilder.MainPath, true),
+                new EditorBuildSettingsScene(ScenePath, true),
+                new EditorBuildSettingsScene("Assets/_Game/Scenes/Race_Graybox.unity", false),
+            };
             AssetDatabase.SaveAssets();
             Debug.Log("[LevelSceneBuilder] " + ScenePath + " üretildi.");
         }
@@ -151,6 +178,221 @@ namespace ApexBrake.Editor
                 concretePath != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(concretePath) : null);
             var skirt = LitMat(CityMatDir + "/Road_City_Curb.mat", curb * 0.8f, null);
             return (road, shoulder, skirt);
+        }
+
+        /// <summary>
+        /// Araç sınıfı → model kütüphanesi. Her sınıf için paket prefab'ı adından bulunur; boya tohumu, modelin gövdesinde
+        /// (lastikler hariç) en geniş alanı kaplayan palet bölgesinin UV ortalamasıdır. Boyama çalışma anında dokuyu okuduğu
+        /// için paketin palet dokusu okunabilir yapılır.
+        /// </summary>
+        static CarModelLibrary BuildCarModels()
+        {
+            EnsureFolder("Assets/_Game/Data");
+            var lib = AssetDatabase.LoadAssetAtPath<CarModelLibrary>(CarModelsPath);
+            if (lib == null) { lib = ScriptableObject.CreateInstance<CarModelLibrary>(); AssetDatabase.CreateAsset(lib, CarModelsPath); }
+            lib.entries.Clear();
+            var prefabs = PrefabsIn(CarFolderKeys);
+            var models = new List<(string id, GameObject prefab, float[] area, Vector2[] sum, Texture2D tex)>();
+            foreach (var (id, key) in ClassModelKeys)
+            {
+                var prefab = prefabs.FirstOrDefault(p => p.name.ToLowerInvariant().Contains(key) && !HasAny(p.name, CarExclude));
+                if (prefab == null) continue;
+                PaintAreas(prefab, out var area, out var sum, out var tex);
+                if (tex != null) MakeReadable(tex);
+                models.Add((id, prefab, area, sum, tex));
+            }
+            // Modellerin çoğunun kullandığı palet bölgeleri ortaktır (cam, lastik, krom, far): boya adayı değildir.
+            int bins = PaintBins * PaintBins;
+            var shared = new bool[bins];
+            if (models.Count >= 3)
+                for (int b = 0; b < bins; b++)
+                {
+                    int users = models.Count(m => m.area[b] > 0.03f * m.area.Sum());
+                    shared[b] = users >= Mathf.CeilToInt(models.Count * 0.6f);
+                }
+            foreach (var m in models)
+            {
+                var seed = PickPaint(m.area, m.sum, shared, m.tex);
+                lib.entries.Add(new CarModelLibrary.Entry { classId = m.id, prefab = m.prefab, paintSeedUv = seed, yaw = 0f });
+                Debug.Log($"[LevelSceneBuilder] sınıf {m.id}: {m.prefab.name}, boya tohumu {seed}");
+            }
+            EditorUtility.SetDirty(lib);
+            return lib;
+        }
+
+        const int PaintBins = 64;
+
+        /// <summary>Modelin gövdesindeki (lastikler ve ışıyan malzemeler hariç) üçgen alanının palet UV ızgarasına dağılımı.</summary>
+        static void PaintAreas(GameObject prefab, out float[] area, out Vector2[] sum, out Texture2D tex)
+        {
+            tex = null;
+            area = new float[PaintBins * PaintBins];
+            sum = new Vector2[PaintBins * PaintBins];
+            foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (HasAny(mf.name, new[] { "tire", "wheel", "tyre" }) || mf.sharedMesh == null) continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                var mesh = mf.sharedMesh;
+                Vector3[] v; Vector2[] uv;
+                try { v = mesh.vertices; uv = mesh.uv; } catch { continue; }
+                if (uv == null || uv.Length != v.Length) continue;
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    var mat = mr != null && sub < mr.sharedMaterials.Length ? mr.sharedMaterials[sub] : null;
+                    if (mat == null || !mat.HasProperty("_BaseMap") || !(mat.GetTexture("_BaseMap") is Texture2D t)) continue;
+                    if (mat.IsKeywordEnabled("_EMISSION")) continue;
+                    tex = t;
+                    var tris = mesh.GetTriangles(sub);
+                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    {
+                        int a = tris[i], b = tris[i + 1], c = tris[i + 2];
+                        float ar = Vector3.Cross(v[b] - v[a], v[c] - v[a]).magnitude * 0.5f;
+                        var cuv = (uv[a] + uv[b] + uv[c]) / 3f;
+                        float u = Mathf.Repeat(cuv.x, 1f), w = Mathf.Repeat(cuv.y, 1f);
+                        int bin = Mathf.Clamp((int)(w * PaintBins), 0, PaintBins - 1) * PaintBins + Mathf.Clamp((int)(u * PaintBins), 0, PaintBins - 1);
+                        area[bin] += ar; sum[bin] += new Vector2(u, w) * ar;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Boya tohumu: ortak olmayan, çok koyu olmayan en geniş bölgenin UV ortalaması.</summary>
+        static Vector2 PickPaint(float[] area, Vector2[] sum, bool[] shared, Texture2D tex)
+        {
+            Texture2D pixels = null;
+            var path = tex != null ? AssetDatabase.GetAssetPath(tex) : null;
+            if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            {
+                pixels = new Texture2D(2, 2);
+                pixels.LoadImage(System.IO.File.ReadAllBytes(path));
+            }
+            var order = Enumerable.Range(0, area.Length).Where(i => area[i] > 0f).OrderByDescending(i => area[i]).ToList();
+            if (order.Count == 0) return new Vector2(0.5f, 0.5f);
+            Vector2 pick = sum[order[0]] / area[order[0]];
+            // 1) Geniş (en büyük bölgenin en az %10'u) ve doygun renkli bölge: tek renkli gövdeler.
+            if (pixels != null)
+            {
+                float maxArea = area[order[0]];
+                foreach (int i in order)
+                {
+                    if (area[i] < 0.1f * maxArea) break;
+                    var uv = sum[i] / area[i];
+                    Color.RGBToHSV(pixels.GetPixelBilinear(uv.x, uv.y), out _, out float sat, out float val);
+                    if (sat >= 0.4f && val >= 0.25f) { Object.DestroyImmediate(pixels); return uv; }
+                }
+            }
+            // 2) Yoksa (beyaz/iki tonlu gövdeler): ortak olmayan, çok koyu olmayan en geniş bölge.
+            foreach (int i in order)
+            {
+                if (shared[i]) continue;
+                var uv = sum[i] / area[i];
+                if (pixels != null)
+                {
+                    Color.RGBToHSV(pixels.GetPixelBilinear(uv.x, uv.y), out _, out _, out float val);
+                    if (val < 0.2f) continue;
+                }
+                pick = uv;
+                break;
+            }
+            if (pixels != null) Object.DestroyImmediate(pixels);
+            return pick;
+        }
+
+        static void MakeReadable(Texture2D tex)
+        {
+            var path = AssetDatabase.GetAssetPath(tex);
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && !ti.isReadable)
+            {
+                ti.isReadable = true;
+                ti.SaveAndReimport();
+            }
+        }
+
+        /// <summary>
+        /// Efekt seti (PROMETEO paketi): lastik dumanı prefab'ı, motor ve lastik sesi. Paketin malzemeleri built-in shader
+        /// kullandığı için duman ve iz malzemeleri URP parçacık shader'ıyla ayrıca üretilir. Paket yoksa null.
+        /// </summary>
+        static VehicleFxSet BuildFxSet()
+        {
+            var folders = FoldersFor(FxFolderKeys);
+            if (folders.Length == 0) return null;
+            GameObject smoke = null; AudioClip engine = null, screech = null;
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", folders))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                if (System.IO.Path.GetFileNameWithoutExtension(path).ToLowerInvariant().Contains("smoke"))
+                    smoke = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            }
+            foreach (var g in AssetDatabase.FindAssets("t:AudioClip", folders))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(g);
+                var n = System.IO.Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                if (n.Contains("engine")) engine = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                else if (n.Contains("screech") || n.Contains("skid")) screech = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            }
+
+            EnsureFolder(FxMatDir);
+            var smokeMat = ParticleMat(FxMatDir + "/TireSmoke.mat", new Color(0.9f, 0.9f, 0.9f, 0.5f));
+            smokeMat.SetTexture("_BaseMap", SmokePuffTexture());
+            var skidMat = ParticleMat(FxMatDir + "/TireSkid.mat", Color.white);
+            EnsureFolder("Assets/_Game/Data");
+            var set = AssetDatabase.LoadAssetAtPath<VehicleFxSet>(FxPath);
+            if (set == null) { set = ScriptableObject.CreateInstance<VehicleFxSet>(); AssetDatabase.CreateAsset(set, FxPath); }
+            set.smokePrefab = smoke; set.smokeMaterial = smokeMat;
+            set.skidMaterial = skidMat;
+            set.engineClip = engine; set.screechClip = screech;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(new Color(0.07f, 0.07f, 0.07f), 0f), new GradientColorKey(new Color(0.12f, 0.12f, 0.12f), 1f) },
+                new[] { new GradientAlphaKey(0.6f, 0f), new GradientAlphaKey(0.45f, 0.7f), new GradientAlphaKey(0f, 1f) });
+            set.skidColor = grad;
+            EditorUtility.SetDirty(set);
+            Debug.Log($"[LevelSceneBuilder] efekt: duman {(smoke != null ? smoke.name : "yok")}, motor {(engine != null ? engine.name : "yok")}, lastik {(screech != null ? screech.name : "yok")}");
+            return set;
+        }
+
+        /// <summary>Yumuşak kenarlı duman lekesi (radyal alfa, hafif gürültü).</summary>
+        static Texture2D SmokePuffTexture()
+        {
+            const string path = FxMatDir + "/SmokePuff.png";
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - r);
+                    a = a * a * (3f - 2f * a);
+                    a *= 0.85f + 0.15f * Mathf.PerlinNoise(x * 0.18f, y * 0.18f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static Material ParticleMat(string path, Color color)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetInt("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", color);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static Material LitMat(string path, Color color, Texture tex)

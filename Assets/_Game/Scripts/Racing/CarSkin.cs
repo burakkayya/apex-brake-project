@@ -1,33 +1,33 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ApexBrake.Racing
 {
     /// <summary>
     /// Fizik aracın kutu gövdesini bir görsel model ile değiştirir (sunum katmanı; fizik ve çarpıştırıcılar aynı kalır).
-    /// Model gövde boyuna ölçeklenir, tabanı gövde altına oturtulur. Modelin kendi lastikleri fizik tekerleklerinin görsel
-    /// tutucularına taşınır (fizik tekerleğinin yarıçapına ölçeklenir; dönüş, direksiyon ve süspansiyonu izler) ve kutu
-    /// tekerlekler gizlenir. Modelin çarpıştırıcıları ve betikleri kaldırılır.
+    /// Model gövde boyuna ölçeklenir ve lastikleri yere değecek şekilde oturtulur. Modelin kendi lastikleri modeldeki
+    /// yerlerinde (çamurluklarının içinde) kalır; fizik tekerleklerinden yalnızca dönüş, direksiyon açısı ve süspansiyon
+    /// hareketi alınır (<see cref="SkinWheels"/>). Kutu tekerlekler gizlenir. İsteğe bağlı boya: modelin gövde rengi
+    /// (palet dokusunda boya tohumu noktasındaki renk bölgesi) verilen renge boyanır (<see cref="CarPaint"/>).
     /// </summary>
     public static class CarSkin
     {
         public const string SkinName = "Skin";
         public const string TirePrefix = "SkinTire_";
+        static readonly string[] Corners = { "FL", "FR", "RL", "RR" };
 
-        public static GameObject Apply(VehicleMotor motor, GameObject skinPrefab, float yawDeg = 0f)
+        public static GameObject Apply(VehicleMotor motor, GameObject skinPrefab, float yawDeg = 0f) =>
+            Apply(motor, skinPrefab, yawDeg, null, Vector2.zero);
+
+        public static GameObject Apply(VehicleMotor motor, GameObject skinPrefab, float yawDeg, Color? paint, Vector2 paintSeedUv)
         {
             if (motor == null || skinPrefab == null) return null;
             var cfg = motor.config;
             var root = motor.transform;
             var old = root.Find(SkinName);
             if (old != null) Object.DestroyImmediate(old.gameObject);
-            for (int i = 0; i < 4; i++)
-            {
-                var h = motor.WheelVisual(i);
-                if (h == null) continue;
-                for (int k = h.childCount - 1; k >= 0; k--)
-                    if (h.GetChild(k).name.StartsWith(TirePrefix)) Object.DestroyImmediate(h.GetChild(k).gameObject);
-                foreach (var r in h.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
-            }
+            for (int k = root.childCount - 1; k >= 0; k--)
+                if (root.GetChild(k).name.StartsWith(TirePrefix)) Object.DestroyImmediate(root.GetChild(k).gameObject);
 
             foreach (var n in new[] { "Body", "Cabin", "LightL", "LightR" })
             {
@@ -40,7 +40,7 @@ namespace ApexBrake.Racing
             foreach (var c in skin.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
             foreach (var rb in skin.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(rb);
             foreach (var mb in skin.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(mb);
-            var tires = new System.Collections.Generic.List<Transform>();
+            var tires = new List<Transform>();
             foreach (var t in skin.GetComponentsInChildren<Transform>(true))
             {
                 if (!IsTire(t.name) || (t.parent != null && IsTire(t.parent.name))) continue;
@@ -53,22 +53,25 @@ namespace ApexBrake.Racing
             skin.transform.localRotation = Quaternion.Euler(0f, yawDeg, 0f);
             skin.transform.localScale = Vector3.one;
 
-            // Yerel uzayda sınırlar → ölçek ve konum
+            // Yerel uzayda sınırlar (lastikler hariç) → ölçek ve yatay merkez
             var b = LocalBounds(root, skin);
             if (b.size.z > 1e-3f)
             {
                 float target = cfg != null ? cfg.bodySize.z * 1.08f : 4.2f;
-                float s = target / b.size.z;
-                skin.transform.localScale = Vector3.one * s;
+                skin.transform.localScale = Vector3.one * (target / b.size.z);
                 b = LocalBounds(root, skin);
             }
             float clearance = cfg != null ? cfg.bodyGroundClearance * 0.6f : 0.15f;
             skin.transform.localPosition += new Vector3(-b.center.x, clearance - b.min.y, -b.center.z);
 
-            AttachTires(motor, root, tires, cfg != null ? cfg.wheelRadius : 0.35f);
+            if (paint.HasValue) CarPaint.Apply(skin, paintSeedUv, paint.Value);
+            AttachTires(motor, root, skin, tires, cfg != null ? cfg.wheelRadius : 0.35f);
 
             int layer = root.gameObject.layer;
             foreach (var t in skin.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+            for (int k = 0; k < root.childCount; k++)
+                if (root.GetChild(k).name.StartsWith(TirePrefix))
+                    foreach (var c in root.GetChild(k).GetComponentsInChildren<Transform>(true)) c.gameObject.layer = layer;
             return skin;
         }
 
@@ -79,54 +82,59 @@ namespace ApexBrake.Racing
         }
 
         /// <summary>
-        /// Her model lastiğini, gövdeye göre konumuna (sol/sağ, ön/arka) en yakın fizik tekerleğinin görsel tutucusuna taşır.
-        /// Lastik merkezi tutucunun merkezine oturur, çapı fizik tekerleğinin çapına eşitlenir; tutucunun kendi görselleri gizlenir.
+        /// Model lastiklerini köşelerine (gövdeye göre sol/sağ, ön/arka) göre eşleyip her biri için lastik merkezinde bir
+        /// döndürme pivotu kurar. Gövde, lastiklerin altı dinlenmede yere (kök y = 0) değecek şekilde dikey kaydırılır.
         /// </summary>
-        static void AttachTires(VehicleMotor motor, Transform root, System.Collections.Generic.List<Transform> tires, float wheelRadius)
+        static void AttachTires(VehicleMotor motor, Transform root, GameObject skin, List<Transform> tires, float physRadius)
         {
-            if (tires.Count == 0) return;
-            var used = new bool[4];
+            var wheels = root.GetComponent<SkinWheels>();
+            if (tires.Count == 0) { if (wheels != null) wheels.Clear(); return; }
+
+            var found = new Transform[4];
+            var rsOf = new Renderer[4][];
+            var center = new Vector3[4];
+            var radius = new float[4];
+            float bottomSum = 0f; int bottomN = 0;
             foreach (var tire in tires)
             {
                 var rs = tire.GetComponentsInChildren<Renderer>(true);
                 if (rs.Length == 0) continue;
                 foreach (var r in rs) r.enabled = true;
-                var wb = WorldBounds(rs);
-                var lp = root.InverseTransformPoint(wb.center);
-                int idx = (lp.z >= 0f ? 0 : 2) + (lp.x < 0f ? 0 : 1);
-                var holder = motor.WheelVisual(idx);
-                if (holder == null || used[idx]) { foreach (var r in rs) r.enabled = false; continue; }
-                used[idx] = true;
-
-                foreach (var r in holder.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
-                // Tutucu dinlenmede gövdeyle aynı yöndedir; dünya pozunu koruyarak taşı, sonra ölçek ve merkez.
-                var holderRot = holder.rotation;
-                holder.rotation = root.rotation;
-                tire.SetParent(holder, true);
-                tire.name = TirePrefix + tire.name;
-                float diameter = Mathf.Max(wb.size.y, 1e-3f);
-                tire.localScale *= (wheelRadius * 2f) / diameter;
-                var c = WorldBounds(rs).center;
-                tire.position += holder.position - c;
-                holder.rotation = holderRot;
+                var lb = LocalBoundsOf(root, rs);
+                int idx = (lb.center.z >= 0f ? 0 : 2) + (lb.center.x < 0f ? 0 : 1);
+                if (found[idx] != null) { foreach (var r in rs) r.enabled = false; continue; }
+                found[idx] = tire; rsOf[idx] = rs; center[idx] = lb.center; radius[idx] = lb.size.y * 0.5f;
+                bottomSum += lb.min.y; bottomN++;
             }
+            if (bottomN == 0) { if (wheels != null) wheels.Clear(); return; }
+
+            // Lastiklerin altı yere otursun.
+            float lift = -bottomSum / bottomN;
+            skin.transform.localPosition += Vector3.up * lift;
+
+            if (wheels == null) wheels = root.gameObject.AddComponent<SkinWheels>();
+            var pivots = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                if (found[i] == null) continue;
+                var pivot = new GameObject(TirePrefix + Corners[i]).transform;
+                pivot.SetParent(root, false);
+                pivot.localPosition = center[i] + Vector3.up * lift;
+                pivot.localRotation = Quaternion.identity;
+                found[i].SetParent(pivot, true);
+                pivots[i] = pivot;
+                var holder = motor.WheelVisual(i);
+                if (holder != null) foreach (var r in holder.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            }
+            wheels.Bind(motor, pivots, radius, physRadius);
         }
 
-        static Bounds WorldBounds(Renderer[] rs)
+        static Bounds LocalBoundsOf(Transform root, IList<Renderer> rs)
         {
-            var b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
-            return b;
-        }
-
-        static Bounds LocalBounds(Transform root, GameObject skin)
-        {
-            var rs = skin.GetComponentsInChildren<Renderer>(false);
             bool any = false;
             var b = new Bounds();
             foreach (var r in rs)
             {
-                if (!r.enabled) continue;
                 var wb = r.bounds;
                 var c = wb.center; var e = wb.extents;
                 for (int i = 0; i < 8; i++)
@@ -139,6 +147,13 @@ namespace ApexBrake.Racing
             return b;
         }
 
+        static Bounds LocalBounds(Transform root, GameObject skin)
+        {
+            var list = new List<Renderer>();
+            foreach (var r in skin.GetComponentsInChildren<Renderer>(false)) if (r.enabled) list.Add(r);
+            return LocalBoundsOf(root, list);
+        }
+
         static Transform FindDeep(Transform t, string name)
         {
             if (t.name == name) return t;
@@ -148,6 +163,62 @@ namespace ApexBrake.Racing
                 if (f != null) return f;
             }
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Model lastiklerini fizik tekerleklerine göre hareket ettirir: pivot modeldeki yerinde kalır, dikeyde fizik tekerinin
+    /// süspansiyon hareketini izler, direksiyon açısıyla döner ve teker devriyle yuvarlanır. Görsel dönüş hızı
+    /// <see cref="maxSpinDegPerSec"/> ile sınırlıdır: yüksek hızda kare hızıyla örtüşen dönüş, jantı geriye dönüyormuş ya da
+    /// titriyormuş gibi gösterir (vagon tekerleği etkisi); sınır bunu önler.
+    /// </summary>
+    [DefaultExecutionOrder(10)]
+    public sealed class SkinWheels : MonoBehaviour
+    {
+        public float maxSpinDegPerSec = 900f;
+
+        VehicleMotor _motor;
+        Transform[] _pivots = new Transform[0];
+        Vector3[] _rest = new Vector3[0];
+        float[] _spin = new float[0];
+        float[] _radius = new float[0];
+        float _physRadius;
+
+        public Transform Pivot(int i) => i >= 0 && i < _pivots.Length ? _pivots[i] : null;
+        public Vector3 RestPosition(int i) => i >= 0 && i < _rest.Length ? _rest[i] : Vector3.zero;
+        public float ModelRadius(int i) => i >= 0 && i < _radius.Length ? _radius[i] : 0f;
+
+        internal void Bind(VehicleMotor motor, Transform[] pivots, float[] radii, float physRadius)
+        {
+            _motor = motor;
+            _pivots = pivots;
+            _radius = radii;
+            _physRadius = physRadius;
+            _rest = new Vector3[pivots.Length];
+            _spin = new float[pivots.Length];
+            for (int i = 0; i < pivots.Length; i++) if (pivots[i] != null) _rest[i] = pivots[i].localPosition;
+        }
+
+        internal void Clear() { _pivots = new Transform[0]; _rest = new Vector3[0]; _spin = new float[0]; _radius = new float[0]; }
+
+        void LateUpdate()
+        {
+            if (_motor == null || _motor.Wheels == null) return;
+            var root = transform;
+            float dt = Time.deltaTime;
+            for (int i = 0; i < _pivots.Length && i < 4; i++)
+            {
+                var p = _pivots[i];
+                var w = _motor.Wheels[i];
+                if (p == null || w == null) continue;
+                float dy = 0f;
+                var holder = _motor.WheelVisual(i);
+                if (holder != null) dy = root.InverseTransformPoint(holder.position).y - _physRadius;
+                p.localPosition = _rest[i] + Vector3.up * dy;
+                float step = Mathf.Clamp(w.rpm * 6f * dt, -maxSpinDegPerSec * dt, maxSpinDegPerSec * dt);
+                _spin[i] = Mathf.Repeat(_spin[i] + step, 360f);
+                p.localRotation = Quaternion.Euler(0f, w.steerAngle, 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
+            }
         }
     }
 }

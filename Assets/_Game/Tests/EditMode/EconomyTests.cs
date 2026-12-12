@@ -5,7 +5,7 @@ namespace ApexBrake.Tests.EditMode
 {
     public class EconomyTests
     {
-        static readonly BalanceTable T = new BalanceTable();
+        static readonly BalanceTable T = BalanceTable.Initial();
 
         [Test] public void UpgradeCost_Level0_IsBase()
         {
@@ -57,8 +57,8 @@ namespace ApexBrake.Tests.EditMode
 
         [Test] public void RivalFactors_UseRivalLevel_IncludingNegative()
         {
-            Assert.AreEqual(0.8375f, Economy.RivalFactors(T, 1).Engine, 0.001f);
-            Assert.AreEqual(1.0927f, Economy.RivalFactors(T, 4).Engine, 0.001f);
+            Assert.AreEqual(0.8375f, Economy.RivalFactors(T, 1).Engine, 0.001f);   // −6
+            Assert.AreEqual(1.0927f, Economy.RivalFactors(T, 4).Engine, 0.001f);   // 3
         }
 
         [Test] public void MoneyFormat_Short()

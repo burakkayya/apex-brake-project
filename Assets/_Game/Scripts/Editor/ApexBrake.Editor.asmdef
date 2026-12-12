@@ -13,7 +13,9 @@
     "Unity.Cinemachine",
     "Unity.InputSystem",
     "Unity.RenderPipelines.Universal.Runtime",
-    "Unity.RenderPipelines.Core.Runtime"
+    "Unity.RenderPipelines.Core.Runtime",
+    "ApexBrake.UI",
+    "ApexBrake.Localization"
   ],
   "includePlatforms": [
     "Editor"

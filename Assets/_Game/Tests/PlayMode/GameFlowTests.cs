@@ -1,0 +1,243 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using ApexBrake.Game;
+using ApexBrake.Localization;
+using ApexBrake.Racing;
+using ApexBrake.UI;
+
+namespace ApexBrake.Tests.PlayMode
+{
+    /// <summary>Sahne akışı, ana ekran, alım, bölüm seçimi, yarış kurulumu ve ödülün tek kez işlenmesi (bellek içi kayıt).</summary>
+    public sealed class GameFlowTests
+    {
+        sealed class MemStorage : ISaveStorage
+        {
+            public readonly Dictionary<string, string> Files = new Dictionary<string, string>();
+            public int Writes;
+            public bool Exists(string n) => Files.ContainsKey(n);
+            public string Read(string n) => Files[n];
+            public void Write(string n, string t) { Writes++; Files[n] = t; }
+            public void Replace(string from, string to) { Files[to] = Files[from]; Files.Remove(from); }
+            public void Delete(string n) => Files.Remove(n);
+        }
+
+        MemStorage _st;
+        GameSession S => GameSession.Instance;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _st = new MemStorage();
+            GameSession.InitForTests(_st);
+            RaceSetup.Clear();
+            LanguageService.Set(LanguageService.Turkish);
+        }
+
+        static int _emptyCounter;
+
+        /// <summary>Yüklenen oyun sahnelerini boşaltır: sonraki testler kendi nesnelerini temiz bir sahnede kurar.</summary>
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            GameSession.ResetForTests();
+            RaceSetup.Clear();
+            var empty = SceneManager.CreateScene("FlowTestEmpty" + (++_emptyCounter));
+            SceneManager.SetActiveScene(empty);
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                var s = SceneManager.GetSceneAt(i);
+                if (s != empty && s.isLoaded) yield return SceneManager.UnloadSceneAsync(s);
+            }
+            yield return null;
+        }
+
+        static IEnumerator Load(string scene)
+        {
+            var op = SceneManager.LoadSceneAsync(scene);
+            while (!op.isDone) yield return null;
+            yield return null;
+        }
+
+        static IEnumerator WaitScene(string scene, float timeout = 10f)
+        {
+            float t = 0f;
+            while (SceneManager.GetActiveScene().name != scene && t < timeout) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_WithExistingSession_DoesNotTouchDisk_ThenMain()
+        {
+            var before = GameSession.Instance;
+            yield return Load(SceneFlow.Boot);
+            yield return WaitScene(SceneFlow.Main);
+            Assert.AreEqual(SceneFlow.Main, SceneManager.GetActiveScene().name);
+            Assert.AreSame(before, GameSession.Instance, "oturum yeniden yüklenmedi");
+            Assert.AreEqual(0, _st.Writes);
+        }
+
+        [UnityTest]
+        public IEnumerator Main_BuyCard_UpdatesMoneyAndLevel_AndSaves()
+        {
+            S.State.Money = 500;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            long cost = Economy.UpgradeCost(S.Balance, UpgradeKind.Acceleration, 0);
+            main.cards[0].button.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(500 - cost, S.State.Money);
+            Assert.AreEqual(1, S.State.Level(UpgradeKind.Acceleration));
+            Assert.AreEqual("$ " + (500 - cost), main.moneyText.text);
+            StringAssert.Contains("Sv 1", main.cards[0].levelText.text);
+            Assert.IsTrue(SaveCodec.TryFromJson(_st.Files[SaveCodec.FileName], out var saved));
+            Assert.AreEqual(500 - cost, saved.Money);
+        }
+
+        [UnityTest]
+        public IEnumerator Main_DoubleTapSameFrame_BuysOnce()
+        {
+            S.State.Money = 500;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            long cost = Economy.UpgradeCost(S.Balance, UpgradeKind.TopSpeed, 0);
+            main.cards[1].button.onClick.Invoke();
+            main.cards[1].button.onClick.Invoke();
+            Assert.AreEqual(1, S.State.Level(UpgradeKind.TopSpeed));
+            Assert.AreEqual(500 - cost, S.State.Money);
+        }
+
+        [UnityTest]
+        public IEnumerator Main_CannotAfford_NoChange()
+        {
+            S.State.Money = 10;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            Assert.IsFalse(main.cards[2].Interactable);
+            Assert.IsFalse(S.TryBuy(UpgradeKind.Tire));
+            Assert.AreEqual(10, S.State.Money);
+            Assert.AreEqual(0, S.State.Level(UpgradeKind.Tire));
+        }
+
+        [UnityTest]
+        public IEnumerator LevelSelector_OnlyUnlockedPlayable_OldLevelsSelectable()
+        {
+            S.State.UnlockedLevel = 3;
+            S.State.BestRank[0] = 1;
+            S.SelectedLevel = 3;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            Assert.AreEqual(3, main.ViewLevel);
+            main.Step(1);
+            Assert.AreEqual(4, main.ViewLevel, "sonraki kilitli bölüm görülebilir");
+            Assert.IsFalse(main.CanRace);
+            Assert.AreEqual("Kilitli", main.infoText.text);
+            main.Step(1);
+            Assert.AreEqual(4, main.ViewLevel, "daha ötesi yok");
+            main.Step(-1); main.Step(-1); main.Step(-1);
+            Assert.AreEqual(1, main.ViewLevel);
+            Assert.IsTrue(main.CanRace);
+            Assert.AreEqual(1, S.SelectedLevel);
+            StringAssert.Contains("1.", main.infoText.text);
+        }
+
+        [UnityTest]
+        public IEnumerator Race_UsesSelectedLevelAndUpgrades()
+        {
+            S.State.UnlockedLevel = 2;
+            S.State.UpgradeLevels[0] = 4; S.State.UpgradeLevels[1] = 3; S.State.UpgradeLevels[2] = 2;
+            SceneFlow.StartRace(S, 2);
+            yield return WaitScene(SceneFlow.Race);
+            yield return new WaitForSeconds(0.2f);
+            var session = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreEqual(2, session.Level);
+            Assert.Greater(session.RaceToken, 0);
+            Assert.AreEqual(LevelCatalog.Get(1, 2).LengthMeters, session.track.Path.TotalLength, 1f);
+            var cls = CarClasses.ForLevel(1, 2);
+            Assert.AreSame(cls, session.race.CarClass);
+            var pf = Progression.PlayerFactors(S.State, S.Balance);
+            var player = session.race.Player.Motor.Upgrades;
+            Assert.AreEqual(pf.Engine * (float)cls.Engine, player.Engine, 1e-4f);
+            Assert.AreEqual(pf.TopSpeed * (float)cls.TopSpeed, player.TopSpeed, 1e-4f);
+            Assert.AreEqual(pf.Tire, player.Tire, 1e-4f);
+            var rival = Economy.RivalFactors(S.Balance, 2);
+            var prof = BotDriver.UpgradesFor(session.race.BotProfileFor(4));
+            var bot = session.race.Racers[4].BaseUpgrades;
+            Assert.AreEqual(rival.Engine * prof.Engine * (float)cls.Engine, bot.Engine, 1e-4f);
+            Assert.AreEqual(rival.Tire * prof.Tire, bot.Tire, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator Race_WithoutSetup_RunsLevel1_NoReward()
+        {
+            yield return Load(SceneFlow.Race);
+            var session = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreEqual(1, session.Level);
+            Assert.AreEqual(0, session.RaceToken);
+            Assert.AreEqual(0, S.CommitRace(0, new RaceResult(1, false, 1, 50)));
+            Assert.AreEqual(0, S.State.Money);
+        }
+
+        static void Complete(RewardPanel p, RaceResult r) =>
+            typeof(RewardPanel).GetMethod("OnCompleted", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(p, new object[] { r });
+
+        [UnityTest]
+        public IEnumerator Reward_CommittedOnce_EvenIfPanelRebuilt()
+        {
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            var r = new RaceResult(2, false, 1.0, 50f);
+            Complete(panel, r);
+            long money = S.State.Money;
+            Assert.Greater(money, 0);
+            Complete(panel, r);
+            LanguageService.Set(LanguageService.English);   // yeniden çizim
+            LanguageService.Set(LanguageService.Turkish);
+            Assert.AreEqual(money, S.State.Money, "ikinci kez işlenmedi");
+            Assert.AreEqual(1, panel.CommitCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Retry_ReloadsScene_NewToken_SecondRewardAlsoCommitted()
+        {
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            long t1 = Object.FindAnyObjectByType<RaceSession>().RaceToken;
+            Complete(panel, new RaceResult(3, false, 1.0, 50f));
+            long m1 = S.State.Money;
+            panel.Retry();
+            yield return null; yield return null;
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var session2 = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreNotEqual(t1, session2.RaceToken, "yeni yarış kimliği");
+            Complete(Object.FindAnyObjectByType<RewardPanel>(), new RaceResult(3, false, 1.0, 50f));
+            Assert.Greater(S.State.Money, m1, "ikinci yarışın ödülü de işlendi");
+        }
+
+        [UnityTest]
+        public IEnumerator Win_UnlocksNext_ShowsNextButton()
+        {
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            Complete(panel, new RaceResult(1, false, 1.0, 50f));
+            Assert.AreEqual(2, S.State.UnlockedLevel);
+            Assert.AreEqual(2, S.SelectedLevel, "yeni bölüm seçili");
+            Assert.IsTrue(panel.IsOpen);
+            Assert.IsTrue(panel.CanGoNext);
+            Assert.AreEqual("Yeni bölüm açıldı!", panel.unlockedText.text);
+            Assert.AreEqual(Economy.Reward(S.Balance, 1, new RaceResult(1, false, 1.0, 50f), 0), panel.LastReward);
+        }
+    }
+}

@@ -1,10 +1,12 @@
 using TMPro;
 using UnityEngine;
+using ApexBrake.Localization;
 
 namespace ApexBrake.Racing
 {
     /// <summary>
-    /// Geri sayım, sıra, hız (km/s), geri bildirim metni (KAYIYORSUN / HAVADA / TEMAS), sollama göstergesi ve fren şeridi.
+    /// Geri sayım, sıra, hız (km/sa), geri bildirim metni (KAYIYORSUN / HAVADA / TEMAS), sollama göstergesi ve fren şeridi.
+    /// Metinler yerelleştirme tablosundan (hud_*); dil değişince yenilenir.
     /// Yalnızca sunumdur: telemetriyi ve RaceManager olaylarını okur. Güvenli alanı da uygular.
     /// </summary>
     public sealed class RaceHud : MonoBehaviour
@@ -18,12 +20,16 @@ namespace ApexBrake.Racing
         public TMP_Text feedbackText;
         public TMP_Text overtakeText;             // sollarken SOLLAMA
         public UnityEngine.UI.Image brakeBar;
+        [Tooltip("Vites göstergesi (vites kutusu yoksa boş)")]
+        public TMP_Text gearText;
+        [Tooltip("Devir çubuğu (Filled görüntü); devir sınırına yakınken kırmızı")]
+        public UnityEngine.UI.Image rpmBar;
 
         public const float GoDuration = 0.7f;
         public const float ContactDuration = 0.9f;
-        public const string SlideText = "KAYIYORSUN";
-        public const string AirText = "HAVADA";
-        public const string ContactText = "TEMAS";
+        public static string SlideText => LanguageService.Get("hud_sliding");
+        public static string AirText => LanguageService.Get("hud_airborne");
+        public static string ContactText => LanguageService.Get("hud_contact");
 
         RaceManager _subscribed;
         Rect _lastSafe;
@@ -34,7 +40,7 @@ namespace ApexBrake.Racing
         float _slideHold;                         // kayma kısa kesilince metin titremesin
         string _shownFeedback = "";
         bool _shownOvertake;
-        int _shownCount = -1, _shownRank = -1, _shownRacers = -1, _shownSpeed = -1;
+        int _shownCount = -1, _shownRank = -1, _shownRacers = -1, _shownSpeed = -1, _shownGear = -1;
 
         public string FeedbackText => _shownFeedback;
 
@@ -67,7 +73,7 @@ namespace ApexBrake.Racing
         {
             _goTimer = 0f; _contactTimer = 0f; _slideHold = 0f;
             _shownOvertake = false;
-            if (overtakeText != null) { overtakeText.text = "SOLLAMA"; overtakeText.enabled = false; }
+            if (overtakeText != null) { overtakeText.text = LanguageService.Get("hud_overtake"); overtakeText.enabled = false; }
             _shownCount = _shownRank = _shownRacers = _shownSpeed = -1;
             _lastState = race != null ? race.State : RaceState.Countdown;
             SetFeedback("");
@@ -103,7 +109,7 @@ namespace ApexBrake.Racing
                 else if (_goTimer > 0f)
                 {
                     _goTimer -= dt;
-                    if (_shownCount != 0) { _shownCount = 0; countdownText.text = "BASLA"; }
+                    if (_shownCount != 0) { _shownCount = 0; countdownText.text = LanguageService.Get("hud_start"); }
                     if (_goTimer <= 0f) { countdownText.text = ""; _shownCount = -2; }
                 }
                 else if (_shownCount != -2) { _shownCount = -2; countdownText.text = ""; }
@@ -122,7 +128,20 @@ namespace ApexBrake.Racing
             if (speedText != null && speed != _shownSpeed)
             {
                 _shownSpeed = speed;
-                speedText.text = speed + " km/s";
+                speedText.text = LanguageService.Format("hud_speed", speed);
+            }
+
+            var motor = player.Motor;
+            if (motor != null)
+            {
+                int gear = motor.Gearbox != null ? motor.Gear : 0;
+                if (gearText != null && gear != _shownGear) { _shownGear = gear; gearText.text = gear > 0 ? gear.ToString() : ""; }
+                if (rpmBar != null)
+                {
+                    rpmBar.enabled = motor.Gearbox != null;
+                    rpmBar.fillAmount = motor.Rpm;
+                    rpmBar.color = motor.Rpm > 0.9f ? new Color(1f, 0.25f, 0.2f, 0.9f) : new Color(1f, 1f, 1f, 0.75f);
+                }
             }
 
             // Geri bildirim: havada > kayma > temas
