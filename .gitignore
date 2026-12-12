@@ -144,3 +144,9 @@ crashlytics-build.properties
 
 Screenshots/
 /docs/graybox.png
+
+# Asset Store paketleri (lisans gereği repoya konmaz; Package Manager > My Assets ile içe aktarılır)
+/Assets/SimplePoly City - Low Poly Assets/
+/Assets/SimplePoly City - Low Poly Assets.meta
+/Assets/Awbmecreations/
+/Assets/Awbmecreations.meta

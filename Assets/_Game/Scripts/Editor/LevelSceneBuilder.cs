@@ -24,7 +24,10 @@ namespace ApexBrake.Editor
         static readonly string[] BuildingKeys = { "building", "house", "shop", "tower", "office", "store", "apartment", "hotel", "bank", "hospital", "school", "station", "skyscraper", "cafe", "restaurant" };
         static readonly string[] SmallKeys = { "tree", "lamp", "light", "bush", "sign", "hydrant", "bench", "trash", "bin", "pole", "plant", "mailbox", "cone", "barrier", "fence", "hedge" };
         static readonly string[] CarKeys = { "car", "taxi", "police", "truck", "van", "jeep", "bus", "sedan", "suv", "pickup", "sport", "muscle", "vehicle" };
-        static readonly string[] CarExclude = { "turret", "wheel", "tire", "tyre", "door", "parts", "demo", "scene", "camera", "canvas", "ui" };
+        static readonly string[] CarExclude = { "turret", "wheel", "tire", "tyre", "door", "parts", "demo", "scene", "camera", "canvas", "ui", "military", "monster", "plane", "air" };
+        static readonly string[] CarPreferred = { "sport", "muscle", "hatchback", "classic", "police", "van", "pick" };
+        static readonly string[] NearExclude = { "stadium", "sky", "factory", "floor", "tile" };
+        static readonly string[] SmallExclude = { "roof", "tile", "floor", "chair", "billboard", "windmill", "house" };
 
         [MenuItem("Apex Brake/Bölümler/Sahneyi Üret")]
         public static void Build()
@@ -32,13 +35,18 @@ namespace ApexBrake.Editor
             if (AssetDatabase.LoadAssetAtPath<PieceLibrary>(LibraryPath) == null) GrayboxPieceFactory.Generate();
             var library = AssetDatabase.LoadAssetAtPath<PieceLibrary>(LibraryPath);
 
+            int converted = ConvertLegacyMaterials(CityFolderKeys) + ConvertLegacyMaterials(CarFolderKeys);
+            if (converted > 0) Debug.Log($"[LevelSceneBuilder] {converted} eski (built-in) malzeme URP/Lit'e çevrildi.");
             var cityPrefabs = PrefabsIn(CityFolderKeys);
             var carPrefabs = PrefabsIn(CarFolderKeys);
-            var near = Filter(cityPrefabs, BuildingKeys, null);
-            var small = Filter(cityPrefabs, SmallKeys, BuildingKeys);
-            var cars = Filter(carPrefabs, CarKeys, CarExclude);
+            var near = Filter(cityPrefabs, BuildingKeys, NearExclude);
+            var far = cityPrefabs.Where(p => HasAny(p.name, new[] { "sky" })).ToList();
+            if (far.Count == 0) far = near;
+            var small = Filter(cityPrefabs, SmallKeys, SmallExclude);
+            var cars = Filter(carPrefabs, CarKeys, CarExclude)
+                .OrderBy(p => Rank(p.name)).ThenBy(p => p.name).ToList();
             if (cars.Count == 0) cars = carPrefabs.Where(p => !HasAny(p.name, CarExclude) && p.GetComponentsInChildren<Renderer>(true).Length > 0).ToList();
-            Debug.Log($"[LevelSceneBuilder] şehir prefab {cityPrefabs.Count} (bina {near.Count}, küçük {small.Count}), araç prefab {carPrefabs.Count} (kullanılan {cars.Count})");
+            Debug.Log($"[LevelSceneBuilder] şehir prefab {cityPrefabs.Count} (bina {near.Count}, uzak {far.Count}, küçük {small.Count}), araç prefab {carPrefabs.Count} (kullanılan {cars.Count})");
 
             GrayboxSceneBuilder.BuildScene(ScenePath, (builder, race, safe) =>
             {
@@ -50,7 +58,7 @@ namespace ApexBrake.Editor
                 var deco = builder.gameObject.AddComponent<TrackDecorator>();
                 deco.nearProps = near.ToArray();
                 deco.smallProps = small.ToArray();
-                deco.farProps = near.ToArray();
+                deco.farProps = far.ToArray();
                 deco.seed = 7;
 
                 if (cars.Count > 0) race.carSkins = cars.Take(5).ToArray();
@@ -87,10 +95,42 @@ namespace ApexBrake.Editor
             return m;
         }
 
+        static string[] FoldersFor(string[] folderKeys) =>
+            AssetDatabase.GetSubFolders("Assets").Where(f => HasAny(System.IO.Path.GetFileName(f), folderKeys)).ToArray();
+
+        /// <summary>
+        /// Built-in render pipeline shader'ı kullanan paket malzemelerini URP/Lit'e çevirir (doku ve renk korunur).
+        /// URP'de bu shader'lar çizilmez ve oyun build'inden ayıklanır; çevrilmezse nesneler görünmez olur.
+        /// </summary>
+        internal static int ConvertLegacyMaterials(string[] folderKeys)
+        {
+            var folders = FoldersFor(folderKeys);
+            if (folders.Length == 0) return 0;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) return 0;
+            int n = 0;
+            foreach (var g in AssetDatabase.FindAssets("t:Material", folders))
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+                if (m == null || m.shader == null) continue;
+                string sn = m.shader.name;
+                if (sn.StartsWith("Universal Render Pipeline") || sn.StartsWith("Shader Graphs") || sn.StartsWith("TextMeshPro")) continue;
+                var tex = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+                var col = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                m.shader = lit;
+                m.SetTexture("_BaseMap", tex);
+                m.SetColor("_BaseColor", col);
+                m.SetFloat("_Smoothness", 0.15f);
+                EditorUtility.SetDirty(m);
+                n++;
+            }
+            if (n > 0) AssetDatabase.SaveAssets();
+            return n;
+        }
+
         internal static List<GameObject> PrefabsIn(string[] folderKeys)
         {
-            var folders = AssetDatabase.GetSubFolders("Assets")
-                .Where(f => HasAny(System.IO.Path.GetFileName(f), folderKeys)).ToArray();
+            var folders = FoldersFor(folderKeys);
             if (folders.Length == 0) return new List<GameObject>();
             return AssetDatabase.FindAssets("t:Prefab", folders)
                 .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
@@ -100,6 +140,13 @@ namespace ApexBrake.Editor
 
         static List<GameObject> Filter(List<GameObject> all, string[] include, string[] exclude) =>
             all.Where(p => HasAny(p.name, include) && (exclude == null || !HasAny(p.name, exclude))).ToList();
+
+        static int Rank(string name)
+        {
+            string l = name.ToLowerInvariant();
+            for (int i = 0; i < CarPreferred.Length; i++) if (l.Contains(CarPreferred[i])) return i;
+            return CarPreferred.Length;
+        }
 
         static bool HasAny(string s, string[] keys)
         {
