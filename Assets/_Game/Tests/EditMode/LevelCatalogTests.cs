@@ -57,7 +57,7 @@ namespace ApexBrake.Tests.EditMode
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(3, H, S)), TrackLayoutCheck.RuleFirstPiece));
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(3, S, PieceIds.CornerR90_R60, Q)), TrackLayoutCheck.RuleLastStraight));
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.CornerR90_R60, H, PieceIds.Ramp, S)), TrackLayoutCheck.RuleRampRunUp));
-            Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.Bump, S)), TrackLayoutCheck.RuleRampRunOut));
+            Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, PieceIds.Bump, S)), TrackLayoutCheck.RuleRampRunOut));
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(3, S, PieceIds.Narrow3_60, Q, PieceIds.CornerR90_R60, S)), TrackLayoutCheck.RuleNarrowRunOut));
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(3, S, PieceIds.CornerR90_R60, PieceIds.Bump, S)), TrackLayoutCheck.RuleObstacleGap));
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(3, S, PieceIds.CornerR45_R60, Q, PieceIds.CornerR45_R60, S)), TrackLayoutCheck.RuleSameDirection));
@@ -66,12 +66,13 @@ namespace ApexBrake.Tests.EditMode
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(7, S, H)), TrackLayoutCheck.RuleDifficulty));
         }
 
-        [Test] public void RampRunOut_TightCornerNeeds100()
+        [Test] public void RampIntoCorner_NeedsLandingStraight()
         {
-            const string S = PieceIds.Straight100, H = PieceIds.Straight50;
-            Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, H, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
-            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, H, PieceIds.CornerR90_R60, S)), TrackLayoutCheck.RuleRampRunOut));
-            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, S, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
+            // Rampanın ardından viraj bilinçli bir karardır (havada fren tutmaz: rampadan önce yavaşlanır); yalnızca iniş için 25 m düz gerekir.
+            const string S = PieceIds.Straight100, Q = PieceIds.Straight25;
+            Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
+            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
+            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.CornerR90_R25, S)), TrackLayoutCheck.RuleRampRunOut));
         }
 
         [Test] public void LayoutCheck_DetectsSelfIntersection()

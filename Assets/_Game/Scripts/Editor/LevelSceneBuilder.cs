@@ -89,9 +89,11 @@ namespace ApexBrake.Editor
                 race.carModels = carModels;
                 race.fx = fxSet;
 
-                var label = GrayboxSceneBuilder.Text("Level", safe, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -40),
-                    new Vector2(700, 110), 70, TMPro.TextAlignmentOptions.Center);
-                label.color = new Color(1f, 1f, 1f, 0.9f);
+                // Sahnede varsayılan yazı tipi; tema yazı tipi (dinamik TMP varlığı) çalışma anında uygulanır (RaceSession) —
+                // dinamik yazı tipine sahneden başvurmak oyuncu derlemesinde sahne dosyasını bozuyordu.
+                var label = GrayboxSceneBuilder.Text("Level", safe, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -35),
+                    new Vector2(420, 90), 60, TMPro.TextAlignmentOptions.Center);
+                label.color = new Color(1f, 1f, 1f, 0.95f);
 
                 ApplyCityLook();
                 race.gameObject.AddComponent<RaceAudio>().race = race;
@@ -106,6 +108,8 @@ namespace ApexBrake.Editor
                 reward.parent = safe;
                 var tut = safe.gameObject.AddComponent<ApexBrake.UI.TutorialDirector>();
                 tut.session = session; tut.input = race.input; tut.parent = safe;
+                var pause = new GameObject("Pause").AddComponent<ApexBrake.UI.PausePanel>();
+                pause.session = session;
             });
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(OldScenePath) != null) AssetDatabase.DeleteAsset(OldScenePath);
 
@@ -580,6 +584,7 @@ namespace ApexBrake.Editor
         /// <summary>Batchmode girişi: parçaları ve bölüm sahnesini üretir.</summary>
         public static void BuildAllBatch()
         {
+            UiAssetBuilder.Build();
             GrayboxPieceFactory.Generate();
             Build();
             if (Application.isBatchMode) EditorApplication.Exit(0);

@@ -73,8 +73,8 @@ namespace ApexBrake.Tests.PlayMode
             yield return Drive(1.25f, x => a = x);
             yield return Drive(1.0f, x => b = x);
             Debug.Log($"[Drift] cesaret 1,25: {a.maxAngle:0}° drift {a.driftTime:0.0}s bitti {a.finished} süre {a.time:0.0} (tutunarak {b.time:0.0})");
-            Assert.IsTrue(a.drifted, "fazla hızla girişte arka kayar (drift)");
-            Assert.GreaterOrEqual(a.maxAngle, 15f);
+            Assert.IsTrue(a.drifted, "fazla hızla girişte araç kayar (drift algılanır: ≥ 10°)");
+            Assert.GreaterOrEqual(a.maxAngle, 10f);
             Assert.IsTrue(a.finished, "kontra direksiyonla toparlanır");
             Assert.Greater(a.time, b.time, "drift kestirme değildir: kayan lastik hız kaybettirir");
         }

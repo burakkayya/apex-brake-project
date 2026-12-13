@@ -130,7 +130,7 @@ namespace ApexBrake.Racing
             _instance._target = race ? RaceVolume : MenuVolume;
         }
 
-        void Update() => _src.volume = Mathf.MoveTowards(_src.volume, _target, Time.unscaledDeltaTime * 0.5f);
+        void Update() => _src.volume = Mathf.MoveTowards(_src.volume, GameSettings.MusicOn ? _target : 0f, Time.unscaledDeltaTime * 0.5f);
     }
 
     /// <summary>Arayüz ve yarış anı sesleri (2B, tek kaynak).</summary>
@@ -139,7 +139,7 @@ namespace ApexBrake.Racing
         static AudioSource _src;
         public static void Play(AudioClip clip, float volume = 1f)
         {
-            if (clip == null) return;
+            if (clip == null || !GameSettings.SoundOn) return;
             if (_src == null)
             {
                 var go = new GameObject("UiSound");
@@ -195,6 +195,7 @@ namespace ApexBrake.Racing
             if ((a != RaceManager.PlayerIndex && b != RaceManager.PlayerIndex) || Time.time - _lastImpact < 0.25f) return;
             _lastImpact = Time.time;
             UiSound.Play(SfxSynth.Impact(), Mathf.Clamp01(0.3f + v / 12f));
+            Haptics.Pulse(Mathf.Clamp01(0.3f + v / 10f));
         }
     }
 }

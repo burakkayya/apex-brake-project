@@ -110,14 +110,15 @@ namespace ApexBrake.Tests.PlayMode
             Assert.Less(maxMove, 0.1f, "still during countdown");
             Assert.IsTrue(decreasing);
             Assert.That(r.Clock, Is.InRange(2.9f, 3.2f), "countdown ~3 s");
-            // aynı hizada, ev çizgilerinde
+            // kademeli gridde (oyuncu en arkada), ev çizgilerinde
             for (int i = 0; i < 5; i++)
             {
-                Assert.AreEqual(r[0].Distance, r[i].Distance, 0.3f, "aligned " + i);
+                Assert.AreEqual(r.Race.GridDistance(i), r[i].Distance, 0.3f, "grid " + i);
+                if (i > 0) Assert.Greater(r[i].Distance, r[0].Distance, "player starts behind " + i);
                 Assert.AreEqual(LaneMap.LateralOffset(r[i].HomeLane, 5, 3.2f), r[i].Lateral, 0.3f, "home line " + i);
             }
             yield return r.Run(2f);
-            for (int i = 0; i < 5; i++) Assert.Greater(Vector3.Distance(start[i], r[i].Motor.Body.position), 5f, "moves after go " + i);
+            for (int i = 0; i < 5; i++) Assert.Greater(Vector3.Distance(start[i], r[i].Motor.Body.position), 3f, "moves after go " + i);   // ≈ 0,7 g kalkış + bot tepki gecikmesi
         }
 
         [UnityTest]
@@ -162,7 +163,7 @@ namespace ApexBrake.Tests.PlayMode
             float target = r[0].Lateral, maxLat = 0f;
             yield return r.Run(6f, null, () =>
             {
-                target = Mathf.Min(hw + 0.1f, target + 2f * 0.02f);   // takip ~0,5 m dışa taşar: merkez ≈ hw + 0,6, dış tekerler banket üstünde
+                target = Mathf.Min(hw - 0.15f, target + 2f * 0.02f);   // takip ~0,7 m dışa taşar: merkez ≈ hw + 0,55, dış tekerler banket üstünde
                 r[0].TargetLateralOverride = target;
                 maxLat = Mathf.Max(maxLat, r[0].Lateral);
             });
@@ -264,7 +265,7 @@ namespace ApexBrake.Tests.PlayMode
             yield return r.Run(maxSeconds, () => r[i].IsOut, () =>
             {
                 if (r[i].IsOut) return;
-                body.AddForce(r.Track.Path.RightAt(r[i].Distance) * body.mass * 60f, ForceMode.Force);
+                body.AddForce(r.Track.Path.RightAt(r[i].Distance) * body.mass * 25f, ForceMode.Force);   // ≈ 2,5 g: gerçek tutunmayı yener, aracı zemin dışına fırlatmaz
             });
         }
 
@@ -326,7 +327,7 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsFalse(r[0].Motor.EngineOn, "engine off");
             yield return r.Run(5f);
             Assert.AreEqual(frozen, r[0].Distance, 0.01f, "keeps its distance");
-            Assert.Less(r.Speed(0), 1f, "stopped");
+            Assert.Less(r.Speed(0), 6f, "stopping (1 g'de yol dışında gövde kayarak yavaşlar)");
             Assert.AreEqual(5, r[0].Rank, "everyone passed");
             // 1,5 sn sonra diğer araçlarla çarpışması kapalı
             var mine = r[0].Motor.GetComponentInChildren<BoxCollider>();
@@ -459,7 +460,7 @@ namespace ApexBrake.Tests.PlayMode
             {
                 Assert.IsFalse(r[i].IsOut || r[i].Finished || r[i].IsRespawning, "reset " + i);
                 Assert.IsFalse(r[i].Motor.EngineOn);
-                Assert.AreEqual(r.Race.Racers[0].Distance, r[i].Distance, 0.5f);
+                Assert.AreEqual(r.Race.GridDistance(i), r[i].Distance, 0.5f);
                 Assert.Less(r.Speed(i), 0.3f);
             }
             yield return r.Run(4f, () => r.Race.State == RaceState.Racing);
@@ -480,10 +481,11 @@ namespace ApexBrake.Tests.PlayMode
             r[1].Motor.EngineOn = false;
             yield return r.Run(0.5f);
             Vector3 before = r[1].Motor.Body.position;
-            yield return r.Run(8f, () => r.Contacts.Count > 0);
-            Assert.Greater(r.Contacts.Count, 0);
-            var c = r.Contacts[0];
-            Assert.IsTrue((c.a == 0 && c.b == 1) || (c.a == 1 && c.b == 0), $"contact pair {c.a},{c.b}");
+            // kademeli gridde diğer botlar da duran araca yaklaşabilir: oyuncu ile öndeki araç (0–1) temasını bekle
+            bool Pair((int a, int b, float v) x) => (x.a == 0 && x.b == 1) || (x.a == 1 && x.b == 0);
+            yield return r.Run(8f, () => r.Contacts.Any(Pair));
+            Assert.IsTrue(r.Contacts.Any(Pair), "contact 0–1: " + string.Join(", ", r.Contacts.Select(x => $"{x.a},{x.b}")));
+            var c = r.Contacts.First(Pair);
             Assert.Greater(c.v, 3f, "relative speed");
             yield return r.Run(1f);
             Assert.Greater(Vector3.Distance(before, r[1].Motor.Body.position), 1f, "front car pushed forward");

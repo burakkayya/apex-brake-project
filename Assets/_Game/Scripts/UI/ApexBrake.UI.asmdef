@@ -5,6 +5,7 @@
     "ApexBrake.Game",
     "ApexBrake.Localization",
     "ApexBrake.Racing",
+    "ApexBrake.UIKit",
     "ApexBrake.Track",
     "ApexBrake.Simulation",
     "Unity.TextMeshPro",

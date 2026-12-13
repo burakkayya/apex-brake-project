@@ -89,7 +89,11 @@ namespace ApexBrake.Tests.PlayMode
                         r.BrakeTrace.Add(new Vector2(r.Driver.Distance, r.Motor.Brake ? 1f : 0f));
                         if (r.PassTime < 0f && r.Driver.Distance >= 100f) r.PassTime = Clock;
                         r.MaxSlip = Mathf.Max(r.MaxSlip, Mathf.Abs(r.Tel.SlipAngleDeg));
-                        r.Driver.TargetLateral = Home(r.Lane, r.Driver.Distance) + r.Bot.LineOffset;
+                        float ahead = Mathf.Max(20f, 1.4f * r.Motor.Body.linearVelocity.magnitude);   // RaceManager gibi: birleşmeye önceden başla
+                        float hNow = Home(r.Lane, r.Driver.Distance), hAhead = Home(r.Lane, Mathf.Min(r.Driver.Distance + ahead, total - 0.1f));
+                        float want = (Mathf.Abs(hAhead) < Mathf.Abs(hNow) ? hAhead : hNow) + r.Bot.LineOffset;
+                        float rate = Mathf.Max(RaceManager.LineShiftMin, RaceManager.LineShiftPerSpeed * r.Motor.Body.linearVelocity.magnitude);   // RaceManager gibi yumuşak
+                        r.Driver.TargetLateral = Mathf.MoveTowards(r.Driver.TargetLateral, want, rate * 0.02f);
                         if (r.Driver.Distance >= total - 0.01f)
                         {
                             r.Finished = true; r.FinishTime = Clock;
@@ -147,6 +151,33 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         static readonly uint[] FiveSeeds = { 11, 22, 33, 44, 55 };
+
+        /// <summary>Tanı (elle): usta bot, seed 11, şerit 0, tümsek → R25 bölgesinde zaman serisi.</summary>
+        [UnityTest, Timeout(300000), Explicit("tanı")]
+        public IEnumerator Diag_BumpIntoR25()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var (seed, lane) in new[] { (11u, 0), (55u, 4), (22u, 1) })
+            {
+                var rig = new SoloRig(GrayboxLayouts.Race);
+                var r = rig.Add(BotProfile.Master(), seed, lane);
+                sb.AppendLine($"== seed {seed} şerit {lane}");
+                var race = rig.Race(40f);
+                float next = 340f;
+                while (race.MoveNext())
+                {
+                    yield return race.Current;
+                    float d = r.Driver.Distance;
+                    if (r.Done || d < next || d > 480f) continue;
+                    next = d + 3f;
+                    sb.AppendLine($"{d,5:0} v {r.Motor.Body.linearVelocity.magnitude * 3.6f,4:0} fren {(r.Motor.Brake ? 1 : 0)} {r.Bot.Reason,-6} yer {r.Motor.GroundedWheels} kayma {r.Motor.DriftAngle,5:0} yan {r.Driver.Lateral,5:0.0}/{r.Driver.TargetLateral,5:0.0} dir {r.Motor.SteerAngle,5:0.0}");
+                }
+                sb.AppendLine(r.Out ? $"→ OUT {r.Reason} @ {r.OutDistance:0}" : "→ yol");
+                rig.Dispose();
+            }
+            System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath, "../Logs/bot-diag.log"), sb.ToString());
+            Assert.Pass();
+        }
         static readonly uint[] EightSeeds = { 101, 202, 303, 404, 505, 606, 707, 808 };
 
         // ---------------------------------------------------------------------------------

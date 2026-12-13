@@ -23,18 +23,25 @@ MonoBehaviour:
   trackWidth: 1.7
   wheelRadius: 0.34
   wheelMass: 20
-  engineForce: 11500
+  engineForce: 7000
   topSpeed: 43
   torqueCurveExponent: 2
   drive: 1
-  rearDriveShare: 0.9
-  brakeForce: 26000
+  rearDriveShare: 0.75
+  tractionControl: 1
+  tcsSlip: 0.18
+  tcsGain: 0.6
+  tcsRecover: 4
+  stabilityControl: 1
+  escGrip: 10
+  escMargin: 0.9
+  brakeForce: 14000
   frontBrakeShare: 0.65
   abs: 1
   absSlip: 0.3
   holdBrakeTorque: 4000
   dragCoefficient: 0.35
-  downforceCoefficient: 5
+  downforceCoefficient: 1
   rollingResistance: 0.012
   suspensionDistance: 0.3
   spring: 30000
@@ -45,16 +52,16 @@ MonoBehaviour:
   fwdExtremumValue: 1
   fwdAsymptoteSlip: 0.8
   fwdAsymptoteValue: 0.65
-  fwdStiffness: 1.3
+  fwdStiffness: 1.15
   sideExtremumSlip: 0.2
   sideExtremumValue: 1
   sideAsymptoteSlip: 0.9
   sideAsymptoteValue: 0.88
-  frontSideStiffness: 1.5
-  rearSideStiffness: 1.45
+  frontSideStiffness: 1.22
+  rearSideStiffness: 1.3
   maxSteerAngle: 34
   steerRate: 200
-  gravityMultiplier: 2.5
+  gravityMultiplier: 1
   airPitchDamping: 5
   airPitchAlign: 14
   airPitchFollow: 0.3

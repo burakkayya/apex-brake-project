@@ -3,6 +3,7 @@ using UnityEngine;
 using ApexBrake.Localization;
 using ApexBrake.Racing;
 using ApexBrake.Simulation;
+using ApexBrake.UIKit;
 
 namespace ApexBrake.UI
 {
@@ -98,22 +99,35 @@ namespace ApexBrake.UI
 
         void Show(string key, float seconds)
         {
+            bool wasHidden = !_panel.activeSelf;
             _panel.SetActive(true);
             _text.text = LanguageService.Get(key);
             _hideAt = seconds >= 999f ? -1f : Time.unscaledTime + seconds;
+            var rt = (RectTransform)_panel.transform;
+            Tw.Kill(rt);
+            Tw.Scale(rt, wasHidden ? 0.6f : 0.92f, 1f, 0.35f, Ease.OutBack);
+            if (_hand != null) _hand.gameObject.SetActive(key == "tut_brake" || key == "tut_controls");
         }
 
-        void Hide() { if (_panel != null) _panel.SetActive(false); _hideAt = -1f; }
+        void Hide() { if (_panel != null) _panel.SetActive(false); if (_hand != null) _hand.gameObject.SetActive(false); _hideAt = -1f; }
+
+        RectTransform _hand;
 
         void Build()
         {
             var root = parent != null ? (Transform)parent : transform;
-            var rt = UiKit.Rect("Tutorial", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -170), new Vector2(980, 230));
-            UiKit.Img(rt, new Color(0f, 0f, 0f, 0.55f));
-            _text = UiKit.Text("Hint", rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(940, 210), 58);
+            var rt = U.Rect("Tutorial", root, U.Top, new Vector2(0f, -330f), new Vector2(960f, 230f));
+            var shape = U.Panel(rt, 40f, 24f);
+            shape.SetGradient(Theme.Hex(0x2A1F86, 0.92f), Theme.Hex(0x120F48, 0.92f));
+            shape.OutlineColor = Theme.Cyan.WithA(0.8f); shape.Outline = 5f;
+            _text = U.Text("Hint", rt, U.Center, new Vector2(60f, 0f), new Vector2(780f, 200f), 54f, Theme.Font.Heavy, Theme.Style.Shadow);
             _text.textWrappingMode = TextWrappingModes.Normal;
-            _text.enableAutoSizing = true; _text.fontSizeMin = 30; _text.fontSizeMax = 58;
-            _text.color = new Color(1f, 0.95f, 0.6f);
+            _text.enableAutoSizing = true; _text.fontSizeMin = 30; _text.fontSizeMax = 54;
+            _text.color = Color.white;
+            var icon = U.Icon("Icon", rt, U.Left, new Vector2(90f, 0f), 96f, Theme.IcInfo, Theme.Cyan);
+            _hand = (RectTransform)U.Icon("Hand", root, new Vector2(0.5f, 0.32f), Vector2.zero, 220f, Theme.IcTouch, Color.white).transform;
+            _hand.gameObject.AddComponent<Pulse>().amount = 0.12f;
+            _hand.gameObject.SetActive(false);
             _panel = rt.gameObject;
             _panel.SetActive(false);
         }

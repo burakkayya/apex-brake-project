@@ -31,18 +31,34 @@ namespace ApexBrake.Racing
 
         [Header("Motor")]
         [Tooltip("Tekerleklere toplam itiş kuvveti, düşük hızda (N)")]
-        public float engineForce = 11500f;
+        public float engineForce = 7000f;                  // ≈ 0,7 g kalkış: gerçek bir spor arabanın güç/ağırlık oranı
         [Tooltip("Motor gücünün bittiği hız (m/s): itiş bu hıza yaklaştıkça azalır, burada sıfırdır")]
         public float topSpeed = 43f;
         [Tooltip("İtiş eğrisi üssü: F = engineForce * (1 - (v/topSpeed)^n)")]
         public float torqueCurveExponent = 2f;
         public DriveLayout drive = DriveLayout.AllWheel;
         [Range(0f, 1f), Tooltip("Dört çekerde arka dingile giden pay")]
-        public float rearDriveShare = 0.9f;                 // arkadan itişe yakın: gazda arka kayabilir
+        public float rearDriveShare = 0.75f;                // arkaya ağırlıklı dört çeker
+
+        [Header("Cekis kontrolu (TCS)")]
+        [Tooltip("Gerçek arabalardaki gibi: çekiş tekeri patinaja girince motor torku kısılır (yanal kaymaya, frene, direksiyona dokunmaz)")]
+        public bool tractionControl = true;
+        [Tooltip("Bu ileri kaymanın (patinaj) üstünde tork kısılır")]
+        public float tcsSlip = 0.18f;
+        [Tooltip("Eşiği aşan her 0,1 kayma için tork payından düşülen oran")]
+        public float tcsGain = 0.6f;
+        [Tooltip("Tork payının toparlanma hızı (1/sn)")]
+        public float tcsRecover = 4f;
+        [Tooltip("Stabilite kontrolü (yalnızca motor): yanal ivme tutunma bütçesini kullanınca itiş sürtünme çemberine sığacak kadar kısılır")]
+        public bool stabilityControl = true;
+        [Tooltip("Sistemin bildiği lastik tutunması (m/s², taban lastikte); Lastik yükseltmesiyle ölçeklenir")]
+        public float escGrip = 10f;
+        [Tooltip("Bütçenin kullanılan oranı (1'in altı: sınıra pay bırakır)")]
+        public float escMargin = 0.9f;
 
         [Header("Fren")]
         [Tooltip("Dört tekerde toplam fren kuvveti (N)")]
-        public float brakeForce = 26000f;
+        public float brakeForce = 14000f;                   // ABS ile ≈ 1,2 g
         [Range(0f, 1f)] public float frontBrakeShare = 0.65f; // geç frende ağırlık öne kayar, arka hafifler (gerçek drift başlangıcı)
         [Tooltip("Kilitlenen tekerin fren torkunu kısar (yalnızca tork sınırlar)")]
         public bool abs = true;
@@ -54,7 +70,7 @@ namespace ApexBrake.Racing
         [Tooltip("Hava direnci F = c v^2 (N)")]
         public float dragCoefficient = 0.35f;
         [Tooltip("Aşağı bastırma F = k v^2 (N)")]
-        public float downforceCoefficient = 5f;
+        public float downforceCoefficient = 1f;
         [Tooltip("Yuvarlanma direnci katsayısı (ağırlığın oranı)")]
         public float rollingResistance = 0.012f;
 
@@ -71,23 +87,23 @@ namespace ApexBrake.Racing
         public float fwdExtremumValue = 1f;
         public float fwdAsymptoteSlip = 0.8f;
         public float fwdAsymptoteValue = 0.65f;
-        public float fwdStiffness = 1.3f;
+        public float fwdStiffness = 1.15f;
 
         [Header("Lastik (yanal)")]
         public float sideExtremumSlip = 0.2f;
         public float sideExtremumValue = 1f;
         public float sideAsymptoteSlip = 0.9f;
         public float sideAsymptoteValue = 0.88f;
-        public float frontSideStiffness = 1.5f;
-        public float rearSideStiffness = 1.45f;             // önden biraz düşük: sınırda hafif dengeli, geniş virajda tam gaz güvenli
+        public float frontSideStiffness = 1.22f;
+        public float rearSideStiffness = 1.30f;             // önden biraz yüksek (yol arabası gibi sınırda önden kayar); geç frende ağırlık öne geçince arka hafifler
 
         [Header("Direksiyon")]
         public float maxSteerAngle = 34f;                   // derece
         public float steerRate = 200f;                      // derece / sn
 
         [Header("Yercekimi")]
-        [Tooltip("Araca uygulanan yerçekimi çarpanı (ek kuvvet olarak; arcade ağırlık hissi)")]
-        public float gravityMultiplier = 2.5f;
+        [Tooltip("Araca uygulanan yerçekimi çarpanı (ek kuvvet olarak); 1 = gerçek dünya")]
+        public float gravityMultiplier = 1f;               // gerçek yerçekimi (tutunma ≈ 1 g, gerçek uçuş)
 
         [Header("Havada (rampa ucusu)")]
         [Tooltip("Dört teker havadayken burun yunuslama hızının sönümü (1/sn); rampa dudağında kazanılan öne dönmeyi frenler")]

@@ -45,6 +45,9 @@ namespace ApexBrake.Racing
         [Tooltip("Tam destekte motor kuvveti / hız tavanı çarpanına eklenen oran. Öndeki botlar hiç yavaşlatılmaz.")]
         public float catchUpEngine = 0.10f, catchUpTopSpeed = 0.06f;
         public float startDistance = 10f;
+        /// <summary>Kademeli start: oyuncu en arkada (startDistance), botlar önünde birer gridStagger arayla (en güçlü bot en önde).</summary>
+        public bool playerStartsLast = true;
+        public float gridStagger = 7f;
         [Tooltip("Yarışçı sayısı (en çok 5; testler için daha az)")]
         public int racerCount = RacerCount;
         [Tooltip("Ev şeritleri (dizin = yarışçı); boşsa 2,0,1,3,4")]
@@ -251,7 +254,7 @@ namespace ApexBrake.Racing
                 e.IsOvertaking = false;
                 if (e.Bot != null) { e.Bot.Driving = false; e.Bot.Begin((uint)CurrentSeed * 7919u + (uint)e.Index * 104729u); }
                 e.Motor.Brake = false;
-                Place(e, startDistance);
+                Place(e, GridDistance(e.Index));
                 e.Motor.EngineOn = false;
             }
             State = RaceState.Countdown;
@@ -261,6 +264,13 @@ namespace ApexBrake.Racing
             _endTimer = -1f;
             UpdateRanks();
             Restarted?.Invoke();
+        }
+
+        /// <summary>Yarışçının start mesafesi: oyuncu en arkada, bot 1 (Usta) en önde.</summary>
+        public float GridDistance(int racer)
+        {
+            if (!playerStartsLast || racer == PlayerIndex) return startDistance;
+            return startDistance + gridStagger * (_racers.Count - racer);
         }
 
         void Place(RacerEntry e, float distance)
@@ -406,9 +416,13 @@ namespace ApexBrake.Racing
                 e.Driver.TargetLateral = e.LineTarget;
                 return;
             }
-            float home = HomeLateral(e, e.Distance);
-            if (e.Bot != null) home += e.Bot.LineOffset;
+            // Ev şeridi ileriye de bakılarak alınır: daralma yaklaşırken sürücü birleşmeye önceden başlar (gerçek tutunmada araç
+            // yana anında kayamaz), yol genişlerken ise yol gerçekten genişleyene dek içeride kalır (ikisinden merkeze yakın olan).
             var path = track.Path;
+            float ahead = Mathf.Max(20f, 1.4f * Mathf.Abs(_traffic[i].Speed));
+            float homeNow = HomeLateral(e, e.Distance), homeAhead = HomeLateral(e, Mathf.Min(e.Distance + ahead, path.TotalLength - 0.1f));
+            float home = Mathf.Abs(homeAhead) < Mathf.Abs(homeNow) ? homeAhead : homeNow;   // daralmaya önceden gir, genişlemede bekle
+            if (e.Bot != null) home += e.Bot.LineOffset;
             float halfWidth = Mathf.Min(path.HalfWidthAt(e.Distance), path.HalfWidthAt(e.Distance + 25f));
             float planned = _planner.Plan(i, home, halfWidth, _traffic, dt, StraightAhead(e.Distance, 50f));
             e.IsOvertaking = _planner.IsOvertaking(i);
@@ -437,8 +451,9 @@ namespace ApexBrake.Racing
                 _racers[i].Motor.DraftFactor = State == RaceState.Racing ? OvertakePlanner.DraftFor(i, _traffic) : 0f;
         }
 
-        /// <summary>Çizgi kayma hızı: en az (m/s) ve ileri hızın oranı (tan ~ 7 derece).</summary>
-        public const float LineShiftMin = 2f, LineShiftPerSpeed = 0.12f;
+        /// <summary>Çizgi kayma hızı: en az (m/s) ve ileri hızın oranı (tan ≈ 4 derece). Gerçek tutunmada ani yanal manevra arkayı
+        /// kaydırıyordu (100 km/sa'te 0,7 sn'de 3,2 m şerit değişimi); gerçek sürücü gibi yumuşak.</summary>
+        public const float LineShiftMin = 1.6f, LineShiftPerSpeed = 0.07f;
 
         static uint _globalSeed = 2166136261u;
         uint NextSeed()
@@ -513,7 +528,7 @@ namespace ApexBrake.Racing
             var order = new List<RacerEntry>(_racers);
             order.Sort((a, b) =>
             {
-                if (State == RaceState.Countdown) return a.Index.CompareTo(b.Index);   // gridde: oyuncu önde sayılır
+                // gridde de mesafeye göre (kademeli startta oyuncu en arkada); eşitlikte dizin (eşit gridde oyuncu önde sayılır)
                 if (a.Finished != b.Finished) return a.Finished ? -1 : 1;
                 if (a.Finished && a.FinishTime != b.FinishTime) return a.FinishTime.CompareTo(b.FinishTime);
                 int c = b.Distance.CompareTo(a.Distance);

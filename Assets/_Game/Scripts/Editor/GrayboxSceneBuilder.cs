@@ -73,7 +73,7 @@ namespace ApexBrake.Editor
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 62f;
             cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 1500f;
+            cam.farClipPlane = 820f;   // sis 760 m'de bitiyor: ötesi çizilmez
             camGo.AddComponent<AudioListener>();
             var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
@@ -125,37 +125,7 @@ namespace ApexBrake.Editor
             hud.input = input;
             hud.safeArea = safe;
 
-            var brake = Rect("BrakeBar", safe, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0, 36));
-            hud.brakeBar = Img(brake, new Color(0.95f, 0.12f, 0.12f, 0.85f));
-            hud.brakeBar.enabled = false;
-
-            hud.countdownText = Text("Countdown", safe, new Vector2(0.5f, 0.72f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(900, 400), 280, TMPro.TextAlignmentOptions.Center);
-            hud.rankText = Text("Rank", safe, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -40), new Vector2(420, 150), 110, TMPro.TextAlignmentOptions.TopRight);
-            hud.speedText = Text("Speed", safe, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 70), new Vector2(600, 130), 90, TMPro.TextAlignmentOptions.Bottom);
-            hud.gearText = Text("Gear", safe, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(300, 70), new Vector2(140, 130), 96, TMPro.TextAlignmentOptions.Bottom);
-            hud.gearText.color = new Color(1f, 0.85f, 0.3f);
-            hud.gearText.text = "";
-            var rpmBg = new GameObject("RpmBack", typeof(RectTransform)).GetComponent<RectTransform>();
-            rpmBg.SetParent(safe, false);
-            rpmBg.anchorMin = rpmBg.anchorMax = new Vector2(0.5f, 0); rpmBg.pivot = new Vector2(0.5f, 0);
-            rpmBg.anchoredPosition = new Vector2(0, 46); rpmBg.sizeDelta = new Vector2(440, 16);
-            Img(rpmBg, new Color(0f, 0f, 0f, 0.35f));
-            var rpm = new GameObject("Rpm", typeof(RectTransform)).GetComponent<RectTransform>();
-            rpm.SetParent(rpmBg, false);
-            rpm.anchorMin = Vector2.zero; rpm.anchorMax = Vector2.one; rpm.offsetMin = rpm.offsetMax = Vector2.zero;
-            hud.rpmBar = Img(rpm, Color.white);
-            hud.rpmBar.type = UnityEngine.UI.Image.Type.Filled;
-            hud.rpmBar.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
-            hud.rpmBar.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            hud.rpmBar.enabled = false;
-            hud.feedbackText = Text("Feedback", safe, new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 200), 120, TMPro.TextAlignmentOptions.Center);
-            hud.feedbackText.color = new Color(1f, 0.9f, 0.3f);
-            hud.feedbackText.text = "";
-            // Sollama göstergesi: hızın üstünde küçük yazı (yalnızca sollarken görünür)
-            hud.overtakeText = Text("Overtake", safe, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 215), new Vector2(500, 80), 54, TMPro.TextAlignmentOptions.Bottom);
-            hud.overtakeText.color = new Color(0.55f, 0.9f, 1f);
-            hud.overtakeText.text = "SOLLAMA";
-            hud.overtakeText.enabled = false;
+            // Göstergenin görselleri (sıra rozeti, hız yayı, geri sayım, durum hapı) RaceHud tarafından çalışma anında kurulur.
 
             // --- Mini harita: sol kenara 24 px boşlukla yaslı, yarı saydam, dikeyde ortalı, yükseklik ekranın %45'i ---
             var mapGo = new GameObject("MiniMap", typeof(RectTransform));
@@ -166,6 +136,7 @@ namespace ApexBrake.Editor
             mapRt.anchoredPosition = new Vector2(24, 0);
             mapRt.sizeDelta = new Vector2(16, 0);
             Img(mapRt, new Color(0f, 0f, 0f, 0.45f));
+            mapGo.AddComponent<Canvas>();   // noktalar her kare kayar: kendi alt tuvalinde (ana HUD tuvali yeniden kurulmasın)
             var mapGroup = mapGo.AddComponent<CanvasGroup>();
             mapGroup.alpha = 0.6f;
             mapGroup.blocksRaycasts = false;

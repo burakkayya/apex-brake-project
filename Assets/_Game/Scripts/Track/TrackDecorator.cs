@@ -50,12 +50,27 @@ namespace ApexBrake.Track
             PlacedCount = 0;
             float edge = TrackPieceGeometry.HalfWidth(5) + TrackPieceGeometry.ShoulderWidth;
 
-            Row(path, root, nearProps, nearSpacing, edge + clearance, 10f, true);
-            Row(path, root, smallProps, smallSpacing, edge + clearance * 0.5f, 6f, false);
-            Row(path, root, farProps, farSpacing, edge + farOffset, 40f, true);
+            Row(path, root, nearProps, nearSpacing, edge + clearance, 10f, true, LayerNear, true);
+            Row(path, root, smallProps, smallSpacing, edge + clearance * 0.5f, 6f, false, LayerSmall, false);
+            Row(path, root, farProps, farSpacing, edge + farOffset, 40f, true, LayerFar, true);
+            ApplyCullDistances(Camera.main);
         }
 
-        void Row(TrackPath path, Transform root, GameObject[] props, float spacing, float minOffset, float jitter, bool faceRoad)
+        /// <summary>Süs katmanları: küçük süsler yakında, yakın binalar orta mesafede çizilmeyi bırakır (uzak binalar sise kadar).</summary>
+        public const int LayerSmall = 20, LayerNear = 21, LayerFar = 22;
+        public const float SmallCull = 170f, NearCull = 420f;
+
+        public static void ApplyCullDistances(Camera cam)
+        {
+            if (cam == null) return;
+            var d = cam.layerCullDistances;
+            d[LayerSmall] = SmallCull;
+            d[LayerNear] = NearCull;
+            cam.layerCullDistances = d;
+            cam.layerCullSpherical = true;
+        }
+
+        void Row(TrackPath path, Transform root, GameObject[] props, float spacing, float minOffset, float jitter, bool faceRoad, int layer, bool shadows)
         {
             if (props == null || props.Length == 0) return;
             for (float d = spacing * 0.5f; d < path.TotalLength; d += spacing)
@@ -70,7 +85,7 @@ namespace ApexBrake.Track
 
                     var go = Instantiate(prefab, root);
                     go.transform.localScale = prefab.transform.localScale * propScale;
-                    StripPhysics(go);
+                    StripPhysics(go, layer, shadows);
                     float radius = FootprintRadius(go);
                     float lateral = side * (minOffset + radius + (float)_rnd.NextDouble() * jitter);
                     var pos = path.PointAt(along, lateral);
@@ -118,12 +133,18 @@ namespace ApexBrake.Track
             return Mathf.Max(0.5f, Mathf.Sqrt(e.x * e.x + e.z * e.z));
         }
 
-        static void StripPhysics(GameObject go)
+        static void StripPhysics(GameObject go, int layer, bool shadows)
         {
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) DestroyImmediate(c);
             foreach (var rb in go.GetComponentsInChildren<Rigidbody>(true)) DestroyImmediate(rb);
             foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) DestroyImmediate(mb);
-            foreach (var t in go.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = 0; t.gameObject.isStatic = false; }
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = layer; t.gameObject.isStatic = false; }
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!shadows) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
         }
     }
 }

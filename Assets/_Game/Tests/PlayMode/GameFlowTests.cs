@@ -94,7 +94,9 @@ namespace ApexBrake.Tests.PlayMode
             yield return null;
             Assert.AreEqual(500 - cost, S.State.Money);
             Assert.AreEqual(1, S.State.Level(UpgradeKind.Acceleration));
-            Assert.AreEqual("$ " + (500 - cost), main.moneyText.text);
+            float t = 0f;
+            while (t < 1f) { t += Time.unscaledDeltaTime; yield return null; }   // para sayarak iner
+            Assert.AreEqual(MoneyFormat.Short(500 - cost), main.moneyText.text);
             StringAssert.Contains("Sv 1", main.cards[0].levelText.text);
             Assert.IsTrue(SaveCodec.TryFromJson(_st.Files[SaveCodec.FileName], out var saved));
             Assert.AreEqual(500 - cost, saved.Money);
@@ -182,6 +184,81 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreEqual(0, session.RaceToken);
             Assert.AreEqual(0, S.CommitRace(0, new RaceResult(1, false, 1, 50)));
             Assert.AreEqual(0, S.State.Money);
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_TogglesPersist_AndMuteMusic()
+        {
+            bool sound = GameSettings.SoundOn, music = GameSettings.MusicOn;
+            try
+            {
+                yield return Load(SceneFlow.Main);
+                var main = Object.FindAnyObjectByType<MainScreen>();
+                main.OpenSettings();
+                yield return null;
+                Assert.IsTrue(main.Settings.IsOpen);
+                GameSettings.SoundOn = false; GameSettings.MusicOn = false;
+                Assert.IsFalse(GameSettings.SoundOn);
+                Assert.AreEqual(0, PlayerPrefs.GetInt("set_sound", 1));
+                main.Settings.Close();
+                Assert.IsFalse(main.Settings.IsOpen);
+            }
+            finally { GameSettings.SoundOn = sound; GameSettings.MusicOn = music; }
+        }
+
+        [UnityTest]
+        public IEnumerator Map_PicksUnlockedLevel_RejectsLocked()
+        {
+            S.State.UnlockedLevel = 3;
+            S.SelectedLevel = 3;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            main.OpenMap();
+            yield return null;
+            Assert.IsTrue(main.Map.IsOpen);
+            var pick = typeof(LevelMapPanel).GetMethod("Pick", BindingFlags.NonPublic | BindingFlags.Instance);
+            pick.Invoke(main.Map, new object[] { 2 });
+            Assert.AreEqual(2, main.ViewLevel);
+            Assert.IsFalse(main.Map.IsOpen, "seçince harita kapanır");
+            main.OpenMap();
+            pick.Invoke(main.Map, new object[] { 9 });
+            Assert.AreEqual(2, main.ViewLevel, "kilitli bölüm seçilmez");
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_FreezesTime_ResumeRestores()
+        {
+            SceneFlow.StartRace(S, 2);
+            yield return WaitScene(SceneFlow.Race);
+            var race = Object.FindAnyObjectByType<RaceManager>();
+            float t = 0f;
+            while (race.State != RaceState.Racing && t < 8f) { t += Time.unscaledDeltaTime; yield return null; }
+            var pause = Object.FindAnyObjectByType<PausePanel>();
+            Assert.IsNotNull(pause);
+            pause.Pause();
+            Assert.IsTrue(pause.IsPaused);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(AudioListener.pause);
+            float d = race.Player.Distance;
+            t = 0f; while (t < 0.3f) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.AreEqual(d, race.Player.Distance, 0.01f, "duraklatmada araç ilerlemez");
+            pause.Resume();
+            t = 0f; while (t < 0.4f) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsFalse(pause.IsPaused);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(AudioListener.pause);
+        }
+
+        [UnityTest]
+        public IEnumerator Race_PlayerStartsAtTheBack()
+        {
+            SceneFlow.StartRace(S, 2);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var race = Object.FindAnyObjectByType<RaceManager>();
+            Assert.AreEqual(RaceState.Countdown, race.State);
+            Assert.AreEqual(race.Racers.Count, race.Player.Rank, "oyuncu en arkadan başlar");
+            foreach (var e in race.Racers) if (!e.IsPlayer) Assert.Greater(e.Distance, race.Player.Distance);
         }
 
         static void Complete(RewardPanel p, RaceResult r) =>

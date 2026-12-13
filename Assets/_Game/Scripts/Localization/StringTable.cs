@@ -60,6 +60,42 @@ namespace ApexBrake.Localization
             ["tut_release"] = ("Güzel! Virajın ortasında bırak, gaza bas", "Nice! Release mid-corner to accelerate"),
             ["tut_drift"] = ("Hızlı virajda araba drift atar.\nÇok hızlı girersen savrulursun!", "Fast corners make you drift.\nToo fast and you spin out!"),
             ["tut_draft"] = ("Rakibin arkasına gir:\nrüzgar arkası seni hızlandırır", "Get behind a rival:\nthe slipstream speeds you up"),
+            ["tut_ramp"] = ("Rampadan önce yavaşla:\nhavada fren tutmaz!", "Slow down before the ramp:\nbrakes don't work in the air!"),
+            ["tut_back"] = ("En arkadan başlıyorsun.\nGeç frenle, rakipleri geç!", "You start at the back.\nBrake late, pass them all!"),
+
+            // ana ekran, harita, ayarlar
+            ["main_map"] = ("HARİTA", "MAP"),
+            ["main_class"] = ("{0}  •  {1} vites", "{0}  •  {1}-speed"),
+            ["map_title"] = ("BÖLÜMLER", "LEVELS"),
+            ["map_locked"] = ("Kilitli", "Locked"),
+            ["map_current"] = ("Sıradaki", "Next up"),
+            ["set_title"] = ("AYARLAR", "SETTINGS"),
+            ["set_sound"] = ("Ses efektleri", "Sound effects"),
+            ["set_music"] = ("Müzik", "Music"),
+            ["set_vibration"] = ("Titreşim", "Vibration"),
+            ["set_lang_label"] = ("Dil", "Language"),
+
+            // duraklatma
+            ["pause_title"] = ("DURAKLATILDI", "PAUSED"),
+            ["pause_resume"] = ("DEVAM", "RESUME"),
+            ["pause_restart"] = ("YENİDEN BAŞLA", "RESTART"),
+            ["pause_garage"] = ("GARAJA DÖN", "GARAGE"),
+
+            // yarış göstergesi
+            ["hud_to_finish"] = ("BİTİŞ {0} m", "FINISH {0} m"),
+            ["hud_leader"] = ("LİDER", "LEADER"),
+            ["hud_gap_ahead"] = ("ÖNDEKİ {0} m", "AHEAD {0} m"),
+            ["hud_overtook"] = ("SOLLADIN!", "OVERTAKE!"),
+            ["hud_passed"] = ("GEÇİLDİN", "PASSED"),
+
+            // ödül şovu
+            ["res_win"] = ("KAZANDIN!", "YOU WIN!"),
+            ["res_podium"] = ("İYİ YARIŞ", "GOOD RACE"),
+            ["res_lose"] = ("YENİLDİN", "DEFEATED"),
+            ["res_gap"] = ("Birinciye {0} sn kaldı", "{0} s behind the winner"),
+            ["res_suggest"] = ("Öneri: {0} yükselt", "Tip: upgrade {0}"),
+            ["res_suggest_out"] = ("Virajdan önce daha erken yavaşla", "Slow down earlier before corners"),
+            ["res_standings"] = ("SIRALAMA", "STANDINGS"),
         };
     }
 }

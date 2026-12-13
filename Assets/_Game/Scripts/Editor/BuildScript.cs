@@ -20,6 +20,7 @@ namespace ApexBrake.Editor
             PlayerSettings.defaultScreenWidth = 540;
             PlayerSettings.defaultScreenHeight = 960;
             PlayerSettings.resizableWindow = false;
+            PlayerSettings.enableFrameTimingStats = true;   // performans ölçümü (FrameTimingManager)
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes, locationPathName = WindowsOutput, target = BuildTarget.StandaloneWindows64, options = BuildOptions.None,
@@ -34,6 +35,7 @@ namespace ApexBrake.Editor
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AndroidOutput));
+            PlayerSettings.enableFrameTimingStats = true;
 
             var options = new BuildPlayerOptions
             {

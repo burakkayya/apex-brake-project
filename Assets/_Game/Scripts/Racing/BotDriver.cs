@@ -16,11 +16,11 @@ namespace ApexBrake.Racing
     public sealed class BotDriver : MonoBehaviour
     {
         /// <summary>Sürücülerin bu araç için "referans" viraj tutunması kanaati (m/s²); bkz. ledger Ruling (ölçümle ayarlandı).</summary>
-        public static float ReferenceGrip = 27f;
+        public static float ReferenceGrip = 10.5f;
         /// <summary>Referans fren yavaşlaması kanaati (m/s²).</summary>
-        public static float ReferenceBrake = 21f;
+        public static float ReferenceBrake = 11.5f;
         /// <summary>Yerçekimi kanaati (aracın ağırlık hissi; tepe/tümsek için) (m/s²).</summary>
-        public const float FeltGravity = 24f;
+        public const float FeltGravity = 9.8f;
         /// <summary>Dış kenara hiç yer kalmamışken tutunma kanaatinin çarpanı (yer arttıkça 1'e çıkar).</summary>
         public const float OutsideCaution = 0.75f;
 
@@ -143,7 +143,7 @@ namespace ApexBrake.Racing
             if (_t < _startDelay) { _motor.Brake = true; Reason = "start"; return; }
 
             // Rampaya girdikten sonra iniş tamamlanana kadar frene dokunmaz (fren burnu düşürür; havada fren işe yaramaz).
-            if (OnRampCommit(layout, d)) { _motor.Brake = false; Reason = "ramp"; _slideReactAt = -1f; _slideBrakeUntil = 0f; return; }
+            if (OnRampCommit(layout, d) || _motor.GroundedWheels == 0) { _motor.Brake = false; Reason = "ramp"; _slideReactAt = -1f; _slideBrakeUntil = 0f; return; }
 
             // Kayma tepkisi: kaymayı tepki süresi sonra fark eder; usta kısa, acemi uzun (ya da geç) frenler.
             bool sliding = _tel != null && _tel.IsSliding;
@@ -167,6 +167,7 @@ namespace ApexBrake.Racing
             // Önündeki engel için karar (kusursuz geçişte güncel durumla, değilse tepki süresi kadar eskiyle)
             Delayed(out float d0, out float v0);
             bool need = NeedsBrake(path, layout, d, v, d0, v0, out string why);
+            if (need && v < RampMinSpeed && RampAhead(layout, d, 60f)) { need = false; why = ""; }   // boşluğa düşecek kadar yavaşlama
             if (need) { _brakeHoldUntil = _t + 0.1f; Reason = why; }
             bool brake = need || _t < _brakeHoldUntil;
             if (!brake) Reason = "";
@@ -178,7 +179,7 @@ namespace ApexBrake.Racing
             why = "";
             var p = Profile;
             float lineLat = _line.TargetLateral;
-            float horizon = Mathf.Max(45f, v0 * 2.5f + 15f);
+            float horizon = Mathf.Max(60f, v0 * 3f + 30f);   // rampa + uçuş + iniş sonrası viraj görülebilsin
             float total = path.TotalLength;
             for (float s = d0; s <= d0 + horizon && s < total; s += 1.5f)
             {
@@ -204,14 +205,14 @@ namespace ApexBrake.Racing
                     // Tepe: yol yüzeyinin dikey eğriliği (SlopeAt farkı). Yüzey aşağı kıvrılınca araç hafifler.
                     float kv = -(path.SlopeAt(s + 1f) - path.SlopeAt(s - 1f)) * 0.5f;
                     if (kv < 0.01f) continue;
-                    float tolerance = 1.6f + 6f * (p.Courage - 0.85f);   // cesaret: tepeye ne kadar hızlı girilir
+                    float tolerance = 3.0f + 6f * (p.Courage - 0.85f);   // cesaret: tepeye ne kadar hızlı girilir (gerçek yerçekiminde tümsek yalnız zıplatır)
                     allow = Mathf.Sqrt(FeltGravity / kv) * Mathf.Max(1.1f, tolerance);
                 }
                 else continue;
 
                 if (vv <= allow) continue;
                 CountFeature(k);
-                float dist = s - dd + _shift[k] - AirborneBetween(layout, dd, s);
+                float dist = s - dd + _shift[k] - AirborneBetween(layout, dd, s, vv);
                 float needDist = (vv * vv - allow * allow) / (2f * _brakeGuess) + vv * 0.04f;
                 if (needDist >= dist)
                 {
@@ -242,15 +243,49 @@ namespace ApexBrake.Racing
             return d >= a && d <= b;
         }
 
-        /// <summary>[from, to] arasında rampanın havada geçilen kısmı (fren yapılamayan mesafe; kalkıştan iniş sonrası oturmaya kadar).</summary>
-        static float AirborneBetween(TrackLayout layout, float from, float to)
+        /// <summary>Rampa boşluğunu güvenle geçmek için kalkışta gereken en düşük hız (m/s; ölçüm: ≈ 50 km/sa altı boşluğa düşer).</summary>
+        public const float RampMinSpeed = 16f;
+
+        static bool RampAhead(TrackLayout layout, float d, float range)
         {
-            float sum = 0f;
             for (int i = 0; i < layout.PieceCount; i++)
             {
                 var span = layout.SpanAt(i);
-                if (span.Def.Kind != PieceKind.Ramp || span.Start > to || span.End + 10f < from) continue;
-                float a = span.Start + TrackPieceGeometry.RampTakeoffArc, b = span.Start + TrackPieceGeometry.RampGapEndArc + 10f;
+                if (span.Def.Kind == PieceKind.Ramp && span.Start + TrackPieceGeometry.RampTakeoffArc > d && span.Start < d + range) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Kalkış hızında gerçek yerçekimiyle uçuşun yatay mesafesi (m): kalkış kenarı yüksekliğinden yere iniş (balistik).
+        /// </summary>
+        public static float FlightDistance(float speed)
+        {
+            float g = Mathf.Abs(Physics.gravity.y) > 0.1f ? Mathf.Abs(Physics.gravity.y) : 9.81f;
+            float ang = Mathf.Atan(TrackPieceGeometry.RampSlope);
+            float vy = speed * Mathf.Sin(ang), vx = speed * Mathf.Cos(ang);
+            float t = (vy + Mathf.Sqrt(vy * vy + 2f * g * TrackPieceGeometry.RampHeight)) / g;
+            return Mathf.Max(TrackPieceGeometry.RampGap, vx * t);
+        }
+
+        /// <summary>
+        /// [from, to] arasında fren yapılamayan rampa kısmı: yükselişe girişten (fren burnu düşürür) kalkışa, uçuş (hıza göre) ve
+        /// inişte oturma. Bu mesafe fren mesafesinden düşülür: rampanın ardındaki viraj için fren rampadan önce bitmelidir.
+        /// </summary>
+        static float AirborneBetween(TrackLayout layout, float from, float to, float speed)
+        {
+            float sum = 0f;
+            float flight = FlightDistance(speed) + 6f;
+            // Tümsek: hızlıyken araç tepede havalanır (ölçüm: 54 km/sa 0,34 sn … 144 km/sa 0,72 sn); o süre fren tutmaz.
+            float hop = speed > 15f ? speed * (0.1f + 0.015f * speed) : 0f;
+            for (int i = 0; i < layout.PieceCount; i++)
+            {
+                var span = layout.SpanAt(i);
+                float a, b;
+                if (span.Def.Kind == PieceKind.Ramp) { a = span.Start + TrackPieceGeometry.RampApproach - 2f; b = span.Start + TrackPieceGeometry.RampTakeoffArc + flight; }
+                else if (span.Def.Kind == PieceKind.Bump && hop > 0f) { a = span.Start + TrackPieceGeometry.BumpLength * 0.4f; b = a + hop; }
+                else continue;
+                if (a > to || b < from) continue;
                 sum += Mathf.Max(0f, Mathf.Min(b, to) - Mathf.Max(a, from));
             }
             return sum;

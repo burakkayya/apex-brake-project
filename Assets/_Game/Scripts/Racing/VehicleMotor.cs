@@ -190,6 +190,7 @@ namespace ApexBrake.Racing
                 Rpm = (float)Gearbox.Rpm;
             }
             else Rpm = Mathf.Lerp(0.14f, 1f, x);
+            force *= TractionControl(drive, dt, force);
             DriveForce = drive ? force : 0f;
             for (int i = 0; i < 4; i++)
             {
@@ -275,6 +276,45 @@ namespace ApexBrake.Racing
             if (Drifting == on) return;
             Drifting = on;
             DriftChanged?.Invoke(on);
+        }
+
+        float _tcs = 1f;
+        /// <summary>Çekiş kontrolünün son adımdaki tork payı (1 = kısıtsız).</summary>
+        public float TcsFactor => _tcs;
+
+        /// <summary>Stabilite kontrolünün ölçtüğü yanal ivme (m/s², hız × sapma hızı).</summary>
+        public float LateralAccel { get; private set; }
+
+        /// <summary>
+        /// Çekiş ve stabilite kontrolü (gerçek arabalardaki TCS/ESC'nin motor kısmı; fren, direksiyon ve kaymaya dokunmaz):
+        /// TCS: çekiş tekerlerinden birinin ileri kayması (patinaj) eşiği aşınca motor torku kısılır.
+        /// ESC: yanal ivme (hız × sapma hızı) lastiklerin tutunma bütçesinin büyük kısmını kullanıyorsa, kalan bütçeye (sürtünme
+        /// çemberi) sığmayan itiş kısılır; viraj içinde gaz aracı tutunma sınırının ötesine itmez. Giriş hızı fazlaysa araç yine kayar.
+        /// </summary>
+        float TractionControl(bool drive, float dt, float requested)
+        {
+            var rb = Body;
+            Vector3 v = rb.linearVelocity;
+            LateralAccel = Mathf.Abs(new Vector2(v.x, v.z).magnitude * rb.angularVelocity.y);
+            if (!config.tractionControl && !config.stabilityControl) { _tcs = 1f; return 1f; }
+            if (!drive) { _tcs = Mathf.MoveTowards(_tcs, 1f, config.tcsRecover * dt); return _tcs; }
+            float spin = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                if (DriveShare(i) <= 0.01f || !wheels[i].GetGroundHit(out var h)) continue;
+                spin = Mathf.Max(spin, -h.forwardSlip);          // gazda kayma negatif
+            }
+            float want = 1f;
+            if (config.tractionControl) want = Mathf.Min(want, 1f - (spin - config.tcsSlip) * 10f * config.tcsGain);
+            if (config.stabilityControl && requested > 1f)
+            {
+                float budget = config.escGrip * Upgrades.Tire * config.escMargin;
+                float aLong = LateralAccel >= budget ? 0f : Mathf.Sqrt(budget * budget - LateralAccel * LateralAccel);
+                want = Mathf.Min(want, config.mass * aLong / requested);
+            }
+            want = Mathf.Clamp(want, 0.05f, 1f);
+            _tcs = want < _tcs ? want : Mathf.MoveTowards(_tcs, want, config.tcsRecover * dt);
+            return _tcs;
         }
 
         float DriveShare(int i)

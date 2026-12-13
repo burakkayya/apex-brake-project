@@ -17,27 +17,29 @@ namespace ApexBrake.Game
 
         static readonly string[][] Desert =
         {
-            // Bölümler 45–60 sn sürecek uzunlukta (1650–2100 m); engel sayısı bölümle artar.
-            // 1 — 1723 m, 7 engel: geniş virajlar, bir tümsek
-            new[] { S100, S50, R45_60, S100, S100, S50, L90_60, S100, R45_40, S100, S100, L90_40, S100, S100, BUMP, S100, S50, L90_40, S100, S100, R90_40, S100 },
-            // 2 — 1746 m, 10 engel: R 40'lar ve 45°'ler
-            new[] { S100, BUMP, S100, R90_40, S100, S50, R45_40, S100, S50, L45_60, S100, S50, L45_40, S100, S50, R90_60, S50, S25, R45_60, S100, L90_40, S50, S25, R90_40, S50, L90_60, S100 },
-            // 3 — 1777 m, 11 engel: ilk daralma
-            new[] { S100, S50, R45_60, S100, R45_40, S100, BUMP, S50, BUMP, S50, L90_40, S100, L45_40, S100, L90_40, S100, N3, S100, S50, R45_60, S100, S50, R45_60, S100, L90_40, S100, S50 },
-            // 4 — 1802 m, 12 engel: ilk rampa
-            new[] { S100, R45_40, S50, N3, S100, R90_60, S100, S50, L45_40, S100, L45_40, S100, S50, BUMP, S25, L90_60, S100, R90_40, S50, S25, L90_40, S100, RAMP, S50, BUMP, S50, L90_40, S100, S50 },
-            // 5 — 1824 m, 12 engel: ilk R 25'ler
-            new[] { S100, L90_60, S100, S50, L90_60, S50, R90_25, S50, L90_25, S50, S25, L45_40, S100, L90_40, S100, R90_60, S100, BUMP, S50, S25, N3, S100, RAMP, S100, BUMP, S25, L90_40, S100, S50 },
-            // 6 — 1902 m, 14 engel: dar daralma ve iki rampa
-            new[] { S100, L90_60, S100, RAMP, S100, R90_25, S50, R90_25, S50, S25, L90_40, S50, S25, BUMP, S100, RAMP, S100, S50, N2, S100, L45_60, S50, N3, S100, BUMP, S50, L90_25, S50, L45_40, S50, BUMP, S100, S50 },
-            // 7 — 1971 m, 14 engel: ilk 180°
-            new[] { S100, S50, BUMP, S50, L45_60, S100, RAMP, S100, R45_40, S50, S25, L45_40, S50, S25, L45_40, S50, BUMP, S100, RAMP, S100, N3, S50, S25, N3, S50, L45_40, S100, L180, S50, S25, R90_25, S100, BUMP, S100, S100 },
-            // 8 — 1894 m, 15 engel
-            new[] { S100, BUMP, S100, RAMP, S100, L90_25, S25, BUMP, S100, R180, S50, N2, S50, S25, R90_60, S50, S25, L45_40, S25, BUMP, S50, R90_25, S100, L90_25, S50, L45_60, S50, S25, N3, S100, RAMP, S50, S25, R90_60, S50 },
-            // 9 — 2065 m, 15 engel
-            new[] { S100, L45_40, S50, L45_40, S100, L45_40, S25, R90_25, S100, RAMP, S100, L180, S100, S50, BUMP, S25, BUMP, S100, RAMP, S100, RAMP, S100, N2, S50, BUMP, S25, N3, S100, S50, BUMP, S100, R90_25, S100, S100 },
-            // 10 — 2025 m, 17 engel: final
-            new[] { S100, L90_25, S25, N2, S50, BUMP, S100, R45_60, S100, RAMP, S50, BUMP, S25, L45_60, S100, RAMP, S100, RAMP, S50, N3, S100, S50, R180, S50, BUMP, S100, BUMP, S25, L90_25, S25, R45_40, S50, L90_25, S100, L90_25, S100, S25 },
+            // Yoğun pistler (2026-12-13): gerçek tutunmada (≈ 1 g) her viraj fren ister; düzlükler kısa (25–100 m) olduğundan
+            // her 3–5 sn bir fren kararı. Rampaların çoğunun ardından viraj gelir (havada fren tutmaz: rampadan önce yavaşla).
+            // Uzunluklar ölçülen sürelere göre (usta bot, rakip gücünde ≈ 55 sn).
+            // 1 — 1171 m, 10 engel
+            new[] { S100, L90_40, S50, S25, L45_40, S50, R45_40, S100, R45_40, S50, L90_60, S50, R45_40, S100, R90_40, S50, BUMP, S50, S25, R45_40, S50, R45_40, S50 },
+            // 2 — 1221 m, 11 engel
+            new[] { S100, R45_40, S50, L90_60, S50, L45_60, S50, R45_40, S50, BUMP, S25, R90_40, S50, S25, R90_40, S25, L45_40, S50, L45_60, S50, S25, L90_60, S50, S25, R45_40, S50 },
+            // 3 — 1211 m, 12 engel: ilk daralma
+            new[] { S100, L45_40, S25, R45_60, S50, S25, L45_60, S25, BUMP, S25, R45_40, S25, L45_40, S25, N3, S50, L45_40, S50, R45_60, S50, S25, R90_40, S50, R45_60, S50, S25, BUMP, S100, S50 },
+            // 4 — 1320 m, 12 engel: ilk rampa (ardından viraj)
+            new[] { S100, R90_60, S50, S25, R90_40, S50, S25, R45_60, S25, L90_40, S50, S25, L90_40, S50, L45_60, S50, BUMP, S50, L45_40, S50, N3, S100, RAMP, S25, BUMP, S25, R45_40, S50 },
+            // 5 — 1150 m, 13 engel: R 25'ler, rampadan R 25'e
+            new[] { S100, R45_40, S25, L45_40, S25, R45_40, S25, BUMP, S25, L90_40, S25, N3, S50, L45_40, S50, S25, RAMP, S25, L90_25, S50, BUMP, S25, R90_25, S50, S25, R90_25, S25, L90_40, S100 },
+            // 6 — 1391 m, 13 engel: dar daralma, iki rampa
+            new[] { S100, L90_25, S25, R90_40, S100, N3, S50, BUMP, S50, S25, R45_40, S50, N2, S50, BUMP, S100, RAMP, S50, L90_25, S50, S25, L90_40, S100, RAMP, S25, R45_40, S25, BUMP, S50 },
+            // 7 — 1297 m, 13 engel: ilk 180° (rampadan)
+            new[] { S100, RAMP, S25, R180, S25, BUMP, S50, BUMP, S50, L90_25, S50, L90_25, S50, S25, RAMP, S25, L45_40, S50, N2, S50, S25, R45_60, S50, R45_40, S25, BUMP, S50, N3, S100 },
+            // 8 — 1285 m, 13 engel
+            new[] { S100, BUMP, S50, L180, S50, BUMP, S25, R45_60, S50, S25, RAMP, S25, R90_40, S50, S25, N3, S50, S25, RAMP, S25, R90_25, S25, L90_40, S25, BUMP, S25, N2, S50, L90_25, S50 },
+            // 9 — 1340 m, 14 engel: üç rampa
+            new[] { S100, R45_60, S25, L90_25, S50, BUMP, S50, S25, RAMP, S25, BUMP, S25, N3, S50, S25, RAMP, S25, R90_25, S100, RAMP, S25, R45_60, S50, BUMP, S25, L180, S50, N3, S50, BUMP, S50 },
+            // 10 — 1365 m, 14 engel: final
+            new[] { S100, R90_25, S50, S25, RAMP, S50, R45_60, S50, R90_25, S25, N2, S50, BUMP, S100, RAMP, S25, L45_60, S50, N3, S50, BUMP, S25, BUMP, S50, S25, RAMP, S25, R180, S25, BUMP, S50 },
         };
 
         public static int WorldCount => 1;

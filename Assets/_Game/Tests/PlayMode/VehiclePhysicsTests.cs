@@ -52,15 +52,15 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Straight_AcceleratesTo100Kmh_In2To5s()
+        public IEnumerator Straight_AcceleratesTo100Kmh_In4To8s()
         {
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(600f));
             r.SpawnCar(5f, 0f);
             float t = 0f;
-            yield return r.Run(8f, () => r.Speed >= Kmh100, () => t += 0.02f);
+            yield return r.Run(12f, () => r.Speed >= Kmh100, () => t += 0.02f);
             Log($"0-100 km/h: {t:F2} s");
-            Assert.That(t, Is.InRange(2f, 5f));
+            Assert.That(t, Is.InRange(4f, 8f), "gerçek bir spor arabası gibi");
         }
 
         [UnityTest]
@@ -92,7 +92,7 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Brake_FromTopSpeed_StopsIn1_2To2_8s_WithoutSpinning()
+        public IEnumerator Brake_FromTopSpeed_StopsIn2_4To4_2s_WithoutSpinning()
         {
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(1500f));
@@ -109,7 +109,7 @@ namespace ApexBrake.Tests.PlayMode
             });
             float heading = Vector3.Angle(Flat(r.Motor.transform.forward), Flat(r.Track.Path.ForwardAt(r.Driver.Distance)));
             Log($"brake from {v0 * 3.6f:F1} km/h: {t:F2} s, {r.Driver.Distance - d0:F1} m, heading off {heading:F1} deg");
-            Assert.That(t, Is.InRange(1.2f, 2.8f));
+            Assert.That(t, Is.InRange(2.4f, 4.2f), "≈ 1,1–1,4 g");
             Assert.Less(heading, 20f);
         }
 
@@ -123,12 +123,13 @@ namespace ApexBrake.Tests.PlayMode
             r.SpawnCar(5f, 0f);
             yield return r.Run(10f, () => r.Driver.Distance > 150f);
             r.Driver.TargetLateral = 3.2f;
-            yield return r.Run(3f);
-            Log($"lane change: lateral after 3 s {r.Driver.Lateral:F2} at {r.Speed * 3.6f:F0} km/h");
-            Assert.Less(Mathf.Abs(r.Driver.Lateral - 3.2f), 0.6f);
+            // Gerçek tutunmada (≈ 1 g, sınırda önden kayan denge) yüksek hızda şerit değişimi yüksek tutunmalı eski ayardan yavaştır.
+            yield return r.Run(4f);
+            Log($"lane change: lateral after 4 s {r.Driver.Lateral:F2} at {r.Speed * 3.6f:F0} km/h");
+            Assert.Less(Mathf.Abs(r.Driver.Lateral - 3.2f), 1.0f);
             float worst = 0f;
             yield return r.Run(2f, null, () => worst = Mathf.Max(worst, Mathf.Abs(r.Driver.Lateral - 3.2f)));
-            Assert.Less(worst, 0.6f, "settles on the new line");
+            Assert.Less(worst, 1.0f, "settles on the new line");
         }
 
         // ---- virajlar -------------------------------------------------------------------
@@ -159,13 +160,24 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator WideCorner_R60_FlatOut_StaysOnRoad()
+        public IEnumerator WideCorner_R60_FlatOut_RunsWideOrLeaves()
         {
+            // Gerçek tutunmada (≈ 1 g) geniş viraj da fren ister: tam gazla giren araç dışa açılır ya da yoldan çıkar.
             var r = Rig();
             var res = new CornerResult[1];
             yield return DriveCorner(r, 60f, true, 400f, null, res);
             Assert.Greater(res[0].EntrySpeed * 3.6f, 125f, "precondition: near top speed at entry");
+            Assert.IsTrue(res[0].LeftRoad || res[0].MaxDev >= 3f, "runs wide or leaves the road");
+        }
+
+        [UnityTest]
+        public IEnumerator WideCorner_R60_BrakedTo90_StaysOnLine()
+        {
+            var r = Rig();
+            var res = new CornerResult[1];
+            yield return DriveCorner(r, 60f, true, 400f, (toStart, toEnd) => r.Motor.Brake = toStart < 0f && r.Speed > 90f / 3.6f, res);
             Assert.IsFalse(res[0].LeftRoad);
+            Assert.Less(res[0].MaxDev, 3f);
         }
 
         [UnityTest]
@@ -186,7 +198,7 @@ namespace ApexBrake.Tests.PlayMode
             float brakeT = 0f;
             yield return DriveCorner(r, 40f, true, 400f, (toStart, toEnd) =>
             {
-                if (toStart >= -40f && brakeT < 1f) { r.Motor.Brake = true; brakeT += 0.02f; }
+                if (toStart >= -60f && brakeT < 1.6f) { r.Motor.Brake = true; brakeT += 0.02f; }
                 else r.Motor.Brake = false;
             }, res);
             Assert.IsFalse(res[0].LeftRoad);
@@ -208,7 +220,7 @@ namespace ApexBrake.Tests.PlayMode
             var res = new CornerResult[1];
             float held = 0f, afterExit = -1f, devAfter = 99f;
             bool braking = false;
-            yield return DriveCorner(r, 40f, true, 400f, (toStart, toEnd) =>
+            yield return DriveCorner(r, 40f, true, 75f, (toStart, toEnd) =>
             {
                 // Oyuncu gibi: kayma başlayınca frene bas, kayma geçince bırak.
                 if (!braking && toStart > 0f && r.Tel.IsSliding) { braking = true; held = 0f; }
@@ -265,6 +277,36 @@ namespace ApexBrake.Tests.PlayMode
             yield return r.Run(15f, () => r.OnGround, () => r.Motor.Brake = r.Speed > 7f); // oyuncu ≈25 km/s'te tutuyor
             Log($"crawl: touched ground {r.OnGround} at d={r.Driver.Distance:F1}");
             Assert.IsTrue(r.OnGround);
+        }
+
+        /// <summary>Rampanın ardından viraj: havada fren tutmadığı için tam gazla gelen araç virajın ötesine uçar; rampadan önce
+        /// yavaşlayan araç iner ve virajı alır. Rampada fren gerektiren şey bir kural değil, uçuş fiziği ve pist geometrisidir.</summary>
+        [UnityTest]
+        public IEnumerator RampIntoCorner_FlatOutFliesOff_BrakedBeforeMakesIt()
+        {
+            var outcome = new bool[2];
+            var takeoff = new float[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var r = Rig();
+                r.BuildTrack(r.Kit.Straight(200f), r.Kit.Ramp(), r.Kit.Straight(25f), r.Kit.Corner(40f, true), r.Kit.Straight(150f));
+                r.SpawnCar(5f, 0f);
+                float rs = r.Track.Layout.SpanAt(1).Start, lip = rs + TrackPieceGeometry.RampTakeoffArc, cEnd = r.Track.Layout.SpanAt(3).End;
+                bool off = false; bool braked = i == 1;
+                yield return r.Run(40f, () => off || r.Driver.Distance > cEnd + 60f, () =>
+                {
+                    float d = r.Driver.Distance;
+                    if (d < lip) { takeoff[i] = r.Speed; r.Motor.Brake = braked && d > rs - 80f && r.Speed > 72f / 3.6f; }
+                    else r.Motor.Brake = false;
+                    off |= OffRoad(r);
+                });
+                outcome[i] = !off && r.Driver.Distance > cEnd + 60f;
+                Log($"ramp→R40 {(braked ? "braked" : "flat out")}: takeoff {takeoff[i] * 3.6f:F0} km/h, made it {outcome[i]}");
+                _rig.Dispose(); _rig = null;
+            }
+            Assert.Greater(takeoff[0] * 3.6f, 110f, "precondition: flat out");
+            Assert.IsFalse(outcome[0], "flat out over the ramp: flies past the corner");
+            Assert.IsTrue(outcome[1], "slowed before the ramp: lands and takes the corner");
         }
 
         [UnityTest]

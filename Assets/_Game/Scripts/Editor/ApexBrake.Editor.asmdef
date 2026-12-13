@@ -15,6 +15,7 @@
     "Unity.RenderPipelines.Universal.Runtime",
     "Unity.RenderPipelines.Core.Runtime",
     "ApexBrake.UI",
+    "ApexBrake.UIKit",
     "ApexBrake.Localization"
   ],
   "includePlatforms": [

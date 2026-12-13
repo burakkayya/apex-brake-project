@@ -18,7 +18,7 @@ namespace ApexBrake.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.08f, 0.09f, 0.12f);
+            cam.backgroundColor = new Color(0.03f, 0.04f, 0.13f);
             cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             new GameObject("Boot").AddComponent<BootLoader>();
             EditorSceneManager.SaveScene(scene, BootPath);
@@ -41,7 +41,7 @@ namespace ApexBrake.Editor
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.10f, 0.12f, 0.17f);
+            cam.backgroundColor = new Color(0.03f, 0.04f, 0.13f);
             cam.fieldOfView = 42f;
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
@@ -58,13 +58,25 @@ namespace ApexBrake.Editor
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Floor";
             floor.transform.localScale = new Vector3(6f, 1f, 6f);
-            floor.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Floor", new Color(0.16f, 0.17f, 0.2f));
+            floor.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Floor", new Color(0.05f, 0.06f, 0.17f));
             var table = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             table.name = "Turntable";
             Object.DestroyImmediate(table.GetComponent<Collider>());
             table.transform.position = new Vector3(0f, 0.05f, 0f);
             table.transform.localScale = new Vector3(6.2f, 0.05f, 6.2f);
-            table.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Turntable", new Color(0.32f, 0.34f, 0.4f));
+            table.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Turntable", new Color(0.16f, 0.15f, 0.36f));
+            // platformun kenarında turuncu ışıklı halka
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = "TurntableRing";
+            Object.DestroyImmediate(ring.GetComponent<Collider>());
+            ring.transform.position = new Vector3(0f, 0.03f, 0f);
+            ring.transform.localScale = new Vector3(6.6f, 0.03f, 6.6f);
+            var ringMat = Mat("Garage_Ring", new Color(1f, 0.42f, 0.08f));
+            ringMat.EnableKeyword("_EMISSION");
+            ringMat.SetColor("_EmissionColor", new Color(1f, 0.42f, 0.08f) * 2.2f);
+            ringMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(ringMat);
+            ring.GetComponent<Renderer>().sharedMaterial = ringMat;
             var pivot = new GameObject("CarPivot").transform;
             pivot.position = new Vector3(0f, 0.1f, 0f);
             pivot.rotation = Quaternion.Euler(0f, 210f, 0f);

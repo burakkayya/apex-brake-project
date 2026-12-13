@@ -42,6 +42,12 @@ namespace ApexBrake.Racing
 
         void Awake()
         {
+            if (levelText != null)
+            {
+                ApexBrake.UIKit.Theme.Apply(levelText, ApexBrake.UIKit.Theme.Font.Title, ApexBrake.UIKit.Theme.Style.Outline);
+                var rt = levelText.rectTransform;
+                rt.anchoredPosition = new Vector2(0f, -35f);
+            }
             if (RaceSetup.HasValue)
             {
                 Level = Mathf.Clamp(RaceSetup.Level, 1, LevelCatalog.LevelCount(world));

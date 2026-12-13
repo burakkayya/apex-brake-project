@@ -62,7 +62,9 @@ namespace ApexBrake.Racing
             float ld = Mathf.Max(local.magnitude, 0.5f);
             float alpha = Mathf.Atan2(local.x, local.z);
             float steer = Mathf.Atan(2f * wheelBase * Mathf.Sin(alpha) / ld) * Mathf.Rad2Deg;
+
             _motor.SteerInput = Mathf.Clamp(steer / maxSteer, -1f, 1f);
         }
+
     }
 }

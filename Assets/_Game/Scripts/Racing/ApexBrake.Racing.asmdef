@@ -9,7 +9,10 @@
     "Unity.Cinemachine",
     "Unity.TextMeshPro",
     "Unity.Splines",
-    "ApexBrake.Localization"
+    "ApexBrake.Localization",
+    "ApexBrake.UIKit",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

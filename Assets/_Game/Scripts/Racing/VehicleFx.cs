@@ -27,6 +27,8 @@ namespace ApexBrake.Racing
         /// <summary>İz başlama / bitme eşikleri (kayma şiddeti); arada kalınca iz kopmaz (titreyen kısa parçalar olmasın).</summary>
         public const float SkidOn = 0.2f, SkidOff = 0.08f, SkidOffDelay = 0.15f;
         readonly Queue<GameObject> _segments = new Queue<GameObject>();
+        readonly TrailRenderer[] _ring = new TrailRenderer[MaxSkidSegments];   // iz parçaları havuzu (yarış boyunca nesne üretilmez)
+        int _ringNext;
         AudioSource _engine, _screech;
         SkinWheels _skinWheels;
         float _shiftDip;
@@ -111,7 +113,7 @@ namespace ApexBrake.Racing
             if (to <= from) return;
             _shiftDip = 1f;
             if (_sfx == null) { _sfx = MakeSource("Sfx"); _sfx.loop = false; _sfx.spatialBlend = _player ? 0f : 1f; }
-            float vol = _player ? 0.55f : 0.3f;
+            float vol = (_player ? 0.55f : 0.3f) * GameSettings.Sfx;
             _sfx.PlayOneShot(SfxSynth.GearClunk(), vol);
             if (to >= 3) _sfx.PlayOneShot(SfxSynth.TurboBlowOff(), vol * 0.7f);   // düşük viteslerde turbo basıncı yok
         }
@@ -177,32 +179,33 @@ namespace ApexBrake.Racing
             }
             else if (cur != null)
             {
-                cur.emitting = false;
-                Destroy(cur.gameObject, _fx.skidTime + 0.5f);
+                cur.emitting = false;      // iz solarak kalır; parça havuza döner ve sırası gelince yeniden kullanılır
                 _skid[i] = null;
             }
         }
 
         TrailRenderer StartSegment()
         {
-            while (_segments.Count >= MaxSkidSegments)
+            var t = _ring[_ringNext];
+            if (t == null)
             {
-                var old = _segments.Dequeue();
-                if (old != null) Destroy(old);
+                var go = new GameObject("Skid_" + name);
+                t = go.AddComponent<TrailRenderer>();
+                t.minVertexDistance = 0.25f;
+                t.alignment = LineAlignment.TransformZ;   // dönüş: z = yol normali → şerit yola yatık
+                t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                t.receiveShadows = false;
+                t.numCapVertices = 0;
+                _ring[_ringNext] = t;
+                _segments.Enqueue(go);
             }
-            var go = new GameObject("Skid_" + name);
-            var t = go.AddComponent<TrailRenderer>();
+            _ringNext = (_ringNext + 1) % MaxSkidSegments;
             t.time = _fx.skidTime;
             t.widthMultiplier = _fx.skidWidth;
-            t.minVertexDistance = 0.25f;
-            t.alignment = LineAlignment.TransformZ;   // dönüş: z = yol normali → şerit yola yatık
             t.sharedMaterial = _fx.skidMaterial;
-            t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            t.receiveShadows = false;
-            t.numCapVertices = 0;
             if (_fx.skidColor != null) t.colorGradient = _fx.skidColor;
+            t.Clear();
             t.emitting = true;
-            _segments.Enqueue(go);
             return t;
         }
 
@@ -217,11 +220,11 @@ namespace ApexBrake.Racing
                 float baseVol = _player ? _fx.playerEngineVolume : _fx.botEngineVolume;
                 float load = _motor.EngineOn && !_motor.Brake ? 1f : 0.65f;
                 if (_motor.Shifting) load *= 0.6f;
-                _engine.volume = baseVol * load * (1f - 0.35f * _shiftDip);
+                _engine.volume = baseVol * load * (1f - 0.35f * _shiftDip) * GameSettings.Sfx;
             }
             if (_screech != null && _screech.clip != null)
             {
-                float target = maxSlip > 0.15f && speed > 5f ? _fx.screechVolume * Mathf.Clamp01(maxSlip) * (_player ? 1f : 0.7f) : 0f;
+                float target = maxSlip > 0.15f && speed > 5f ? _fx.screechVolume * Mathf.Clamp01(maxSlip) * (_player ? 1f : 0.7f) * GameSettings.Sfx : 0f;
                 _screech.volume = Mathf.MoveTowards(_screech.volume, target, dt * 3f);
             }
         }

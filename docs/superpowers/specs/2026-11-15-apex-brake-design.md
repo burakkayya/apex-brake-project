@@ -421,6 +421,30 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - **Sollama kişiliği:** saldırganlık (Atak 0,9 … Yavaş 0,25) sollamaya girmek için gereken hız farkını ve yan boşluğu belirler.
 - **Savunma:** Usta, Dengeli ve Atak; arkalarında 6–15 m'de, en çok 3 m/s hızlı ve hemen arkadaki (rüzgar arkasındaki) araca düzlükte çizgilerini kapatır (en çok 2,5 m). Viraj/daralma/rampa yaklaşırken, araç yanına geldiyse ya da sollamak için açıldıysa yapılmaz. Oyuncunun aracı savunma yapmaz. Kimse başka araç yüzünden fren yapmaz (§12.9).
 
+### 12.13 Oyuncu müdahalesi: gerçek tutunma ve yoğun pist (2026-12-13) [K]
+Kullanıcı: "oyuncu çok az müdahale ediyor, video izliyormuş gibi; one tap olsa da oyuncuyu oyunun içinde tutmalı, yavan bir izleyişten sonra araç yeterince gelişmediği için yenilmek sıkmamalı". Ölçüm: yarışta yalnızca 3–8 fren kararı (8–17 sn'de bir); iyi sürüş ortalamaya göre bir yarışta 0–1,5 sn kazandırıyordu. Kullanıcı seçimleri: **yoğun pist**, **oyuncu arkadan başlar**, **beceri belirleyici denge**; nitro kararsız (eklenmedi), canlı geri bildirim seçilmedi. Kullanıcı ayrıca: "rampalarda fren yapmaya hiç gerek yok, çoğu virajı araç fren yapmadan alabiliyor".
+- **Kök neden:** yerçekimi çarpanı 2,5 olduğundan lastik tutunması ≈ 2,7 g idi (yarış arabası seviyesi): geniş virajlar tam gaz, rampalar frensiz geçiliyordu.
+- **Gerçek dünya değerleri (VehicleConfig):** yerçekimi 1, yanal tutunma ≈ 1–1,1 g (ön/arka yanal sertlik 1,22 / 1,30), fren ≈ 1,2 g (ABS), motor 7000 N (0–100 ≈ 5,8 sn; azami ≈ 140 km/sa), arkaya ağırlıklı dört çeker (%75), aşağı bastırma 1. Bu, §12.1'deki "fizik değerleri değişmez" kuralının kullanıcı isteğiyle bilinçli istisnasıdır.
+- **TCS ve ESC (gerçek arabalardaki gibi, yalnız motor):** çekiş tekeri patinaja girince tork kısılır; yanal ivme (hız × sapma hızı) lastik bütçesinin büyük kısmını kullanınca itiş sürtünme çemberine sığacak kadar kısılır. Fren ve direksiyona dokunmaz: viraja fazla hızla girilirse araç yine kayar ve yoldan çıkar. Gerekçe: oyunda gaz hep açık; gerçek tutunmada tam gaz araç viraj içinde kendi kendine savruluyordu (ölçüm: R40'ta 64 km/sa girişte bile).
+- **Denge:** arka yanal sertlik önden biraz yüksek: yol arabası gibi sınırda önden kayar (fazla hızda dışa açılır). Geç frende ağırlık öne geçince arka hafifler; drift fiziksel olarak oluşur ama hafif ve kısadır (fazla hızla girişte ≈ 10–15°).
+- **Sanal sürücü:** saf takip (değişmedi); ev şeridi ileriye bakılarak alınır (daralmada birleşmeye önceden başlanır).
+- **Yoğun pistler:** bölümler 1250–1523 m, 10–15 engel; düzlükler 25–100 m; her viraj fren ister (R25 ≈ 70, R40 ≈ 90, R60 ≈ 110 km/sa üstünde araç dışa açılır/çıkar). Rampaların çoğunun ardından 25 m sonra viraj gelir: havada fren tutmadığı için rampadan önce yavaşlamak gerekir (tam gazla ≈ 120 km/sa kalkışta araç virajın ötesine uçar; ≈ 72 km/sa'te iner ve döner).
+- **Kademeli start:** oyuncu en arkada (startDistance), botlar 7 m arayla önünde; en güçlü bot (Usta) en önde. Yarış sollamalarla geçer.
+- **Bot kanaatleri:** referans tutunma 10,5 m/s², fren 11,5 m/s², yerçekimi 9,8 m/s².
+
+### 12.14 Arayüz (2026-12-13) [K]
+Kullanıcı: "arayüzde çok ciddi eksiklikler var; görsel ve animasyon olarak son derece iyileştirmelisin". Seçimler: **canlı arcade** stil, **ücretsiz yazı tipi ve ikon indirme**, **bölüm haritası, ayarlar ve duraklatma, ödül şovu, yeni yarış göstergesi**, **bol ve oyunsu animasyon**.
+- **Varlıklar:** Exo 2 (Google Fonts, OFL; Türkçe karakterler ve ₺ tam) ve Material Symbols Rounded (Google, Apache 2.0; yalnız kullanılan 48 ikon, 21 KB). Kenney ikon paketinin indirme bağlantısı otomatik alınamadı (sistem engelledi), yerine Material Symbols kullanıldı. Lisans metinleri Art/Fonts altında.
+- **UIKit (ayrı derleme):** tema (renk, yazı tipi, ikon), vektör şekiller (yuvarlak/eğik, renk geçişi, kenar, yumuşak gölge, parlama), yay (hız göstergesi), animasyon motoru (gerçek zamanlı, duraklatmada da çalışır), basma/nabız/parıltı/döndürme/süzülme efektleri, konfeti ve parıltı parçacıkları.
+- **Ekranlar:** animasyonlu açılış logosu; garaj (para hapı, ayarlar, bölüm başlığı, harita, nabız atan ve parıldayan YARIŞ, ikonlu ve seviye rozetli yükseltme kartları; satın almada zıplama, parıltı ve "+1"); kaydırmalı bölüm haritası; ayarlar (ses, müzik, titreşim, dil); yarışta duraklatma (devam, yeniden başla, garaja dön, ayarlar; uygulama arka plana geçince kendiliğinden); yarış göstergesi (sıra rozeti ve SOLLADIN!/GEÇİLDİN, öndeki araca mesafe/LİDER, bitişe kalan, yay hız göstergesi, renkli geri sayım, durum hapı); ödül şovu (dönen ışınlar, sıra madalyası, sıralama satırları, sayarak artan kazanç, konfeti, kilit açılması, kaybedince birinciye kalan süre ve öneri).
+- **Ayarlar** cihazda (PlayerPrefs); titreşim Android'de kısa titreşim.
+
+### 12.15 Performans (2026-12-13) [K]
+Kullanıcı: "oyunu baştan sona optimize et; oyun sabit 60 fps olmalı minimum"; doğrulama şimdilik bilgisayarda.
+- Sabit 60 fps hedefi (mobilde varsayılan 30'du), ekran kararmaz. Mobilde hareket bulanıklığı kapalı, bloom yarım çözünürlük, HDR kapalı. Cihazda uyarlanır çözünürlük: kare süresi bütçeyi aşarsa render ölçeği kademeli düşer (en az 0,6), rahatlayınca geri çıkar.
+- Fren izi parçaları havuzlu (yarışta nesne üretilmez); küçük süsler 170 m, yakın binalar 420 m sonra çizilmez, küçük süslerin gölgesi yok; kamera uzak düzlemi sisin bittiği yere (820 m) çekildi; sık değişen gösterge öğeleri ve mini harita kendi alt tuvallerinde.
+- Ölçüm aracı: `ApexBrake.exe -perfLog <dosya> [-captureSeconds 90] [-perfQuality 0] [-perfCap 60]` (otomatik pilotla yarış; kare süresi, CPU ana/render iş parçacığı, GPU, kare başına bellek ayırma, çizim çağrısı).
+
 ---
 
 ### 11.5 Reklamsız (No Ads) [K]
