@@ -104,6 +104,28 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BrakeLights_SitOnModelRear_AndFollowIt_AndSurviveReapply()
+        {
+            var motor = NewCar();
+            _skin = FakeSkin(null);
+            CarSkin.Apply(motor, _skin);
+            var root = motor.transform;
+            var body = root.Find(CarSkin.BodyName);
+            float scale = _cfg.bodySize.z * 1.08f / 9f;
+            foreach (var n in new[] { "BrakeLightL", "BrakeLightR" })
+            {
+                var l = body.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == n);
+                Assert.IsNotNull(l, n + " modele bağlı");
+                var lp = root.InverseTransformPoint(l.position);
+                Assert.AreEqual(-4.5f * scale, lp.z, 0.1f, n + " modelin arka yüzünde");
+                Assert.AreEqual(n.EndsWith("L") ? -1f : 1f, Mathf.Sign(lp.x), n + " doğru yanda");
+            }
+            CarSkin.Apply(motor, _skin);
+            Assert.AreEqual(2, root.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith("BrakeLight")), "yeniden uygulamada kaybolmaz/çoğalmaz");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator SpinRate_IsCapped_ToAvoidWagonWheel()
         {
             var motor = NewCar();

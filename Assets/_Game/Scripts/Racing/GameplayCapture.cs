@@ -6,7 +6,8 @@ using UnityEngine;
 namespace ApexBrake.Racing
 {
     /// <summary>
-    /// Oynanış çekimi (yalnızca komut satırıyla açılır): -capture &lt;klasör&gt; [-captureSeconds 120] [-captureFps 30].
+    /// Oynanış çekimi (yalnızca komut satırıyla açılır): -capture &lt;klasör&gt; [-captureSeconds 120] [-captureFps 30]
+    /// [-captureCourage 100: otomatik pilotun viraj cesareti, yüzde].
     /// Sahneler arası yaşar (açılıştan ana ekrana ve yarışa); yarışta oyuncu aracını otomatik pilot sürer. Sabit kare hızında
     /// her kare PNG yazılır, ses AudioRenderer ile kare kare kaydedilip sonunda audio.wav olarak yazılır (görüntüyle senkron).
     /// Süre dolunca uygulama kapanır. Kareler ve ses ffmpeg ile videoya çevrilir.

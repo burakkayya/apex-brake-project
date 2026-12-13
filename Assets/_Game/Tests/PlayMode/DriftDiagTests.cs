@@ -41,7 +41,7 @@ namespace ApexBrake.Tests.PlayMode
                         {
                             var m = rig.Runners[i].Motor;
                             if (rig.Runners[i].Done || !m.Drifting) continue;
-                            driftT[i] += 0.02f; maxA[i] = Mathf.Max(maxA[i], Mathf.Abs(m.VisualDriftAngle) + Mathf.Abs(m.DriftAngle));
+                            driftT[i] += 0.02f; maxA[i] = Mathf.Max(maxA[i], Mathf.Abs(m.DriftAngle));
                         }
                     }
                     log.Append(drift ? "DRIFT  " : "KAPALI ");

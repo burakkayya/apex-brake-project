@@ -61,7 +61,17 @@ namespace ApexBrake.Racing
                 if (race != null) { race.playerAutopilot = true; race.playerAutopilotProfile = PlayerModel.Typical(); }
             }
             GameplayCapture.EnsureFromArgs();
-            if (race != null && GameplayCapture.Active) race.playerAutopilot = true;
+            if (race != null && GameplayCapture.Active)
+            {
+                race.playerAutopilot = true;
+                // Çekim: -captureCourage ile otomatik pilot virajlara daha hızlı girer (fiziksel driftin görünmesi için; oyunu etkilemez).
+                int courage = ArgInt("-captureCourage", 100);
+                if (courage != 100)
+                {
+                    var prof = Simulation.BotProfile.Master(); prof.Courage = courage / 100f; prof.MistakeChance = 0f;
+                    race.playerAutopilotProfile = prof;
+                }
+            }
             if (GameplayCapture.Active && !RaceSetup.HasValue) autoAdvance = true;   // doğrudan yarış çekimi: bölümler arka arkaya
             Configure();
         }

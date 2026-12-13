@@ -53,7 +53,7 @@ namespace ApexBrake.Racing
         public event System.Action<int, int> GearChanged;
         /// <summary>Son adımda kaç teker yerdeydi.</summary>
         public int GroundedWheels { get; private set; }
-        /// <summary>Drift görünümü sürüyor mu (hızlı viraj; bkz. UpdateDrift).</summary>
+        /// <summary>Gerçek kayma ile drift sürüyor mu (bkz. UpdateDrift; yalnızca ölçüm).</summary>
         public bool Drifting { get; private set; }
         /// <summary>Fiziksel kayma açısı (derece; + = hız burnun sağında).</summary>
         public float DriftAngle { get; private set; }
@@ -145,7 +145,7 @@ namespace ApexBrake.Racing
             Body.rotation = rotation;
             SteerAngle = 0f;
             Gearbox?.Reset();
-            SetDrift(false); VisualDriftAngle = 0f;
+            SetDrift(false);
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
             Body.WakeUp();
@@ -251,59 +251,23 @@ namespace ApexBrake.Racing
             rb.AddTorque(right * acc, ForceMode.Acceleration);
         }
 
-        LineDriver _line;
-
-        /// <summary>Virajın istediği yanal ivmenin lastik kapasitesine oranı (bulunduğu yerde).</summary>
-        public float CornerDemand { get; private set; }
-        /// <summary>Görsel drift açısı (derece; + = gövde hız yönünün sağında / sağa dönüşte). Fiziği etkilemez.</summary>
-        public float VisualDriftAngle { get; private set; }
-
         /// <summary>
-        /// Drift (görsel): yerdeyken ve yeterli hızda, virajın istediği yanal ivme (v²·eğrilik; bulunduğu yer ya da önümüzdeki
-        /// 0,5 sn) lastik kapasitesinin driftDemandStart oranını aşınca drift görünümü başlar: gövde virajın içine döner
-        /// (talep arttıkça driftAngleMin → driftAngleMax). Fizik hiç değişmez (tutunma, frenleme, savrulma aynen); bu yüzden
-        /// oyunu ne kolaylaştırır ne zorlaştırır. Çok hızlı girilen virajda araç fizikle zaten kayar/savrulur.
+        /// Drift algılama (yalnızca ölçüm): yerdeyken ve yeterli hızda gövde ile hız yönü arasındaki gerçek kayma açısı
+        /// driftEnterAngle'ı aşınca drift sayılır, driftExitAngle'ın altına inince ya da araç savrulunca (driftSpinAngle) biter.
+        /// Drift tamamen fizikten doğar: lastiklerin tutunma sınırı, ağırlık aktarımı, arkaya ağırlıklı çekiş ve sürücünün
+        /// kontra direksiyonu. Burada hiçbir kuvvet, tork ya da açı uygulanmaz.
         /// </summary>
         void UpdateDrift(Rigidbody rb, float dt)
         {
-            if (_line == null) _line = GetComponent<LineDriver>();
             Vector3 v = rb.linearVelocity;
             Vector3 flatV = new Vector3(v.x, 0f, v.z);
             Vector3 fwd = transform.forward; fwd.y = 0f;
             float speed = flatV.magnitude;
             DriftAngle = speed > 1f && fwd.sqrMagnitude > 1e-4f ? Vector3.SignedAngle(fwd, flatV, Vector3.up) : 0f;
-
-            float kappa = 0f, kappaNow = 0f;
-            if (_line != null && _line.Path != null)
-            {
-                kappaNow = _line.Path.CurvatureAt(_line.Distance);
-                kappa = kappaNow;
-                for (int k = 1; k <= 2; k++)
-                {
-                    float c = _line.Path.CurvatureAt(_line.Distance + speed * 0.25f * k);
-                    if (Mathf.Abs(c) > Mathf.Abs(kappa)) kappa = c;
-                }
-            }
-            float grip = Mathf.Max(1f, config.driftGripRef * Upgrades.Tire);
-            CornerDemand = speed * speed * Mathf.Abs(kappaNow) / grip;
-            float demand = Mathf.Max(CornerDemand, speed * speed * Mathf.Abs(kappa) / grip * 0.9f);
-
-            bool grounded = GroundedWheels >= 2;
-            bool can = config.driftEnabled && EngineOn && _line != null && grounded && speed >= config.driftMinSpeed;
-            if (!Drifting && can && demand >= config.driftDemandStart) SetDrift(true);
-            else if (Drifting && (!can || demand < config.driftDemandEnd)) SetDrift(false);
-
-            float want = 0f;
-            if (Drifting)
-            {
-                float k01 = Mathf.InverseLerp(config.driftDemandStart, 1f, demand);
-                want = Mathf.Sign(kappa) * Mathf.Lerp(config.driftAngleMin, config.driftAngleMax, k01);
-            }
-            // Fiziksel kayma zaten gövdeyi döndürüyorsa görsel ek o kadar azalır (toplam görünür açı = en büyüğü).
-            float physical = -DriftAngle;   // + = gövde hızın sağında
-            if (want != 0f && Mathf.Sign(physical) == Mathf.Sign(want)) want = Mathf.Sign(want) * Mathf.Max(0f, Mathf.Abs(want) - Mathf.Abs(physical));
-            float rate = Mathf.Abs(want) > Mathf.Abs(VisualDriftAngle) ? config.driftAngleRateIn : config.driftAngleRateOut;
-            VisualDriftAngle = Mathf.MoveTowards(VisualDriftAngle, want, rate * dt);
+            float a = Mathf.Abs(DriftAngle);
+            bool ok = config.driftEnabled && EngineOn && GroundedWheels >= 2 && speed >= config.driftMinSpeed && a < config.driftSpinAngle;
+            if (!Drifting && ok && a >= config.driftEnterAngle) SetDrift(true);
+            else if (Drifting && (!ok || a < config.driftExitAngle)) SetDrift(false);
         }
 
         void SetDrift(bool on)

@@ -27,9 +27,9 @@ MonoBehaviour:
   topSpeed: 43
   torqueCurveExponent: 2
   drive: 1
-  rearDriveShare: 0.7
+  rearDriveShare: 0.9
   brakeForce: 26000
-  frontBrakeShare: 0.75
+  frontBrakeShare: 0.65
   abs: 1
   absSlip: 0.3
   holdBrakeTorque: 4000
@@ -48,10 +48,18 @@ MonoBehaviour:
   fwdStiffness: 1.3
   sideExtremumSlip: 0.2
   sideExtremumValue: 1
-  sideAsymptoteSlip: 0.5
-  sideAsymptoteValue: 0.75
+  sideAsymptoteSlip: 0.9
+  sideAsymptoteValue: 0.88
   frontSideStiffness: 1.5
   rearSideStiffness: 1.45
-  maxSteerAngle: 30
-  steerRate: 150
+  maxSteerAngle: 34
+  steerRate: 200
   gravityMultiplier: 2.5
+  airPitchDamping: 5
+  airPitchAlign: 14
+  airPitchFollow: 0.3
+  driftEnabled: 1
+  driftEnterAngle: 10
+  driftExitAngle: 6
+  driftSpinAngle: 75
+  driftMinSpeed: 12

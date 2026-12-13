@@ -38,12 +38,12 @@ namespace ApexBrake.Racing
         public float torqueCurveExponent = 2f;
         public DriveLayout drive = DriveLayout.AllWheel;
         [Range(0f, 1f), Tooltip("Dört çekerde arka dingile giden pay")]
-        public float rearDriveShare = 0.7f;
+        public float rearDriveShare = 0.9f;                 // arkadan itişe yakın: gazda arka kayabilir
 
         [Header("Fren")]
         [Tooltip("Dört tekerde toplam fren kuvveti (N)")]
         public float brakeForce = 26000f;
-        [Range(0f, 1f)] public float frontBrakeShare = 0.75f;
+        [Range(0f, 1f)] public float frontBrakeShare = 0.65f; // geç frende ağırlık öne kayar, arka hafifler (gerçek drift başlangıcı)
         [Tooltip("Kilitlenen tekerin fren torkunu kısar (yalnızca tork sınırlar)")]
         public bool abs = true;
         public float absSlip = 0.3f;
@@ -76,14 +76,14 @@ namespace ApexBrake.Racing
         [Header("Lastik (yanal)")]
         public float sideExtremumSlip = 0.2f;
         public float sideExtremumValue = 1f;
-        public float sideAsymptoteSlip = 0.5f;
-        public float sideAsymptoteValue = 0.75f;
+        public float sideAsymptoteSlip = 0.9f;
+        public float sideAsymptoteValue = 0.88f;
         public float frontSideStiffness = 1.5f;
-        public float rearSideStiffness = 1.45f;
+        public float rearSideStiffness = 1.45f;             // önden biraz düşük: sınırda hafif dengeli, geniş virajda tam gaz güvenli
 
         [Header("Direksiyon")]
-        public float maxSteerAngle = 30f;                   // derece
-        public float steerRate = 150f;                      // derece / sn
+        public float maxSteerAngle = 34f;                   // derece
+        public float steerRate = 200f;                      // derece / sn
 
         [Header("Yercekimi")]
         [Tooltip("Araca uygulanan yerçekimi çarpanı (ek kuvvet olarak; arcade ağırlık hissi)")]
@@ -97,18 +97,14 @@ namespace ApexBrake.Racing
         [Tooltip("Hedef açı: 0 = yatay, 1 = tam uçuş yönü (inişte burun en çok bu oranla aşağı bakar)")]
         [Range(0f, 1f)] public float airPitchFollow = 0.3f;
 
-        [Header("Drift (görsel; fizik değişmez)")]
+        [Header("Drift algılama (yalnızca ölçüm: gösterge, duman, iz; fiziğe etkisi yok)")]
         public bool driftEnabled = true;
-        [Tooltip("Virajın istediği yanal ivme / lastik kapasitesi bu oranı aşınca drift görünümü başlar; driftDemandEnd altında biter")]
-        public float driftDemandStart = 0.72f, driftDemandEnd = 0.5f;
-        [Tooltip("Lastiğin taban yanal ivme kapasitesi (m/s²; Lastik yükseltmesiyle çarpılır) — talep oranının paydası")]
-        public float driftGripRef = 27f;
+        [Tooltip("Gerçek kayma açısı (gövde ile hız yönü arası, derece) bunu aşınca drift sayılır; exit'in altına inince biter")]
+        public float driftEnterAngle = 10f, driftExitAngle = 6f;
+        [Tooltip("Bu açının üstü drift değil savrulmadır")]
+        public float driftSpinAngle = 75f;
         [Tooltip("Drift için en düşük hız (m/s)")]
-        public float driftMinSpeed = 14f;
-        [Tooltip("Gövdenin virajın içine dönüş açısı (derece): talep başlangıçta en az, talep 1'de en çok")]
-        public float driftAngleMin = 18f, driftAngleMax = 30f;
-        [Tooltip("Görsel açının değişme hızı (derece/sn): girişte ve toparlanırken")]
-        public float driftAngleRateIn = 110f, driftAngleRateOut = 70f;
+        public float driftMinSpeed = 12f;
     }
 
     /// <summary>Yükseltmeler: 1 = taban. Motor kuvvetine, hız tavanına ve lastik sürtünmesine çarpan olarak uygulanır.</summary>

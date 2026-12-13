@@ -14,7 +14,7 @@ namespace ApexBrake.Racing
     {
         public const string SkinName = "Skin";
         public const string TirePrefix = "SkinTire_";
-        /// <summary>Model ve lastiklerin ebeveyni; görsel drift bunu ön aks çevresinde döndürür (fizik gövdesi dönmez).</summary>
+        /// <summary>Model, lastikler ve stop lambalarının ebeveyni (fizik gövdesine sabit).</summary>
         public const string BodyName = "SkinBody";
         static readonly string[] Corners = { "FL", "FR", "RL", "RR" };
 
@@ -26,6 +26,13 @@ namespace ApexBrake.Racing
             if (motor == null || skinPrefab == null) return null;
             var cfg = motor.config;
             var root = motor.transform;
+            // Fren lambaları önceki modele taşınmış olabilir: yok olmasınlar diye köke geri al.
+            var brakeLights = new List<Transform>();
+            foreach (var n in new[] { "BrakeLightL", "BrakeLightR" })
+            {
+                var t = FindDeep(root, n);
+                if (t != null) { t.SetParent(root, true); brakeLights.Add(t); }
+            }
             var oldBody = root.Find(BodyName);
             if (oldBody != null) Object.DestroyImmediate(oldBody.gameObject);
             var old = root.Find(SkinName);
@@ -70,11 +77,33 @@ namespace ApexBrake.Racing
 
             if (paint.HasValue) CarPaint.Apply(skin, paintSeedUv, paint.Value);
             AttachTires(motor, root, skin, tires, cfg != null ? cfg.wheelRadius : 0.35f);
+            MountBrakeLights(root, skin, brakeLights);
 
             int layer = root.gameObject.layer;
             var bodyT = root.Find(BodyName);
             foreach (var t in (bodyT != null ? bodyT : skin.transform).GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
             return skin;
+        }
+
+        /// <summary>
+        /// Stop lambalarını modelin arkasına (modelin genişliğine ve yüksekliğine göre) yerleştirir ve modele bağlar: araç nasıl
+        /// hareket ederse etsin lambalar gövdeyle birlikte kalır. Işık rengini VehicleVisual sürer.
+        /// </summary>
+        static void MountBrakeLights(Transform root, GameObject skin, List<Transform> lights)
+        {
+            if (lights.Count == 0) return;
+            var b = LocalBounds(root, skin);
+            if (b.size.z < 0.1f) return;
+            var parent = root.Find(BodyName) != null ? root.Find(BodyName) : skin.transform;
+            foreach (var t in lights)
+            {
+                float side = t.name.EndsWith("L") ? -1f : 1f;
+                t.SetParent(root, false);
+                t.localRotation = Quaternion.identity;
+                t.localScale = new Vector3(b.size.x * 0.2f, Mathf.Max(0.06f, b.size.y * 0.07f), 0.05f);
+                t.localPosition = new Vector3(b.center.x + side * b.size.x * 0.32f, b.min.y + b.size.y * 0.55f, b.min.z - 0.01f);
+                t.SetParent(parent, true);
+            }
         }
 
         static bool IsTire(string name)
@@ -230,8 +259,6 @@ namespace ApexBrake.Racing
             if (_motor == null || _motor.Wheels == null) return;
             var root = transform;
             float dt = Time.deltaTime;
-            float drift = _motor.VisualDriftAngle;
-            if (_body != null) _body.localRotation = Quaternion.Euler(0f, drift, 0f);
             for (int i = 0; i < _pivots.Length && i < 4; i++)
             {
                 var p = _pivots[i];
@@ -243,8 +270,7 @@ namespace ApexBrake.Racing
                 p.localPosition = _rest[i] + Vector3.up * dy;
                 float step = Mathf.Clamp(w.rpm * 6f * dt, -maxSpinDegPerSec * dt, maxSpinDegPerSec * dt);
                 _spin[i] = Mathf.Repeat(_spin[i] + step, 360f);
-                // Driftte ön tekerler hareket yönüne bakar (gövde döndüğü kadar kontra).
-                float yaw = VehicleMotor.IsFront(i) ? w.steerAngle - drift : 0f;
+                float yaw = VehicleMotor.IsFront(i) ? w.steerAngle : 0f;   // gerçek direksiyon açısı (kontra dahil)
                 p.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
             }
         }

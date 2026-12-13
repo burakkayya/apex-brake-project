@@ -14,7 +14,7 @@ namespace ApexBrake.Racing
     [DefaultExecutionOrder(-150)]
     public sealed class BalanceMeasure : MonoBehaviour
     {
-        public const int TypicalSeeds = 6, GoodSeeds = 4;
+        public const int TypicalSeeds = 12, GoodSeeds = 4;
         public const float TimeoutSeconds = 150f;
 
         public RaceSession session;

@@ -410,10 +410,11 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - **Yerelleştirme hafif tablo ile:** Unity Localization paketi yerine kodda TR/EN dize tablosu (Addressables gerekmez); kayıtlı dil cihaz dilini ezer, cihaz dili TR/EN dışındaysa İngilizce. Hız birimi Türkçede "km/sa".
 - Dünya 1'in görünümü şehir olduğundan arayüzde "Çöl" yerine "Bölüm"/"Şehir" geçer.
 
-### 12.11 Drift (2026-12-13, revize) [K]
-- **Görsel drift, fizik değişmez:** hızlı virajda (virajın istediği yanal ivme lastik kapasitesinin %72'sini aşınca) aracın gövdesi virajın içine 18–30° döner, arkası dışarı savrulur, ön tekerler hareket yönüne bakar; arka tekerlerin görünen yerinden duman ve iz çıkar. Tutunma, frenleme ve savrulma fiziği aynen kalır: drift oyunu ne kolaylaştırır ne zorlaştırır; çok hızlı girilen virajda araç fizikle kayar/savrulur.
-- Gerekçe: gövdeyi fiziksel olarak 25–35° kaydırmak lastiklerin tepe tutunmasını aşar; ya oyun zorlaşıp rastgeleleşti (doğru frenleyen araç bile çıktı) ya da telafiyle drift kolaylaştırıcı oldu. Kullanıcı kuralı: "ana mantık zayıflamamalı, oynanışı kolaylaştırmamalı; çok hızlı girersek kontrolü kaybetmeliyiz".
-- Tüm araçlar hızlı virajlarda drift görünümüne girer; viraja daha hızlı giren (Atak) daha büyük açıyla.
+### 12.11 Drift (2026-12-13, ikinci revizyon: gerçek fizik) [K]
+- **Drift tamamen fizikten doğar:** sabit açı, görsel gövde döndürme, yardım torku ya da drift sırasında değişen tutunma yoktur. Viraja lastiklerin taşıyabileceğinden hızlı girilince arka lastikler tutunma sınırını aşar, araç kendiliğinden kayar; sürücü (oyuncunun otomatik direksiyonu ve botlar aynı) arka aksa göre yol izlediği için doğal olarak kontra direksiyon kırar. Açı, süre ve sonuç tamamen hıza, virajın yarıçapına ve lastik yüküne bağlıdır.
+- **Fizik ayarı (VehicleConfig):** yanal sürtünme eğrisi tepe sonrası kademeli düşer (asimptot kayma 0,9 / değer 0,88), arka yanal sertlik önden biraz düşük (1,38 / 1,5), çekiş arkaya ağırlıklı (%80), direksiyon kilidi 34° ve hızı 200°/sn (kontra direksiyona yetecek). Ağırlık merkezi, fren dağılımı (%75 ön), yerçekimi çarpanı değişmedi. Bu, §12.1'deki "fizik değerleri değişmez" kuralının kullanıcı isteğiyle bilinçli istisnasıdır ("gerçek dünya fiziğine uyumlu drift").
+- **Sonuçları (testlerle doğrulanır):** doğru frenleyen araç tutunarak döner (kayma < 15°); %10–20 fazla hızla girişte 20–55° drift, araç toparlanır ama kayan lastik hız kaybettirir (drift kestirme değildir; aynı virajı tutunarak geçen daha hızlıdır); sınır hızının ≈ %130'unda araç savrulur/yoldan çıkar. Kullanıcı kuralı korunur: "ana mantık zayıflamamalı, oynanışı kolaylaştırmamalı; çok hızlı girersek kontrolü kaybetmeliyiz".
+- "DRIFT" göstergesi, arka lastik dumanı ve izi yalnızca ölçülen kayma açısına bakar (giriş 10°, çıkış 6°, 75° üstü savrulma sayılır); fiziğe etkisi yoktur. Fren lambaları araç modelinin arka yüzüne bağlıdır, gövdeyle birlikte hareket eder.
 
 ### 12.12 Rakipler (2026-12-13) [K]
 - **Rüzgar arkası:** öndeki aracın 3–25 m arkasında ve 1,6 m hizasında hava direnci en çok %30 azalır, azami hız en çok %4 artar (yakın olan güçlü). Oyuncu ve botlar için aynı; göstergede "RÜZGAR ARKASI".
