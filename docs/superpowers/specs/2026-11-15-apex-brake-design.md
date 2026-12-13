@@ -431,6 +431,8 @@ Kullanıcı: "oyuncu çok az müdahale ediyor, video izliyormuş gibi; one tap o
 - **Yoğun pistler:** bölümler 1250–1523 m, 10–15 engel; düzlükler 25–100 m; her viraj fren ister (R25 ≈ 70, R40 ≈ 90, R60 ≈ 110 km/sa üstünde araç dışa açılır/çıkar). Rampaların çoğunun ardından 25 m sonra viraj gelir: havada fren tutmadığı için rampadan önce yavaşlamak gerekir (tam gazla ≈ 120 km/sa kalkışta araç virajın ötesine uçar; ≈ 72 km/sa'te iner ve döner).
 - **Kademeli start:** oyuncu en arkada (startDistance), botlar 7 m arayla önünde; en güçlü bot (Usta) en önde. Yarış sollamalarla geçer.
 - **Bot kanaatleri:** referans tutunma 10,5 m/s², fren 11,5 m/s², yerçekimi 9,8 m/s².
+- **Beceri etkisi (ölçüm, 820 yarış):** iyi sürücü aynı güçte ortalama sürücüden bölüm başına 1,2–3 sn hızlı; bu, ortalama sürücü için ≈ 4–6 yükseltme değerindedir (eskiden en çok 1,5 sn ≈ 1 yükseltme). Kazanma eğrileri yayvanlaştı (güç başına eğim 0,09–0,21; eskiden 0,28–0,60): sonuç yükseltmeden çok sürüşe bağlı.
+- **Denge:** kazanma eşikleri gerçek tutunma ve arkadan start ile ≈ 7–20 güç yükseldiği için rakip seviyeleri düşürüldü (−7, −5, −2, 0, 0, 0, 1, 1, 3, 3); ekonomi yeniden ayarlandı. Bölüm 1 yükseltmesiz kazanılabilir kalır (öğretici). Model (1000 kampanya): şehir medyan 40 yarış, ≈ 52 dk, her ≈ 1,9 yarışta bir alım, bölüm başına 1,1–5,9 deneme.
 
 ### 12.14 Arayüz (2026-12-13) [K]
 Kullanıcı: "arayüzde çok ciddi eksiklikler var; görsel ve animasyon olarak son derece iyileştirmelisin". Seçimler: **canlı arcade** stil, **ücretsiz yazı tipi ve ikon indirme**, **bölüm haritası, ayarlar ve duraklatma, ödül şovu, yeni yarış göstergesi**, **bol ve oyunsu animasyon**.
@@ -444,6 +446,7 @@ Kullanıcı: "oyunu baştan sona optimize et; oyun sabit 60 fps olmalı minimum"
 - Sabit 60 fps hedefi (mobilde varsayılan 30'du), ekran kararmaz. Mobilde hareket bulanıklığı kapalı, bloom yarım çözünürlük, HDR kapalı. Cihazda uyarlanır çözünürlük: kare süresi bütçeyi aşarsa render ölçeği kademeli düşer (en az 0,6), rahatlayınca geri çıkar.
 - Fren izi parçaları havuzlu (yarışta nesne üretilmez); küçük süsler 170 m, yakın binalar 420 m sonra çizilmez, küçük süslerin gölgesi yok; kamera uzak düzlemi sisin bittiği yere (820 m) çekildi; sık değişen gösterge öğeleri ve mini harita kendi alt tuvallerinde.
 - Ölçüm aracı: `ApexBrake.exe -perfLog <dosya> [-captureSeconds 90] [-perfQuality 0] [-perfCap 60]` (otomatik pilotla yarış; kare süresi, CPU ana/render iş parçacığı, GPU, kare başına bellek ayırma, çizim çağrısı).
+- **Ölçüm (2026-12-13, bilgisayar: i5-10200H + GTX 1650 Ti, 1080×1080, PC kalitesi, kare sınırı yok, ≈ 10 000 yarış karesi):** kare ort. 6,1 ms (≈ 164 fps), CPU ana iş parçacığı ort. 3,1 ms / p99 6,6 ms, render iş parçacığı 1,5 ms, GPU ≈ 2 ms; ≈ 400 çizim çağrısı, 53 SetPass, ≈ 130 bin üçgen; 16,7 ms'yi aşan kare %0,1 (tek tük takılma). Telefonda doğrulama sonraya kaldı (Android modülü kurulu değil); orta seviye telefon CPU'su ≈ 3–4 kat yavaş sayılırsa ana iş parçacığı ≈ 10–12 ms ile bütçe içinde, GPU için uyarlanır çözünürlük güvence.
 
 ---
 

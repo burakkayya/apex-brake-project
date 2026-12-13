@@ -6,49 +6,49 @@ Kaynak: `docs/balance/wintable.csv` — görüntüsüz oyuncu derlemesinde (`Ape
 
 | Değer | Seçilen | Aralık |
 |---|---|---|
-| Taban fiyat İvme / Hız / Lastik / Gelir | 69 / 69 / 69 / 55 | 20–300 |
-| Fiyat büyümesi | 1.1245 | 1.06–1.30 |
+| Taban fiyat İvme / Hız / Lastik / Gelir | 74 / 74 / 74 / 41 | 20–300 |
+| Fiyat büyümesi | 1.1279 | 1.06–1.30 |
 | İvme / Hız / Lastik etkisi | 1.03 / 1.02 / 1.02 | 1.015–1.05 / 1.01–1.04 / 1.01–1.04 |
-| Gelir etkisi | 0.0864 | 0.04–0.15 |
-| Bölüm taban ödülü | 33.00 × 1.0500^(bölüm−1) | taban 20–300, büyüme 1.05–1.35 |
-| Rakip seviyesi | -2, 0, 0, 2, 2, 4, 5, 5, 5, 7 | −10…40, azalmayan |
+| Gelir etkisi | 0.0572 | 0.04–0.15 |
+| Bölüm taban ödülü | 29.80 × 1.0500^(bölüm−1) | taban 20–300, büyüme 1.05–1.35 |
+| Rakip seviyesi | -7, -5, -2, 0, 0, 0, 1, 1, 3, 3 | −10…40, azalmayan |
 
 ## Sonuçlar
 
-- Şehri bitirmek için yarış: medyan **44.0**, 90. yüzdelik 51.0
-- Ortalama süre: **56.3 dk** (yarış + 4,5 sn geri sayım/bitiş + 15 sn menü)
-- Yarış başına alım: **0.56** (her ≈ 1.8 yarışta bir)
-- Ortalama deneme (tüm bölümler): 4.40
-- Şehir sonunda fizik çarpanları: Hız 1.170 (zarf ≤ 1.40), İvme 1.277 (zarf ≤ 1.70)
+- Şehri bitirmek için yarış: medyan **40.0**, 90. yüzdelik 49.0
+- Ortalama süre: **51.7 dk** (yarış + 4,5 sn geri sayım/bitiş + 15 sn menü)
+- Yarış başına alım: **0.53** (her ≈ 1.9 yarışta bir)
+- Ortalama deneme (tüm bölümler): 4.04
+- Şehir sonunda fizik çarpanları: Hız 1.140 (zarf ≤ 1.40), İvme 1.227 (zarf ≤ 1.70)
 - Ölçülen güç aralığı dışına çıkıldı mı: hayır; 60 denemede bitiremeyen kampanya: 0
 
 | Bölüm | Sınıf | Ort. deneme | 90. yüzdelik | Bölüm başı para | Kazanırken İvme/Hız/Lastik/Gelir | Güç 0'da kazanma | Eğim |
 |---|---|---|---|---|---|---|---|
-| 1 | van | 1.1 | 1 | 0 | 0.1/0.0/0.0/0.0 | 0.93 | 0.226 |
-| 2 | pickup | 3.6 | 7 | 64 | 1.4/1.0/0.7/0.1 | 0.16 | 0.415 |
-| 3 | hatchback | 2.5 | 5 | 36 | 2.0/1.6/1.3/0.1 | 0.16 | 0.335 |
-| 4 | hatchback | 3.7 | 7 | 34 | 2.8/2.5/2.1/0.2 | 0.05 | 0.325 |
-| 5 | classic | 6.8 | 12 | 39 | 4.1/3.8/3.4/0.3 | 0.01 | 0.335 |
-| 6 | police | 5.8 | 11 | 46 | 5.1/4.8/4.5/0.4 | 0.00 | 0.559 |
-| 7 | police | 6.3 | 12 | 54 | 6.1/5.8/5.5/0.5 | 0.00 | 0.485 |
-| 8 | muscle | 2.5 | 5 | 61 | 6.5/6.2/5.9/0.6 | 0.00 | 0.600 |
-| 9 | sport | 4.7 | 9 | 66 | 7.3/6.9/6.7/0.8 | 0.00 | 0.425 |
-| 10 | sport | 7.0 | 14 | 70 | 8.3/7.9/7.6/1.0 | 0.00 | 0.281 |
+| 1 | van | 1.1 | 1 | 0 | 0.1/0.0/0.0/0.0 | 0.91 | 0.765 |
+| 2 | pickup | 1.9 | 4 | 58 | 1.0/0.5/0.1/0.0 | 0.51 | 0.146 |
+| 3 | hatchback | 4.3 | 8 | 40 | 1.7/1.4/1.1/0.2 | 0.11 | 0.307 |
+| 4 | hatchback | 5.2 | 11 | 32 | 2.6/2.3/2.0/0.3 | 0.08 | 0.183 |
+| 5 | classic | 5.0 | 11 | 46 | 3.4/3.1/2.8/0.5 | 0.09 | 0.111 |
+| 6 | police | 4.0 | 8 | 46 | 4.1/3.8/3.5/0.6 | 0.06 | 0.165 |
+| 7 | police | 4.6 | 9 | 50 | 4.8/4.5/4.2/0.8 | 0.03 | 0.161 |
+| 8 | muscle | 5.9 | 12 | 61 | 5.7/5.4/5.1/1.1 | 0.01 | 0.198 |
+| 9 | sport | 4.1 | 9 | 64 | 6.3/6.0/5.7/1.2 | 0.03 | 0.136 |
+| 10 | sport | 4.2 | 9 | 69 | 6.9/6.6/6.3/1.4 | 0.04 | 0.113 |
 
 ## İyi oyuncu duyarlılığı (`PlayerModel.Good()`, güç = 3·RivalLevel, 4 tohum)
 
 | Bölüm | Güç | Kazanma | Oyun dışı | Ortalama oyuncu aynı güçte kazanma olasılığı |
 |---|---|---|---|---|
-| 1 | 0 | 4/4 | 0 | 0.93 |
-| 2 | 0 | 0/4 | 0 | 0.16 |
-| 3 | 0 | 0/4 | 0 | 0.16 |
-| 4 | 6 | 2/4 | 0 | 0.27 |
-| 5 | 6 | 0/4 | 0 | 0.05 |
-| 6 | 12 | 2/4 | 0 | 0.12 |
-| 7 | 15 | 1/4 | 0 | 0.10 |
-| 8 | 15 | 1/4 | 0 | 0.14 |
-| 9 | 15 | 2/4 | 0 | 0.03 |
-| 10 | 21 | 2/4 | 0 | 0.10 |
+| 1 | 0 | 4/4 | 0 | 0.91 |
+| 2 | 0 | 3/4 | 0 | 0.51 |
+| 3 | 0 | 3/4 | 0 | 0.11 |
+| 4 | 0 | 0/4 | 0 | 0.08 |
+| 5 | 0 | 1/4 | 0 | 0.09 |
+| 6 | 0 | 0/4 | 1 | 0.06 |
+| 7 | 3 | 0/4 | 0 | 0.05 |
+| 8 | 3 | 2/4 | 0 | 0.02 |
+| 9 | 9 | 1/4 | 0 | 0.10 |
+| 10 | 9 | 0/4 | 0 | 0.09 |
 
 ## Ölçüm turları
 

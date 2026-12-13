@@ -80,8 +80,14 @@ namespace ApexBrake.UIKit
             if (parent != null) go.transform.SetParent(parent, false);
             var c = go.AddComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;
-            // başka bir tuvalin içindeyse sıra numarası ancak sıralama geçersiz kılınınca işler (ör. ödül paneli göstergenin üstünde)
-            if (parent != null && parent.GetComponentInParent<Canvas>() != null) c.overrideSorting = true;
+            // başka bir tuvalin içindeyse: sıra numarası ancak sıralama geçersiz kılınınca işler (ör. ödül paneli göstergenin üstünde)
+            // ve iç içe tuval kendiliğinden ekranı kaplamaz (varsayılan 100×100, ortada): ebeveynini tam kaplasın.
+            if (parent != null && parent.GetComponentInParent<Canvas>() != null)
+            {
+                c.overrideSorting = true;
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            }
             c.sortingOrder = order;
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -109,6 +115,7 @@ namespace ApexBrake.UIKit
         public static RectTransform SafeArea(Canvas canvas)
         {
             var rt = Stretch("SafeArea", canvas.transform);
+            if (canvas.transform.parent != null && canvas.transform.parent.GetComponentInParent<Canvas>() != null) return rt;   // iç içe tuval: ebeveyn zaten güvenli alanda
             var sa = Screen.safeArea;
             if (Screen.width > 0 && Screen.height > 0)
             {

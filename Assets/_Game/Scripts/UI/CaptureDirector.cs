@@ -11,7 +11,7 @@ namespace ApexBrake.UI
     /// </summary>
     public sealed class CaptureDirector : MonoBehaviour
     {
-        public float mainWait = 2.5f, buyGap = 0.9f, raceDelay = 1.6f, rewardWait = 3.5f;
+        public float mainWait = 2.5f, buyGap = 0.9f, raceDelay = 1.6f, rewardWait = 5f;
         float _t;
         int _bought;
         bool _pressed;
