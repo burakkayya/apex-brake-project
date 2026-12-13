@@ -47,6 +47,7 @@ namespace ApexBrake.UI
 
         void Start()
         {
+            ApexBrake.Racing.MusicPlayer.Ensure(false);
             var s = GameSession.Instance;
             _view = s != null ? s.SelectedLevel : 1;
             Refresh();

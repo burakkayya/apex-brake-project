@@ -410,13 +410,15 @@ Aynı fizik aracını sürerler; fren kararını kendileri verir (ilerideki vira
 - **Yerelleştirme hafif tablo ile:** Unity Localization paketi yerine kodda TR/EN dize tablosu (Addressables gerekmez); kayıtlı dil cihaz dilini ezer, cihaz dili TR/EN dışındaysa İngilizce. Hız birimi Türkçede "km/sa".
 - Dünya 1'in görünümü şehir olduğundan arayüzde "Çöl" yerine "Bölüm"/"Şehir" geçer.
 
-### 12.11 Drift (2026-12-12) [K]
-- **Kendiliğinden:** araç yerdeyken ve yeterli hızda kayma açısı 8°'yi aşınca kontrollü drift başlar; açı 3,5°'nin altına inince biter. Oyuncunun ek bir girdisi yoktur (tek kontrol hâlâ fren).
-- **Kontrol:** driftte ön tekerler kayma açısının bir kısmı kadar otomatik kontra direksiyon yapar, arka teker yanal tutunması hafif düşer, 24°'yi aşan açıda burnu hız yönüne çeviren tork artar.
-- **Risk/ödül:** kayma açısıyla artan ileri itki savrulurken kaybolan hızın bir kısmını geri verir (ustaca drift virajdan yardımsız kaymaya göre daha hızlı çıkarır). Açı 38°'yi aşarsa drift kontrolden çıkar, yardım kesilir: savrulma ve yol dışı riski.
-- **Botlar kişiliğine göre:** bazı virajlara bilerek hızlı girip drift atarlar (Atak sık ve riskli, Usta yerinde, Dengeli ara sıra, Yavaş nadiren).
-- Driftte göstergede "DRIFT", arka tekerlerden duman ve yolda kalan lastik izi.
-- Fizik kuralı (§12.1): drift yalnızca kuvvet, tork, direksiyon ve lastik sürtünmesi çarpanı uygular; hız/konum yazılmaz.
+### 12.11 Drift (2026-12-13, revize) [K]
+- **Görsel drift, fizik değişmez:** hızlı virajda (virajın istediği yanal ivme lastik kapasitesinin %72'sini aşınca) aracın gövdesi virajın içine 18–30° döner, arkası dışarı savrulur, ön tekerler hareket yönüne bakar; arka tekerlerin görünen yerinden duman ve iz çıkar. Tutunma, frenleme ve savrulma fiziği aynen kalır: drift oyunu ne kolaylaştırır ne zorlaştırır; çok hızlı girilen virajda araç fizikle kayar/savrulur.
+- Gerekçe: gövdeyi fiziksel olarak 25–35° kaydırmak lastiklerin tepe tutunmasını aşar; ya oyun zorlaşıp rastgeleleşti (doğru frenleyen araç bile çıktı) ya da telafiyle drift kolaylaştırıcı oldu. Kullanıcı kuralı: "ana mantık zayıflamamalı, oynanışı kolaylaştırmamalı; çok hızlı girersek kontrolü kaybetmeliyiz".
+- Tüm araçlar hızlı virajlarda drift görünümüne girer; viraja daha hızlı giren (Atak) daha büyük açıyla.
+
+### 12.12 Rakipler (2026-12-13) [K]
+- **Rüzgar arkası:** öndeki aracın 3–25 m arkasında ve 1,6 m hizasında hava direnci en çok %30 azalır, azami hız en çok %4 artar (yakın olan güçlü). Oyuncu ve botlar için aynı; göstergede "RÜZGAR ARKASI".
+- **Sollama kişiliği:** saldırganlık (Atak 0,9 … Yavaş 0,25) sollamaya girmek için gereken hız farkını ve yan boşluğu belirler.
+- **Savunma:** Usta, Dengeli ve Atak; arkalarında 6–15 m'de, en çok 3 m/s hızlı ve hemen arkadaki (rüzgar arkasındaki) araca düzlükte çizgilerini kapatır (en çok 2,5 m). Viraj/daralma/rampa yaklaşırken, araç yanına geldiyse ya da sollamak için açıldıysa yapılmaz. Oyuncunun aracı savunma yapmaz. Kimse başka araç yüzünden fren yapmaz (§12.9).
 
 ---
 

@@ -26,6 +26,7 @@ namespace ApexBrake.Localization
             ["hud_airborne"] = ("HAVADA", "AIRBORNE"),
             ["hud_contact"] = ("TEMAS", "CONTACT"),
             ["hud_drift"] = ("DRIFT", "DRIFT"),
+            ["hud_draft"] = ("RÜZGAR ARKASI", "SLIPSTREAM"),
             ["hud_overtake"] = ("SOLLAMA", "OVERTAKE"),
             ["res_out"] = ("OYUN DIŞI", "OUT"),
             ["res_time"] = ("{0} sn", "{0} s"),
@@ -54,6 +55,11 @@ namespace ApexBrake.Localization
             ["car_muscle"] = ("Muscle", "Muscle"),
             ["car_sport"] = ("Spor", "Sports car"),
             ["car_gears"] = ("{0} vites", "{0}-speed"),
+            ["tut_controls"] = ("Ekrana dokun ve basılı tut = FREN\nBırak = GAZ", "Touch and hold = BRAKE\nRelease = GAS"),
+            ["tut_brake"] = ("Viraj geliyor!\nŞimdi FRENE BAS", "Corner ahead!\nBRAKE now"),
+            ["tut_release"] = ("Güzel! Virajın ortasında bırak, gaza bas", "Nice! Release mid-corner to accelerate"),
+            ["tut_drift"] = ("Hızlı virajda araba drift atar.\nÇok hızlı girersen savrulursun!", "Fast corners make you drift.\nToo fast and you spin out!"),
+            ["tut_draft"] = ("Rakibin arkasına gir:\nrüzgar arkası seni hızlandırır", "Get behind a rival:\nthe slipstream speeds you up"),
         };
     }
 }

@@ -165,5 +165,63 @@ namespace ApexBrake.Tests.EditMode
             Assert.IsFalse(p.IsOvertaking(0));
             Assert.AreEqual(0f, t, 1e-5f);
         }
+
+        // ---- kişilik: saldırganlık ve savunma, rüzgar arkası ---------------------------------------
+
+        [Test] public void Draft_StrongerWhenCloser_OnlyInLine()
+        {
+            var cars = new[] { Car(100f, 0f, 30f), Car(105f, 0.5f, 30f), Car(130f, 0f, 30f), Car(106f, 4f, 30f) };
+            float d0 = OvertakePlanner.DraftFor(0, cars);
+            Assert.Greater(d0, 0.8f, "5 m arkada, aynı hizada: güçlü");
+            Assert.AreEqual(0f, OvertakePlanner.DraftFor(2, cars), 1e-5f, "en öndeki: yok");
+            Assert.AreEqual(1f / 22f, OvertakePlanner.DraftFor(1, new[] { Car(100f, 0f, 30f), Car(76f, 0f, 30f) }), 0.02f, "24 m arkada: zayıf");
+            Assert.AreEqual(0f, OvertakePlanner.DraftFor(0, new[] { Car(100f, 0f, 30f), Car(110f, 3f, 30f) }), 1e-5f, "yan şeritte: yok");
+        }
+
+        [Test] public void Aggressive_Overtakes_OnSmallSpeedDiff_CautiousDoesNot()
+        {
+            var cars = new[] { Car(100f, 0f, 30f), Car(115f, 0f, 29f) };   // 1 m/s fark
+            var hot = new OvertakePlanner(2); hot.Aggression[0] = 0.9f;
+            var cool = new OvertakePlanner(2); cool.Aggression[0] = 0.2f;
+            hot.Plan(0, 0f, Wide, cars, Dt); cool.Plan(0, 0f, Wide, cars, Dt);
+            Assert.IsTrue(hot.IsOvertaking(0), "atak sollamaya girer");
+            Assert.IsFalse(cool.IsOvertaking(0), "temkinli bekler");
+        }
+
+        [Test] public void DefaultAggression_KeepsOldBehaviour()
+        {
+            var p = new OvertakePlanner(2);
+            Assert.AreEqual(0.5f, p.Aggression[0]);
+            var cars = new[] { Car(100f, 0f, 30f), Car(115f, 0f, 29f) };
+            p.Plan(0, 0f, Wide, cars, Dt);
+            Assert.IsFalse(p.IsOvertaking(0), "1 m/s fark varsayılanda yetmez (eşik 1,5)");
+        }
+
+        [Test] public void Defender_ShiftsTowardFollower_OnStraight()
+        {
+            var p = new OvertakePlanner(2); p.Defends[0] = true;
+            var cars = new[] { Car(100f, 0f, 30f), Car(90f, 2.5f, 31f) };  // arkada 10 m, 2,5 m sağda (rüzgar arkasına yakın), biraz hızlı
+            float t = p.Plan(0, 0f, Wide, cars, Dt, canDefend: true);
+            Assert.IsTrue(p.IsDefending(0));
+            Assert.AreEqual(2.5f, t, 1e-4f, "takipçinin çizgisine kayar");
+        }
+
+        [Test] public void NoDefend_InCorners_OrWhenFollowerAlongside_OrWhenNotDefender()
+        {
+            var cars = new[] { Car(100f, 0f, 30f), Car(90f, 2.5f, 31f) };
+            var a = new OvertakePlanner(2); a.Defends[0] = true;
+            Assert.AreEqual(0f, a.Plan(0, 0f, Wide, cars, Dt, canDefend: false), 1e-5f, "viraj/daralma yaklaşırken savunma yok");
+            var b = new OvertakePlanner(2); b.Defends[0] = true;
+            var alongside = new[] { Car(100f, 0f, 30f), Car(96f, 2.5f, 31f) };
+            Assert.AreEqual(0f, b.Plan(0, 0f, Wide, alongside, Dt, canDefend: true), 1e-5f, "yanına geldiyse yol kesilmez");
+            var c = new OvertakePlanner(2);
+            Assert.AreEqual(0f, c.Plan(0, 0f, Wide, cars, Dt, canDefend: true), 1e-5f, "savunmayan kişilik");
+            var d = new OvertakePlanner(2); d.Defends[0] = true;
+            var rocket = new[] { Car(100f, 0f, 30f), Car(90f, 2.5f, 38f) };
+            Assert.AreEqual(0f, d.Plan(0, 0f, Wide, rocket, Dt, canDefend: true), 1e-5f, "çok hızlı gelen araca yol kesilmez");
+            var e = new OvertakePlanner(2); e.Defends[0] = true;
+            var wide = new[] { Car(100f, 0f, 30f), Car(90f, 4.5f, 31f) };
+            Assert.AreEqual(0f, e.Plan(0, 0f, Wide, wide, Dt, canDefend: true), 1e-5f, "sollamak için açılmış araca yol kesilmez");
+        }
     }
 }

@@ -75,6 +75,7 @@ namespace ApexBrake.UI
             var img = Img(rt, color, true);
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
+            b.onClick.AddListener(() => ApexBrake.Racing.UiSound.Play(ApexBrake.Racing.SfxSynth.Click(), 0.6f));
             label = Text("Label", rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(20, 10), fontSize);
             label.enableAutoSizing = true; label.fontSizeMin = 30; label.fontSizeMax = fontSize;
             return b;

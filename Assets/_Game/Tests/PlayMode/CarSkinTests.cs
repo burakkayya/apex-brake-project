@@ -79,7 +79,8 @@ namespace ApexBrake.Tests.PlayMode
             {
                 var pivot = wheels.Pivot(i);
                 Assert.IsNotNull(pivot, $"pivot {i}");
-                Assert.AreSame(root, pivot.parent);
+                Assert.AreEqual(CarSkin.BodyName, pivot.parent.name, "lastikler drift gövdesinin altında");
+                Assert.AreSame(root, pivot.parent.parent);
                 var tire = pivot.Cast<Transform>().Single();
                 bool left = i % 2 == 0, front = i < 2;
                 StringAssert.Contains(front ? (left ? "FL" : "FR") : (left ? "BL" : "BR"), tire.name, $"tekerlek {i} doğru köşe");
@@ -96,9 +97,10 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreEqual(20f, Mathf.DeltaAngle(0f, wheels.Pivot(0).localEulerAngles.y), 0.5f, "ön lastik direksiyonla döner");
             Assert.AreEqual(0f, Mathf.DeltaAngle(0f, wheels.Pivot(2).localEulerAngles.y), 0.5f, "arka lastik dönmez");
 
-            // Yeniden uygulama eski lastikleri bırakmaz.
+            // Yeniden uygulama eski gövde ve lastikleri bırakmaz.
             CarSkin.Apply(motor, _skin);
-            Assert.AreEqual(4, root.Cast<Transform>().Count(t => t.name.StartsWith(CarSkin.TirePrefix)));
+            Assert.AreEqual(4, root.GetComponentsInChildren<Transform>(true).Count(t => t.name.StartsWith(CarSkin.TirePrefix)));
+            Assert.AreEqual(1, root.Cast<Transform>().Count(t => t.name == CarSkin.BodyName));
         }
 
         [UnityTest]
@@ -128,7 +130,7 @@ namespace ApexBrake.Tests.PlayMode
             _skin = FakeSkin(_mat);
             CarSkin.Apply(motor, _skin, 0f, Color.red, new Vector2(0.1f, 0.1f));
             yield return null;
-            var body = motor.transform.Find(CarSkin.SkinName + "/Body").GetComponent<Renderer>();
+            var body = motor.transform.Find(CarSkin.BodyName + "/" + CarSkin.SkinName + "/Body").GetComponent<Renderer>();
             var painted = body.sharedMaterial.GetTexture("_BaseMap") as Texture2D;
             Assert.IsNotNull(painted);
             Assert.AreNotSame(_tex, painted);

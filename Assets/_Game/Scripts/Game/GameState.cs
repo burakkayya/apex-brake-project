@@ -15,6 +15,8 @@ namespace ApexBrake.Game
         public string Language = "";
         /// <summary>Başlatılan yarış sayısı; yarış kimliği sayacı olarak da kullanılır.</summary>
         public int RacesPlayed;
+        /// <summary>Bölüm 1 öğreticisi tamamlandı mı (kayıtta isteğe bağlı; eski kayıtlarda yok → false).</summary>
+        public bool TutorialDone;
         /// <summary>Bölüm başına en iyi sıra (0 = oynanmadı).</summary>
         public int[] BestRank = new int[Progression.LevelsPerWorld];
 

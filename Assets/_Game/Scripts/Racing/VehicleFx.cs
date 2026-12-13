@@ -28,6 +28,7 @@ namespace ApexBrake.Racing
         public const float SkidOn = 0.2f, SkidOff = 0.08f, SkidOffDelay = 0.15f;
         readonly Queue<GameObject> _segments = new Queue<GameObject>();
         AudioSource _engine, _screech;
+        SkinWheels _skinWheels;
         float _shiftDip;
 
         /// <summary>Teker başına son kayma şiddeti (0..1); test ve ölçüm için.</summary>
@@ -103,9 +104,16 @@ namespace ApexBrake.Racing
             if (clip != null && !a.isPlaying) a.Play();
         }
 
+        AudioSource _sfx;
+
         void OnGear(int from, int to)
         {
-            if (to > from) _shiftDip = 1f;
+            if (to <= from) return;
+            _shiftDip = 1f;
+            if (_sfx == null) { _sfx = MakeSource("Sfx"); _sfx.loop = false; _sfx.spatialBlend = _player ? 0f : 1f; }
+            float vol = _player ? 0.55f : 0.3f;
+            _sfx.PlayOneShot(SfxSynth.GearClunk(), vol);
+            if (to >= 3) _sfx.PlayOneShot(SfxSynth.TurboBlowOff(), vol * 0.7f);   // düşük viteslerde turbo basıncı yok
         }
 
         void Update()
@@ -133,6 +141,11 @@ namespace ApexBrake.Racing
                 }
                 Slip[i] = k;
                 maxSlip = Mathf.Max(maxSlip, k);
+
+                // Görünen lastik konumu (görsel drift arkayı dışarı savurur).
+                if (_skinWheels == null) _skinWheels = GetComponent<SkinWheels>();
+                var cp = _skinWheels != null ? _skinWheels.ContactPoint(i) : null;
+                if (grounded && cp.HasValue) hit.point = new Vector3(cp.Value.x, hit.point.y, cp.Value.z);
 
                 var ps = _smoke[i];
                 if (ps != null)

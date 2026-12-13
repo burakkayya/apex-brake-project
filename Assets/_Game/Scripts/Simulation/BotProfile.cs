@@ -17,21 +17,19 @@ namespace ApexBrake.Simulation
         public float EngineFactor = 1f;        // VehicleUpgrades.Engine
         public float TopSpeedFactor = 1f;      // VehicleUpgrades.TopSpeed
         public float TireFactor = 1f;          // VehicleUpgrades.Tire
-        public float DriftChance;              // viraj başına bilerek hızlı girip drift atma olasılığı
-        public float DriftPush = 0.12f;        // drift atacağı virajda tutunma kanaatine eklenen oran (daha hızlı giriş)
-        public float DriftMinRadius;           // bundan dar virajlarda bilerek drift atmaz (m; 0 = her virajda)
+        public float Aggression = 0.5f;        // 0..1: sollamada hız farkı ve boşluk toleransı (yüksek = daha atak)
+        public bool Defends;                   // arkadan gelen araca düzlükte çizgisini kapatır
 
-        // Kişilikler: Usta en iyisi, Dengeli ve Yavaş daha temkinli, Atak riskli. Oyundaki rekabeti bölüme göre rakip gücü
-        // (BalanceTable.RivalLevel) ve geride kalan botlara yetişme desteği sağlar.
+        // Kişilikler: Usta en iyisi, Dengeli ve Yavaş daha temkinli, Atak riskli (viraja hızlı girer → daha büyük drift görünümü).
+        // Oyundaki rekabeti bölüme göre rakip gücü (BalanceTable.RivalLevel) ve geride kalan botlara yetişme desteği sağlar.
         public static BotProfile Master() => new BotProfile { Name = "Usta", Skill = 0.9f, Courage = 1.0f,
-            MistakeChance = 0.02f, HeroChance = 0.25f, ReactionTime = 0.06f, Wander = 0.25f, DriftChance = 0.25f, DriftPush = 0.08f, DriftMinRadius = 40f };
+            MistakeChance = 0.02f, HeroChance = 0.25f, ReactionTime = 0.06f, Wander = 0.25f, Aggression = 0.65f, Defends = true };
         public static BotProfile Balanced() => new BotProfile { Name = "Dengeli", Skill = 0.7f, Courage = 0.95f,
-            MistakeChance = 0.06f, HeroChance = 0.10f, ReactionTime = 0.10f, DriftChance = 0.15f, DriftPush = 0.08f, DriftMinRadius = 40f };
+            MistakeChance = 0.06f, HeroChance = 0.10f, ReactionTime = 0.10f, Aggression = 0.45f, Defends = true };
         // Atak bilerek riskli kalır: bazı yarışlarda yoldan çıkar, çıkmadığında hızlıdır (BotDriverTests bunu denetler).
         public static BotProfile Reckless() => new BotProfile { Name = "Atak", Skill = 0.45f, Courage = 1.2f,
-            MistakeChance = 0.2f, HeroChance = 0.12f, ReactionTime = 0.12f, Wander = 0.45f, DriftChance = 0.5f, DriftPush = 0.16f };
+            MistakeChance = 0.2f, HeroChance = 0.12f, ReactionTime = 0.12f, Wander = 0.45f, Aggression = 0.9f, Defends = true };
         public static BotProfile Slow() => new BotProfile { Name = "Yavas", Skill = 0.75f, Courage = 0.95f,
-            MistakeChance = 0.04f, HeroChance = 0.10f, ReactionTime = 0.11f, EngineFactor = 0.97f, TopSpeedFactor = 0.98f,
-            DriftChance = 0.05f, DriftPush = 0.06f, DriftMinRadius = 60f };
+            MistakeChance = 0.04f, HeroChance = 0.10f, ReactionTime = 0.11f, EngineFactor = 0.97f, TopSpeedFactor = 0.98f, Aggression = 0.25f };
     }
 }

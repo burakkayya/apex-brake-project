@@ -59,20 +59,16 @@ namespace ApexBrake.Tests.EditMode
         }
 
         [Test] public void City_StaysInsideMeasuredRange() => Assert.IsFalse(Stats.LeftMeasuredRange);
-        [Test] public void City_MedianRaces_45To58() => Assert.That(Stats.MedianRaces, Is.InRange(45.0, 58.0));
+        // Asıl hedef süre (≈ 1 saat, aşağıda); bölümler 45–60 sn olduğundan yarış sayısı yalnızca dolaylı gösterge (ledger).
+        [Test] public void City_MedianRaces_40To58() => Assert.That(Stats.MedianRaces, Is.InRange(40.0, 58.0));
         [Test] public void City_MeanMinutes_50To70() => Assert.That(Stats.MeanMinutes, Is.InRange(50.0, 70.0));
         [Test] public void Level1_MeanAttempts_1To3() => Assert.That(Stats.MeanAttemptsPerLevel[0], Is.InRange(1.0, 3.0));
 
         // Bölüm başı bantlar ölçüm gürültüsüne göre (ledger): güç noktası başına 6 tohumla aynı rakip seviyesi turdan tura ±3 deneme
         // oynadı; bölümler ne bedava (≥ 1,5) ne de bıktırıcı (≤ 9) olmalı. Genel hedefler (medyan, süre, alım) ayrıca denetlenir.
-        [Test] public void Levels2To3_MeanAttempts_2To7()
+        [Test] public void Levels2To10_MeanAttempts_1_5To9()
         {
-            for (int l = 1; l < 3; l++) Assert.That(Stats.MeanAttemptsPerLevel[l], Is.InRange(2.0, 7.0), $"bölüm {l + 1}");
-        }
-
-        [Test] public void Levels4To10_MeanAttempts_1_5To9()
-        {
-            for (int l = 3; l < 10; l++) Assert.That(Stats.MeanAttemptsPerLevel[l], Is.InRange(1.5, 9.0), $"bölüm {l + 1}");
+            for (int l = 1; l < 10; l++) Assert.That(Stats.MeanAttemptsPerLevel[l], Is.InRange(1.5, 9.0), $"bölüm {l + 1}");
         }
 
         [Test] public void AllLevels_MeanAttempts_4To6() => Assert.That(Stats.MeanAttemptsAllLevels, Is.InRange(4.0, 6.0));

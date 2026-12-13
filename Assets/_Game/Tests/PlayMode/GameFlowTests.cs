@@ -47,6 +47,7 @@ namespace ApexBrake.Tests.PlayMode
         {
             GameSession.ResetForTests();
             RaceSetup.Clear();
+            Time.timeScale = 1f;
             var empty = SceneManager.CreateScene("FlowTestEmpty" + (++_emptyCounter));
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
@@ -222,6 +223,40 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreNotEqual(t1, session2.RaceToken, "yeni yarış kimliği");
             Complete(Object.FindAnyObjectByType<RewardPanel>(), new RaceResult(3, false, 1.0, 50f));
             Assert.Greater(S.State.Money, m1, "ikinci yarışın ödülü de işlendi");
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_Level1_FirstTime_SlowMoUntilBrake_ThenDone()
+        {
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null; yield return null;
+            var tut = Object.FindAnyObjectByType<TutorialDirector>();
+            Assert.IsTrue(tut.Active, "ilk kez bölüm 1: öğretici açık");
+            StringAssert.Contains("FREN", tut.CurrentHint);
+            float t = 0f;
+            while (!tut.SlowMotion && t < 40f) { t += Time.unscaledDeltaTime; yield return null; }
+            Assert.IsTrue(tut.SlowMotion, "ilk viraj öncesi ağır çekim");
+            Assert.AreEqual(0.3f, Time.timeScale, 1e-3f);
+            StringAssert.Contains("FRENE BAS", tut.CurrentHint);
+            var input = Object.FindAnyObjectByType<TouchBrakeInput>();
+            input.ForceBrake = true;
+            yield return null; yield return null;
+            input.ForceBrake = false;
+            Assert.AreEqual(1f, Time.timeScale, 1e-3f, "frene basınca normal hız");
+            StringAssert.Contains("Güzel", tut.CurrentHint);
+            typeof(RaceSession).GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Object.FindAnyObjectByType<RaceSession>(), null);
+            Assert.IsTrue(S.State.TutorialDone, "yarış bitince öğretici tamam");
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_NotShown_WhenDone()
+        {
+            S.State.TutorialDone = true;
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null; yield return null;
+            Assert.IsFalse(Object.FindAnyObjectByType<TutorialDirector>().Active);
         }
 
         [UnityTest]

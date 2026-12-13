@@ -45,6 +45,13 @@ namespace ApexBrake.Editor
             cam.fieldOfView = 42f;
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
+            var camData = camGo.GetComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+            camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            var volGo = new GameObject("Global Volume");
+            var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = LevelSceneBuilder.CityVolumeProfile();
             camGo.transform.position = new Vector3(0f, 3.4f, -11.5f);
             camGo.transform.LookAt(new Vector3(0f, -0.15f, 0f));
 

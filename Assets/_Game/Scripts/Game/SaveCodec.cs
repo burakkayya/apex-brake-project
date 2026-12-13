@@ -27,6 +27,7 @@ namespace ApexBrake.Game
             b.Append("\"UpgradeLevels\":").Append(Arr(s.UpgradeLevels)).Append(',');
             b.Append("\"Language\":\"").Append(Escape(s.Language ?? "")).Append("\",");
             b.Append("\"RacesPlayed\":").Append(s.RacesPlayed.ToString(Inv)).Append(',');
+            b.Append("\"TutorialDone\":").Append(s.TutorialDone ? "true" : "false").Append(',');
             b.Append("\"BestRank\":").Append(Arr(s.BestRank));
             b.Append('}');
             return b.ToString();
@@ -61,6 +62,7 @@ namespace ApexBrake.Game
             if (!obj.TryGetValue("Language", out var lang) || !(lang is string ls) || (ls != "" && ls != "tr" && ls != "en")) return false;
             s.Language = ls;
             if (!GetInt(obj, "RacesPlayed", out s.RacesPlayed) || s.RacesPlayed < 0) return false;
+            if (obj.TryGetValue("TutorialDone", out var td)) { if (!(td is bool tdb)) return false; s.TutorialDone = tdb; }
             if (!GetArr(obj, "BestRank", Progression.LevelsPerWorld, 0, 5, out s.BestRank)) return false;
             state = s;
             return true;

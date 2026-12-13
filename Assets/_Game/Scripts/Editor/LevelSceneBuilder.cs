@@ -93,6 +93,8 @@ namespace ApexBrake.Editor
                     new Vector2(700, 110), 70, TMPro.TextAlignmentOptions.Center);
                 label.color = new Color(1f, 1f, 1f, 0.9f);
 
+                ApplyCityLook();
+                race.gameObject.AddComponent<RaceAudio>().race = race;
                 var session = race.gameObject.AddComponent<RaceSession>();
                 session.race = race; session.track = builder; session.levelText = label;
 
@@ -102,6 +104,8 @@ namespace ApexBrake.Editor
                 var reward = safe.gameObject.AddComponent<ApexBrake.UI.RewardPanel>();
                 reward.session = session;
                 reward.parent = safe;
+                var tut = safe.gameObject.AddComponent<ApexBrake.UI.TutorialDirector>();
+                tut.session = session; tut.input = race.input; tut.parent = safe;
             });
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(OldScenePath) != null) AssetDatabase.DeleteAsset(OldScenePath);
 
@@ -119,6 +123,83 @@ namespace ApexBrake.Editor
         }
 
         const string CityMatDir = "Assets/_Game/Materials/City";
+        const string CityVolumePath = "Assets/_Game/Data/CityVolumeProfile.asset";
+
+        /// <summary>
+        /// Şehir görünümü: prosedürel gökyüzü, ufukta doğrusal sis (uzak binalar pusa karışır), sıcak güneş, hafif bloom, canlı renk,
+        /// hafif vinyet ve düşük hareket bulanıklığı; FXAA. Açık sahnenin RenderSettings'ine ve ışık/kamera/volume nesnelerine uygulanır.
+        /// </summary>
+        static void ApplyCityLook()
+        {
+            var light = Object.FindAnyObjectByType<Light>();
+            if (light != null)
+            {
+                light.color = new Color(1f, 0.95f, 0.86f);
+                light.intensity = 1.35f;
+                light.shadowStrength = 0.8f;
+                light.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            }
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(CityMatDir + "/Sky_City.mat");
+            if (sky == null) { sky = new Material(Shader.Find("Skybox/Procedural")); EnsureFolder(CityMatDir); AssetDatabase.CreateAsset(sky, CityMatDir + "/Sky_City.mat"); }
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_AtmosphereThickness", 0.85f);
+            sky.SetColor("_SkyTint", new Color(0.42f, 0.58f, 0.85f));
+            sky.SetColor("_GroundColor", new Color(0.42f, 0.46f, 0.44f));
+            sky.SetFloat("_Exposure", 1.25f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.sun = light;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = 1.1f;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.70f, 0.79f, 0.90f);
+            RenderSettings.fogStartDistance = 180f;
+            RenderSettings.fogEndDistance = 760f;
+
+            var cam = Object.FindAnyObjectByType<Camera>();
+            if (cam != null)
+            {
+                cam.clearFlags = CameraClearFlags.Skybox;
+                var data = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (data != null)
+                {
+                    data.renderPostProcessing = true;
+                    data.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing;
+                }
+            }
+            var vol = Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
+            if (vol != null) vol.sharedProfile = CityVolumeProfile();
+        }
+
+        /// <summary>Renk/son işleme profili (yarış ve garaj ortak).</summary>
+        internal static UnityEngine.Rendering.VolumeProfile CityVolumeProfile()
+        {
+            EnsureFolder("Assets/_Game/Data");
+            var p = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(CityVolumePath);
+            if (p == null) { p = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>(); AssetDatabase.CreateAsset(p, CityVolumePath); }
+            T Get<T>() where T : UnityEngine.Rendering.VolumeComponent
+            {
+                if (!p.TryGet<T>(out var c)) { c = p.Add<T>(true); AssetDatabase.AddObjectToAsset(c, p); }
+                c.active = true;
+                return c;
+            }
+            var bloom = Get<UnityEngine.Rendering.Universal.Bloom>();
+            bloom.intensity.Override(0.6f); bloom.threshold.Override(1.05f); bloom.scatter.Override(0.65f);
+            var tone = Get<UnityEngine.Rendering.Universal.Tonemapping>();
+            tone.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral);
+            var color = Get<UnityEngine.Rendering.Universal.ColorAdjustments>();
+            color.postExposure.Override(0.15f); color.contrast.Override(14f); color.saturation.Override(18f);
+            var vig = Get<UnityEngine.Rendering.Universal.Vignette>();
+            vig.intensity.Override(0.2f); vig.smoothness.Override(0.45f);
+            var blur = Get<UnityEngine.Rendering.Universal.MotionBlur>();
+            blur.mode.Override(UnityEngine.Rendering.Universal.MotionBlurMode.CameraOnly);
+            blur.quality.Override(UnityEngine.Rendering.Universal.MotionBlurQuality.Low);
+            blur.intensity.Override(0.12f);
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssets();
+            return p;
+        }
 
         /// <summary>
         /// Şehir paketinin yol görünümünü pistin kendi (eğrisel) meshine uygular: asfalt ve şerit çizgisi renkleri paketin

@@ -30,7 +30,8 @@ namespace ApexBrake.UI
         void OnTap()
         {
             var s = GameSession.Instance;
-            if (s != null && s.TryBuy(kind)) _pop = 1f;
+            if (s != null && s.TryBuy(kind)) { _pop = 1f; ApexBrake.Racing.UiSound.Play(ApexBrake.Racing.SfxSynth.Purchase(), 0.8f); }
+            else ApexBrake.Racing.UiSound.Play(ApexBrake.Racing.SfxSynth.Click(), 0.4f);
         }
 
         public void Refresh()

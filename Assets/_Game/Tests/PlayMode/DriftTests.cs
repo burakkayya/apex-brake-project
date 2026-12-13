@@ -13,14 +13,14 @@ namespace ApexBrake.Tests.PlayMode
         CarTestRig _rig;
         [TearDown] public void TearDown() { _rig?.Dispose(); _rig = null; }
 
-        struct Run { public bool drifted, onRoad; public float maxAngle, exitSpeed, driftTime; }
+        struct Run { public bool drifted, onRoad; public float maxVisual, exitSpeed, driftTime, maxPhysical; public Vector3 exitPos; }
 
-        IEnumerator Corner(bool assist, float entry, float radius, System.Action<Run> done)
+        IEnumerator Corner(bool drift, float entry, float radius, System.Action<Run> done)
         {
             var r = _rig = new CarTestRig();
             r.BuildTrack(r.Kit.Straight(120f), r.Kit.Corner(radius, true), r.Kit.Straight(250f));
             var cfg = r.Kit.Track(ScriptableObject.CreateInstance<VehicleConfig>());
-            cfg.driftEnabled = assist;
+            cfg.driftEnabled = drift;
             r.SpawnCar(60f, 0f, entry, cfg);
             float cornerEnd = r.Track.Layout.SpanAt(1).End;
             var res = new Run { onRoad = true };
@@ -29,44 +29,49 @@ namespace ApexBrake.Tests.PlayMode
             {
                 var m = r.Motor;
                 if (m.Drifting) { res.drifted = true; res.driftTime += 0.02f; }
-                res.maxAngle = Mathf.Max(res.maxAngle, Mathf.Abs(m.DriftAngle));
+                res.maxVisual = Mathf.Max(res.maxVisual, Mathf.Abs(m.VisualDriftAngle));
+                res.maxPhysical = Mathf.Max(res.maxPhysical, Mathf.Abs(m.DriftAngle));
                 if (Mathf.Abs(r.Pose.Lateral) > half + 0.5f) res.onRoad = false;
-                if (r.Driver.Distance > cornerEnd && res.exitSpeed == 0f) res.exitSpeed = r.Speed;
+                if (r.Driver.Distance > cornerEnd && res.exitSpeed == 0f) { res.exitSpeed = r.Speed; res.exitPos = r.Motor.Body.position; }
             });
             if (r.Driver.Distance <= cornerEnd) res.onRoad = false;
             done(res);
             r.Dispose(); _rig = null;
         }
 
+        /// <summary>Hızlı virajda (talep lastik kapasitesinin %72'sinden fazla) drift görünümü: gövde belirgin açıyla döner.</summary>
         [UnityTest]
-        public IEnumerator Drift_StartsByItself_AndStaysOnRoad_InFastTightCorner()
+        public IEnumerator Drift_ShowsBigBodyAngle_InFastCorner()
         {
             Run a = default;
-            yield return Corner(true, 28f, 40f, x => a = x);
-            Debug.Log($"[Drift] R40 101 km/sa: {a.drifted} {a.driftTime:0.0}s max {a.maxAngle:0}° yol {a.onRoad} çıkış {a.exitSpeed * 3.6f:0}");
-            Assert.IsTrue(a.drifted, "drift kendiliğinden başladı");
-            Assert.IsTrue(a.onRoad, "yolda kaldı");
-            Assert.Greater(a.driftTime, 0.3f);
+            yield return Corner(true, 25f, 60f, x => a = x);
+            Debug.Log($"[Drift] R60 90 km/sa: drift {a.drifted} {a.driftTime:0.0}s görsel {a.maxVisual:0}° fiziksel {a.maxPhysical:0}° yol {a.onRoad}");
+            Assert.IsTrue(a.drifted, "drift başladı");
+            Assert.GreaterOrEqual(a.maxVisual + a.maxPhysical, 15f, "gövde belirgin açıyla döndü");
+            Assert.IsTrue(a.onRoad);
         }
 
+        /// <summary>Drift yalnızca görünüştür: aynı virajda drift açık/kapalı fizik birebir aynı (oyun kolaylaşmaz, zorlaşmaz).</summary>
         [UnityTest]
-        public IEnumerator Drift_ExitsFaster_ThanUnassistedSlide()
+        public IEnumerator Drift_DoesNotChangePhysics()
         {
             Run a = default, b = default;
-            yield return Corner(true, 24f, 40f, x => a = x);
-            yield return Corner(false, 24f, 40f, x => b = x);
-            Debug.Log($"[Drift] R40 86 km/sa çıkış: drift {a.exitSpeed * 3.6f:0} / yardımsız {b.exitSpeed * 3.6f:0}");
-            Assert.IsTrue(a.drifted);
-            Assert.Greater(a.exitSpeed, b.exitSpeed + 1f, "ustaca drift virajdan daha hızlı çıkarır");
+            yield return Corner(true, 28f, 40f, x => a = x);
+            yield return Corner(false, 28f, 40f, x => b = x);
+            Debug.Log($"[Drift] fizik: drift {a.exitSpeed * 3.6f:0.0} km/sa yol {a.onRoad} / kapalı {b.exitSpeed * 3.6f:0.0} km/sa yol {b.onRoad}");
+            Assert.AreEqual(b.exitSpeed, a.exitSpeed, 0.05f, "çıkış hızı aynı");
+            Assert.AreEqual(b.onRoad, a.onRoad);
+            Assert.Less(Vector3.Distance(a.exitPos, b.exitPos), 0.1f, "aynı yörünge");
         }
 
+        /// <summary>Çok hızlı girilen virajda araç fizikle kontrolü kaybeder (drift kurtarmaz).</summary>
         [UnityTest]
-        public IEnumerator Drift_TooFast_LosesControl()
+        public IEnumerator TooFast_LosesControl_Physically()
         {
             Run a = default;
-            yield return Corner(true, 36f, 40f, x => a = x);
-            Debug.Log($"[Drift] R40 130 km/sa: max {a.maxAngle:0}° yol {a.onRoad}");
-            Assert.Greater(a.maxAngle, 38f, "çok hızlı girişte drift sınırı aşılır (risk)");
+            yield return Corner(true, 34f, 40f, x => a = x);
+            Debug.Log($"[Drift] R40 122 km/sa: yol {a.onRoad} fiziksel {a.maxPhysical:0}°");
+            Assert.IsTrue(!a.onRoad || a.maxPhysical > 60f, "yoldan çıktı ya da savruldu");
         }
 
         [UnityTest]
@@ -102,24 +107,24 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator NoDrift_InGentleCorner()
+        public IEnumerator NoDrift_InSlowCorner()
         {
             Run a = default;
-            yield return Corner(true, 28f, 60f, x => a = x);
-            Assert.IsFalse(a.drifted, "geniş virajda kayma yok, drift yok");
+            yield return Corner(true, 15f, 150f, x => a = x);
+            Assert.IsFalse(a.drifted, "geniş/yavaş virajda drift yok");
         }
 
         [UnityTest, Timeout(170000), Explicit("ölçüm: elle çalıştırılır")]
         public IEnumerator Drift_Survey()
         {
             var log = new System.Text.StringBuilder();
-            foreach (float radius in new[] { 40f, 60f })
-                foreach (float v in new[] { 24f, 28f, 32f, 36f })
+            foreach (float radius in new[] { 25f, 40f, 60f })
+                foreach (float v in new[] { 22f, 25f, 28f, 31f, 34f })
                 {
                     Run a = default, b = default;
                     yield return Corner(true, v, radius, x => a = x);
                     yield return Corner(false, v, radius, x => b = x);
-                    log.AppendLine($"R{radius} {v * 3.6f:0} km/sa | drift: {a.drifted} {a.driftTime:0.0}s max {a.maxAngle:0}° yol {a.onRoad} çıkış {a.exitSpeed * 3.6f:0} | yardımsız: max {b.maxAngle:0}° yol {b.onRoad} çıkış {b.exitSpeed * 3.6f:0}");
+                    log.AppendLine($"R{radius} {v * 3.6f:0} km/sa | drift: {a.drifted} {a.driftTime:0.0}s görsel {a.maxVisual:0}° fiziksel {a.maxPhysical:0}° yol {a.onRoad} çıkış {a.exitSpeed * 3.6f:0} | kapalı: yol {b.onRoad} çıkış {b.exitSpeed * 3.6f:0}");
                 }
             Debug.Log("[DriftSurvey]\n" + log);
             Assert.Pass(log.ToString());

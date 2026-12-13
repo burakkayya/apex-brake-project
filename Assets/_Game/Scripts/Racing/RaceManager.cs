@@ -170,6 +170,12 @@ namespace ApexBrake.Racing
                 _racers.Add(e);
             }
             _planner = new OvertakePlanner(count);
+            for (int i = 0; i < _racers.Count; i++)
+            {
+                var prof = _racers[i].IsPlayer ? null : _racers[i].Bot != null ? _racers[i].Bot.Profile : null;
+                _planner.Aggression[i] = prof != null ? Mathf.Clamp01(prof.Aggression) : 0.5f;
+                _planner.Defends[i] = prof != null && prof.Defends;   // oyuncunun aracı yol kapatmaz
+            }
             _traffic = new TrafficCar[count];
         }
 
@@ -334,6 +340,7 @@ namespace ApexBrake.Racing
                     Active = State != RaceState.Countdown && !e.IsOut && !e.Finished,
                 };
             }
+            UpdateDraft();
             for (int i = 0; i < _racers.Count; i++) SteerLine(_racers[i], i, dt);
 
             for (int i = 0; i < _racers.Count; i++)
@@ -403,11 +410,31 @@ namespace ApexBrake.Racing
             if (e.Bot != null) home += e.Bot.LineOffset;
             var path = track.Path;
             float halfWidth = Mathf.Min(path.HalfWidthAt(e.Distance), path.HalfWidthAt(e.Distance + 25f));
-            float planned = _planner.Plan(i, home, halfWidth, _traffic, dt);
+            float planned = _planner.Plan(i, home, halfWidth, _traffic, dt, StraightAhead(e.Distance, 50f));
             e.IsOvertaking = _planner.IsOvertaking(i);
             float rate = Mathf.Max(LineShiftMin, LineShiftPerSpeed * Mathf.Abs(_traffic[i].Speed));
             e.LineTarget = Mathf.MoveTowards(e.LineTarget, planned, rate * dt);
             e.Driver.TargetLateral = e.LineTarget;
+        }
+
+        /// <summary>Önümüzdeki <paramref name="range"/> m tam genişlikte düzlük mü (savunma yalnızca orada yapılır).</summary>
+        bool StraightAhead(float d, float range)
+        {
+            var layout = track.Layout;
+            if (layout == null) return false;
+            for (float s = 0f; s <= range; s += 10f)
+            {
+                var def = layout.SpanAtDistance(Mathf.Min(d + s, track.Path.TotalLength - 0.1f)).Def;
+                if (def.Kind != PieceKind.Straight || def.LaneCount < 5) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Her aracın rüzgar arkası oranı (oyuncu ve botlar için aynı; bkz. OvertakePlanner.DraftFor).</summary>
+        void UpdateDraft()
+        {
+            for (int i = 0; i < _racers.Count; i++)
+                _racers[i].Motor.DraftFactor = State == RaceState.Racing ? OvertakePlanner.DraftFor(i, _traffic) : 0f;
         }
 
         /// <summary>Çizgi kayma hızı: en az (m/s) ve ileri hızın oranı (tan ~ 7 derece).</summary>

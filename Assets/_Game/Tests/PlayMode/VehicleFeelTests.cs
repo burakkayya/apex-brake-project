@@ -100,6 +100,39 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Draft_ReducesDrag_CarGoesFurther()
+        {
+            float d0 = 0f, d1 = 0f;
+            foreach (float draft in new[] { 0f, 1f })
+            {
+                var r = Rig();
+                r.BuildTrack(r.Kit.Straight(1500f));
+                r.SpawnCar(5f, 0f, 30f);
+                float start = r.Driver.Distance;
+                yield return r.Run(8f, null, () => r.Motor.DraftFactor = draft);
+                if (draft == 0f) d0 = r.Driver.Distance - start; else d1 = r.Driver.Distance - start;
+                r.Dispose(); _rig = null;
+            }
+            Debug.Log($"[VehicleFeel] rüzgar arkası 8 sn: yok {d0:0.0} m, tam {d1:0.0} m");
+            Assert.Greater(d1, d0 + 4f, "rüzgar arkasındaki araç daha çok yol alır");
+        }
+
+        [UnityTest]
+        public IEnumerator SynthSounds_AreNotSilent()
+        {
+            foreach (var clip in new[] { SfxSynth.GearClunk(), SfxSynth.TurboBlowOff(), SfxSynth.Impact(), SfxSynth.Beep(660f, 0.2f),
+                SfxSynth.FinishChime(), SfxSynth.Click(), SfxSynth.Purchase(), SfxSynth.MusicLoop() })
+            {
+                var data = new float[clip.samples];
+                clip.GetData(data, 0);
+                float peak = data.Max(x => Mathf.Abs(x));
+                Assert.Greater(peak, 0.05f, clip.name);
+                Assert.LessOrEqual(peak, 1f, clip.name);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator FasterCar_ShiftsFaster()
         {
             var r = Rig();

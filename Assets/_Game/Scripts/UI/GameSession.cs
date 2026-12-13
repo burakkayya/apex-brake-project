@@ -82,6 +82,13 @@ namespace ApexBrake.UI
 
         public int LevelOf(long raceToken) => _raceLevels.TryGetValue(raceToken, out int l) ? l : 0;
 
+        public void MarkTutorialDone()
+        {
+            if (State.TutorialDone) return;
+            State.TutorialDone = true;
+            Save();
+        }
+
         public void SetLanguage(string code)
         {
             State.Language = code == LanguageService.Turkish ? LanguageService.Turkish : LanguageService.English;

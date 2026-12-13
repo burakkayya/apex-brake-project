@@ -37,6 +37,12 @@ namespace ApexBrake.Racing
 
         public static bool IsFront(int i) => i < 2;
 
+        /// <summary>Rüzgar arkası (0..1; yarış yöneticisi yazar): öndeki aracın arkasında hava direnci en çok %30 azalır ve azami hız %4'e kadar artar.</summary>
+        public float DraftFactor { get; set; }
+        public const float MaxDraftReduction = 0.3f;
+        /// <summary>Tam rüzgar arkasında azami hıza eklenen pay (hava direnci azalınca daha yükseğe çıkabilme).</summary>
+        public const float DraftTopSpeed = 0.04f;
+
         /// <summary>Vites kutusu (null = vitessiz, eski pürüzsüz çekiş). Yarış sınıfı atar.</summary>
         public Gearbox Gearbox { get; private set; }
         public int Gear => Gearbox != null ? Gearbox.Gear : 1;
@@ -47,14 +53,11 @@ namespace ApexBrake.Racing
         public event System.Action<int, int> GearChanged;
         /// <summary>Son adımda kaç teker yerdeydi.</summary>
         public int GroundedWheels { get; private set; }
-        /// <summary>Kontrollü drift sürüyor mu (kayma açısı giriş eşiğini aştı, henüz toparlanmadı ve sınır aşılmadı).</summary>
+        /// <summary>Drift görünümü sürüyor mu (hızlı viraj; bkz. UpdateDrift).</summary>
         public bool Drifting { get; private set; }
-        /// <summary>Drift kontrolden çıktı (açı sınırı aşıldı); toparlanana kadar yardım yok.</summary>
-        public bool DriftLost { get; private set; }
-        /// <summary>Kayma açısı (derece; + = hız burnun sağında).</summary>
+        /// <summary>Fiziksel kayma açısı (derece; + = hız burnun sağında).</summary>
         public float DriftAngle { get; private set; }
         public event System.Action<bool> DriftChanged;
-        float _driftCalm;
 
         public void SetGearbox(GearboxSpec spec)
         {
@@ -142,7 +145,7 @@ namespace ApexBrake.Racing
             Body.rotation = rotation;
             SteerAngle = 0f;
             Gearbox?.Reset();
-            SetDrift(false); DriftLost = false; _driftCalm = 0f;
+            SetDrift(false); VisualDriftAngle = 0f;
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
             Body.WakeUp();
@@ -162,19 +165,18 @@ namespace ApexBrake.Racing
             {
                 float surface = 1f;
                 if (wheels[i].GetGroundHit(out var hit)) surface = TrackLayers.FrictionRatio(hit.collider);
-                SetFriction(i, surface, Drifting && !IsFront(i) ? config.driftRearGrip : 1f);
+                SetFriction(i, surface);
             }
 
             // Direksiyon: açı ve dönüş hızı sınırlı; driftte kayma açısı kadar otomatik kontra direksiyon.
             float targetSteer = Mathf.Clamp(SteerInput, -1f, 1f) * config.maxSteerAngle;
-            if (Drifting) targetSteer = Mathf.Clamp(targetSteer + DriftAngle * config.driftCountersteer, -config.maxSteerAngle, config.maxSteerAngle);
             SteerAngle = Mathf.MoveTowards(SteerAngle, targetSteer, config.steerRate * dt);
             wheels[0].steerAngle = SteerAngle;
             wheels[1].steerAngle = SteerAngle;
 
             // Gaz / fren
             float vWheel = DrivenWheelSpeed();
-            float top = config.topSpeed * Upgrades.TopSpeed;
+            float top = config.topSpeed * Upgrades.TopSpeed * (1f + DraftTopSpeed * Mathf.Clamp01(DraftFactor));
             float x = Mathf.Clamp01(Mathf.Abs(vWheel) / Mathf.Max(top, 0.1f));
             float force = config.engineForce * Upgrades.Engine * Mathf.Max(0f, 1f - Mathf.Pow(x, config.torqueCurveExponent));
             bool drive = EngineOn && !Brake;
@@ -208,13 +210,12 @@ namespace ApexBrake.Racing
             Vector3 v = rb.linearVelocity;
             float g = Physics.gravity.magnitude;
             rb.AddForce(Physics.gravity * (config.gravityMultiplier - 1f), ForceMode.Acceleration);
-            rb.AddForce(-v * v.magnitude * config.dragCoefficient, ForceMode.Force);
+            rb.AddForce(-v * v.magnitude * config.dragCoefficient * (1f - MaxDraftReduction * Mathf.Clamp01(DraftFactor)), ForceMode.Force);
             float vf = Vector3.Dot(v, transform.forward);
             int grounded = 0;
             foreach (var w in wheels) if (w.isGrounded) grounded++;
             GroundedWheels = grounded;
             if (grounded == 0) AirStabilize(rb, v);
-            else if (Drifting) DriftForces(rb, v);
             rb.AddForce(-transform.up * config.downforceCoefficient * vf * vf, ForceMode.Force);
             if (grounded > 0)
             {
@@ -250,33 +251,59 @@ namespace ApexBrake.Racing
             rb.AddTorque(right * acc, ForceMode.Acceleration);
         }
 
+        LineDriver _line;
+
+        /// <summary>Virajın istediği yanal ivmenin lastik kapasitesine oranı (bulunduğu yerde).</summary>
+        public float CornerDemand { get; private set; }
+        /// <summary>Görsel drift açısı (derece; + = gövde hız yönünün sağında / sağa dönüşte). Fiziği etkilemez.</summary>
+        public float VisualDriftAngle { get; private set; }
+
         /// <summary>
-        /// Drift durumu: yerdeyken ve yeterli hızda kayma açısı giriş eşiğini aşınca başlar; açı çıkış eşiğinin altında 0,25 sn
-        /// kalınca biter. Açı sınırı aşılırsa drift kontrolden çıkar (yardım kesilir) ve araç toparlanana kadar yeniden başlamaz.
+        /// Drift (görsel): yerdeyken ve yeterli hızda, virajın istediği yanal ivme (v²·eğrilik; bulunduğu yer ya da önümüzdeki
+        /// 0,5 sn) lastik kapasitesinin driftDemandStart oranını aşınca drift görünümü başlar: gövde virajın içine döner
+        /// (talep arttıkça driftAngleMin → driftAngleMax). Fizik hiç değişmez (tutunma, frenleme, savrulma aynen); bu yüzden
+        /// oyunu ne kolaylaştırır ne zorlaştırır. Çok hızlı girilen virajda araç fizikle zaten kayar/savrulur.
         /// </summary>
         void UpdateDrift(Rigidbody rb, float dt)
         {
+            if (_line == null) _line = GetComponent<LineDriver>();
             Vector3 v = rb.linearVelocity;
             Vector3 flatV = new Vector3(v.x, 0f, v.z);
             Vector3 fwd = transform.forward; fwd.y = 0f;
             float speed = flatV.magnitude;
             DriftAngle = speed > 1f && fwd.sqrMagnitude > 1e-4f ? Vector3.SignedAngle(fwd, flatV, Vector3.up) : 0f;
-            float a = Mathf.Abs(DriftAngle);
+
+            float kappa = 0f, kappaNow = 0f;
+            if (_line != null && _line.Path != null)
+            {
+                kappaNow = _line.Path.CurvatureAt(_line.Distance);
+                kappa = kappaNow;
+                for (int k = 1; k <= 2; k++)
+                {
+                    float c = _line.Path.CurvatureAt(_line.Distance + speed * 0.25f * k);
+                    if (Mathf.Abs(c) > Mathf.Abs(kappa)) kappa = c;
+                }
+            }
+            float grip = Mathf.Max(1f, config.driftGripRef * Upgrades.Tire);
+            CornerDemand = speed * speed * Mathf.Abs(kappaNow) / grip;
+            float demand = Mathf.Max(CornerDemand, speed * speed * Mathf.Abs(kappa) / grip * 0.9f);
+
             bool grounded = GroundedWheels >= 2;
-            if (!config.driftEnabled || !EngineOn) { SetDrift(false); DriftLost = false; return; }
-            if (DriftLost)
+            bool can = config.driftEnabled && EngineOn && _line != null && grounded && speed >= config.driftMinSpeed;
+            if (!Drifting && can && demand >= config.driftDemandStart) SetDrift(true);
+            else if (Drifting && (!can || demand < config.driftDemandEnd)) SetDrift(false);
+
+            float want = 0f;
+            if (Drifting)
             {
-                if (a < config.driftExitAngle) DriftLost = false;
-                return;
+                float k01 = Mathf.InverseLerp(config.driftDemandStart, 1f, demand);
+                want = Mathf.Sign(kappa) * Mathf.Lerp(config.driftAngleMin, config.driftAngleMax, k01);
             }
-            if (!Drifting)
-            {
-                if (grounded && speed >= config.driftMinSpeed && a >= config.driftEnterAngle) { SetDrift(true); _driftCalm = 0f; }
-                return;
-            }
-            if (a > config.driftMaxAngle) { SetDrift(false); DriftLost = true; return; }
-            _driftCalm = a < config.driftExitAngle || speed < config.driftMinSpeed * 0.6f ? _driftCalm + dt : 0f;
-            if (_driftCalm >= 0.25f) SetDrift(false);
+            // Fiziksel kayma zaten gövdeyi döndürüyorsa görsel ek o kadar azalır (toplam görünür açı = en büyüğü).
+            float physical = -DriftAngle;   // + = gövde hızın sağında
+            if (want != 0f && Mathf.Sign(physical) == Mathf.Sign(want)) want = Mathf.Sign(want) * Mathf.Max(0f, Mathf.Abs(want) - Mathf.Abs(physical));
+            float rate = Mathf.Abs(want) > Mathf.Abs(VisualDriftAngle) ? config.driftAngleRateIn : config.driftAngleRateOut;
+            VisualDriftAngle = Mathf.MoveTowards(VisualDriftAngle, want, rate * dt);
         }
 
         void SetDrift(bool on)
@@ -284,25 +311,6 @@ namespace ApexBrake.Racing
             if (Drifting == on) return;
             Drifting = on;
             DriftChanged?.Invoke(on);
-        }
-
-        /// <summary>
-        /// Drift kuvvetleri: kayma açısıyla artan ileri itki (savrulurken kaybolan hızın bir kısmını geri verir; ustaca drift
-        /// virajdan daha hızlı çıkarır) ve tutma açısını aşınca burnu hız yönüne çeviren, sapmayı sönümleyen yalpa torku.
-        /// </summary>
-        void DriftForces(Rigidbody rb, Vector3 v)
-        {
-            float a = Mathf.Abs(DriftAngle);
-            Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
-            float thrust = config.driftThrust * Mathf.Clamp01(a / Mathf.Max(config.driftThrustAngle, 1f));
-            rb.AddForce(fwd * thrust, ForceMode.Acceleration);
-            float over = (a - config.driftHoldAngle) * Mathf.Deg2Rad;
-            float yawRate = Vector3.Dot(rb.angularVelocity, Vector3.up);
-            float acc = 0f;
-            if (over > 0f) acc += Mathf.Sign(DriftAngle) * config.driftYawAssist * over;
-            // Burnu açıdan uzaklaştıran (açıyı büyüten) sapma sönümlenir.
-            if (Mathf.Sign(yawRate) == -Mathf.Sign(DriftAngle)) acc -= yawRate * config.driftYawDamping;
-            rb.AddTorque(Vector3.up * acc, ForceMode.Acceleration);
         }
 
         float DriveShare(int i)

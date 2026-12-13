@@ -211,6 +211,17 @@ namespace ApexBrake.Tests.EditMode
             Assert.AreEqual(12345, SaveCodec.Load(st).Money);
         }
 
+        [Test] public void TutorialDone_RoundTrips_AndOldSaveWithoutIt_Loads()
+        {
+            var s = Rich(); s.TutorialDone = true;
+            Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(s), out var r));
+            Assert.IsTrue(r.TutorialDone);
+            var old = SaveCodec.ToJson(Rich()).Replace("\"TutorialDone\":false,", "");
+            StringAssert.DoesNotContain("TutorialDone", old);
+            Assert.IsTrue(SaveCodec.TryFromJson(old, out var o), "eski kayıt açılır");
+            Assert.IsFalse(o.TutorialDone);
+        }
+
         [Test] public void LargeMoney_RoundTrips()
         {
             var s = Rich(); s.Money = long.MaxValue - 3;
