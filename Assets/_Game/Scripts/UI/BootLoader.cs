@@ -47,11 +47,14 @@ namespace ApexBrake.UI
             }
             float shown = Time.unscaledTime;
             Theme.Prewarm();
+            SceneFade.Install();
             var bar = Splash();
             yield return LanguageService.Initialize();
             LanguageService.Apply(GameSession.Instance.State.Language);
-            // logo animasyonu en az ~1,1 sn görünsün (çekim ve testler bekletilmez)
-            float minTime = capture ? 0.4f : 1.1f;
+            if (_tagline != null) _tagline.text = LanguageService.Get("splash_tag");
+            if (_loading != null) _loading.text = LanguageService.Get("splash_loading");
+            // logo animasyonu en az ~1,3 sn görünsün (çekim ve testler bekletilmez)
+            float minTime = capture ? 0.4f : 1.3f;
             while (Time.unscaledTime - shown < minTime)
             {
                 if (bar != null) bar.Fill = Mathf.Clamp01((Time.unscaledTime - shown) / minTime);
@@ -66,35 +69,31 @@ namespace ApexBrake.UI
             SceneManager.LoadScene(SceneFlow.Main);
         }
 
-        /// <summary>Açılış logosu: renk geçişli zemin, harfleri sırayla kayarak gelen APEX BRAKE, altında yükleme çubuğu.</summary>
+        TMPro.TMP_Text _tagline, _loading;
+
+        /// <summary>
+        /// Açılış: koyu zemin, ortada iki satırlık yazı logosu (APEX beyaz, BRAKE vurgu sarısı) zıt yönlerden kayarak gelir; altında
+        /// eğik vurgu çizgisi çizilir ve slogan belirir; en altta ince yükleme çubuğu.
+        /// </summary>
         UiShape Splash()
         {
             var canvas = U.Canvas("SplashCanvas", transform);
             U.Backdrop(canvas.transform);
             var safe = U.SafeArea(canvas);
-            string word1 = "APEX", word2 = "BRAKE";
-            for (int w = 0; w < 2; w++)
-            {
-                string word = w == 0 ? word1 : word2;
-                float y = w == 0 ? 120f : -40f, step = 150f;
-                float x0 = -(word.Length - 1) * step * 0.5f;
-                for (int i = 0; i < word.Length; i++)
-                {
-                    var t = U.Text("L" + w + i, safe, U.Center, new Vector2(x0 + i * step, y), new Vector2(170f, 200f), 190f, Theme.Font.Title, Theme.Style.Outline,
-                        TMPro.TextAlignmentOptions.Center, w == 0 ? Color.white : Theme.AccentHot);
-                    t.text = word[i].ToString();
-                    var rt = (RectTransform)t.transform;
-                    float d = 0.05f * i + 0.25f * w;
-                    U.Group(t.gameObject).alpha = 0f;
-                    Tw.Fade(U.Group(t.gameObject), 0f, 1f, 0.15f, Ease.OutQuad, d);
-                    Tw.Move(rt, rt.anchoredPosition + new Vector2(900f, 0f), rt.anchoredPosition, 0.45f, Ease.OutBack, d);
-                }
-            }
-            var stripe = U.Rect("Stripe", safe, U.Center, new Vector2(0f, -170f), new Vector2(760f, 16f));
-            var ss = U.Shape(stripe, Theme.Accent, Theme.AccentHot, 8f, 20f);
-            ss.Horizontal = true;
-            Tw.Scale(stripe, new Vector3(0f, 1f, 1f), Vector3.one, 0.5f, Ease.OutCubic, 0.45f);
-            var fill = U.Bar("Load", safe, U.Bottom, new Vector2(0f, 240f), new Vector2(560f, 26f), Theme.Cyan, Theme.Blue, out _);
+            var apex = U.Text("Apex", safe, U.Center, new Vector2(-40f, 150f), new Vector2(1000f, 200f), 200f, Theme.Font.Title, Theme.Style.Shadow, TMPro.TextAlignmentOptions.Center, Color.white);
+            apex.text = "APEX"; apex.characterSpacing = 4f;
+            var brake = U.Text("Brake", safe, U.Center, new Vector2(40f, -20f), new Vector2(1000f, 200f), 200f, Theme.Font.Title, Theme.Style.Shadow, TMPro.TextAlignmentOptions.Center, Theme.Accent);
+            brake.text = "BRAKE"; brake.characterSpacing = 4f;
+            U.SlideIn((RectTransform)apex.transform, 0.05f, -260f);
+            U.SlideIn((RectTransform)brake.transform, 0.15f, 260f);
+            var line = U.Rect("Line", safe, U.Center, new Vector2(0f, -150f), new Vector2(560f, 10f));
+            var ls = U.Shape(line, Theme.AccentHi, Theme.Accent, 2f, 8f);
+            ls.Horizontal = true;
+            Tw.Scale(line, new Vector3(0f, 1f, 1f), Vector3.one, 0.45f, Ease.OutCubic, 0.35f);
+            _tagline = U.Caption("Tagline", safe, U.Center, new Vector2(0f, -214f), new Vector2(900f, 44f), "", 30f, TMPro.TextAlignmentOptions.Center, Theme.Text2, 14f);
+            U.PopIn((RectTransform)_tagline.transform, 0.5f, 1f, -10f);
+            _loading = U.Caption("Loading", safe, U.Bottom, new Vector2(0f, 250f), new Vector2(600f, 32f), "", 22f, TMPro.TextAlignmentOptions.Center, Theme.Text3, 10f);
+            var fill = U.Bar("Load", safe, U.Bottom, new Vector2(0f, 206f), new Vector2(440f, 6f), Theme.AccentHi, Theme.Accent, out _);
             fill.Fill = 0f;
             return fill;
         }

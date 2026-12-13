@@ -52,8 +52,8 @@ namespace ApexBrake.Editor
                 EditorUtility.SetDirty(fa);
                 if (!icons)
                 {
-                    StyleMaterial(fa, " Shadow", outline: 0f, underlay: 0.55f);
-                    StyleMaterial(fa, " Outline", outline: 0.22f, underlay: 0.6f);
+                    StyleMaterial(fa, " Shadow", outline: 0f, underlay: 0.5f);
+                    StyleMaterial(fa, " Outline", outline: 0.16f, underlay: 0.55f);
                 }
             }
             // ikonlar metin içinde de kullanılabilsin: ikon yazı tipi her metin yazı tipinin yedeği
@@ -93,15 +93,15 @@ namespace ApexBrake.Editor
             m.SetFloat(ShaderUtilities.ID_TextureWidth, fa.atlasWidth);
             m.SetFloat(ShaderUtilities.ID_TextureHeight, fa.atlasHeight);
             m.SetFloat(ShaderUtilities.ID_OutlineWidth, outline);
-            m.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.04f, 0.05f, 0.16f, 1f));
+            m.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.02f, 0.03f, 0.05f, 1f));
             m.SetFloat(ShaderUtilities.ID_FaceDilate, outline > 0f ? 0.1f : 0f);
             if (underlay > 0f)
             {
                 m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-                m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.02f, 0.02f, 0.1f, underlay));
-                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.35f);
-                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.55f);
-                m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.35f);
+                m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0f, 0f, 0f, underlay));
+                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
+                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.45f);
+                m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.55f);
             }
             EditorUtility.SetDirty(m);
         }

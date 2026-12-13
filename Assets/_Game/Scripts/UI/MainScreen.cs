@@ -9,9 +9,9 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Ana ekran (garaj, dikey 1080×1920, güvenli alan; canlı arcade teması). Üstte para hapı ve ayarlar; bölüm başlığı, oklarla
-    /// bölüm değiştirme ve HARİTA; ortada 3D araç (sahnede); altta nabız atan YARIŞ düğmesi ve dört yükseltme kartı.
-    /// Arayüz çalışma anında kurulur; oturum ya da dil değişince yenilenir. Ekran açılırken öğeler sırayla gelir.
+    /// Ana ekran (garaj; dikey 1080×1920, güvenli alan). Üstte para, bölümler ve ayarlar; altında kariyer başlığı, oklarla bölüm
+    /// seçimi ve on parçalı kariyer çizgisi; ortada 3D araç (sahnede), altında sınıf adı ve durum etiketleri; altta 2×2 yükseltme
+    /// kartları ve tek ana eylem: YARIŞ. Arayüz çalışma anında kurulur; oturum ya da dil değişince yenilenir; açılışta sırayla belirir.
     /// </summary>
     public sealed class MainScreen : MonoBehaviour
     {
@@ -22,8 +22,11 @@ namespace ApexBrake.UI
         public TMP_Text raceLabel, mapLabel;
         public readonly List<UpgradeCard> cards = new List<UpgradeCard>();
 
-        RectTransform _safe, _header, _raceWrap, _moneyPill, _infoPill;
-        ArcadeButton _race;
+        RectTransform _safe, _header, _carInfo, _upgrades, _raceWrap, _moneyPill, _infoChip, _gearChip;
+        TMP_Text _careerCaption, _upgradesCaption, _gearText;
+        UiShape _infoShape;
+        UiButton _race, _prev, _next;
+        readonly UiShape[] _segments = new UiShape[Progression.LevelsPerWorld];
         LevelMapPanel _map;
         SettingsPanel _settings;
         long _shownMoney = -1;
@@ -76,8 +79,13 @@ namespace ApexBrake.UI
             Refresh();
             if (_view != before && levelText != null)
             {
-                Tw.Kill(levelText.transform);
-                Tw.Scale(levelText.transform, 0.75f, 1f, 0.35f, Ease.OutBack);
+                var rt = (RectTransform)levelText.transform;
+                float dir = Mathf.Sign(_view - before);
+                Tw.Kill(rt);
+                Tw.Move(rt, new Vector2(60f * dir, rt.anchoredPosition.y), new Vector2(0f, rt.anchoredPosition.y), 0.28f, Ease.OutCubic);
+                var g = U.Group(levelText.gameObject);
+                Tw.Kill(g); Tw.Fade(g, 0.2f, 1f, 0.22f);
+                if (_carInfo != null) { var cg = U.Group(_carInfo.gameObject); Tw.Kill(cg); Tw.Fade(cg, 0f, 1f, 0.3f, Ease.OutQuad, 0.05f); }
             }
         }
 
@@ -104,24 +112,57 @@ namespace ApexBrake.UI
             var st = s.State;
             SetMoney(st.Money);
             levelText.text = LanguageService.Format("hud_level", _view);
+            _careerCaption.text = LanguageService.GetUpper("main_career");
+            _upgradesCaption.text = LanguageService.GetUpper("main_upgrades");
             bool playable = Progression.CanPlay(st, _view);
+
+            // durum etiketi: kilitli / şehir tamam / en iyi sıra
             string info;
-            Color infoCol = Theme.Muted;
+            Color infoCol = Theme.Text2;
             if (!playable) { info = LanguageService.Get("main_locked"); infoCol = Theme.Red; }
             else if (st.WorldCompleted && _view == Progression.LevelsPerWorld && st.BestRank[_view - 1] == 1) { info = LanguageService.Get("main_world_done"); infoCol = Theme.Gold; }
             else if (st.BestRank[_view - 1] > 0) { info = LanguageService.Format("main_best", LanguageService.Ordinal(st.BestRank[_view - 1])); infoCol = Theme.RankColor(st.BestRank[_view - 1]); }
             else info = "";
-            infoText.text = info;
+            infoText.text = LanguageService.Upper(info);
             infoText.color = infoCol;
-            if (_infoPill != null) _infoPill.gameObject.SetActive(!string.IsNullOrEmpty(info));
+            bool hasInfo = !string.IsNullOrEmpty(info);
+            _infoChip.gameObject.SetActive(hasInfo);
+            if (hasInfo)
+            {
+                var icon = _infoChip.Find("Icon")?.GetComponent<TMP_Text>();
+                if (icon != null) { icon.text = !playable ? Theme.IcLock : Theme.IcTrophy; icon.color = infoCol; }
+                _infoShape.SetOutline(2f, infoCol.WithA(0.45f), infoCol.WithA(0.15f));
+            }
+            _gearChip.anchoredPosition = new Vector2(hasInfo ? -170f : 0f, _gearChip.anchoredPosition.y);
+            _infoChip.anchoredPosition = new Vector2(hasInfo ? 170f : 0f, _infoChip.anchoredPosition.y);
+
             var cls = CarClasses.ForLevel(1, _view);
-            classText.text = LanguageService.Format("main_class", LanguageService.Get(cls.NameKey), cls.Gears);
+            classText.text = LanguageService.GetUpper(cls.NameKey);
+            _gearText.text = LanguageService.FormatUpper("car_gears", cls.Gears);
             if (garage != null) garage.Show(cls);
+
             prevButton.interactable = _view > 1;
             nextButton.interactable = _view < MaxViewable;
+            _prev.Restyle(); _next.Restyle();
+            _prev.icon.color = _view > 1 ? Color.white : Theme.Text3.WithA(0.5f);
+            _next.icon.color = _view < MaxViewable ? Color.white : Theme.Text3.WithA(0.5f);
             _race.Interactable = playable;
-            raceLabel.text = LanguageService.Get("main_race");
-            if (mapLabel != null) mapLabel.text = LanguageService.Get("main_map");
+            raceLabel.text = playable ? LanguageService.GetUpper("main_race") : LanguageService.GetUpper("main_locked");
+            if (_race.icon != null) _race.icon.text = playable ? Theme.IcFlag : Theme.IcLock;
+
+            // kariyer çizgisi
+            for (int l = 1; l <= _segments.Length; l++)
+            {
+                var seg = _segments[l - 1];
+                bool won = st.BestRank[l - 1] == 1;
+                bool open = Progression.CanPlay(st, l);
+                Color c = won ? Theme.Accent : open ? Theme.Text2.WithA(0.55f) : new Color(1f, 1f, 1f, 0.1f);
+                seg.SetSolid(c);
+                var rt = seg.rectTransform;
+                bool sel = l == _view;
+                rt.sizeDelta = new Vector2(rt.sizeDelta.x, sel ? 14f : 8f);
+                seg.SetOutline(sel ? 3f : 0f, Color.white, Color.white);
+            }
             foreach (var c in cards) c.Refresh();
         }
 
@@ -135,25 +176,28 @@ namespace ApexBrake.UI
             Tw.Kill(moneyText);
             Tw.To(moneyText, 0.45f, k => moneyText.text = MoneyFormat.Short((long)Mathf.Lerp(from, money, k)), Ease.OutCubic)
                 .OnComplete(() => moneyText.text = MoneyFormat.Short(money));
-            if (_moneyPill != null) { Tw.Kill(_moneyPill); Tw.Scale(_moneyPill, 1.12f, 1f, 0.4f, Ease.OutBack); }
+            if (_moneyPill != null) { Tw.Kill(_moneyPill); Tw.Scale(_moneyPill, 1.06f, 1f, 0.3f, Ease.OutCubic); }
         }
 
-        /// <summary>Kart satın alınca: kartın üstünde parıltı.</summary>
+        /// <summary>Kart satın alınca: kartın üstünde kısa bir parıltı.</summary>
         public void Celebrate(UpgradeCard card)
         {
             if (card == null || _safe == null) return;
             var burst = UiBurst.On(_safe);
-            Vector2 local = _safe.InverseTransformPoint(card.transform.position);
-            burst.Sparkle(local + new Vector2(0f, 60f), card.Accent, 22, 260f);
+            Vector2 local = _safe.InverseTransformPoint(card.IconWorld);
+            burst.Sparkle(local, card.Accent, 14, 200f);
         }
 
         void Intro()
         {
-            U.PopIn(_moneyPill, 0.05f, 0.8f, 40f);
-            U.PopIn((RectTransform)settingsButton.transform, 0.1f, 0.6f, 40f);
-            U.PopIn(_header, 0.12f, 0.85f, 50f);
-            U.PopIn(_raceWrap, 0.3f, 0.5f, -40f);
-            for (int i = 0; i < cards.Count; i++) U.PopIn((RectTransform)cards[i].transform.parent, 0.38f + i * 0.07f, 0.6f, -80f);
+            U.PopIn(_moneyPill, 0.02f, 1f, 24f);
+            U.PopIn((RectTransform)settingsButton.transform, 0.06f, 1f, 24f);
+            U.PopIn((RectTransform)mapButton.transform, 0.08f, 1f, 24f);
+            U.PopIn(_header, 0.1f, 1f, 30f);
+            U.PopIn(_carInfo, 0.2f, 1f, -20f);
+            U.PopIn(_upgrades, 0.26f, 1f, -40f);
+            for (int i = 0; i < cards.Count; i++) U.PopIn((RectTransform)cards[i].transform.parent, 0.3f + i * 0.05f, 0.97f, -30f);
+            U.PopIn(_raceWrap, 0.42f, 0.98f, -40f);
         }
 
         void Build()
@@ -162,79 +206,81 @@ namespace ApexBrake.UI
             _safe = U.SafeArea(canvas);
             var safe = _safe;
 
-            // Garajın 3D sahnesinin arkasına zemin (kamera varsa)
+            // Garaj fonu: kameranın temizleme rengi sis rengi olur; zemin uzakta sise karışır, ufukta dikiş kalmaz
+            // (aynı işleme hattından geçtikleri için tonları birebir tutar). Üstteki koyu geçiş başlığı okunur kılar.
             var cam = Camera.main;
-            if (cam != null)
+            if (cam != null && RenderSettings.fog)
             {
-                var back = U.BackdropCanvas("Backdrop", cam, cam.farClipPlane * 0.9f);
-                back.transform.SetParent(transform, false);
-                U.Backdrop(back.transform);
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = RenderSettings.fogColor;
             }
+            // üst ve alt kenarlarda okunurluk için koyu geçiş (3D sahnenin önünde)
+            var topShade = U.Rect("TopShade", canvas.transform, U.Top, U.Top, Vector2.zero, new Vector2(3000f, 820f));
+            U.Shape(topShade, new Color(0.02f, 0.03f, 0.05f, 0.85f), new Color(0.02f, 0.03f, 0.05f, 0f), 0f).Feather = 0f;
+            topShade.SetAsFirstSibling();
+            var botShade = U.Rect("BottomShade", canvas.transform, U.Bottom, U.Bottom, Vector2.zero, new Vector2(3000f, 1000f));
+            U.Shape(botShade, new Color(0.02f, 0.03f, 0.05f, 0f), new Color(0.02f, 0.03f, 0.05f, 0.92f), 0f).Feather = 0f;
+            botShade.SetSiblingIndex(1);
 
             // ---- üst bar ----
-            moneyText = U.Pill("Money", safe, U.TopLeft, new Vector2(250f, -80f), new Vector2(420f, 104f), Theme.IcCoin, Theme.Gold, out _moneyPill, 60f);
-            var set = U.Button("Settings", safe, U.TopRight, new Vector2(-90f, -80f), new Vector2(112f, 112f), BtnStyle.Dark, null, Theme.IcSettings, 70f, 0f, 56f, OpenSettings);
+            moneyText = U.Currency("Money", safe, U.TopLeft, U.Left, new Vector2(Theme.Gutter, -78f), new Vector2(330f, 88f), out _moneyPill);
+            var set = U.IconButton("Settings", safe, U.TopRight, new Vector2(-Theme.Gutter - 44f, -78f), 88f, Theme.IcSettings, OpenSettings);
             settingsButton = set.button;
+            var map = U.IconButton("Map", safe, U.TopRight, new Vector2(-Theme.Gutter - 44f - 88f - Theme.Gap, -78f), 88f, Theme.IcRoute, OpenMap);
+            mapButton = map.button;
+            mapLabel = null;
 
-            // ---- bölüm başlığı ----
-            _header = U.Rect("Header", safe, U.Top, new Vector2(0f, -320f), new Vector2(1000f, 300f));
-            var plate = U.Rect("Plate", _header, U.Center, new Vector2(0f, 30f), new Vector2(620f, 150f));
-            var plateShape = U.Panel(plate, 26f, 36f);
-            plateShape.SetGradient(Theme.Hex(0x3A2C9C, 0.92f), Theme.Hex(0x1C1660, 0.92f));
-            levelText = U.Text("Level", plate, U.Center, new Vector2(0f, 4f), new Vector2(580f, 140f), 100f, Theme.Font.Title, Theme.Style.Outline);
-            levelText.enableAutoSizing = true; levelText.fontSizeMin = 50; levelText.fontSizeMax = 100;
-            var prev = U.Button("Prev", _header, U.Center, new Vector2(-400f, 30f), new Vector2(120f, 120f), BtnStyle.Secondary, null, Theme.IcChevronLeft, 90f, 0f, 60f, () => Step(-1));
-            var next = U.Button("Next", _header, U.Center, new Vector2(400f, 30f), new Vector2(120f, 120f), BtnStyle.Secondary, null, Theme.IcChevronRight, 90f, 0f, 60f, () => Step(1));
-            prevButton = prev.button; nextButton = next.button;
+            // ---- kariyer başlığı ve bölüm seçimi ----
+            _header = U.Rect("Header", safe, U.Top, new Vector2(0f, -290f), new Vector2(1000f, 250f));
+            _careerCaption = U.Caption("Career", _header, U.Top, new Vector2(0f, -34f), new Vector2(700f, 40f), "", 28f);
+            levelText = U.Text("Level", _header, U.Center, new Vector2(0f, 4f), new Vector2(560f, 120f), 104f, Theme.Font.Title, Theme.Style.Shadow);
+            levelText.characterSpacing = 2f;
+            _prev = U.IconButton("Prev", _header, U.Center, new Vector2(-370f, 4f), 96f, Theme.IcChevronLeft, () => Step(-1));
+            _next = U.IconButton("Next", _header, U.Center, new Vector2(370f, 4f), 96f, Theme.IcChevronRight, () => Step(1));
+            _prev.icon.fontSize = 64f; _next.icon.fontSize = 64f;
+            prevButton = _prev.button; nextButton = _next.button;
+            const float segW = 58f, segGap = 8f;
+            float segX0 = -(Progression.LevelsPerWorld * segW + (Progression.LevelsPerWorld - 1) * segGap) * 0.5f + segW * 0.5f;
+            for (int i = 0; i < _segments.Length; i++)
+            {
+                var srt = U.Rect("Seg" + (i + 1), _header, U.Center, new Vector2(segX0 + i * (segW + segGap), -84f), new Vector2(segW, 8f));
+                _segments[i] = U.Shape(srt, Color.white, Color.white, 3f, 6f);
+                _segments[i].Chamfer = true;
+            }
 
-            var classRt = U.Rect("ClassChip", _header, U.Center, new Vector2(-125f, -95f), new Vector2(470f, 70f));
-            var chip = U.Shape(classRt, Theme.Hex(0x0B0F2E, 0.7f), Theme.Hex(0x0B0F2E, 0.55f), 35f);
-            chip.Outline = 2f; chip.OutlineColor = new Color(1f, 1f, 1f, 0.12f);
-            U.Icon("CarIcon", classRt, U.Left, new Vector2(48f, 0f), 46f, Theme.IcCar, Theme.Cyan);
-            classText = U.Text("Class", classRt, U.Center, new Vector2(26f, 2f), new Vector2(370f, 64f), 40f, Theme.Font.Body, Theme.Style.Plain);
-            classText.enableAutoSizing = true; classText.fontSizeMin = 24; classText.fontSizeMax = 40;
-            var map = U.Button("Map", _header, U.Center, new Vector2(255f, -95f), new Vector2(250f, 76f), BtnStyle.Ghost, "-", Theme.IcMap, 40f, 14f, 38f, OpenMap);
-            mapButton = map.button; mapLabel = map.label;
+            // ---- araç bilgisi (aracın altında) ----
+            _carInfo = U.Rect("CarInfo", safe, U.Bottom, new Vector2(0f, 760f), new Vector2(1000f, 170f));
+            classText = U.Text("Class", _carInfo, U.Top, new Vector2(0f, -40f), new Vector2(900f, 90f), 76f, Theme.Font.Title, Theme.Style.Shadow);
+            Theme.Caps(classText, 4f);
+            _gearText = U.Chip("Gears", _carInfo, U.Bottom, new Vector2(0f, 40f), new Vector2(300f, 62f), Theme.IcSpeed, Theme.Text2, out _, 28f);
+            _gearChip = (RectTransform)_gearText.transform.parent;
+            infoText = U.Chip("Info", _carInfo, U.Bottom, new Vector2(170f, 40f), new Vector2(300f, 62f), Theme.IcTrophy, Theme.Gold, out _infoShape, 28f);
+            _infoChip = (RectTransform)infoText.transform.parent;
 
-            _infoPill = U.Rect("InfoPill", safe, U.Top, new Vector2(0f, -530f), new Vector2(520f, 64f));
-            var ip = U.Shape(_infoPill, Theme.Hex(0x0B0F2E, 0.6f), Theme.Hex(0x0B0F2E, 0.45f), 32f);
-            ip.Feather = 2f;
-            infoText = U.Text("Info", _infoPill, U.Center, new Vector2(0f, 2f), new Vector2(500f, 60f), 40f, Theme.Font.Bold, Theme.Style.Shadow);
-
-            // ---- YARIŞ ----
-            _raceWrap = U.Rect("RaceWrap", safe, U.Bottom, new Vector2(0f, 590f), new Vector2(720f, 190f));
-            _raceWrap.gameObject.AddComponent<Pulse>().amount = 0.035f;
-            _race = U.Button("Race", _raceWrap, U.Center, Vector2.zero, new Vector2(720f, 190f), BtnStyle.Primary, "-", Theme.IcFlag, 110f, 40f, 34f, PressRace);
-            raceButton = _race.button;
-            raceLabel = _race.label;
-            AddShine(_race);
-
-            // ---- yükseltme kartları ----
+            // ---- yükseltmeler ----
+            _upgrades = U.Rect("UpgradesHeader", safe, U.Bottom, new Vector2(0f, 606f), new Vector2(1000f, 44f));
+            _upgradesCaption = U.Caption("Caption", _upgrades, U.Left, new Vector2(200f, 0f), new Vector2(400f, 44f), "", 26f, TextAlignmentOptions.Left);
+            var line = U.Shape("Line", _upgrades, U.Right, new Vector2(-280f, 0f), new Vector2(560f, 2f), Theme.Stroke, Theme.StrokeHi, 0f);
+            line.Horizontal = true; line.Feather = 0.5f;
             for (int i = 0; i < 4; i++)
             {
-                float x = -405f + i * 270f;
-                var wrap = U.Rect("CardWrap" + i, safe, U.Bottom, new Vector2(x, 245f), new Vector2(250f, 400f));
+                float x = (i % 2 == 0 ? -1f : 1f) * 254f;
+                float y = i < 2 ? 482f : 296f;
+                var wrap = U.Rect("CardWrap" + i, safe, U.Bottom, new Vector2(x, y), new Vector2(492f, 170f));
                 cards.Add(UpgradeCard.Create(wrap, (UpgradeKind)i, this));
             }
+
+            // ---- YARIŞ ----
+            _raceWrap = U.Rect("RaceWrap", safe, U.Bottom, new Vector2(0f, 120f), new Vector2(1000f, 156f));
+            _race = U.Button("Race", _raceWrap, U.Center, Vector2.zero, new Vector2(1000f, 156f), BtnKind.Primary, "-", Theme.IcFlag, 76f, true, PressRace);
+            _race.label.characterSpacing = 6f;
+            raceButton = _race.button;
+            raceLabel = _race.label;
+            Shine.Add((RectTransform)_race.transform, 0.32f, _race.icon, _race.label);
 
             // ---- açılır paneller ----
             _map = LevelMapPanel.Create(transform, this);
             _settings = SettingsPanel.Create(transform);
-        }
-
-        /// <summary>Ana düğmeye maske içinde çapraz parıltı şeridi ekler.</summary>
-        public static void AddShine(ArcadeButton b)
-        {
-            var mask = U.Stretch("ShineMask", b.transform, 6f);
-            mask.gameObject.AddComponent<RectMask2D>();
-            var band = U.Rect("Band", mask, U.Center, Vector2.zero, new Vector2(70f, 420f));
-            var bs = U.Shape(band, new Color(1f, 1f, 1f, 0.36f), new Color(1f, 1f, 1f, 0.36f), 0f);
-            bs.Feather = 26f;
-            band.localRotation = Quaternion.Euler(0f, 0f, -22f);
-            mask.gameObject.AddComponent<Shine>().band = band;
-            // etiket ve ikon parıltının üstünde kalsın
-            if (b.icon != null) b.icon.transform.SetAsLastSibling();
-            if (b.label != null) b.label.transform.SetAsLastSibling();
         }
     }
 }

@@ -105,34 +105,6 @@ namespace ApexBrake.Racing
         }
     }
 
-    /// <summary>Oyun boyunca çalan müzik (sahneler arası yaşar). Garajda biraz yüksek, yarışta motor sesini bastırmayacak kadar alçak.</summary>
-    public sealed class MusicPlayer : MonoBehaviour
-    {
-        public const float MenuVolume = 0.32f, RaceVolume = 0.16f;
-        static MusicPlayer _instance;
-        AudioSource _src;
-        float _target = MenuVolume;
-
-        public static void Ensure(bool race)
-        {
-            if (_instance == null)
-            {
-                var go = new GameObject("Music");
-                DontDestroyOnLoad(go);
-                _instance = go.AddComponent<MusicPlayer>();
-                _instance._src = go.AddComponent<AudioSource>();
-                _instance._src.clip = SfxSynth.MusicLoop();
-                _instance._src.loop = true;
-                _instance._src.spatialBlend = 0f;
-                _instance._src.volume = 0f;
-                _instance._src.Play();
-            }
-            _instance._target = race ? RaceVolume : MenuVolume;
-        }
-
-        void Update() => _src.volume = Mathf.MoveTowards(_src.volume, GameSettings.MusicOn ? _target : 0f, Time.unscaledDeltaTime * 0.5f);
-    }
-
     /// <summary>Arayüz ve yarış anı sesleri (2B, tek kaynak).</summary>
     public static class UiSound
     {
@@ -148,54 +120,6 @@ namespace ApexBrake.Racing
                 _src.spatialBlend = 0f;
             }
             _src.PlayOneShot(clip, volume);
-        }
-    }
-
-    /// <summary>Yarış sesleri: geri sayım bipleri, BAŞLA, oyuncunun bitişi, oyuncunun karıştığı temaslar.</summary>
-    public sealed class RaceAudio : MonoBehaviour
-    {
-        public RaceManager race;
-        int _lastCount = -1;
-        RaceState _lastState = RaceState.Ended;
-        float _lastImpact;
-
-        void OnEnable()
-        {
-            if (race == null) return;
-            race.RacerFinished += OnFinished;
-            race.RacerContact += OnContact;
-        }
-
-        void OnDisable()
-        {
-            if (race == null) return;
-            race.RacerFinished -= OnFinished;
-            race.RacerContact -= OnContact;
-        }
-
-        void Start() => MusicPlayer.Ensure(true);
-
-        void Update()
-        {
-            if (race == null) return;
-            if (race.State == RaceState.Countdown)
-            {
-                int n = Mathf.CeilToInt(race.CountdownRemaining);
-                if (n != _lastCount && n >= 1 && n <= 3) UiSound.Play(SfxSynth.Beep(660f, 0.18f), 0.8f);
-                _lastCount = n;
-            }
-            else if (_lastState == RaceState.Countdown) { UiSound.Play(SfxSynth.Beep(1320f, 0.35f), 0.9f); _lastCount = -1; }
-            _lastState = race.State;
-        }
-
-        void OnFinished(int i) { if (i == RaceManager.PlayerIndex) UiSound.Play(SfxSynth.FinishChime(), 0.9f); }
-
-        void OnContact(int a, int b, float v)
-        {
-            if ((a != RaceManager.PlayerIndex && b != RaceManager.PlayerIndex) || Time.time - _lastImpact < 0.25f) return;
-            _lastImpact = Time.time;
-            UiSound.Play(SfxSynth.Impact(), Mathf.Clamp01(0.3f + v / 12f));
-            Haptics.Pulse(Mathf.Clamp01(0.3f + v / 10f));
         }
     }
 }

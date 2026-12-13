@@ -77,7 +77,7 @@ namespace ApexBrake.Localization
 
             // duraklatma
             ["pause_title"] = ("DURAKLATILDI", "PAUSED"),
-            ["pause_resume"] = ("DEVAM", "RESUME"),
+            ["pause_resume"] = ("DEVAM ET", "RESUME"),
             ["pause_restart"] = ("YENİDEN BAŞLA", "RESTART"),
             ["pause_garage"] = ("GARAJA DÖN", "GARAGE"),
 
@@ -96,6 +96,24 @@ namespace ApexBrake.Localization
             ["res_suggest"] = ("Öneri: {0} yükselt", "Tip: upgrade {0}"),
             ["res_suggest_out"] = ("Virajdan önce daha erken yavaşla", "Slow down earlier before corners"),
             ["res_standings"] = ("SIRALAMA", "STANDINGS"),
+
+            // profesyonel arayüz
+            ["main_career"] = ("ŞEHİR KARİYERİ", "CITY CAREER"),
+            ["main_upgrades"] = ("YÜKSELTMELER", "UPGRADES"),
+            ["upg_buy"] = ("YÜKSELT", "UPGRADE"),
+            ["map_won"] = ("Kazanıldı", "Won"),
+            ["map_open"] = ("Açık", "Open"),
+            ["map_progress"] = ("{0}/{1} bölüm kazanıldı", "{0}/{1} levels won"),
+            ["set_audio"] = ("SES", "AUDIO"),
+            ["res_result"] = ("SONUÇ", "RESULT"),
+            ["res_time_col"] = ("SÜRE", "TIME"),
+            ["res_retry_long"] = ("TEKRAR DENE", "TRY AGAIN"),
+            ["hud_rank"] = ("SIRA", "POS"),
+            ["hud_gear"] = ("VİTES", "GEAR"),
+            ["hud_kmh"] = ("km/sa", "km/h"),
+            ["hud_brake"] = ("FREN", "BRAKE"),
+            ["splash_tag"] = ("TEK DOKUNUŞLA YARIŞ", "ONE-TAP RACING"),
+            ["splash_loading"] = ("YÜKLENİYOR", "LOADING"),
         };
     }
 }

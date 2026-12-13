@@ -44,9 +44,15 @@ namespace ApexBrake.Racing
         {
             if (levelText != null)
             {
-                ApexBrake.UIKit.Theme.Apply(levelText, ApexBrake.UIKit.Theme.Font.Title, ApexBrake.UIKit.Theme.Style.Outline);
+                // yarış göstergesinin üst ortasında, yarış çizgisinin üstünde küçük aralıklı etiket
+                ApexBrake.UIKit.Theme.Apply(levelText, ApexBrake.UIKit.Theme.Font.Bold, ApexBrake.UIKit.Theme.Style.Shadow);
+                ApexBrake.UIKit.Theme.Caps(levelText, 8f);
+                levelText.fontSize = 28f;
+                levelText.enableAutoSizing = false;
+                levelText.color = new Color(1f, 1f, 1f, 0.92f);
                 var rt = levelText.rectTransform;
-                rt.anchoredPosition = new Vector2(0f, -35f);
+                rt.anchoredPosition = new Vector2(10f, -62f);
+                rt.sizeDelta = new Vector2(440f, 44f);
             }
             if (RaceSetup.HasValue)
             {

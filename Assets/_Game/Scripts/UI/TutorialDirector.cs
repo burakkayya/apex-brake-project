@@ -105,28 +105,50 @@ namespace ApexBrake.UI
             _hideAt = seconds >= 999f ? -1f : Time.unscaledTime + seconds;
             var rt = (RectTransform)_panel.transform;
             Tw.Kill(rt);
-            Tw.Scale(rt, wasHidden ? 0.6f : 0.92f, 1f, 0.35f, Ease.OutBack);
-            if (_hand != null) _hand.gameObject.SetActive(key == "tut_brake" || key == "tut_controls");
+            var g = U.Group(_panel);
+            Tw.Kill(g);
+            if (wasHidden) { Tw.Fade(g, 0f, 1f, 0.2f); Tw.Scale(rt, 0.94f, 1f, 0.3f, Ease.OutCubic); }
+            else { Tw.Scale(rt, 0.97f, 1f, 0.25f, Ease.OutCubic); }
+            bool hand = key == "tut_brake" || key == "tut_controls";
+            if (_hand != null) _hand.gameObject.SetActive(hand);
+            if (_ring != null) _ring.gameObject.SetActive(hand);
         }
 
-        void Hide() { if (_panel != null) _panel.SetActive(false); if (_hand != null) _hand.gameObject.SetActive(false); _hideAt = -1f; }
+        void Hide()
+        {
+            if (_panel != null) _panel.SetActive(false);
+            if (_hand != null) _hand.gameObject.SetActive(false);
+            if (_ring != null) _ring.gameObject.SetActive(false);
+            _hideAt = -1f;
+        }
 
-        RectTransform _hand;
+        RectTransform _hand, _ring;
 
         void Build()
         {
             var root = parent != null ? (Transform)parent : transform;
-            var rt = U.Rect("Tutorial", root, U.Top, new Vector2(0f, -330f), new Vector2(960f, 230f));
-            var shape = U.Panel(rt, 40f, 24f);
-            shape.SetGradient(Theme.Hex(0x2A1F86, 0.92f), Theme.Hex(0x120F48, 0.92f));
-            shape.OutlineColor = Theme.Cyan.WithA(0.8f); shape.Outline = 5f;
-            _text = U.Text("Hint", rt, U.Center, new Vector2(60f, 0f), new Vector2(780f, 200f), 54f, Theme.Font.Heavy, Theme.Style.Shadow);
+            // ipucu kartı: yarış çizgisinin altında, koyu cam; solda vurgu renginde bilgi kutusu
+            var rt = U.Rect("Tutorial", root, new Vector2(0.5f, 0.215f), Vector2.zero, new Vector2(1000f, 190f));
+            var shape = U.Glass(rt, 18f);
+            shape.SetGradient(Theme.Hex(0x101624, 0.9f), Theme.Hex(0x0A0E16, 0.86f));
+            shape.SetOutline(2f, Theme.Accent.WithA(0.7f), Theme.Accent.WithA(0.2f));
+            var box = U.Rect("IconBox", rt, U.Left, new Vector2(28f + 50f, 0f), new Vector2(100f, 100f));
+            var bs = U.Shape(box, Theme.AccentHi, Theme.Accent, 14f); bs.Chamfer = true;
+            U.Icon("Icon", box, U.Center, Vector2.zero, 60f, Theme.IcInfo, Theme.Ink);
+            _text = U.Text("Hint", rt, U.Left, new Vector2(150f + 410f, 0f), new Vector2(820f, 170f), 46f, Theme.Font.Heavy, Theme.Style.Plain, TextAlignmentOptions.Left);
             _text.textWrappingMode = TextWrappingModes.Normal;
-            _text.enableAutoSizing = true; _text.fontSizeMin = 30; _text.fontSizeMax = 54;
+            _text.enableAutoSizing = true; _text.fontSizeMin = 28; _text.fontSizeMax = 46;
             _text.color = Color.white;
-            var icon = U.Icon("Icon", rt, U.Left, new Vector2(90f, 0f), 96f, Theme.IcInfo, Theme.Cyan);
-            _hand = (RectTransform)U.Icon("Hand", root, new Vector2(0.5f, 0.32f), Vector2.zero, 220f, Theme.IcTouch, Color.white).transform;
-            _hand.gameObject.AddComponent<Pulse>().amount = 0.12f;
+            // basılı tut işareti: el ikonu + yayılan halka
+            _ring = U.Rect("HoldRing", root, new Vector2(0.5f, 0.335f), new Vector2(0f, 30f), new Vector2(220f, 220f));
+            var rs = U.Shape(_ring, new Color(0f, 0f, 0f, 0f), new Color(0f, 0f, 0f, 0f), 110f);
+            rs.SetOutline(6f, Theme.Accent.WithA(0.9f), Theme.Accent.WithA(0.9f));
+            _ring.gameObject.AddComponent<Pulse>().amount = 0.25f;
+            _ring.gameObject.AddComponent<Breathe>().min = 0.25f;
+            _ring.gameObject.SetActive(false);
+            _hand = (RectTransform)U.Icon("Hand", root, new Vector2(0.5f, 0.335f), Vector2.zero, 180f, Theme.IcTouch, Color.white).transform;
+            Theme.Apply((TMP_Text)_hand.GetComponent<TMP_Text>(), Theme.Font.Icons, Theme.Style.Shadow);
+            _hand.gameObject.AddComponent<Pulse>().amount = 0.08f;
             _hand.gameObject.SetActive(false);
             _panel = rt.gameObject;
             _panel.SetActive(false);

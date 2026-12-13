@@ -28,21 +28,46 @@ namespace ApexBrake.Editor
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var light = new GameObject("Sun").AddComponent<Light>();
+            // Stüdyo ışığı: önden yumuşak gölgeli ana ışık, arkadan soğuk kenar ışığı, tepeden aracın altına ışık havuzu (spot).
+            var light = new GameObject("Key").AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.25f;
+            light.intensity = 1.05f;
+            light.color = new Color(1f, 0.97f, 0.92f);
             light.shadows = LightShadows.Soft;
-            light.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
+            light.shadowStrength = 0.85f;
+            light.transform.rotation = Quaternion.Euler(52f, -28f, 0f);
+            var rim = new GameObject("Rim").AddComponent<Light>();
+            rim.type = LightType.Directional;
+            rim.intensity = 0.75f;
+            rim.color = new Color(0.62f, 0.76f, 1f);
+            rim.shadows = LightShadows.None;
+            rim.transform.rotation = Quaternion.Euler(18f, 160f, 0f);
+            var spot = new GameObject("Spot").AddComponent<Light>();
+            spot.type = LightType.Spot;
+            spot.range = 16f;
+            spot.spotAngle = 58f;
+            spot.innerSpotAngle = 20f;
+            spot.intensity = 9f;
+            spot.color = new Color(1f, 0.96f, 0.9f);
+            spot.shadows = LightShadows.None;
+            spot.transform.position = new Vector3(0f, 8f, -0.5f);
+            spot.transform.rotation = Quaternion.Euler(88f, 0f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.75f);
-            RenderSettings.ambientEquatorColor = new Color(0.35f, 0.38f, 0.45f);
-            RenderSettings.ambientGroundColor = new Color(0.15f, 0.15f, 0.18f);
+            RenderSettings.ambientSkyColor = new Color(0.34f, 0.39f, 0.48f);
+            RenderSettings.ambientEquatorColor = new Color(0.18f, 0.2f, 0.26f);
+            RenderSettings.ambientGroundColor = new Color(0.06f, 0.06f, 0.08f);
+            // sonsuz stüdyo: zemin uzakta sis rengine (fonun ufuk rengi) karışır
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.075f, 0.094f, 0.13f);
+            RenderSettings.fogStartDistance = 8f;
+            RenderSettings.fogEndDistance = 55f;
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.03f, 0.04f, 0.13f);
-            cam.fieldOfView = 42f;
+            cam.backgroundColor = new Color(0.047f, 0.063f, 0.1f);
+            cam.fieldOfView = 40f;
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
             var camData = camGo.GetComponent<UniversalAdditionalCameraData>();
@@ -52,28 +77,35 @@ namespace ApexBrake.Editor
             var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();
             vol.isGlobal = true;
             vol.sharedProfile = LevelSceneBuilder.CityVolumeProfile();
-            camGo.transform.position = new Vector3(0f, 3.4f, -11.5f);
-            camGo.transform.LookAt(new Vector3(0f, -0.15f, 0f));
+            camGo.transform.position = new Vector3(0f, 2.7f, -11.6f);
+            camGo.transform.LookAt(new Vector3(0f, 0.15f, 0f));
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Floor";
-            floor.transform.localScale = new Vector3(6f, 1f, 6f);
-            floor.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Floor", new Color(0.05f, 0.06f, 0.17f));
+            floor.transform.localScale = new Vector3(16f, 1f, 16f);
+            var floorMat = Mat("Garage_Floor", new Color(0.085f, 0.1f, 0.13f));
+            floorMat.SetFloat("_Smoothness", 0.55f);
+            EditorUtility.SetDirty(floorMat);
+            floor.GetComponent<Renderer>().sharedMaterial = floorMat;
             var table = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             table.name = "Turntable";
             Object.DestroyImmediate(table.GetComponent<Collider>());
             table.transform.position = new Vector3(0f, 0.05f, 0f);
-            table.transform.localScale = new Vector3(6.2f, 0.05f, 6.2f);
-            table.GetComponent<Renderer>().sharedMaterial = Mat("Garage_Turntable", new Color(0.16f, 0.15f, 0.36f));
-            // platformun kenarında turuncu ışıklı halka
+            table.transform.localScale = new Vector3(5.0f, 0.05f, 5.0f);
+            var tableMat = Mat("Garage_Turntable", new Color(0.13f, 0.15f, 0.19f));
+            tableMat.SetFloat("_Smoothness", 0.6f);
+            EditorUtility.SetDirty(tableMat);
+            table.GetComponent<Renderer>().sharedMaterial = tableMat;
+            // platformun kenarında ince, sarı ışıklı çizgi (vurgu rengi)
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.name = "TurntableRing";
             Object.DestroyImmediate(ring.GetComponent<Collider>());
-            ring.transform.position = new Vector3(0f, 0.03f, 0f);
-            ring.transform.localScale = new Vector3(6.6f, 0.03f, 6.6f);
-            var ringMat = Mat("Garage_Ring", new Color(1f, 0.42f, 0.08f));
+            ring.transform.position = new Vector3(0f, 0.04f, 0f);
+            ring.transform.localScale = new Vector3(5.06f, 0.04f, 5.06f);
+            var accent = new Color(0.86f, 0.72f, 0.2f);   // sönük vurgu: yazının arkasından geçtiğinde göz yormasın
+            var ringMat = Mat("Garage_Ring", accent);
             ringMat.EnableKeyword("_EMISSION");
-            ringMat.SetColor("_EmissionColor", new Color(1f, 0.42f, 0.08f) * 2.2f);
+            ringMat.SetColor("_EmissionColor", accent * 0.32f);
             ringMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             EditorUtility.SetDirty(ringMat);
             ring.GetComponent<Renderer>().sharedMaterial = ringMat;

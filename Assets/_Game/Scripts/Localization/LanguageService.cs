@@ -58,6 +58,20 @@ namespace ApexBrake.Localization
 
         public static string Format(string key, params object[] args) => string.Format(CultureInfo.InvariantCulture, Get(key), args);
 
+        /// <summary>
+        /// Dile uygun büyük harf (Türkçede i → İ, ı → I). Arayüz etiketleri için; TMP'nin büyük harf biçimi cihaz kültürüne
+        /// bağlı olduğundan Türkçe "i"yi her cihazda doğru büyütmez.
+        /// </summary>
+        public static string Upper(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            if (Current == Turkish) s = s.Replace('i', 'İ').Replace('ı', 'I');
+            return s.ToUpperInvariant();
+        }
+
+        public static string GetUpper(string key) => Upper(Get(key));
+        public static string FormatUpper(string key, params object[] args) => Upper(Format(key, args));
+
         /// <summary>Sıra: Türkçe "3.", İngilizce "1st", "2nd", "3rd", "4th" ... ("11th", "12th", "13th").</summary>
         public static string Ordinal(int n)
         {

@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using ApexBrake.Localization;
 using ApexBrake.Racing;
 using ApexBrake.UIKit;
@@ -8,19 +7,19 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Yarışta duraklatma: sağ üstte duraklat düğmesi; açılınca oyun zamanı ve ses durur, panelde DEVAM / YENİDEN BAŞLA /
-    /// GARAJA DÖN ve ayarlar. Yarış bitince ya da oyuncu oyun dışı kalınca düğme gizlenir. Uygulama arka plana geçerse kendiliğinden duraklar.
+    /// Yarışta duraklatma: sağ üstte duraklat düğmesi; açılınca oyun zamanı ve ses durur. Pencerede başlık ve bölüm, ana eylem
+    /// DEVAM ET, ikincil YENİDEN BAŞLA ve GARAJA DÖN, altta ayarlar. Yarış bitince ya da oyuncu oyun dışı kalınca düğme gizlenir.
+    /// Uygulama arka plana geçerse kendiliğinden duraklar.
     /// </summary>
     public sealed class PausePanel : MonoBehaviour
     {
         public RaceSession session;
 
         Canvas _canvas;
-        RectTransform _card, _pauseBtnRt;
-        CanvasGroup _dim;
-        GameObject _overlay;
-        TMP_Text _title;
-        ArcadeButton _resume, _restart, _garage, _pauseBtn;
+        RectTransform _pauseBtnRt;
+        UiModal _modal;
+        TMP_Text _title, _subtitle;
+        UiButton _resume, _restart, _garage, _settingsBtn;
         SettingsPanel _settings;
         float _prevScale = 1f;
         public bool IsPaused { get; private set; }
@@ -30,25 +29,23 @@ namespace ApexBrake.UI
             UiKit.EnsureEventSystem();
             _canvas = U.Canvas("PauseCanvas", transform, 15);
             var safe = U.SafeArea(_canvas);
-            _pauseBtn = U.Button("Pause", safe, U.TopRight, new Vector2(-80f, -80f), new Vector2(104f, 104f), BtnStyle.Dark, null, Theme.IcPause, 64f, 0f, 52f, Pause);
-            _pauseBtnRt = (RectTransform)_pauseBtn.transform;
+            var pb = U.IconButton("Pause", safe, U.TopRight, new Vector2(-Theme.Gutter + 4f - 40f, -64f), 80f, Theme.IcPause, Pause);
+            pb.body.SetGradient(Theme.GlassHi, Theme.Glass);
+            _pauseBtnRt = (RectTransform)pb.transform;
 
-            _overlay = U.Stretch("Overlay", _canvas.transform).gameObject;
-            var dimRt = U.Stretch("Dim", _overlay.transform);
-            var ds = U.Shape(dimRt, new Color(0.02f, 0.02f, 0.08f, 0.7f), new Color(0.02f, 0.02f, 0.08f, 0.88f), 0f, 0f, true);
-            ds.Feather = 0f;
-            _dim = U.Group(dimRt.gameObject);
-            var osafe = U.SafeArea(_canvas); osafe.SetParent(_overlay.transform, true);
-            _card = U.Rect("Card", osafe, U.Center, Vector2.zero, new Vector2(820f, 940f));
-            var cs = U.Panel(_card, 44f, 0f, true);
-            cs.SetGradient(Theme.Hex(0x2A2585, 0.98f), Theme.Hex(0x121646, 0.98f));
-            U.Icon("PauseIcon", _card, U.Top, new Vector2(0f, -110f), 110f, Theme.IcPause, Theme.Cyan);
-            _title = U.Text("Title", _card, U.Top, new Vector2(0f, -230f), new Vector2(760f, 110f), 86f, Theme.Font.Title, Theme.Style.Outline);
-            _resume = U.Button("Resume", _card, U.Top, new Vector2(0f, -400f), new Vector2(640f, 150f), BtnStyle.Success, "-", Theme.IcPlay, 70f, 26f, 30f, Resume);
-            _restart = U.Button("Restart", _card, U.Top, new Vector2(0f, -575f), new Vector2(640f, 130f), BtnStyle.Primary, "-", Theme.IcReplay, 58f, 26f, 30f, Restart);
-            _garage = U.Button("Garage", _card, U.Top, new Vector2(-110f, -740f), new Vector2(420f, 120f), BtnStyle.Secondary, "-", Theme.IcGarage, 52f, 26f, 30f, Garage);
-            U.Button("Settings", _card, U.Top, new Vector2(220f, -740f), new Vector2(120f, 120f), BtnStyle.Dark, null, Theme.IcSettings, 70f, 0f, 60f, OpenSettings);
-            _overlay.SetActive(false);
+            _modal = UiModal.Create(transform, "PauseModal", 16, new Vector2(860f, 940f), false, 0.82f);
+            var card = _modal.card;
+            var ib = U.Rect("IconBox", card, U.Top, new Vector2(0f, -110f), new Vector2(96f, 96f));
+            var ibs = U.Shape(ib, Theme.Accent.WithA(0.16f), Theme.Accent.WithA(0.06f), 14f); ibs.Chamfer = true;
+            ibs.SetOutline(2f, Theme.Accent.WithA(0.6f), Theme.Accent.WithA(0.2f));
+            U.Icon("Icon", ib, U.Center, Vector2.zero, 56f, Theme.IcPause, Theme.Accent);
+            _title = U.Text("Title", card, U.Top, new Vector2(0f, -218f), new Vector2(760f, 90f), 70f, Theme.Font.Title, Theme.Style.Plain);
+            _title.characterSpacing = 3f;
+            _subtitle = U.Caption("Subtitle", card, U.Top, new Vector2(0f, -280f), new Vector2(700f, 36f), "", 26f);
+            _resume = U.Button("Resume", card, U.Top, new Vector2(0f, -410f), new Vector2(720f, 140f), BtnKind.Primary, "-", Theme.IcPlay, 56f, true, Resume);
+            _restart = U.Button("Restart", card, U.Top, new Vector2(0f, -572f), new Vector2(720f, 116f), BtnKind.Secondary, "-", Theme.IcReplay, 42f, false, Restart);
+            _garage = U.Button("Garage", card, U.Top, new Vector2(0f, -704f), new Vector2(720f, 116f), BtnKind.Secondary, "-", Theme.IcGarage, 42f, false, Garage);
+            _settingsBtn = U.IconButton("Settings", card, U.Bottom, new Vector2(0f, 80f), 80f, Theme.IcSettings, OpenSettings);
             _settings = SettingsPanel.Create(transform, 40);
         }
 
@@ -74,16 +71,17 @@ namespace ApexBrake.UI
             Time.timeScale = 0f;
             AudioListener.pause = true;
             _title.text = LanguageService.Get("pause_title");
+            _subtitle.text = session != null ? LanguageService.Format("hud_level", session.Level) : "";
             _resume.label.text = LanguageService.Get("pause_resume");
             _restart.label.text = LanguageService.Get("pause_restart");
             _garage.label.text = LanguageService.Get("pause_garage");
-            _garage.gameObject.SetActive(SceneFlow.InBuild(SceneFlow.Main) && GameSession.Instance != null);
-            _overlay.SetActive(true);
-            Tw.Fade(_dim, 0f, 1f, 0.2f);
-            Tw.Scale(_card, 0.6f, 1f, 0.4f, Ease.OutBack);
-            U.PopIn((RectTransform)_resume.transform, 0.08f, 0.7f, -30f);
-            U.PopIn((RectTransform)_restart.transform, 0.14f, 0.7f, -30f);
-            U.PopIn((RectTransform)_garage.transform, 0.2f, 0.7f, -30f);
+            bool garage = SceneFlow.InBuild(SceneFlow.Main) && GameSession.Instance != null;
+            _garage.gameObject.SetActive(garage);
+            ((RectTransform)_settingsBtn.transform).anchoredPosition = new Vector2(0f, garage ? 80f : 190f);
+            _modal.Open();
+            U.PopIn((RectTransform)_resume.transform, 0.06f);
+            U.PopIn((RectTransform)_restart.transform, 0.1f);
+            U.PopIn((RectTransform)_garage.transform, 0.14f);
         }
 
         public void Resume()
@@ -91,13 +89,8 @@ namespace ApexBrake.UI
             if (!IsPaused) return;
             IsPaused = false;
             AudioListener.pause = false;
-            Tw.Fade(_dim, 1f, 0f, 0.15f);
-            Tw.Scale(_card, 1f, 0.7f, 0.15f, Ease.InBack).OnComplete(() =>
-            {
-                if (this == null) return;
-                _overlay.SetActive(false);
-                if (!IsPaused) Time.timeScale = _prevScale;
-            });
+            _modal.Close();
+            Tw.Delay(this, 0.16f, () => { if (!IsPaused) Time.timeScale = _prevScale; });
         }
 
         void Restart()
@@ -105,7 +98,7 @@ namespace ApexBrake.UI
             Unfreeze();
             var s = GameSession.Instance;
             if (s != null && session.RaceToken > 0) SceneFlow.StartRace(s, session.Level);
-            else { _overlay.SetActive(false); session.Load(session.Level); }
+            else { _modal.Close(); session.Load(session.Level); }
         }
 
         void Garage()

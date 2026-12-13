@@ -97,7 +97,7 @@ namespace ApexBrake.Tests.PlayMode
             float t = 0f;
             while (t < 1f) { t += Time.unscaledDeltaTime; yield return null; }   // para sayarak iner
             Assert.AreEqual(MoneyFormat.Short(500 - cost), main.moneyText.text);
-            StringAssert.Contains("Sv 1", main.cards[0].levelText.text);
+            StringAssert.Contains("SV 1", main.cards[0].levelText.text);
             Assert.IsTrue(SaveCodec.TryFromJson(_st.Files[SaveCodec.FileName], out var saved));
             Assert.AreEqual(500 - cost, saved.Money);
         }
@@ -139,7 +139,7 @@ namespace ApexBrake.Tests.PlayMode
             main.Step(1);
             Assert.AreEqual(4, main.ViewLevel, "sonraki kilitli bölüm görülebilir");
             Assert.IsFalse(main.CanRace);
-            Assert.AreEqual("Kilitli", main.infoText.text);
+            Assert.AreEqual("KİLİTLİ", main.infoText.text);
             main.Step(1);
             Assert.AreEqual(4, main.ViewLevel, "daha ötesi yok");
             main.Step(-1); main.Step(-1); main.Step(-1);
