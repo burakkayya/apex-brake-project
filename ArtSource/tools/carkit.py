@@ -45,8 +45,19 @@ class Part:
         return "\n".join(["partdown 2", f'part "{s.title}" {{', '  material "ABS"', f'  color "{s.color}"', "  made by injection_mold",
             '  or made by print, material "PLA"', ""] + s.l + ["", "  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])", "}", ""])
 
+KINDS = {"spin", "swing", "hinge", "slide", "pulse", "flow"}
+def mover(s, obj, parts, kind, pivot, axis, amount, speed=1.0, trigger="always"):
+    """Adı geçen parçaları kendi nesnesi yapar; oyun onu canlandırır. pivot ve axis kaynak eksenlerinde (mm; ön -Y, üst +Z).
+    spin: amount = derece/sn | swing: ± derece | hinge: olayda bu açıya devrilir | slide: axis boyunca ± mm | pulse: ± ölçek oranı | flow: yüzeyde akış, m/sn.
+    speed: salınım/sn. trigger: "always" ya da "hit" (çarpınca) ya da "event" (dünya olayı)."""
+    assert kind in KINDS and trigger in ("always", "hit", "event") and obj.isidentifier() and obj != "body", obj
+    if not hasattr(s, "moves"): s.moves = {}
+    for p in parts: assert p in s.parts and not any(p in m["parts"] for m in s.moves.values()), p
+    s.moves[obj] = {"parts": list(parts), "kind": kind, "pivot": pivot, "axis": axis, "amount": amount, "speed": speed, "trigger": trigger}
+
 class Car:
     WB, HX = 1300, 850
+    move = mover
     def __init__(s, key, title): s.key, s.title, s.parts = key, title, {}
     def part(s, name, title, color):
         s.parts[name] = Part(f"{s.title}: {title}", color); return s.parts[name]

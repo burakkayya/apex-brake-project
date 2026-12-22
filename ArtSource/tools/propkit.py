@@ -1,8 +1,8 @@
 """Low-poly çevre modelleri için üreteç; Part'ı carkit'ten alır. mm, üst +Z, yola bakan ön yüz -Y, taban z = 0, merkez orijin.
 Bir dünya için ArtSource/<dünya>/props/props.py: her model Prop döndüren bir işlev, sonda ALL ve main(...)."""
 import os, math, sys
-from carkit import Part
-BIG, SMALL = 1200, 400   # üçgen sınırları (tasarım dokümanı §4)
+from carkit import Part, mover
+HERO, BIG, SMALL = 2500, 1200, 400   # üçgen sınırları (tasarım dokümanı §4)
 
 def ngon(r, n=8, cx=0, cy=0, ph=0.5):
     """Birim çokgen 3, yarıçap 2 basamak: çarpım 5 basamakta tam kalır; ölçeklenmiş iki çokgenin kenarları tam paralel olur, yüzler bükülmez."""
@@ -30,7 +30,9 @@ class PropPart(Part):
         return t.replace('material "ABS"', 'material "Steel 1018"').replace("made by injection_mold\n  or made by print, material \"PLA\"", "made by weld") if s.steel else t
 
 class Prop:
-    def __init__(s, key, title, limit): s.key, s.title, s.limit, s.parts = key, title, limit, {}
+    move = mover
+    # tough: "solid" kırılmaz | "break" araç çarpınca parçalanır | "topple" devrilir ve parçalanır | "burst" patlar (varil, tank, balon, balkabağı)
+    def __init__(s, key, title, limit, tough="solid"): s.key, s.title, s.limit, s.parts, s.tough = key, title, limit, {}, tough
     def part(s, name, title, color, steel=False):
         assert name not in RESERVED and name not in s.parts, name
         s.parts[name] = PropPart(f"{s.title}: {title}", color); s.parts[name].steel = steel; return s.parts[name]

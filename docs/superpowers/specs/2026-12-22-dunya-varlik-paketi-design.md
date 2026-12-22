@@ -92,3 +92,33 @@ Uygulama kuralları **[Ö]**:
 - Kurallar: ana eylem hep altta ve sarı; yarışta bilgi üstte, alt üçte bir başparmağa boş; kırmızı yalnız fren; yeşil kazanç; yazı Kanit.
 - §6'daki düz vektör arka planlar yerini gerçek model çekimlerine bırakır; amblemler kalır.
 - Görsel üretimi: `ArtSource/tools/studio/` (sayfa, saydam kesim, ada, sürüş videosu); son çekimler `ArtSource/onizleme/`.
+
+## 9. Genişletme (2026-12-22): daha çok varlık, yıkım ve akış
+
+**[K]** Her dünya için çok daha fazla varlık; dünya başına şimdilik 10 bölüm; ekran daha sade; patlama, yıkılma, akma animasyonları;
+arayüz animasyonları; en sonda her varlık tek tek ve her dünyadan oynanış videosu.
+
+- **Hareketli parça:** `Prop.move(...)` / `Car.move(...)` (`carkit.mover`) parçayı ayrı nesne yapar; dönme, salınma, devrilme, kayma, nabız, akış.
+- **Yıkım:** her çevre modeli `tough` taşır (`solid`, `break`, `topple`, `burst`). Parçalar modelin kendi katılarından çıkar: model birkaç
+  belirgin kütleden kurulur (duvar, kat, çatı, direk), tek blok olmaz. Kırılınca içi görünen yerde koyu ya da sıcak renkli çekirdek bulunur.
+- **Yol dışı sadelik:** aynı anda ekranda en çok 1 büyük işaret, 2–3 orta, 4–6 küçük model; yolun iki yanında 6 m boş şerit; dikey ekranın
+  üst üçte biri gökyüzü. Sıklık değil siluet ve boşluk okunur.
+- **Bütçe:** yeni araçlar ≤ 4500 üçgen (görünür sürücü, açık süspansiyon ya da dünyaya özgü hareketli parça), işaret modeli ≤ 2500, büyük ≤ 1200, küçük ≤ 400.
+- **Dünya başına çevre seti:** 14 model: 1 işaret (büyük olayın kahramanı), 1 yol üstü kemer (iç açıklık ≥ 14 × 6,5 m), 3 büyük, 4 orta, 5 küçük. En az 3'ü hareketli
+  parçalı, 5'i kırılır, 1'i patlar.
+
+| Dünya | Büyük olay | İşaret modeli | §3'e ek modeller |
+|---|---|---|---|
+| Şehir | Su kulesi patlar, sel basar | Kule vinç (bom döner, yükü düşer) | İskele, yangın musluğu, gazete kulübesi, çöp konteyneri, reklam panosu |
+| Kar | Çığ | Buzul duvarı (kopar) | Teleferik kabini, kızak, buz sarkıtlı köprü, odun istifi, kar topu makinesi |
+| Çöl | Kum fırtınası, kaya düşmesi | Yıkık taş kapı | Petrol kulesi (kol sallanır), su tankı, ahşap çit, varil, kervan arabası |
+| Orman | Dev ağaç devrilir | Dev ağaç | Değirmen (çark döner), tomruk salı, arı kovanı, kamp çadırı, asma köprü kemeri, şelale kayası |
+| Sahil | Dev dalga | Deniz feneri (ışık döner) | Dalgakıran, dönme dolap, cankurtaran kulesi, deniz kabuğu kemeri, şamandıra, sandık |
+| Volkan | Patlama, lav seli | Kraterli koni (tepe kopar) | Lav kemeri, bazalt köprü, gaz bacası, kor kaya, maden vinci, kömür varili |
+| Yer Altı Suları | Gayzer dizisi, tavan çöker | Dev kristal kümesi | Su çarkı, kristal kemer, maden asansörü, sandık, ray makası, damlataş |
+| Oyuncak Odası | Blok kulesi yıkılır, domino | Blok kale | Domino, zemberekli kutu, balon, tren, kalem kemeri, plastik top, yapboz duvarı |
+| Gökyüzü Adaları | Ada kopar, şimşek | Kanatlı saat kulesi | Rüzgâr türbini, bulut kemeri, bayrak direği, taş sütun, kuş evi, zeplin |
+| Perili Kasaba | Saat kulesi çöker | Saat kulesi | Mezar kapısı kemeri, kuyu, kazan, çan, korkuluk, tabut arabası, örümcek ağı |
+| Şeker Diyarı | Çikolata seli, pasta çöker | Katlı pasta | Çikolata çeşmesi, waffle kemeri, sakız makinesi, şeker kavanozu, marşmelov, dondurma dağı |
+| Uzay | Göktaşı yağmuru, tank patlar | Fırlatma kulesi ve roket | Halka kemer, uydu (döner), gezgin robot, oksijen tankı, krater, kargo kutusu |
+| Neon Gece | Elektrik kesilir, kule çöker | Holo kule | Neon kemer, trafo, otomat, uçan tabela (salınır), lazer çiti, kablo direği |

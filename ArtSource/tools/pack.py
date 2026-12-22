@@ -28,7 +28,8 @@ if __name__ == "__main__":
     man = {"axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)", KIND: {}}; mats = {}
     for f in ALL:
         c = f(); body = {n: load(f"{D}/stl/{c.key}_{n}.stl") for n in c.parts}
-        objs = [("body", body, 0, 0, 0, 1)]; wheel = {}
+        mv = getattr(c, "moves", {}); own = {p for m in mv.values() for p in m["parts"]}
+        objs = [("body", {n: t for n, t in body.items() if n not in own}, 0, 0, 0, 1)]+[(o, {p: body[p] for p in m["parts"]}, 0, 0, 0, 1) for o, m in mv.items()]; wheel = {}
         if KIND == "cars":
           wheel = {n: load(f"{D}/stl/{c.key}_{n}.stl") for n in ("tire", "rim")}
           for w, sx, y in (("FL",1,-c.WB),("FR",-1,-c.WB),("RL",1,c.WB),("RR",-1,c.WB)): objs.append((f"wheel_{w}", wheel, sx*c.HX, y, c.R, sx))
@@ -57,7 +58,7 @@ if __name__ == "__main__":
                 info[f"{name}/{pn}"] = {"tris": k, "color": col, "closed": closed(ts)}; total += k
         open(f"{D}/{c.key}.obj", "w", encoding="utf-8", newline="\n").write("\n".join(out+verts+faces)+"\n")
         if KIND == "props" and total > c.limit: print("  SINIR AŞILDI", c.key, total, ">", c.limit)
-        man[KIND][c.key] = {"title": c.title, "tris": total, **({"wheel_radius_m": c.R/1000} if KIND == "cars" else {"limit": c.limit}), "parts": {k: v for k, v in info.items() if not k.startswith("wheel_") or k.startswith("wheel_FL")}}
+        man[KIND][c.key] = {"title": c.title, "tris": total, **({"wheel_radius_m": c.R/1000} if KIND == "cars" else {"limit": c.limit, "tough": c.tough}), "moves": {o: {k: ([round(v[0]/q, 5), round(v[2]/q, 5), round(-v[1]/q, 5)] if (q := {"pivot": 1000, "axis": 1}.get(k)) else v) for k, v in m.items() if k != "parts"} for o, m in mv.items()}, "parts": {k: v for k, v in info.items() if not k.startswith("wheel_") or k.startswith("wheel_FL")}}
         print(c.key, total, "acik:", [k for k, v in info.items() if not v["closed"]], {k: v["tris"] for k, v in info.items() if "wheel_F" not in k or "FL" in k})
     with open(f"{D}/palette.mtl", "w", newline="\n") as h:
         for m, col in sorted(mats.items()): h.write("newmtl %s\nKd %.4f %.4f %.4f\nd 1\n" % ((m,)+tuple(int(col[i:i+2], 16)/255 for i in (1, 3, 5))))

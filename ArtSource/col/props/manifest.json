@@ -5,6 +5,8 @@
    "title": "Benzinlik",
    "tris": 632,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/apron": {
      "tris": 12,
@@ -117,6 +119,8 @@
    "title": "Kaktüs",
    "tris": 312,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/trunk": {
      "tris": 92,
@@ -149,6 +153,8 @@
    "title": "Rüzgâr pompası",
    "tris": 680,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/legs": {
      "tris": 48,
@@ -221,6 +227,8 @@
    "title": "Kaya kemeri",
    "tris": 416,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/left_kiremit": {
      "tris": 56,
@@ -293,6 +301,8 @@
    "title": "Kanyon kayası",
    "tris": 392,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/main_kiremit": {
      "tris": 64,
@@ -345,6 +355,8 @@
    "title": "İskelet",
    "tris": 720,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/ribs": {
      "tris": 280,
@@ -392,6 +404,8 @@
    "title": "Tabela",
    "tris": 336,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/post": {
      "tris": 12,
@@ -449,6 +463,8 @@
    "title": "Çalı",
    "tris": 316,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/outer": {
      "tris": 140,

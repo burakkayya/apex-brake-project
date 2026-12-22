@@ -5,6 +5,8 @@
    "title": "Tuğla apartman",
    "tris": 588,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 28,
@@ -52,6 +54,8 @@
    "title": "Cam ofis kulesi",
    "tris": 332,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 28,
@@ -89,6 +93,8 @@
    "title": "Basamaklı kule",
    "tris": 428,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 44,
@@ -146,6 +152,8 @@
    "title": "Çatı katlı atölye",
    "tris": 480,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 52,
@@ -203,6 +211,8 @@
    "title": "Köşe dükkânı",
    "tris": 476,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 12,
@@ -280,6 +290,8 @@
    "title": "Su kulesi",
    "tris": 568,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/steel": {
      "tris": 412,
@@ -312,6 +324,8 @@
    "title": "Otobüs durağı",
    "tris": 180,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/steel": {
      "tris": 80,
@@ -354,6 +368,8 @@
    "title": "Sokak lambası",
    "tris": 176,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/pole": {
      "tris": 136,
@@ -381,6 +397,8 @@
    "title": "Trafik ışığı",
    "tris": 284,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/pole": {
      "tris": 140,
@@ -413,6 +431,8 @@
    "title": "Cadde ağacı",
    "tris": 214,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/trunk": {
      "tris": 20,
@@ -450,6 +470,8 @@
    "title": "Yarış afişi",
    "tris": 320,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/steel": {
      "tris": 56,
@@ -477,6 +499,8 @@
    "title": "Yol bariyeri",
    "tris": 136,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 28,
@@ -499,6 +523,8 @@
    "title": "Trafik konisi",
    "tris": 100,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 44,

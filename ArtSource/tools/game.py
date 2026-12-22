@@ -34,10 +34,10 @@ def world(w):
         if not (d/"manifest.json").exists(): continue
         man = json.loads((d/"manifest.json").read_text(encoding="utf8"))[kind]
         for key, info in man.items():
-            F = read(d/f"{key}.obj"); lim = 3000 if kind == "cars" else info["limit"]
+            F = read(d/f"{key}.obj"); lim = 4500 if kind == "cars" else info["limit"]
             assert 0 < len(F) <= lim, f"{w}/{key}: {len(F)} üçgen, sınır {lim}"
             objs = list(dict.fromkeys(f[0] for f in F))
-            if kind == "cars": assert set(objs) == WHEELS | {"body"}, (key, objs)
+            if kind == "cars": assert set(objs) == WHEELS | {"body"} | set(info.get("moves", {})), (key, objs)
             pts = [p for f in F for p in f[2]]; lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
             assert abs(lo[1]) < .03, f"{w}/{key}: taban y={lo[1]}"
             v, vt, vn, body = {}, {}, {}, []
@@ -46,7 +46,7 @@ def world(w):
             for o, m, t in F:
                 n = normal(t)
                 if n is None: continue
-                if m == "paint": paint = info["parts"]["body/paint"]["color"][1:]; c = uv(("paint", key), paint)
+                if m == "paint": paint = next(v["color"] for k, v in info["parts"].items() if k.endswith("/paint"))[1:]; c = uv(("paint", key), paint)
                 else: c = uv(m, m[2:])
                 if o != last: body += [f"o {o}", f"usemtl {w}"]; last = o
                 ti, ni = idx(vt, c), idx(vn, tuple(round(x, 4) for x in n))
@@ -54,6 +54,8 @@ def world(w):
             q = OUT/w/folder/f"{key}.obj"; q.parent.mkdir(parents=True, exist_ok=True)
             q.write_text("\n".join([f"mtllib ../{w}.mtl"]+["v %g %g %g" % p for p in v]+["vt %g %g" % p for p in vt]+["vn %g %g %g" % p for p in vn]+body)+"\n", encoding="utf8", newline="\n")
             e = {"key": key, "title": info["title"], "tris": len(F), "size": [round(hi[i]-lo[i], 2) for i in range(3)]}
+            if info.get("moves"): e["moves"] = info["moves"]
+            if kind == "props": e["tough"] = info.get("tough", "solid"); e["limit"] = info["limit"]
             if kind == "cars": assert paint, key; e |= {"paint": "#"+paint, "paintSeedUv": uv(("paint", key), paint), "wheelRadius": info["wheel_radius_m"]}
             cat[kind].append(e)
     im = Image.new("RGB", (CELL*GRID,)*2)

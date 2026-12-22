@@ -5,6 +5,7 @@
    "title": "Orman 4x4'ü",
    "tris": 2590,
    "wheel_radius_m": 0.46,
+   "moves": {},
    "parts": {
     "body/paint": {
      "tris": 586,
@@ -67,6 +68,7 @@
    "title": "Tomruk kamyonu",
    "tris": 2488,
    "wheel_radius_m": 0.46,
+   "moves": {},
    "parts": {
     "body/paint": {
      "tris": 220,
@@ -129,6 +131,7 @@
    "title": "Yosunlu klasik",
    "tris": 2686,
    "wheel_radius_m": 0.44,
+   "moves": {},
    "parts": {
     "body/paint": {
      "tris": 634,
@@ -201,6 +204,7 @@
    "title": "Çamur buggy'si",
    "tris": 2368,
    "wheel_radius_m": 0.46,
+   "moves": {},
    "parts": {
     "body/paint": {
      "tris": 252,
@@ -263,6 +267,7 @@
    "title": "Korucu pikabı",
    "tris": 2364,
    "wheel_radius_m": 0.46,
+   "moves": {},
    "parts": {
     "body/paint": {
      "tris": 416,

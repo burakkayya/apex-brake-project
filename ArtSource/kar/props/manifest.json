@@ -5,6 +5,8 @@
    "title": "Karlı çam",
    "tris": 356,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/trunk": {
      "tris": 20,
@@ -42,6 +44,8 @@
    "title": "Buz kayası",
    "tris": 142,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/main": {
      "tris": 32,
@@ -74,6 +78,8 @@
    "title": "Dağ evi",
    "tris": 596,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/body": {
      "tris": 16,
@@ -136,6 +142,8 @@
    "title": "Kardan adam",
    "tris": 380,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/belly": {
      "tris": 60,
@@ -183,6 +191,8 @@
    "title": "Teleferik direği",
    "tris": 784,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/mast": {
      "tris": 336,
@@ -235,6 +245,8 @@
    "title": "Kar yığını",
    "tris": 212,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/heap_big": {
      "tris": 50,
@@ -267,6 +279,8 @@
    "title": "Karlı çit",
    "tris": 204,
    "limit": 400,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/posts": {
      "tris": 36,
@@ -294,6 +308,8 @@
    "title": "Buz kemeri",
    "tris": 460,
    "limit": 1200,
+   "tough": "solid",
+   "moves": {},
    "parts": {
     "body/blocks_dark": {
      "tris": 84,
