@@ -1,0 +1,336 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "pine": {
+   "title": "Karlı çam",
+   "tris": 356,
+   "limit": 400,
+   "parts": {
+    "body/trunk": {
+     "tris": 20,
+     "color": "#8A5A3C",
+     "closed": true
+    },
+    "body/boughs_low": {
+     "tris": 52,
+     "color": "#2F7F79",
+     "closed": true
+    },
+    "body/boughs_mid": {
+     "tris": 52,
+     "color": "#38918A",
+     "closed": true
+    },
+    "body/boughs_top": {
+     "tris": 52,
+     "color": "#43A399",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 156,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 24,
+     "color": "#C9DCE8",
+     "closed": true
+    }
+   }
+  },
+  "icerock": {
+   "title": "Buz kayası",
+   "tris": 142,
+   "limit": 400,
+   "parts": {
+    "body/main": {
+     "tris": 32,
+     "color": "#B7E3FF",
+     "closed": true
+    },
+    "body/left": {
+     "tris": 26,
+     "color": "#7CC3EC",
+     "closed": true
+    },
+    "body/right": {
+     "tris": 26,
+     "color": "#5AAEDC",
+     "closed": true
+    },
+    "body/front": {
+     "tris": 26,
+     "color": "#D6F0FF",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 32,
+     "color": "#E8F4FF",
+     "closed": true
+    }
+   }
+  },
+  "chalet": {
+   "title": "Dağ evi",
+   "tris": 596,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 16,
+     "color": "#B07A4E",
+     "closed": true
+    },
+    "body/timber": {
+     "tris": 236,
+     "color": "#8A5A3C",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 44,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/stone": {
+     "tris": 56,
+     "color": "#7F8FA3",
+     "closed": true
+    },
+    "body/frames": {
+     "tris": 40,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/panes": {
+     "tris": 48,
+     "color": "#FFD98A",
+     "closed": true
+    },
+    "body/panes_side": {
+     "tris": 24,
+     "color": "#FFD98A",
+     "closed": true
+    },
+    "body/shutters": {
+     "tris": 48,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 12,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/logs": {
+     "tris": 60,
+     "color": "#8A5A3C",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 12,
+     "color": "#C9DCE8",
+     "closed": true
+    }
+   }
+  },
+  "snowman": {
+   "title": "Kardan adam",
+   "tris": 380,
+   "limit": 400,
+   "parts": {
+    "body/belly": {
+     "tris": 60,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/chest": {
+     "tris": 60,
+     "color": "#F4FAFF",
+     "closed": true
+    },
+    "body/head": {
+     "tris": 60,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/coal": {
+     "tris": 48,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/nose": {
+     "tris": 16,
+     "color": "#FF9A3D",
+     "closed": true
+    },
+    "body/scarf": {
+     "tris": 52,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/hat": {
+     "tris": 60,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/arms": {
+     "tris": 24,
+     "color": "#8A5A3C",
+     "closed": true
+    }
+   }
+  },
+  "pylon": {
+   "title": "Teleferik direği",
+   "tris": 784,
+   "limit": 1200,
+   "parts": {
+    "body/mast": {
+     "tris": 336,
+     "color": "#5F7488",
+     "closed": true
+    },
+    "body/foot": {
+     "tris": 12,
+     "color": "#7F8FA3",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 56,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/beams": {
+     "tris": 44,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/wheels": {
+     "tris": 168,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/cabin": {
+     "tris": 24,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/glass": {
+     "tris": 12,
+     "color": "#BFE9FF",
+     "closed": true
+    },
+    "body/posts": {
+     "tris": 48,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 84,
+     "color": "#E8F4FF",
+     "closed": true
+    }
+   }
+  },
+  "snowpile": {
+   "title": "Kar yığını",
+   "tris": 212,
+   "limit": 400,
+   "parts": {
+    "body/heap_big": {
+     "tris": 50,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/heap_right": {
+     "tris": 44,
+     "color": "#F4FAFF",
+     "closed": true
+    },
+    "body/heap_front": {
+     "tris": 38,
+     "color": "#C9DCE8",
+     "closed": true
+    },
+    "body/marker": {
+     "tris": 20,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 60,
+     "color": "#FF4D5A",
+     "closed": true
+    }
+   }
+  },
+  "fence": {
+   "title": "Karlı çit",
+   "tris": 204,
+   "limit": 400,
+   "parts": {
+    "body/posts": {
+     "tris": 36,
+     "color": "#8A5A3C",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 132,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/rails": {
+     "tris": 24,
+     "color": "#B07A4E",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 12,
+     "color": "#C9DCE8",
+     "closed": true
+    }
+   }
+  },
+  "icearch": {
+   "title": "Buz kemeri",
+   "tris": 460,
+   "limit": 1200,
+   "parts": {
+    "body/blocks_dark": {
+     "tris": 84,
+     "color": "#7CC3EC",
+     "closed": true
+    },
+    "body/blocks_light": {
+     "tris": 72,
+     "color": "#B7E3FF",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 68,
+     "color": "#E8F4FF",
+     "closed": true
+    },
+    "body/icicles": {
+     "tris": 84,
+     "color": "#D6F0FF",
+     "closed": true
+    },
+    "body/crystals": {
+     "tris": 52,
+     "color": "#5AAEDC",
+     "closed": true
+    },
+    "body/pennants": {
+     "tris": 32,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/flake": {
+     "tris": 68,
+     "color": "#FFFFFF",
+     "closed": true
+    }
+   }
+  }
+ }
+}

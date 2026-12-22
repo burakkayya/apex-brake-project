@@ -83,5 +83,86 @@
    "wheelRadius": 0.45
   }
  ],
- "props": []
+ "props": [
+  {
+   "key": "pine",
+   "title": "Karlı çam",
+   "tris": 356,
+   "size": [
+    4.37,
+    8.08,
+    4.49
+   ]
+  },
+  {
+   "key": "icerock",
+   "title": "Buz kayası",
+   "tris": 142,
+   "size": [
+    3.98,
+    3.7,
+    4.04
+   ]
+  },
+  {
+   "key": "chalet",
+   "title": "Dağ evi",
+   "tris": 596,
+   "size": [
+    10.2,
+    8.3,
+    9.1
+   ]
+  },
+  {
+   "key": "snowman",
+   "title": "Kardan adam",
+   "tris": 380,
+   "size": [
+    2.5,
+    3.35,
+    1.61
+   ]
+  },
+  {
+   "key": "pylon",
+   "title": "Teleferik direği",
+   "tris": 784,
+   "size": [
+    8.05,
+    11.78,
+    3.6
+   ]
+  },
+  {
+   "key": "snowpile",
+   "title": "Kar yığını",
+   "tris": 212,
+   "size": [
+    3.72,
+    2.76,
+    3.31
+   ]
+  },
+  {
+   "key": "fence",
+   "title": "Karlı çit",
+   "tris": 204,
+   "size": [
+    4.0,
+    1.5,
+    1.0
+   ]
+  },
+  {
+   "key": "icearch",
+   "title": "Buz kemeri",
+   "tris": 460,
+   "size": [
+    19.77,
+    8.81,
+    3.8
+   ]
+  }
+ ]
 }
