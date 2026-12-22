@@ -152,3 +152,7 @@ Screenshots/
 /Assets/Awbmecreations.meta
 /Assets/PROMETEO - Car Controller/
 /Assets/PROMETEO - Car Controller.meta
+
+# 3D Builds ham dışa aktarımı (export.sh yeniden üretir)
+/ArtSource/**/stl/
+__pycache__/

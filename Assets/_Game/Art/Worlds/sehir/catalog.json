@@ -1,0 +1,87 @@
+{
+ "world": "sehir",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "hatch",
+   "title": "Sokak hatchback",
+   "tris": 2534,
+   "size": [
+    2.06,
+    1.71,
+    4.38
+   ],
+   "paint": "#FF5A3C",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.455
+  },
+  {
+   "key": "taxi",
+   "title": "Taksi",
+   "tris": 2432,
+   "size": [
+    2.02,
+    1.84,
+    4.38
+   ],
+   "paint": "#FFD21F",
+   "paintSeedUv": [
+    0.59375,
+    0.96875
+   ],
+   "wheelRadius": 0.435
+  },
+  {
+   "key": "van",
+   "title": "Teslimat minibüsü",
+   "tris": 2600,
+   "size": [
+    2.06,
+    2.48,
+    4.34
+   ],
+   "paint": "#F4F6FA",
+   "paintSeedUv": [
+    0.78125,
+    0.96875
+   ],
+   "wheelRadius": 0.435
+  },
+  {
+   "key": "patrol",
+   "title": "Devriye arabası",
+   "tris": 2770,
+   "size": [
+    2.05,
+    2.11,
+    4.45
+   ],
+   "paint": "#2F6BFF",
+   "paintSeedUv": [
+    0.09375,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "muscle",
+   "title": "Kaslı coupe",
+   "tris": 2878,
+   "size": [
+    2.11,
+    1.63,
+    4.41
+   ],
+   "paint": "#7A3FF2",
+   "paintSeedUv": [
+    0.28125,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  }
+ ],
+ "props": []
+}

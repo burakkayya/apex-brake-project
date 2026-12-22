@@ -1,0 +1,300 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "hatch": {
+   "title": "Sokak hatchback",
+   "tris": 2534,
+   "wheel_radius_m": 0.455,
+   "parts": {
+    "body/paint": {
+     "tris": 670,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 160,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 72,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 72,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 40,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 56,
+     "color": "#B9C1CC",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 204,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#E9EDF2",
+     "closed": true
+    }
+   }
+  },
+  "taxi": {
+   "title": "Taksi",
+   "tris": 2432,
+   "wheel_radius_m": 0.435,
+   "parts": {
+    "body/paint": {
+     "tris": 636,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 264,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 24,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 64,
+     "color": "#C9D1DB",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 68,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 84,
+     "color": "#DDE3EA",
+     "closed": true
+    }
+   }
+  },
+  "van": {
+   "title": "Teslimat minibüsü",
+   "tris": 2600,
+   "wheel_radius_m": 0.435,
+   "parts": {
+    "body/paint": {
+     "tris": 544,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/band": {
+     "tris": 84,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 248,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/cargo": {
+     "tris": 36,
+     "color": "#D29A5B",
+     "closed": true
+    },
+    "body/tape": {
+     "tris": 24,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 24,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#AEB7C4",
+     "closed": true
+    }
+   }
+  },
+  "patrol": {
+   "title": "Devriye arabası",
+   "tris": 2770,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 654,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 72,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 36,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/badge": {
+     "tris": 72,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 244,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/bluelight": {
+     "tris": 12,
+     "color": "#4FC3FF",
+     "closed": true
+    },
+    "body/redlight": {
+     "tris": 36,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 36,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#C9D1DB",
+     "closed": true
+    }
+   }
+  },
+  "muscle": {
+   "title": "Kaslı coupe",
+   "tris": 2878,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 746,
+     "color": "#7A3FF2",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 156,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 88,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 72,
+     "color": "#C9D1DB",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 112,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 72,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FFD21F",
+     "closed": true
+    }
+   }
+  }
+ }
+}
