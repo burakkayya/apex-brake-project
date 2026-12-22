@@ -35,12 +35,12 @@ def upg(icon, name, lv, cost, ok=True, i=[0]):
 
 add("Main", "Ana ekran", photo("sehir_low.jpg", "50% 50%", A("zoom")) + scrim(260, 400, .92)
     + top(coin("2.450"), ibtn("gear", "Ayarlar", "Ayarlar.dc.html"))
-    + col(txt("ŞEHİR", 52, 800, WHITE, f"font-style: italic; text-shadow: 0 3px 0 {INK}", "h1") + chipt("Bölüm 7 / 20"), 6, f"align-items: flex-start; {ABS} left: 20px; top: 116px; {A('lft', .15)}")
+    + col(txt("ŞEHİR", 52, 800, WHITE, f"font-style: italic; text-shadow: 0 3px 0 {INK}", "h1") + chipt("Bölüm 7 / 10"), 6, f"align-items: flex-start; {ABS} left: 20px; top: 116px; {A('lft', .15)}")
     + col(txt("Sokak hatchback", 20, 700) + row(upg("accel", "İvme", 6, "480") + upg("speed", "Hız", 5, "420") + upg("tire", "Lastik", 4, "360") + upg("income", "Gelir", 3, "2.900", False), 8)
           + row(ibtn("world", "Dünyalar", "Dunyalar.dc.html", "blue", 76, isize=38) + btn("YARIŞ", "Geri_sayim.dc.html", h=76, size=34, extra="flex: 1; min-width: 0") + ibtn("map", "Bölümler", "Bolumler.dc.html", "blue", 76, isize=36), 10, A("up", .55)), 12, f"{ABS} left: 16px; right: 16px; bottom: 34px"))
 
 # 3 dünyalar
-WL = [("sehir", "Şehir", "6 / 20 kazanıldı"), ("kar", "Kar", "Şehir'i bitirince açılır"), ("col", "Çöl", "Kar'ı bitirince açılır"), ("orman", "Orman", "Çöl'ü bitirince açılır"), ("sahil", "Sahil", "Orman'ı bitirince açılır"), ("volkan", "Volkan", "Sahil'i bitirince açılır"), ("yeralti", "Yer Altı Suları", "Volkan'ı bitirince açılır"), ("oyuncak", "Oyuncak Odası", "Yer Altı Suları'nı bitirince açılır"), ("gokyuzu", "Gökyüzü Adaları", "Oyuncak Odası'nı bitirince açılır"), ("perili", "Perili Kasaba", "Gökyüzü Adaları'nı bitirince açılır"), ("seker", "Şeker Diyarı", "Perili Kasaba'yı bitirince açılır"), ("uzay", "Uzay", "Şeker Diyarı'nı bitirince açılır"), ("neon", "Neon Gece", "Uzay'ı bitirince açılır")]
+WL = [("sehir", "Şehir", "6 / 10 kazanıldı"), ("kar", "Kar", "Şehir'i bitirince açılır"), ("col", "Çöl", "Kar'ı bitirince açılır"), ("orman", "Orman", "Çöl'ü bitirince açılır"), ("sahil", "Sahil", "Orman'ı bitirince açılır"), ("volkan", "Volkan", "Sahil'i bitirince açılır"), ("yeralti", "Yer Altı Suları", "Volkan'ı bitirince açılır"), ("oyuncak", "Oyuncak Odası", "Yer Altı Suları'nı bitirince açılır"), ("gokyuzu", "Gökyüzü Adaları", "Oyuncak Odası'nı bitirince açılır"), ("perili", "Perili Kasaba", "Gökyüzü Adaları'nı bitirince açılır"), ("seker", "Şeker Diyarı", "Perili Kasaba'yı bitirince açılır"), ("uzay", "Uzay", "Şeker Diyarı'nı bitirince açılır"), ("neon", "Neon Gece", "Uzay'ı bitirince açılır")]
 ISL = {"sehir", "kar", "col", "volkan"}
 chip = (f'<sc-for list="{{{{ worlds }}}}" as="w" hint-placeholder-count="13"><button type="button" onClick="{{{{ w.pick }}}}" aria-label="{{{{ w.name }}}}" style="position: relative; height: 62px; padding: 0; border: 0; cursor: pointer; clip-path: {CUT_S}; background: {{{{ w.ring }}}}; animation: {{{{ w.anim }}}}">'
         f'<img src="{{{{ w.icon }}}}" alt="" style="position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: 56px; object-fit: cover; clip-path: {CUT_S}; opacity: {{{{ w.dim }}}}"><sc-if value="{{{{ w.locked }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="position: absolute; right: 5px; bottom: 5px">{ico("lock", 22, Y3)}</span></sc-if></button></sc-for>')
@@ -57,19 +57,21 @@ add("Dunyalar", "Dünyalar", facets(390, 844, ["#2A3468", "#2D3870", "#27305F", 
 
 # 4 bölümler: alttan üste kıvrılan yol
 XY = []
-for i in range(20): r, k = divmod(i, 4); XY.append((57 + (k if r % 2 == 0 else 3 - k) * 92, 636 - r * 112))
+for i in range(10): r, k = divmod(i, 2); XY.append((98 + (k if r % 2 == 0 else 1 - k) * 194, 640 - r * 116))
+LV = json.loads((Path(__file__).resolve().parents[2] / "bolumler/bolumler.json").read_text("utf8"))[0]["bolumler"]
 d = "M" + " L".join(f"{x},{y}" for x, y in XY)
 road = svg(390, 844, facets(390, 844, ["#7F9A78", "#87A37F", "#78926F", "#8CAA86"], 9, 6, 12).split(">", 1)[1].rsplit("</svg>", 1)[0] + "".join(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="bevel" stroke-linecap="square" transform="translate(0,{y})"{e}></path>' for c, w, y, e in (("#4E6350", 46, 7, ""), ("#F4F6FA", 44, 0, ""), ("#4A4F60", 36, 0, ""), ("#FFFFFF", 3, 0, ' stroke-dasharray="12 12"'))), None, f"{ABS} left: 0; top: 0;")
 nodes = ""
 for i, (x, y) in enumerate(XY):
-    n = i + 1; st = "won" if n < 7 else "now" if n == 7 else "lock"; s = {"won": 56, "now": 76, "lock": 52}[st]
-    g = gem(n if st != "lock" else ico("lock", 20, W3), s, {"won": "green", "now": "yellow", "lock": "blue"}[st], fs=26 if st == "won" else 38)
+    n = i + 1; st = "won" if n < 7 else "now" if n == 7 else "lock"; s = {"won": 66, "now": 88, "lock": 60}[st]
+    g = gem(n if st != "lock" else ico("lock", 24, W3), s, {"won": "green", "now": "yellow", "lock": "blue"}[st], fs=30 if st == "won" else 44)
     if st == "lock": g = g.replace(f"line-height: {s}px", f"height: {s}px; align-items: center")
     a = f"{ABS} left: {x - s // 2}px; top: {y - s // 2}px; display: block; text-decoration: none; filter: drop-shadow(0 5px 0 rgba(26,31,58,.55)); {A(('pop', .1 + i * .045), 'beat') if st == 'now' else A('pop', .1 + i * .045)}"
     if st == "now": nodes += box(svg(s, s, P("50,0 96,24 100,74 52,100 4,77 0,27", "#FFC928"), "0 0 100 100"), f"{ABS} left: {x - s // 2}px; top: {y - s // 2}px; {A('ring')}")
     nodes += f'<a href="Geri_sayim.dc.html" aria-label="Bölüm {n}" style="{a}">{g}</a>' if st != "lock" else f'<div style="{a}">{g}</div>'
-add("Bolumler", "Bölümler", road + box("", f"{ABS} left: 0; right: 0; top: 0; height: 122px; background: {INK}; clip-path: polygon(0 0, 100% 0, 100% 86%, 62% 100%, 0 90%)") + top(row(ibtn("back", "Geri", "Dunyalar.dc.html") + col(txt("ŞEHİR", 28, 800, WHITE, "font-style: italic", "h1") + txt("6 / 20 kazanıldı", 15, 500, MUTED), 0), 12), coin("2.450")) + nodes
-    + panel(row(col(txt("Bölüm 7", 26, 800, WHITE, "font-style: italic", "h2") + txt("Geçmek için 1. ol", 16, 500, MUTED), 2) + btn("YARIŞ", "Geri_sayim.dc.html", h=66, size=27, extra="width: 168px"), 8, "justify-content: space-between"), "14px 14px 14px 20px", f"{ABS} left: 12px; right: 12px; bottom: 26px; {A('up', .5)}"))
+    nodes += box(txt(LV[i]["ad"], 15, 700, WHITE if st != "lock" else "#C3CBEE", f"background: {INK}; padding: 3px 10px; clip-path: {CUT_S}; white-space: nowrap"), f"{ABS} left: {x - 90}px; width: 180px; top: {y + s // 2 + 1}px; display: flex; justify-content: center; {A('fade', .2 + i * .045)}")
+add("Bolumler", "Bölümler", road + box("", f"{ABS} left: 0; right: 0; top: 0; height: 122px; background: {INK}; clip-path: polygon(0 0, 100% 0, 100% 86%, 62% 100%, 0 90%)") + top(row(ibtn("back", "Geri", "Dunyalar.dc.html") + col(txt("ŞEHİR", 28, 800, WHITE, "font-style: italic", "h1") + txt("6 / 10 kazanıldı", 15, 500, MUTED), 0), 12), coin("2.450")) + nodes
+    + panel(row(col(txt("Bölüm 7", 26, 800, WHITE, "font-style: italic", "h2") + txt(LV[6]["ad"], 16, 500, MUTED), 2) + btn("YARIŞ", "Geri_sayim.dc.html", h=66, size=27, extra="width: 168px"), 8, "justify-content: space-between"), "14px 14px 14px 20px", f"{ABS} left: 12px; right: 12px; bottom: 26px; {A('up', .5)}"))
 
 
 # 5-7 yarış göstergesi: bilgi üstte, alt üçte bir başparmağın
@@ -175,7 +177,7 @@ import math
 rays = "".join(P(f"195,330 {195 + math.cos(a) * 700:.0f},{330 + math.sin(a) * 700:.0f} {195 + math.cos(a + .2) * 700:.0f},{330 + math.sin(a + .2) * 700:.0f}", "#6FBCE0" if i % 2 else "#4FA3CC") for i, a in enumerate(k * 6.2832 / 16 for k in range(16)))
 add("Yeni_dunya", "Yeni dünya", svg(390, 844, P("0,0 390,0 390,844 0,844", "#3A8AB4") + f'<g style="transform-origin: 195px 330px; {A("turn")}">{rays}</g>', None, f"{ABS} left: 0; top: 0;") + txt("YENİ DÜNYA", 24, 800, INK, f"{ABS} left: 0; right: 0; top: 78px; text-align: center; letter-spacing: 1.5px")
     + txt("KAR", 92, 800, WHITE, f"{ABS} left: 0; right: 0; top: 102px; text-align: center; font-style: italic; line-height: 1; text-shadow: 0 6px 0 {INK}; {A('slam', .55)}", "h1") + f'<img src="img/island_kar.png" alt="" style="{ABS} left: 5px; top: 200px; width: 380px; height: 342px; object-fit: contain; {A(("drop", .2), ("bob", 1))}">'
-    + panel(col(row(ico("speed", 34) + txt("Yol kaygan, erken fren yap", 18, 700), 12) + row(ico("flag", 34) + txt("20 yeni bölüm, 5 yeni araç", 18, 700), 12), 12), "18px 20px", f"{ABS} left: 16px; right: 16px; bottom: 126px; {A('up', .8)}") + btn("KAR'A GEÇ", "Bolumler.dc.html", h=76, size=30, extra=f"{ABS} left: 16px; right: 16px; bottom: 36px; {A(('up', .95), ('beat', 1.6))}"))
+    + panel(col(row(ico("speed", 34) + txt("Yol kaygan, erken fren yap", 18, 700), 12) + row(ico("flag", 34) + txt("10 yeni bölüm, 5 yeni araç", 18, 700), 12), 12), "18px 20px", f"{ABS} left: 16px; right: 16px; bottom: 126px; {A('up', .8)}") + btn("KAR'A GEÇ", "Bolumler.dc.html", h=76, size=30, extra=f"{ABS} left: 16px; right: 16px; bottom: 36px; {A(('up', .95), ('beat', 1.6))}"))
 
 
 # 12 ayarlar

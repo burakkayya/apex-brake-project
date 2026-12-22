@@ -1,0 +1,1320 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "blockcastle": {
+   "title": "Blok kale",
+   "tris": 1236,
+   "limit": 2500,
+   "tough": "topple",
+   "moves": {
+    "tower": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      4.26,
+      0.35
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 86,
+     "speed": 1.0,
+     "trigger": "event"
+    },
+    "flag_left": {
+     "kind": "swing",
+     "pivot": [
+      -5.6,
+      11.5,
+      2.6
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.8,
+     "trigger": "always"
+    },
+    "flag_right": {
+     "kind": "swing",
+     "pivot": [
+      5.6,
+      11.5,
+      2.6
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.65,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/red_blocks": {
+     "tris": 96,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/blue_blocks": {
+     "tris": 92,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/sun_blocks": {
+     "tris": 64,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/green_blocks": {
+     "tris": 92,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/wood_blocks": {
+     "tris": 120,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "body/panels": {
+     "tris": 72,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/letters": {
+     "tris": 200,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/roofs": {
+     "tris": 112,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/gate": {
+     "tris": 12,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/knobs": {
+     "tris": 24,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/core": {
+     "tris": 12,
+     "color": "#FFB347",
+     "closed": true
+    },
+    "tower/keep_blue": {
+     "tris": 28,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "tower/keep_sun": {
+     "tris": 28,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "tower/keep_violet": {
+     "tris": 28,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "tower/keep_wood": {
+     "tris": 36,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "tower/keep_roof": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "tower/keep_panel": {
+     "tris": 36,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "tower/keep_sign": {
+     "tris": 100,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "tower/keep_flag": {
+     "tris": 8,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "flag_left/flag_left": {
+     "tris": 24,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "flag_right/flag_right": {
+     "tris": 24,
+     "color": "#3D8BFF",
+     "closed": true
+    }
+   }
+  },
+  "pencilarch": {
+   "title": "Kalem kemeri",
+   "tris": 812,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/sharpened": {
+     "tris": 60,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "body/leads": {
+     "tris": 60,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/ferrules": {
+     "tris": 84,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "body/erasers": {
+     "tris": 84,
+     "color": "#FF9DB0",
+     "closed": true
+    },
+    "body/pencil_red": {
+     "tris": 20,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/pencil_blue": {
+     "tris": 20,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/pencil_sun": {
+     "tris": 20,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 88,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 60,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/stars": {
+     "tris": 108,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/shavings": {
+     "tris": 208,
+     "color": "#F7D9AE",
+     "closed": true
+    }
+   }
+  },
+  "puzzlearch": {
+   "title": "Yapboz kemeri",
+   "tris": 876,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "top": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      9.75,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 300,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/blue_pieces": {
+     "tris": 192,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/sun_pieces": {
+     "tris": 180,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/red_pieces": {
+     "tris": 204,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/green_pieces": {
+     "tris": 180,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/feet": {
+     "tris": 48,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "top/top_piece": {
+     "tris": 36,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "top/top_star": {
+     "tris": 36,
+     "color": "#FFC933",
+     "closed": true
+    }
+   }
+  },
+  "bookramp": {
+   "title": "Kitap rampa",
+   "tris": 528,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "ribbon": {
+     "kind": "swing",
+     "pivot": [
+      1.7,
+      2.6,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/pages": {
+     "tris": 48,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/book_blue": {
+     "tris": 28,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/book_green": {
+     "tris": 28,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/book_sun": {
+     "tris": 28,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/book_red": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/cover_art": {
+     "tris": 108,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/block": {
+     "tris": 28,
+     "color": "#FF8A2B",
+     "closed": true
+    },
+    "body/glasses": {
+     "tris": 204,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "ribbon/ribbon": {
+     "tris": 28,
+     "color": "#8560E8",
+     "closed": true
+    }
+   }
+  },
+  "train": {
+   "title": "Oyuncak tren",
+   "tris": 1044,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "smoke": {
+     "kind": "pulse",
+     "pivot": [
+      -4.8,
+      5.1,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.1,
+     "speed": 0.9,
+     "trigger": "always"
+    },
+    "wheel_0": {
+     "kind": "spin",
+     "pivot": [
+      -5.3,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_1": {
+     "kind": "spin",
+     "pivot": [
+      -3.5,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_2": {
+     "kind": "spin",
+     "pivot": [
+      -1.65,
+      1.27,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 66,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_3": {
+     "kind": "spin",
+     "pivot": [
+      1.9,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_4": {
+     "kind": "spin",
+     "pivot": [
+      5.1,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/track": {
+     "tris": 12,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "body/rails": {
+     "tris": 24,
+     "color": "#C98A4B",
+     "closed": true
+    },
+    "body/chassis": {
+     "tris": 44,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/boiler": {
+     "tris": 72,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/cab": {
+     "tris": 12,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/yellow": {
+     "tris": 104,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 12,
+     "color": "#FFE9A8",
+     "closed": true
+    },
+    "body/wagon": {
+     "tris": 28,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/cargo": {
+     "tris": 12,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "body/cargo_b": {
+     "tris": 12,
+     "color": "#FF8A2B",
+     "closed": true
+    },
+    "body/cargo_ball": {
+     "tris": 60,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/hubs": {
+     "tris": 36,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "smoke/smoke": {
+     "tris": 116,
+     "color": "#FFFFFF",
+     "closed": true
+    }
+   }
+  },
+  "mug": {
+   "title": "Kupa",
+   "tris": 672,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "steam": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      6.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 260,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/mug": {
+     "tris": 216,
+     "color": "#38C6C0",
+     "closed": true
+    },
+    "body/band": {
+     "tris": 88,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/cocoa": {
+     "tris": 44,
+     "color": "#6B3F2A",
+     "closed": true
+    },
+    "body/marshmallow": {
+     "tris": 84,
+     "color": "#FFFFFF",
+     "closed": true
+    },
+    "body/spoon": {
+     "tris": 48,
+     "color": "#C98A4B",
+     "closed": true
+    },
+    "body/face": {
+     "tris": 84,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/cheeks": {
+     "tris": 24,
+     "color": "#FF9DB0",
+     "closed": true
+    },
+    "body/coaster": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "steam/steam": {
+     "tris": 56,
+     "color": "#EAF4FA",
+     "closed": true
+    }
+   }
+  },
+  "puzzlewall": {
+   "title": "Yapboz duvarı",
+   "tris": 852,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "last_piece": {
+     "kind": "slide",
+     "pivot": [
+      1.95,
+      7.575,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 700,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/blue_pieces": {
+     "tris": 180,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/sky_pieces": {
+     "tris": 168,
+     "color": "#8EC5FF",
+     "closed": true
+    },
+    "body/green_pieces": {
+     "tris": 168,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/sun_pieces": {
+     "tris": 108,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/art": {
+     "tris": 60,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/art_house": {
+     "tris": 16,
+     "color": "#FF8A2B",
+     "closed": true
+    },
+    "body/art_door": {
+     "tris": 12,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/feet": {
+     "tris": 44,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "last_piece/loose": {
+     "tris": 60,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "last_piece/loose_heart": {
+     "tris": 36,
+     "color": "#FFF1D6",
+     "closed": true
+    }
+   }
+  },
+  "jackbox": {
+   "title": "Zemberekli kutu",
+   "tris": 820,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "crank": {
+     "kind": "spin",
+     "pivot": [
+      2.0,
+      1.5,
+      0.3
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 120,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "jack": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 9,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/box": {
+     "tris": 32,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "body/inside": {
+     "tris": 12,
+     "color": "#46307F",
+     "closed": true
+    },
+    "body/frame_wood": {
+     "tris": 76,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/lid": {
+     "tris": 12,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/stars": {
+     "tris": 72,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "crank/crank": {
+     "tris": 44,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "crank/crank_knob": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "jack/spring": {
+     "tris": 168,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "jack/spring_core": {
+     "tris": 20,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "jack/jester": {
+     "tris": 60,
+     "color": "#FFDCB0",
+     "closed": true
+    },
+    "jack/collar": {
+     "tris": 128,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "jack/bells": {
+     "tris": 88,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "jack/nose": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "jack/features": {
+     "tris": 52,
+     "color": "#3A3F4A",
+     "closed": true
+    }
+   }
+  },
+  "crayons": {
+   "title": "Boya kalemleri",
+   "tris": 636,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/carton": {
+     "tris": 48,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/inside": {
+     "tris": 12,
+     "color": "#A8702A",
+     "closed": true
+    },
+    "body/label_art": {
+     "tris": 12,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/label_star": {
+     "tris": 36,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/wraps": {
+     "tris": 168,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/crayon_red": {
+     "tris": 60,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/crayon_blue": {
+     "tris": 60,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/crayon_green": {
+     "tris": 60,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "body/crayon_violet": {
+     "tris": 60,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "body/crayon_orange": {
+     "tris": 60,
+     "color": "#FF8A2B",
+     "closed": true
+    },
+    "body/fallen": {
+     "tris": 60,
+     "color": "#38C6C0",
+     "closed": true
+    }
+   }
+  },
+  "robot": {
+   "title": "Teneke robot",
+   "tris": 820,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "aerial": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      7.15,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.16,
+     "speed": 1.2,
+     "trigger": "always"
+    },
+    "arm_left": {
+     "kind": "swing",
+     "pivot": [
+      -1.75,
+      4.05,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -22,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "arm_right": {
+     "kind": "swing",
+     "pivot": [
+      1.75,
+      4.05,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 22,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "key": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      3.3,
+      -1.45
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 100,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/body_tin": {
+     "tris": 28,
+     "color": "#38C6C0",
+     "closed": true
+    },
+    "body/head_tin": {
+     "tris": 68,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "body/red_tin": {
+     "tris": 92,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/eyes": {
+     "tris": 56,
+     "color": "#FFF3B0",
+     "closed": true
+    },
+    "body/pupils": {
+     "tris": 36,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/yellow": {
+     "tris": 84,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "aerial/aerial_ball": {
+     "tris": 52,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "arm_left/arm_left": {
+     "tris": 76,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "arm_left/arm_left_hand": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "arm_right/arm_right": {
+     "tris": 76,
+     "color": "#C9D3DE",
+     "closed": true
+    },
+    "arm_right/arm_right_hand": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "key/key": {
+     "tris": 196,
+     "color": "#FFC933",
+     "closed": true
+    }
+   }
+  },
+  "domino": {
+   "title": "Domino",
+   "tris": 376,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "fall_0": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      1.33
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_1": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      0.33
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_2": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      -0.67
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_3": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      -1.67
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -88,
+     "speed": 1,
+     "trigger": "event"
+    }
+   },
+   "parts": {
+    "fall_0/tile_0": {
+     "tris": 12,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "fall_0/pips_0": {
+     "tris": 72,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "fall_1/tile_1": {
+     "tris": 12,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "fall_1/pips_1": {
+     "tris": 72,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "fall_2/tile_2": {
+     "tris": 12,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "fall_2/pips_2": {
+     "tris": 92,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "fall_3/tile_3": {
+     "tris": 12,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "fall_3/pips_3": {
+     "tris": 92,
+     "color": "#FFF1D6",
+     "closed": true
+    }
+   }
+  },
+  "toyball": {
+   "title": "Plastik top",
+   "tris": 384,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {},
+   "parts": {
+    "body/red_bands": {
+     "tris": 88,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/cream_bands": {
+     "tris": 88,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/blue_band": {
+     "tris": 44,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/stars": {
+     "tris": 144,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "body/valve": {
+     "tris": 20,
+     "color": "#3A3F4A",
+     "closed": true
+    }
+   }
+  },
+  "balloons": {
+   "title": "Balonlar",
+   "tris": 320,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {
+    "bunch": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.95,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.45,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/gift": {
+     "tris": 12,
+     "color": "#8560E8",
+     "closed": true
+    },
+    "body/ribbon": {
+     "tris": 44,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "bunch/balloon_red": {
+     "tris": 76,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "bunch/balloon_blue": {
+     "tris": 76,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "bunch/balloon_sun": {
+     "tris": 76,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "bunch/strings": {
+     "tris": 36,
+     "color": "#3A3F4A",
+     "closed": true
+    }
+   }
+  },
+  "blocks": {
+   "title": "Harf blokları",
+   "tris": 236,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/panels": {
+     "tris": 60,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/letters": {
+     "tris": 92,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/block_red": {
+     "tris": 28,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/block_blue": {
+     "tris": 28,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/block_sun": {
+     "tris": 28,
+     "color": "#FFC933",
+     "closed": true
+    }
+   }
+  },
+  "dice": {
+   "title": "Zarlar",
+   "tris": 396,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/die": {
+     "tris": 28,
+     "color": "#FFF1D6",
+     "closed": true
+    },
+    "body/pips": {
+     "tris": 300,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "body/small_die": {
+     "tris": 28,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "body/small_pips": {
+     "tris": 40,
+     "color": "#FFFFFF",
+     "closed": true
+    }
+   }
+  },
+  "rings": {
+   "title": "Halka kulesi",
+   "tris": 308,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "stack": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.335,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/foot": {
+     "tris": 28,
+     "color": "#F2C48D",
+     "closed": true
+    },
+    "stack/ring_red": {
+     "tris": 44,
+     "color": "#FF4F6D",
+     "closed": true
+    },
+    "stack/ring_orange": {
+     "tris": 44,
+     "color": "#FF8A2B",
+     "closed": true
+    },
+    "stack/ring_sun": {
+     "tris": 44,
+     "color": "#FFC933",
+     "closed": true
+    },
+    "stack/ring_green": {
+     "tris": 44,
+     "color": "#57C84D",
+     "closed": true
+    },
+    "stack/ring_blue": {
+     "tris": 44,
+     "color": "#3D8BFF",
+     "closed": true
+    },
+    "stack/top_ball": {
+     "tris": 60,
+     "color": "#8560E8",
+     "closed": true
+    }
+   }
+  }
+ }
+}

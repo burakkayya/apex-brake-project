@@ -1,0 +1,808 @@
+{
+ "world": "oyuncak",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "windup",
+   "title": "Kurmalı araba",
+   "tris": 2924,
+   "size": [
+    2.02,
+    2.26,
+    4.64
+   ],
+   "moves": {
+    "key": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.18,
+      -2.35
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 150,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "paint": "#3D8BFF",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.45
+  },
+  {
+   "key": "blocktruck",
+   "title": "Blok kamyon",
+   "tris": 2440,
+   "size": [
+    2.06,
+    2.52,
+    4.37
+   ],
+   "moves": {
+    "wobble": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.824,
+      -1.33
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 4,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
+   "paint": "#57C84D",
+   "paintSeedUv": [
+    0.59375,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "woodracer",
+   "title": "Ahşap yarışçı",
+   "tris": 2616,
+   "size": [
+    2.16,
+    1.88,
+    4.42
+   ],
+   "moves": {
+    "driver": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.7,
+      -0.06
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 1.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#F2C48D",
+   "paintSeedUv": [
+    0.96875,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "firetruck",
+   "title": "Plastik itfaiye",
+   "tris": 2320,
+   "size": [
+    2.04,
+    3.12,
+    4.4
+   ],
+   "moves": {
+    "ladder": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.64,
+      0.12
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 5,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "paint": "#EE3B2E",
+   "paintSeedUv": [
+    0.28125,
+    0.90625
+   ],
+   "wheelRadius": 0.45
+  },
+  {
+   "key": "tinrocket",
+   "title": "Teneke roket araba",
+   "tris": 3410,
+   "size": [
+    2.3,
+    2.2,
+    4.63
+   ],
+   "moves": {
+    "flame": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.83,
+      -2.29
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.14,
+     "speed": 3,
+     "trigger": "always"
+    },
+    "bear": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.15,
+      0.1
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 5,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "paint": "#8560E8",
+   "paintSeedUv": [
+    0.71875,
+    0.90625
+   ],
+   "wheelRadius": 0.45
+  }
+ ],
+ "props": [
+  {
+   "key": "blockcastle",
+   "title": "Blok kale",
+   "tris": 1236,
+   "size": [
+    14.71,
+    20.4,
+    10.71
+   ],
+   "moves": {
+    "tower": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      4.26,
+      0.35
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 86,
+     "speed": 1.0,
+     "trigger": "event"
+    },
+    "flag_left": {
+     "kind": "swing",
+     "pivot": [
+      -5.6,
+      11.5,
+      2.6
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.8,
+     "trigger": "always"
+    },
+    "flag_right": {
+     "kind": "swing",
+     "pivot": [
+      5.6,
+      11.5,
+      2.6
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.65,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 2500
+  },
+  {
+   "key": "pencilarch",
+   "title": "Kalem kemeri",
+   "tris": 812,
+   "size": [
+    23.3,
+    12.75,
+    4.73
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "puzzlearch",
+   "title": "Yapboz kemeri",
+   "tris": 876,
+   "size": [
+    20.5,
+    12.65,
+    3.0
+   ],
+   "moves": {
+    "top": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      9.75,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 300,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "bookramp",
+   "title": "Kitap rampa",
+   "tris": 528,
+   "size": [
+    7.6,
+    4.8,
+    14.06
+   ],
+   "moves": {
+    "ribbon": {
+     "kind": "swing",
+     "pivot": [
+      1.7,
+      2.6,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "train",
+   "title": "Oyuncak tren",
+   "tris": 1044,
+   "size": [
+    14.7,
+    7.78,
+    3.0
+   ],
+   "moves": {
+    "smoke": {
+     "kind": "pulse",
+     "pivot": [
+      -4.8,
+      5.1,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.1,
+     "speed": 0.9,
+     "trigger": "always"
+    },
+    "wheel_0": {
+     "kind": "spin",
+     "pivot": [
+      -5.3,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_1": {
+     "kind": "spin",
+     "pivot": [
+      -3.5,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_2": {
+     "kind": "spin",
+     "pivot": [
+      -1.65,
+      1.27,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 66,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_3": {
+     "kind": "spin",
+     "pivot": [
+      1.9,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wheel_4": {
+     "kind": "spin",
+     "pivot": [
+      5.1,
+      1.04,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "mug",
+   "title": "Kupa",
+   "tris": 672,
+   "size": [
+    7.46,
+    8.98,
+    6.1
+   ],
+   "moves": {
+    "steam": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      6.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 260,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "puzzlewall",
+   "title": "Yapboz duvarı",
+   "tris": 852,
+   "size": [
+    6.35,
+    8.55,
+    1.9
+   ],
+   "moves": {
+    "last_piece": {
+     "kind": "slide",
+     "pivot": [
+      1.95,
+      7.575,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 700,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "jackbox",
+   "title": "Zemberekli kutu",
+   "tris": 820,
+   "size": [
+    4.51,
+    8.35,
+    5.03
+   ],
+   "moves": {
+    "crank": {
+     "kind": "spin",
+     "pivot": [
+      2.0,
+      1.5,
+      0.3
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 120,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "jack": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 9,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "crayons",
+   "title": "Boya kalemleri",
+   "tris": 636,
+   "size": [
+    4.76,
+    6.95,
+    3.28
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "robot",
+   "title": "Teneke robot",
+   "tris": 820,
+   "size": [
+    4.4,
+    7.39,
+    2.66
+   ],
+   "moves": {
+    "aerial": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      7.15,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.16,
+     "speed": 1.2,
+     "trigger": "always"
+    },
+    "arm_left": {
+     "kind": "swing",
+     "pivot": [
+      -1.75,
+      4.05,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -22,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "arm_right": {
+     "kind": "swing",
+     "pivot": [
+      1.75,
+      4.05,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 22,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "key": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      3.3,
+      -1.45
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 100,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "domino",
+   "title": "Domino",
+   "tris": 376,
+   "size": [
+    1.3,
+    2.5,
+    3.41
+   ],
+   "moves": {
+    "fall_0": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      1.33
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_1": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      0.33
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_2": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      -0.67
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -62,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "fall_3": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      0.0,
+      -1.67
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -88,
+     "speed": 1,
+     "trigger": "event"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "toyball",
+   "title": "Plastik top",
+   "tris": 384,
+   "size": [
+    2.51,
+    2.6,
+    2.51
+   ],
+   "tough": "burst",
+   "limit": 400
+  },
+  {
+   "key": "balloons",
+   "title": "Balonlar",
+   "tris": 320,
+   "size": [
+    3.52,
+    7.25,
+    1.82
+   ],
+   "moves": {
+    "bunch": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.95,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.45,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 400
+  },
+  {
+   "key": "blocks",
+   "title": "Harf blokları",
+   "tris": 236,
+   "size": [
+    3.32,
+    3.0,
+    1.81
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "dice",
+   "title": "Zarlar",
+   "tris": 396,
+   "size": [
+    3.52,
+    2.04,
+    2.22
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "rings",
+   "title": "Halka kulesi",
+   "tris": 308,
+   "size": [
+    2.68,
+    3.5,
+    2.68
+   ],
+   "moves": {
+    "stack": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.335,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """Varlık stüdyosu: paketlenmiş OBJ'leri oyundaki ışıkla görüntüler (three.js, başsız Chrome).
 
     python ArtSource/tools/studio/studio.py <çıktı klasörü> <iş> [<iş> ...]
-    iş: "oyun:col&bolum=10&start=60&sec=13&ev=crash@60,topple@150"  cars:sehir  props:kar  cut:col  "drive:volkan&view=side&sec=4&ramp=70"
+    iş: "oyun:col&bolum=10&start=60&sec=13&ev=crash@60,topple@150"  cars:sehir  props:kar  cut:col  vitrin:orman  "drive:volkan&view=side&sec=4&ramp=70"
 
 Aynı anda iki iş çalışır. drive kareleri <dünya>_<görünüm>/ altına, yanına da .mp4 yazılır."""
 import os, re, subprocess, sys, tempfile, threading, time
@@ -35,11 +35,12 @@ def run(job):
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{'oyun' if kind == 'oyun' else 'index'}.html?job={kind}&w={rest}"
+        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin') else 'index'}.html?job={kind}&w={rest}"
         b = subprocess.Popen([BROWSER, "--headless=new", "--use-angle=d3d11", "--no-first-run", "--disable-background-timer-throttling", f"--user-data-dir={prof}", "--window-size=1600,1280", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ok = done.wait(LIMIT); subprocess.run(["taskkill", "/PID", str(b.pid), "/T", "/F"], capture_output=True); srv.shutdown()
     if kind == "oyun" and res.get("msg") == "ok" and "from=" not in rest:
         w = rest.split("&")[0]; v = (re.search(r"ad=(\w+)", rest) or [0, "oyun"])[1]; birlestir(w, v)
+    if kind == "vitrin" and res.get("msg") == "ok": birlestir(rest.split("&")[0], "vitrin")
     if kind == "drive" and res.get("msg") == "ok":
         w = rest.split("&")[0]; v = (re.search(r"view=(\w+)", rest) or [0, "chase"])[1]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", str(OUT / f"{w}_{v}/%04d.jpg"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", str(OUT / f"{w}_{v}.mp4")], check=True)
