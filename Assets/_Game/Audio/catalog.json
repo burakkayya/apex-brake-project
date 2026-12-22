@@ -371,7 +371,7 @@
   "file": "Ambience/amb_sehir.ogg",
   "loop": true,
   "seconds": 20.0,
-  "peak": 0.309,
+  "peak": 0.213,
   "rms_db": -26.0
  },
  "event_sehir": {
@@ -380,6 +380,20 @@
   "seconds": 4.761,
   "peak": 0.89,
   "rms_db": -13.3
+ },
+ "amb_pist": {
+  "file": "Ambience/amb_pist.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.307,
+  "rms_db": -26.0
+ },
+ "event_pist": {
+  "file": "Events/event_pist.ogg",
+  "loop": false,
+  "seconds": 5.0,
+  "peak": 0.89,
+  "rms_db": -20.2
  },
  "amb_kar": {
   "file": "Ambience/amb_kar.ogg",
@@ -437,6 +451,34 @@
   "peak": 0.89,
   "rms_db": -20.6
  },
+ "amb_liman": {
+  "file": "Ambience/amb_liman.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.246,
+  "rms_db": -26.0
+ },
+ "event_liman": {
+  "file": "Events/event_liman.ogg",
+  "loop": false,
+  "seconds": 6.0,
+  "peak": 0.89,
+  "rms_db": -17.1
+ },
+ "amb_dag": {
+  "file": "Ambience/amb_dag.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.264,
+  "rms_db": -26.0
+ },
+ "event_dag": {
+  "file": "Events/event_dag.ogg",
+  "loop": false,
+  "seconds": 6.4,
+  "peak": 0.89,
+  "rms_db": -14.5
+ },
  "amb_volkan": {
   "file": "Ambience/amb_volkan.ogg",
   "loop": true,
@@ -450,6 +492,76 @@
   "seconds": 9.0,
   "peak": 0.89,
   "rms_db": -14.5
+ },
+ "amb_otoyol": {
+  "file": "Ambience/amb_otoyol.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.226,
+  "rms_db": -26.0
+ },
+ "event_otoyol": {
+  "file": "Events/event_otoyol.ogg",
+  "loop": false,
+  "seconds": 5.077,
+  "peak": 0.89,
+  "rms_db": -17.9
+ },
+ "amb_kanyon": {
+  "file": "Ambience/amb_kanyon.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.327,
+  "rms_db": -26.0
+ },
+ "event_kanyon": {
+  "file": "Events/event_kanyon.ogg",
+  "loop": false,
+  "seconds": 6.5,
+  "peak": 0.89,
+  "rms_db": -14.5
+ },
+ "amb_sanayi": {
+  "file": "Ambience/amb_sanayi.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.231,
+  "rms_db": -26.0
+ },
+ "event_sanayi": {
+  "file": "Events/event_sanayi.ogg",
+  "loop": false,
+  "seconds": 7.0,
+  "peak": 0.89,
+  "rms_db": -12.7
+ },
+ "amb_metropol": {
+  "file": "Ambience/amb_metropol.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.232,
+  "rms_db": -26.0
+ },
+ "event_metropol": {
+  "file": "Events/event_metropol.ogg",
+  "loop": false,
+  "seconds": 6.8,
+  "peak": 0.89,
+  "rms_db": -15.6
+ },
+ "amb_maden": {
+  "file": "Ambience/amb_maden.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.231,
+  "rms_db": -26.0
+ },
+ "event_maden": {
+  "file": "Events/event_maden.ogg",
+  "loop": false,
+  "seconds": 6.4,
+  "peak": 0.89,
+  "rms_db": -15.1
  },
  "amb_yeralti": {
   "file": "Ambience/amb_yeralti.ogg",
@@ -465,61 +577,19 @@
   "peak": 0.89,
   "rms_db": -21.5
  },
- "amb_oyuncak": {
-  "file": "Ambience/amb_oyuncak.ogg",
+ "amb_neon": {
+  "file": "Ambience/amb_neon.ogg",
   "loop": true,
   "seconds": 20.0,
-  "peak": 0.254,
+  "peak": 0.21,
   "rms_db": -26.0
  },
- "event_oyuncak": {
-  "file": "Events/event_oyuncak.ogg",
+ "event_neon": {
+  "file": "Events/event_neon.ogg",
   "loop": false,
-  "seconds": 1.964,
+  "seconds": 3.0,
   "peak": 0.89,
-  "rms_db": -14.7
- },
- "amb_gokyuzu": {
-  "file": "Ambience/amb_gokyuzu.ogg",
-  "loop": true,
-  "seconds": 20.0,
-  "peak": 0.281,
-  "rms_db": -26.0
- },
- "event_gokyuzu": {
-  "file": "Events/event_gokyuzu.ogg",
-  "loop": false,
-  "seconds": 6.0,
-  "peak": 0.89,
-  "rms_db": -20.6
- },
- "amb_perili": {
-  "file": "Ambience/amb_perili.ogg",
-  "loop": true,
-  "seconds": 20.0,
-  "peak": 0.295,
-  "rms_db": -26.0
- },
- "event_perili": {
-  "file": "Events/event_perili.ogg",
-  "loop": false,
-  "seconds": 6.997,
-  "peak": 0.89,
-  "rms_db": -13.8
- },
- "amb_seker": {
-  "file": "Ambience/amb_seker.ogg",
-  "loop": true,
-  "seconds": 20.0,
-  "peak": 0.29,
-  "rms_db": -26.0
- },
- "event_seker": {
-  "file": "Events/event_seker.ogg",
-  "loop": false,
-  "seconds": 1.69,
-  "peak": 0.89,
-  "rms_db": -14.0
+  "rms_db": -15.2
  },
  "amb_uzay": {
   "file": "Ambience/amb_uzay.ogg",
@@ -534,20 +604,6 @@
   "seconds": 7.0,
   "peak": 0.89,
   "rms_db": -18.4
- },
- "amb_neon": {
-  "file": "Ambience/amb_neon.ogg",
-  "loop": true,
-  "seconds": 20.0,
-  "peak": 0.21,
-  "rms_db": -26.0
- },
- "event_neon": {
-  "file": "Events/event_neon.ogg",
-  "loop": false,
-  "seconds": 3.0,
-  "peak": 0.89,
-  "rms_db": -15.2
  },
  "ui_click": {
   "file": "Ui/ui_click.wav",

@@ -260,9 +260,15 @@ def drip(r):
     q = tt(.1); f = r.uniform(900, 2300); return reverb(np.sin(TAU * np.cumsum(f * (1 + 4 * q)) / SR) * env(q, .002, .02), r, 1.8, .5)
 def bell(r, f, sec=2.0): return modal(r, [f, f * 2.0, f * 2.76, f * 5.4], [sec * .4, sec * .28, sec * .14, sec * .05], sec, [1, .5, .3, .15])
 def crackle(r): return burst(r, .03, 6500, 1800, .0005, .004)
-def moan(r):
-    q = tt(3.2); f = r.uniform(170, 260) * (1 + .22 * np.sin(np.pi * q / 3.2) + .012 * np.sin(TAU * 5 * q))
-    p = TAU * np.cumsum(f) / SR; return reverb((np.sin(p) + .3 * np.sin(2 * p)) * np.sin(np.pi * q / 3.2) ** 2, r, 2.2, .5)
+
+
+def clang(r, sec=1.0):
+    f = r.uniform(170, 420); return reverb(modal(r, [f, f * 2.32, f * 4.25, f * 6.1], [sec * .5, sec * .3, sec * .12, sec * .06], sec * 2, [1, .7, .5, .3]), r, 1.6, .35)
+def flyby(r):
+    q = tt(3); f = r.uniform(170, 230) * (1.12 - .24 / (1 + np.exp(-(q - 1.5) * 7))); p = TAU * np.cumsum(f) / SR
+    return np.tanh(2 * sum(np.sin(k * p) / k for k in range(1, 7))) * np.exp(-((q - 1.5) / .5) ** 2)
+def crowd(L, g): return g * (.5 * L.noise(350, 1400, -4) * L.lfo(.3, .5, 1) + .22 * L.noise(1400, 3600, -4) * L.lfo(.5, .1, 1, 2))
+def crowd_hit(r, sec): return rumble(r, sec, 450, 3200, .5, 1.6)
 
 
 def ambience(w):
@@ -270,10 +276,7 @@ def ambience(w):
         L = Loop(20, r); N, F = L.noise, L.lfo
         if w == "sehir":
             L.x = N(50, 320, -5) * F(.2, .7, 1) + .12 * N(700, 2600, -4)
-            for _ in range(5):                                     # uzaktan geçen araç
-                q = tt(4); L.put(r.uniform(0, 20), filt(r.normal(size=q.size), 150, 900) * np.exp(-((q - 2) / .8) ** 2), 1.1)
-            for _ in range(3):
-                q = tt(.35); L.put(r.uniform(0, 20), reverb((np.sign(np.sin(TAU * 392 * q)) + np.sign(np.sin(TAU * 494 * q))) * np.minimum(1, np.minimum(q, .35 - q) / .02), r, 1.4, .8, 1200), .22)
+            L.x += crowd(L, .3)
         elif w == "kar":
             L.x = N(180, 700, -5) * F(.3, .25, 1) + .5 * N(500, 850) * F(.4, 0, 1, 3) + .10 * N(3000, 9000) * F(.5, .2, 1)
             L.scatter(.25, lambda: reverb(bell(r, r.uniform(2100, 3300), 1.2), r, 1.5, .5), .05, .16)
@@ -300,24 +303,6 @@ def ambience(w):
         elif w == "yeralti":
             L.x = .8 * N(45, 170, -5) * F(.2, .6, 1) + .16 * N(700, 2800, -4) * F(.5, .5, 1)
             L.scatter(1.5, lambda: drip(r), .15, .7); L.scatter(1.2, lambda: bubble(r, r.uniform(120, 300)), .1, .4)
-        elif w == "oyuncak":
-            L.x = .16 * N(120, 900, -5); notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; s = 20 / 48
-            for k in range(48):
-                if r.random() < .55: L.put(k * s, bell(r, notes[r.integers(0, 6)], 1.4), r.uniform(.12, .3))
-            for k in range(40): L.put(k * .5, modal(r, [1500 if k % 2 else 1900, 3100], [.008, .004], .04), .16)
-        elif w == "gokyuzu":
-            L.x = N(200, 1000, -4) * F(.3, .3, 1) + .4 * N(1000, 4200, -4) * F(.5, .1, 1, 2)
-            L.scatter(.7, lambda: reverb(bell(r, r.choice([1174.7, 1318.5, 1568, 1760, 2093]), 2), r, 1.8, .4), .04, .14)
-        elif w == "perili":
-            L.x = .8 * N(90, 380, -5) * F(.2, .4, 1) + .4 * N(380, 640) * F(.3, 0, 1, 3)
-            L.scatter(.2, lambda: moan(r), .16, .32)
-            for k in range(4): L.put(k * 5 + r.uniform(0, 2), reverb(modal(r, [98, 233, 247, 392], [1.4, 1, .8, .5], 3), r, 2.4, .5), .3)
-            L.x += .05 * np.sin(TAU * 4150 * L.t) * (np.sin(TAU * 17 * L.t) > .3) * F(.4, 0, 1)
-        elif w == "seker":
-            L.x = .16 * N(300, 2600, -4) * F(.4, .5, 1); s = 20 / 32; n = [783.99, 987.77, 1174.66, 1318.5, 1567.98]
-            for k in range(32):
-                if r.random() < .6: L.put(k * s, bell(r, n[r.integers(0, 5)], .9), r.uniform(.12, .28))
-            L.scatter(1.4, lambda: bubble(r, r.uniform(280, 620)), .1, .35)
         elif w == "uzay":
             for f, a in [(55, .8), (82.5, .5), (110.2, .35), (165.3, .2)]:
                 f = round(f * 20) / 20; L.x += a * np.sin(TAU * f * L.t + 2 * F(.2)) * F(.15, .4, 1)
@@ -329,6 +314,34 @@ def ambience(w):
             for f, a in [(50, .5), (100, .8), (200, .35), (300, .22), (700, .06)]: L.x += a * np.sin(TAU * f * L.t) * F(.4, .6, 1)
             L.x += .5 * N(60, 300, -5) + .22 * N(2600, 9000, -2) * F(.3, .6, 1)
             L.scatter(.5, lambda: burst(r, .09, 9000, 2500, .0005, .02, 1500), .1, .4)
+        elif w == "pist":
+            L.x = .3 * N(80, 500, -5) * F(.2, .6, 1) + crowd(L, .9)
+            for _ in range(5): L.put(r.uniform(0, 20), reverb(flyby(r), r, 1.2, .4, 2500), .7)
+        elif w == "liman":
+            L.x = .6 * N(50, 260, -5) + .35 * N(300, 1500, -4) * F(.25, .1, 1, 2)
+            L.scatter(.35, lambda: clang(r), .12, .4)
+            q = tt(3.4); L.put(6, reverb(np.tanh(2 * np.sin(TAU * 87.3 * q) + np.sin(TAU * 130.8 * q)) * np.sin(np.pi * q / 3.4) ** .6, r, 2.4, .6, 900), .5)
+        elif w == "dag":
+            L.x = N(160, 900, -5) * F(.3, .3, 1) + .25 * N(900, 3600, -4) * F(.4, .1, 1, 2)
+            for _ in range(4): L.put(r.uniform(0, 20), bird(r, r.uniform(1900, 2900)), r.uniform(.1, .25))
+        elif w == "otoyol":
+            L.x = N(60, 360, -5) * F(.2, .6, 1) + .2 * N(1200, 5200, -3) * F(.4, .2, 1)
+            for f, a in [(100, .10), (200, .05)]: L.x += a * np.sin(TAU * f * L.t)
+        elif w == "kanyon":
+            L.x = N(120, 560, -5) * F(.25, .25, 1) + .4 * N(560, 980) * F(.3, 0, 1, 3) + .22 * N(700, 3000, -4)
+            L.scatter(.4, lambda: reverb(burst(r, .12, 2600, 700, .001, .02), r, 1.6, .5), .06, .2)
+        elif w == "sanayi":
+            for f, a in [(50, .6), (100, .5), (150, .2)]: L.x += a * np.sin(TAU * f * L.t) * F(.3, .7, 1)
+            L.x += .6 * N(70, 420, -5) + .2 * N(2400, 9000, -2) * F(.35, 0, 1, 3)
+            for k in range(10): L.put(k * 2, clang(r, .6), .28)
+        elif w == "metropol":
+            L.x = .5 * N(50, 320, -5) + .55 * N(1200, 9000, -2) * F(.2, .8, 1)
+            L.scatter(9, lambda: drip(r)[:int(.3 * SR)], .02, .09)
+            for k in (3.0, 14.0): L.put(k, reverb(burst(r, 4, 420, 40, .3, 1.3), r, 2.4, .5, 900), .8)
+        elif w == "maden":
+            L.x = .8 * N(40, 200, -5) * F(.3, .6, 1) + .25 * N(300, 1800, -4) * F(.4, .3, 1)
+            L.scatter(1.4, lambda: burst(r, .25, 1800, 200, .002, .05), .1, .4)
+            for k in range(8): L.put(k * 2.5, clang(r, .5), .22)
         return L.x
     return make
 
@@ -357,13 +370,14 @@ def event(w):
             return mix(5, *cr, (1.5, .5, whoosh(r)), (2.0, 1, land(2)(r)), (2.0, .6, burst(r, 1.6, 2600, 120, .01, .4)))
         if w == "sahil": return mix(7, (0, .8, rumble(r, 7, 60, 700, 2, 1.6)), (1.9, 1, burst(r, 4, 5200, 500, .15, 1)), (2.2, .4, splash(r)))
         if w == "yeralti": return mix(5.5, (0, .5, rumble(r, 1.4, 35, 180, .9, .3)), (1.0, 1, rumble(r, 4.4, 700, 8000, .12, 1)), (1.0, .8, burst(r, .8, 1200, 80, .01, .2)), (2.4, .4, splash(r)))
-        if w == "oyuncak":
-            n = [1046.5, 987.8, 880, 784, 659.3, 587.3, 523.3, 392]; return mix(4, *[(.1 * i, .5, bell(r, f, .7)) for i, f in enumerate(n)],
-                *[(.85 + .13 * i + r.uniform(0, .05), .9 - .09 * i, modal(r, [r.uniform(320, 520), r.uniform(900, 1400)], [.05, .02], .2)) for i in range(8)])
-        if w == "gokyuzu": return mix(6, (0, 1, rumble(r, 6, 260, 1700, 1.6, 1.1)), (.5, .5, rumble(r, 5, 1500, 6000, 1.3, .9)), *[(1 + .17 * i, .12, bell(r, f, 1.6)) for i, f in enumerate([1174.7, 1568, 1760, 2093, 2349])])
-        if w == "perili":
-            return mix(7, *[(i * 1.5, .8, reverb(modal(r, [131, 311, 330, 524, 700], [1.5, 1.1, .9, .5, .3], 3.2), r, 2.4, .4)) for i in range(3)], (.6, .4, moan(r)), (2.6, .4, moan(r)))
-        if w == "seker": return mix(3.5, (0, .8, sweep(tt(.7), 180, 90, .2) * np.sin(TAU * 9 * tt(.7)) * env(tt(.7), .02, .25)), *[(.25 + i * .09, .4, bell(r, 784 * 2 ** (k / 12), .9)) for i, k in enumerate([0, 4, 7, 12, 16, 19, 24])])
+        if w == "pist": return mix(5, (0, .5, crowd_hit(r, 5)), (.7, .8, clang(r, 1.4)), (1.2, 1, burst(r, 2.6, 4200, 90, .001, .4)), (1.3, .7, land(2)(r)))
+        if w == "liman": return mix(6, *[(k * .5 + r.uniform(0, .2), 1 - k * .08, clang(r, 1.6)) for k in range(7)], (.6, .9, burst(r, 2, 1500, 60, .002, .4)), (2.8, .6, rumble(r, 3.2, 200, 4200, .6, .9)))
+        if w in ("dag", "kanyon", "maden"):
+            hi = {"dag": 1500, "kanyon": 2200, "maden": 1100}[w]
+            return np.tanh(1.3 * mix(6.5, (0, .8, rumble(r, 6.4, 28, 240, .8, 1.8)), (.2, .4, rumble(r, 6, 400, hi * 2, 1, 1.4)), *[(.3 + k * .33 + r.uniform(0, .2), r.uniform(.4, 1), burst(r, .9, hi, 70, .001, .14)) for k in range(12)]))
+        if w == "otoyol": return mix(5.5, (0, .5, modal(r, [140, 233, 391], [1.1, .8, .4], 2.6)), (.9, .7, whoosh(r)), (1.5, 1, land(2)(r)), *[(1.5 + k * .16, .8 - k * .08, clang(r, 1.2)) for k in range(7)])
+        if w == "sanayi": return np.tanh(1.4 * mix(7, (0, .7, rumble(r, 1.4, 2500, 9000, .2, .6)), (.9, 1.2, burst(r, 4, 3000, 50, .001, .8)), (1.6, .8, rumble(r, 5, 28, 200, .4, 1.6)), *[(1.8 + k * .3, .6, clang(r, 1.3)) for k in range(6)]))
+        if w == "metropol": return np.tanh(1.3 * mix(7, (0, 1, burst(r, .3, 9000, 900, .0005, .05)), (.05, 1.1, reverb(burst(r, 4.5, 900, 40, .004, 1.1), r, 2.6, .5, 1200)), (1.6, .7, rumble(r, 5.2, 300, 6000, .8, 1.6))))
         if w == "uzay": return mix(7, (0, 1, rumble(r, 7, 24, 220, 1.4, 1.9)), (.2, .5, rumble(r, 6.5, 500, 3500, 1.5, 1.6)), (0, .4, sweep(t3, 40, 95, 1.2) * np.sin(np.pi * t3 / 3)))
         if w == "neon": return mix(4, (0, .8, np.tanh(3 * sweep(t3, 1400, 45, .35)) * env(t3, .005, .8)), (0, .6, burst(r, .7, 9000, 400, .001, .12)), *[(.9 + .2 * i, .3, burst(r, .06, 9000, 2500, .0005, .015)) for i in range(6)])
         if w == "sehir": return mix(5, *[(i * .55, .5, reverb(np.tanh(2 * np.sin(TAU * np.cumsum(620 + 330 * np.sin(np.pi * tt(.55) / .55)) / SR)), r, 1, .45, 2200)) for i in range(7)])
@@ -394,7 +408,7 @@ def countdown(go):
     return make
 
 
-WORLDS = ["sehir", "kar", "col", "orman", "sahil", "volkan", "yeralti", "oyuncak", "gokyuzu", "perili", "seker", "uzay", "neon"]
+WORLDS = ["sehir", "pist", "kar", "col", "orman", "sahil", "liman", "dag", "volkan", "otoyol", "kanyon", "sanayi", "metropol", "maden", "yeralti", "neon", "uzay"]
 # ad -> (klasör, üretici, döngü mü, hedef RMS dBFS)
 JOBS = {}
 for k in ENGINES:
