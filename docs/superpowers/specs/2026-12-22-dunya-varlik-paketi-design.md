@@ -163,3 +163,7 @@ Her biri 5 araç (ilki oyuncu) + 16 çevre: 1 işaret, 1 yol üstü kemer, 3 bü
 | Volkan | Kaya yüklü sarı kamyon, çiçek desenli kamyonet, dişli kemer | Aynı işlevde koyu gövdeli arazi yarışçıları (crusher, heatshield, obsidian, ashrally yeniden), sade bazalt kemer |
 | Sahil | Ördek, dondurma kamyoneti, deniz kabuğu kemeri, pembe klasik, sörf minibüsü | Kıyı yarış araçları (5 yeni), çelik köprü kemeri, marina vinci, sahil tribünü |
 | Yer Altı, Neon, Uzay | Yarım kalan komik ekler | Yukarıdaki tarz kuralları |
+
+### Logo
+**[K]** Seçilen logo: 3. Fren Diski (delikli disk, kırmızı kaliper, göbekte A). Kaynak `ArtSource/logo/logo.py` (`disk`), arayüz parçaları
+`ArtSource/logo/secilen.py`. Açılışta disk döner, kaliper sıkar, disk durur, yazı çarpar. Diğer beş öneri yalnız kayıt için durur.

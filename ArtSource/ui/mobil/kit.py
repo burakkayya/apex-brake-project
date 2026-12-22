@@ -16,7 +16,7 @@ def face(t, a=112, s1=34, s2=71):
 
 # hareket: bitmiş görünüm öğenin kendi stilinde durur, canlandırma yalnız girişi ve döngüyü ekler
 MOVES = {"pop": (.42, "cubic-bezier(.2,1.5,.4,1)"), "up": (.45, "cubic-bezier(.2,1.3,.4,1)"), "down": (.45, "cubic-bezier(.2,1.3,.4,1)"), "lft": (.42, "cubic-bezier(.2,1.25,.4,1)"), "rgt": (.42, "cubic-bezier(.2,1.25,.4,1)"),
-         "slam": (.4, "cubic-bezier(.3,1.4,.5,1)"), "fade": (.4, "ease-out"), "drop": (.7, "cubic-bezier(.3,1.5,.5,1)")}
+         "slam": (.4, "cubic-bezier(.3,1.4,.5,1)"), "fade": (.4, "ease-out"), "drop": (.7, "cubic-bezier(.3,1.5,.5,1)"), "stopspin": (1.5, "cubic-bezier(.25,.6,.5,1)"), "clamp": (.38, "cubic-bezier(.3,1.6,.5,1)"), "burst": (.6, "ease-out")}
 LOOPS = {"beat": (1.5, "ease-in-out"), "bob": (3.6, "ease-in-out"), "zoom": (9, "ease-in-out alternate"), "turn": (40, "linear"), "sway": (2.4, "ease-in-out"), "flip": (3.2, "ease-in-out"), "shine": (3.4, "ease-in-out"), "rattle": (.28, "linear"), "ring": (1.1, "ease-out")}
 
 
@@ -35,6 +35,7 @@ CSS = """@keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes fade{from
 @keyframes drop{from{opacity:0;transform:translateY(-260px) rotate(-14deg)}}@keyframes beat{0%,60%,100%{transform:none}78%{transform:scale(1.045)}}@keyframes bob{50%{transform:translateY(-10px) rotate(.8deg)}}
 @keyframes zoom{to{transform:scale(1.09)}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes sway{50%{transform:translateX(5px)}}@keyframes flip{0%,70%,100%{transform:none}85%{transform:scaleX(-1)}}
 @keyframes shine{0%,55%{transform:translateX(-160%) skewX(-22deg)}85%,100%{transform:translateX(620%) skewX(-22deg)}}@keyframes rattle{25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+@keyframes stopspin{from{transform:rotate(-1440deg)}}@keyframes clamp{from{opacity:0;transform:translate(26%,-22%)}}@keyframes burst{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.7)}}
 @keyframes ring{from{opacity:.75;transform:scale(.8)}to{opacity:0;transform:scale(1.55)}}@keyframes fall{from{transform:translateY(-480px) rotate(-220deg)}}@keyframes tick3{0%{opacity:0;transform:scale(2)}6%,26%{opacity:1;transform:none}33%,100%{opacity:0;transform:scale(.7)}}
 a,button{transition:transform .09s ease-out,filter .09s}a:active,button:active{transform:translateY(5px) scale(.985);filter:brightness(1.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}"""
@@ -139,10 +140,12 @@ def scrim(top=150, bottom=360, a=.82):
     return box("", f"position: absolute; left: 0; right: 0; top: 0; height: {top}px; background: linear-gradient(180deg, rgba(20,25,52,{a * .8:.2f}), rgba(20,25,52,0))") + box("", f"position: absolute; left: 0; right: 0; bottom: 0; height: {bottom}px; background: linear-gradient(0deg, rgba(20,25,52,{a}) 30%, rgba(20,25,52,0))")
 
 
-def logo(w=300):
-    """Apeks: üçgen viraj, içinden geçen yol, fren kırmızısı köşe."""
-    mark = P("50,2 98,88 50,62", "#FFC928") + P("50,2 2,88 50,62", "#FFE58A") + P("2,88 50,62 98,88", "#E09A00") + P("40,88 60,88 57,66 66,50 55,40 48,52 43,64", INK) + P("49,84 52,84 51.5,76 49,76", "#FFFFFF") + P("50,70 53,71 56,62 53.5,61", "#FFFFFF") + P("50,2 59,18 41,18", "#E23C2E")
-    return col(svg(int(w * .3), int(w * .28), mark, "0 0 100 92") + f'<h1 style="margin: 0; font-size: {int(w * .235)}px; line-height: 0.84; font-weight: 800; font-style: italic; text-align: center; color: #FFFFFF; text-shadow: 0 4px 0 {INK}">APEX<br><span style="color: #FFC928">BRAKE</span></h1>', 10, "align-items: center")
+def logo(w=300, intro=False):
+    """Fren Diski (kullanıcının seçtiği logo): disk döner, kaliper sıkınca durur. Parçalar: ArtSource/logo/secilen.py"""
+    m = int(w * .5); im = lambda n, e: f'<img src="img/logo_{n}.png" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; {e}">'
+    ring = f'<span aria-hidden="true" style="position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; box-sizing: border-box; border: 7px solid #FF7462; border-radius: 50%; opacity: 0; {A("burst", 1.45)}"></span>'
+    return col(box((ring if intro else "") + im("disk", A("stopspin")) + im("kaliper", A("clamp", 1.1) if intro else ""), f"position: relative; width: {m}px; height: {m}px")
+               + f'<h1 style="margin: 0; line-height: 0"><img src="img/logo_yazi.png" alt="Apex Brake" style="display: block; width: {w}px; height: auto; {A("slam", 1.35) if intro else ""}"></h1>', int(w * .05), "align-items: center")
 
 
 def page(name, title, root, w=390, h=844, js="", props="{}", bg=INK):

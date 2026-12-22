@@ -21,7 +21,7 @@ def top(left, right): return row(left + right, 8, f"{A('down', .05)} {ABS} left:
 
 
 # 1 açılış
-add("Acilis", "Açılış", photo("volkan_low.jpg", "50% 50%", A("zoom")) + scrim(420, 330, .88) + box(logo(290), f"{ABS} left: 0; right: 0; top: 84px; {A('drop', .15)}")
+add("Acilis", "Açılış", photo("volkan_low.jpg", "50% 50%", A("zoom")) + scrim(420, 330, .88) + box(logo(290, True), f"{ABS} left: 0; right: 0; top: 84px")
     + col(txt("TEK DOKUNUŞLA YARIŞ", 20, 700, WHITE, "letter-spacing: 1.5px; text-align: center")
           + btn("BAŞLA", "Main.dc.html", h=72, size=30), 20, f"{ABS} left: 24px; right: 24px; bottom: 48px; {A(('up', .6), ('beat', 1.4))}"))
 
@@ -40,11 +40,11 @@ add("Main", "Ana ekran", photo("sehir_low.jpg", "50% 50%", A("zoom")) + scrim(26
           + row(ibtn("world", "Dünyalar", "Dunyalar.dc.html", "blue", 76, isize=38) + btn("YARIŞ", "Geri_sayim.dc.html", h=76, size=34, extra="flex: 1; min-width: 0") + ibtn("map", "Bölümler", "Bolumler.dc.html", "blue", 76, isize=36), 10, A("up", .55)), 12, f"{ABS} left: 16px; right: 16px; bottom: 34px"))
 
 # 3 dünyalar
-WL = [("sehir", "Şehir", "6 / 10 kazanıldı"), ("kar", "Kar", "Şehir'i bitirince açılır"), ("col", "Çöl", "Kar'ı bitirince açılır"), ("orman", "Orman", "Çöl'ü bitirince açılır"), ("sahil", "Sahil", "Orman'ı bitirince açılır"), ("volkan", "Volkan", "Sahil'i bitirince açılır"), ("yeralti", "Yer Altı Suları", "Volkan'ı bitirince açılır"), ("oyuncak", "Oyuncak Odası", "Yer Altı Suları'nı bitirince açılır"), ("gokyuzu", "Gökyüzü Adaları", "Oyuncak Odası'nı bitirince açılır"), ("perili", "Perili Kasaba", "Gökyüzü Adaları'nı bitirince açılır"), ("seker", "Şeker Diyarı", "Perili Kasaba'yı bitirince açılır"), ("uzay", "Uzay", "Şeker Diyarı'nı bitirince açılır"), ("neon", "Neon Gece", "Uzay'ı bitirince açılır")]
-ISL = {"sehir", "kar", "col", "volkan"}
-chip = (f'<sc-for list="{{{{ worlds }}}}" as="w" hint-placeholder-count="13"><button type="button" onClick="{{{{ w.pick }}}}" aria-label="{{{{ w.name }}}}" style="position: relative; height: 62px; padding: 0; border: 0; cursor: pointer; clip-path: {CUT_S}; background: {{{{ w.ring }}}}; animation: {{{{ w.anim }}}}">'
+WN = [("sehir", "Şehir"), ("pist", "Yarış Pisti"), ("kar", "Kar"), ("col", "Çöl"), ("orman", "Orman"), ("sahil", "Sahil"), ("liman", "Liman"), ("dag", "Dağ Geçidi"), ("volkan", "Volkan"), ("otoyol", "Otoyol"), ("kanyon", "Kanyon"), ("sanayi", "Sanayi"), ("metropol", "Yağmurlu Metropol"), ("maden", "Maden"), ("yeralti", "Yer Altı Suları"), ("neon", "Neon Gece"), ("uzay", "Uzay")]
+WL = [(k, n, "6 / 10 kazanıldı" if i == 0 else f"Önce {WN[i - 1][1]} bitmeli") for i, (k, n) in enumerate(WN)]
+chip = (f'<sc-for list="{{{{ worlds }}}}" as="w" hint-placeholder-count="17"><button type="button" onClick="{{{{ w.pick }}}}" aria-label="{{{{ w.name }}}}" style="position: relative; height: 62px; padding: 0; border: 0; cursor: pointer; clip-path: {CUT_S}; background: {{{{ w.ring }}}}; animation: {{{{ w.anim }}}}">'
         f'<img src="{{{{ w.icon }}}}" alt="" style="position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: 56px; object-fit: cover; clip-path: {CUT_S}; opacity: {{{{ w.dim }}}}"><sc-if value="{{{{ w.locked }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="position: absolute; right: 5px; bottom: 5px">{ico("lock", 22, Y3)}</span></sc-if></button></sc-for>')
-js = "state = { i: 0 };\nrenderVals() {\nconst L = " + json.dumps([{"name": n, "note": t, "icon": f"img/amblem_{k}.png", "art": f"img/{'island' if k in ISL else 'amblem'}_{k}.png", "locked": i > 0} for i, (k, n, t) in enumerate(WL)], ensure_ascii=False) + """;
+js = "state = { i: 0 };\nrenderVals() {\nconst L = " + json.dumps([{"name": n, "note": t, "icon": f"img/kart_{k}.jpg", "art": f"img/island_{k}.png", "locked": i > 0} for i, (k, n, t) in enumerate(WL)], ensure_ascii=False) + """;
 const c = L[this.state.i];
 return { worlds: L.map((w, i) => ({ ...w, ring: i === this.state.i ? '#FFC928' : '#141A3C', anim: i === this.state.i ? 'beat 1.5s ease-in-out infinite' : 'none', dim: w.locked ? 0.55 : 1, pick: () => this.setState({ i }) })), name: c.name, note: c.note, art: c.art, open: !c.locked, shut: c.locked };
 }"""
@@ -52,7 +52,7 @@ add("Dunyalar", "Dünyalar", facets(390, 844, ["#2A3468", "#2D3870", "#27305F", 
     + top(row(ibtn("back", "Geri", "Main.dc.html") + txt("DÜNYALAR", 28, 800, WHITE, "font-style: italic", "h1"), 12), coin("2.450"))
     + f'<img src="{{{{ art }}}}" alt="" style="{ABS} left: 5px; top: 116px; width: 380px; height: 342px; object-fit: contain; {A(("pop", .1), ("bob", .6))}">'
     + col(txt("{{ name }}", 36, 800, WHITE, "font-style: italic; text-align: center", "h2") + txt("{{ note }}", 17, 500, MUTED, "text-align: center"), 2, f"{ABS} left: 16px; right: 16px; top: 452px")
-    + box(chip, f"{ABS} left: 16px; right: 16px; top: 534px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; {A('up', .3)}")
+    + box(chip, f"{ABS} left: 16px; right: 16px; top: 534px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; {A('up', .3)}")
     + box('<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">' + btn("BÖLÜMLERİ AÇ", "Bolumler.dc.html", h=66, size=26) + '</sc-if><sc-if value="{{ shut }}" hint-placeholder-val="{{ false }}">' + box(ico("lock", 24, Y3) + txt("KİLİTLİ", 22, 800, MUTED), f"height: 62px; display: flex; gap: 10px; align-items: center; justify-content: center; background: #1E254B; clip-path: {CUT}") + "</sc-if>", f"{ABS} left: 16px; right: 16px; bottom: 24px"), js=js)
 
 # 4 bölümler: alttan üste kıvrılan yol
@@ -199,8 +199,7 @@ sw = lambda c, n: col(box("", f"height: 64px; background: {c}; clip-path: {CUT_S
 sec = lambda t, inner: col(lab(t) + inner, 14)
 icons = "coin accel speed tire income gear world map pause play back retry home lock check flag sound music buzz next bulb".split()
 grid = box("".join(box(ico(n, 44), f"height: 76px; display: flex; align-items: center; justify-content: center; background: #242C57; clip-path: {CUT_S}") for n in icons), "display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px")
-MARK = P("50,2 98,88 50,62", "#FFC928") + P("50,2 2,88 50,62", "#FFE58A") + P("2,88 50,62 98,88", "#E09A00") + P("40,88 60,88 57,66 66,50 55,40 48,52 43,64", INK) + P("50,2 59,18 41,18", "#E23C2E")
-app = lambda s: box(facets(s, s, ["#3B478A", "#323D7A", "#46539A"], 2, 3, 3) + svg(int(s * .74), int(s * .68), MARK, "0 0 100 92", f"position: absolute; left: {int(s * .13)}px; top: {int(s * .14)}px;"), f"position: relative; width: {s}px; height: {s}px; overflow: hidden; border-radius: {int(s * .22)}px; flex: none")
+app = lambda s: f'<img src="img/logo_ikon.png" alt="" style="display: block; width: {s}px; height: {s}px; border-radius: {int(s * .22)}px; flex: none">'
 left = col(txt("Arayüz parçaları", 40, 800, INK, "font-style: italic", "h1")
            + sec("Renk", row(sw("#1A1F3A", "Zemin") + sw("#2B3363", "Panel") + sw("#FFC928", "Ana eylem") + sw("#E23C2E", "Fren") + sw("#3CCB8B", "Kazanç"), 10))
            + sec("Düğme", col(btn("YARIŞ", h=76, size=32) + row(btn("GARAJ", None, "blue", 60, "flex: 1", 22) + btn("YÜKSELT", None, "green", 60, "flex: 1", 22) + btn("ÇIK", None, "red", 60, "flex: 1", 22), 10), 10))

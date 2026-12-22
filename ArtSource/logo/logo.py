@@ -50,7 +50,7 @@ def road_mark(mono=None, asp=None):
 def disc_mark(mono=None):
     i = uid(); o = f'<mask id="{i}"><rect width="200" height="200" fill="#fff"/>' + "".join(f'<circle cx="{100 + r * math.sin(a):.1f}" cy="{100 - r * math.cos(a):.1f}" r="{q}" fill="#000"/>' for k in range(12) for r, q, a in ((76, 5.4, math.radians(k * 30 + 4)), (62, 4.2, math.radians(k * 30 + 16)))) + f'<circle cx="100" cy="100" r="47" fill="#000"/>'
     cal = lambda r0, r1, a0, a1, n=9: [(100 + r1 * math.sin(math.radians(a0 + (a1 - a0) * k / n)), 100 - r1 * math.cos(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)] + [(100 + r0 * math.sin(math.radians(a1 - (a1 - a0) * k / n)), 100 - r0 * math.cos(math.radians(a1 - (a1 - a0) * k / n))) for k in range(n + 1)]
-    o += P(cal(48, 104, 16, 104), "#000") + "</mask>"; c = mono
+    o += P(cal(45, 104, 16, 104), "#000") + "</mask>"; c = mono
     A = pth(G["A"][1], lambda a, b: (100 - 36 + a * .72 + (100 - b) * .0 + 3.6, 62 + b * .7)); ring = ngon(100, 100, 94, 24, 7.5)
     o += f'<g mask="url(#{i})">' + (P(ring, c) if c else P(ring, "#C9D0E8") + "".join(P([(100, 100), ring[k], ring[k + 1]], s) for k, s in ((1, "#E9EDF9"), (2, "#F8FAFF"), (3, "#E9EDF9"), (9, "#A3ACCF"), (10, "#97A1C8"), (13, "#E9EDF9"), (14, "#F8FAFF"), (15, "#E3E8F6"), (20, "#A3ACCF"), (21, "#97A1C8")))) + "</g>"
     C = cal(54, 99, 22, 98)
