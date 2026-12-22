@@ -29,6 +29,10 @@ def world(w):
         i = cells[key]; assert i < GRID*GRID, "palet dolu"
         return ((i % GRID+.5)/GRID, 1-(i//GRID+.5)/GRID)
     cat = {"world": w, "palette": "palette.png", "cars": [], "props": []}
+    for m in sorted((OUT/w/"Cars").glob("*_manifest.json")):   # elle hazırlanan LOD'lu oyuncu aracı (Magma): dosyalarına dokunulmaz, katalogda ilk sırada
+        h = json.loads(m.read_text(encoding="utf8")); P = [tuple(map(float, l.split()[1:4])) for l in (m.parent/h["lods"][0]["file"]).read_text(encoding="utf8").splitlines() if l.startswith("v ")]
+        cat["cars"].append({"key": h["key"], "title": h["title"], "tris": h["lods"][0]["tris"], "size": [round(max(q[i] for q in P)-min(q[i] for q in P), 2) for i in range(3)], "paint": h["materials"]["paint"]["color"],
+            "paintSeedUv": h["paintSeedUv"], "wheelRadius": h["wheelRadius"], "palette": "Cars/"+h["palette"], "manifest": "Cars/"+m.name, "lods": [{k: l[k] for k in ("file", "tris")} for l in h["lods"]]})
     for kind, folder in (("cars", "Cars"), ("props", "Props")):
         d = SRC/w/kind
         if not (d/"manifest.json").exists(): continue

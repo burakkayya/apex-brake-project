@@ -12,6 +12,31 @@ namespace ApexBrake.Tests.EditMode
 
         [Test] public void World1_Has10Levels() => Assert.AreEqual(10, LevelCatalog.LevelCount(1));
 
+        [Test] public void Has13Worlds_With10LevelsEach()
+        {
+            Assert.AreEqual(13, LevelCatalog.WorldCount);
+            for (int w = 1; w <= LevelCatalog.WorldCount; w++) Assert.AreEqual(10, LevelCatalog.LevelCount(w), $"dünya {w}");
+        }
+
+        [Test] public void EveryWorld_HasNoViolations_AndGetsHarder()
+        {
+            var all = new List<string>(); var seen = new HashSet<string>();
+            for (int w = 1; w <= LevelCatalog.WorldCount; w++)
+            {
+                int prev = 0;
+                for (int l = 1; l <= LevelCatalog.LevelCount(w); l++)
+                {
+                    var d = LevelCatalog.Get(w, l);
+                    foreach (var v in TrackLayoutCheck.Violations(d)) all.Add($"Dünya {w} bölüm {l}: {v}");
+                    int n = TrackLayoutCheck.ObstacleCount(d);
+                    if (n < prev) all.Add($"Dünya {w} bölüm {l}: engel azaldı {prev} → {n}");
+                    prev = n;
+                    if (!seen.Add(string.Join(",", d.Pieces))) all.Add($"Dünya {w} bölüm {l}: pist tekrar ediyor");
+                }
+            }
+            Assert.IsEmpty(all, string.Join("\n", all));
+        }
+
         [Test] public void EveryPieceId_HasShape()
         {
             foreach (var id in PieceIds.All)

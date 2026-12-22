@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace ApexBrake.Game
 {
-    /// <summary>Dünya ve bölüm parça dizileri. Dünya 1 = Çöl (10 bölüm). Kurallar TrackLayoutCheck'te.</summary>
-    public static class LevelCatalog
+    /// <summary>Dünya ve bölüm parça dizileri. Dünya 1 = Şehir, 2–13 LevelCatalog.Worlds.cs'te; dünya başına 10 bölüm. Kurallar TrackLayoutCheck'te.</summary>
+    public static partial class LevelCatalog
     {
         const string S25 = PieceIds.Straight25, S50 = PieceIds.Straight50, S100 = PieceIds.Straight100;
         const string R90_60 = PieceIds.CornerR90_R60, L90_60 = PieceIds.CornerL90_R60;
@@ -42,18 +42,23 @@ namespace ApexBrake.Game
             new[] { S100, R90_25, S50, S25, RAMP, S50, R45_60, S50, R90_25, S25, N2, S50, BUMP, S100, RAMP, S25, L45_60, S50, N3, S50, BUMP, S25, BUMP, S50, S25, RAMP, S25, R180, S25, BUMP, S50 },
         };
 
-        public static int WorldCount => 1;
+        public static int WorldCount => 1 + MoreWorlds.Length;
 
         public static int LevelCount(int world)
         {
-            if (world == 1) return Desert.Length;
-            throw new ArgumentOutOfRangeException(nameof(world));
+            return Pieces(world).Length;
+        }
+
+        static string[][] Pieces(int world)
+        {
+            if (world < 1 || world > WorldCount) throw new ArgumentOutOfRangeException(nameof(world));
+            return world == 1 ? Desert : MoreWorlds[world - 2];
         }
 
         public static LevelDef Get(int world, int level)
         {
             if (level < 1 || level > LevelCount(world)) throw new ArgumentOutOfRangeException(nameof(level));
-            return new LevelDef(world, level, Array.AsReadOnly(Desert[level - 1]));
+            return new LevelDef(world, level, Array.AsReadOnly(Pieces(world)[level - 1]));
         }
     }
 }
