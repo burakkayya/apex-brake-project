@@ -1,0 +1,325 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "buggy": {
+   "title": "Kumul buggy'si",
+   "tris": 2984,
+   "wheel_radius_m": 0.465,
+   "parts": {
+    "body/paint": {
+     "tris": 292,
+     "color": "#E9A23B",
+     "closed": true
+    },
+    "body/cage": {
+     "tris": 284,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 248,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/seats": {
+     "tris": 160,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 84,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 228,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 136,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 32,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FFF1D2",
+     "closed": true
+    }
+   }
+  },
+  "raid": {
+   "title": "Ralli pikabı",
+   "tris": 2986,
+   "wheel_radius_m": 0.47,
+   "parts": {
+    "body/paint": {
+     "tris": 766,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 144,
+     "color": "#FF8A3C",
+     "closed": true
+    },
+    "body/spare": {
+     "tris": 72,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 24,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 212,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 104,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#FF8A3C",
+     "closed": true
+    }
+   }
+  },
+  "safari": {
+   "title": "Safari 4x4",
+   "tris": 2708,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 420,
+     "color": "#8B9A46",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 72,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 184,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 388,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/canvas": {
+     "tris": 76,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 112,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 100,
+     "color": "#FFF1D2",
+     "closed": true
+    }
+   }
+  },
+  "rusty": {
+   "title": "Paslı kupa",
+   "tris": 2912,
+   "wheel_radius_m": 0.44,
+   "parts": {
+    "body/paint": {
+     "tris": 720,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/patch": {
+     "tris": 24,
+     "color": "#E9A23B",
+     "closed": true
+    },
+    "body/rust": {
+     "tris": 48,
+     "color": "#75301F",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 292,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 72,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 84,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 36,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 68,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#E8C98A",
+     "closed": true
+    }
+   }
+  },
+  "trek": {
+   "title": "Arazi vagonu",
+   "tris": 2974,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 766,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 72,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/rust": {
+     "tris": 52,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/orange": {
+     "tris": 52,
+     "color": "#F07C2E",
+     "closed": true
+    },
+    "body/amber": {
+     "tris": 52,
+     "color": "#F6B93B",
+     "closed": true
+    },
+    "body/tent": {
+     "tris": 12,
+     "color": "#F07C2E",
+     "closed": true
+    },
+    "body/mesh": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 244,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 28,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 40,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#F6B93B",
+     "closed": true
+    }
+   }
+  }
+ }
+}

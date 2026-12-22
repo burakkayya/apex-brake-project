@@ -1,0 +1,87 @@
+{
+ "world": "col",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "buggy",
+   "title": "Kumul buggy'si",
+   "tris": 2984,
+   "size": [
+    2.05,
+    2.24,
+    4.34
+   ],
+   "paint": "#E9A23B",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.465
+  },
+  {
+   "key": "raid",
+   "title": "Ralli pikabı",
+   "tris": 2986,
+   "size": [
+    2.1,
+    1.86,
+    4.36
+   ],
+   "paint": "#21B6A8",
+   "paintSeedUv": [
+    0.59375,
+    0.96875
+   ],
+   "wheelRadius": 0.47
+  },
+  {
+   "key": "safari",
+   "title": "Safari 4x4",
+   "tris": 2708,
+   "size": [
+    2.08,
+    2.25,
+    4.33
+   ],
+   "paint": "#8B9A46",
+   "paintSeedUv": [
+    0.78125,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "rusty",
+   "title": "Paslı kupa",
+   "tris": 2912,
+   "size": [
+    2.02,
+    1.46,
+    4.33
+   ],
+   "paint": "#B5482A",
+   "paintSeedUv": [
+    0.84375,
+    0.96875
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "trek",
+   "title": "Arazi vagonu",
+   "tris": 2974,
+   "size": [
+    2.02,
+    2.22,
+    4.34
+   ],
+   "paint": "#FFF1D2",
+   "paintSeedUv": [
+    0.09375,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  }
+ ],
+ "props": []
+}
