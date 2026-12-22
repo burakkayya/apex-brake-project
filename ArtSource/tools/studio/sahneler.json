@@ -3,7 +3,7 @@
   "sc": 31.06,
   "bolum": 9,
   "start": 250,
-  "ev": "crash@59,topple@161@@1@crane,flood@275"
+  "ev": "crash@59,topple@181@@1@crane,flood@275"
  },
  "kar": {
   "sc": 30.66,
@@ -15,7 +15,7 @@
   "sc": 30.94,
   "bolum": 10,
   "start": 466,
-  "ev": "crash@114,burst@193@@.7,topple@270@@1"
+  "ev": "crash@114,burst@209@@.7,topple@286@@1"
  },
  "orman": {
   "sc": 30.58,
@@ -51,7 +51,7 @@
   "sc": 30.78,
   "bolum": 9,
   "start": 436,
-  "ev": "crash@88,islandfall@169,storm@210"
+  "ev": "crash@88,islandfall@193,storm@315"
  },
  "perili": {
   "sc": 29.44,
