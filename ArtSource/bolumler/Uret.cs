@@ -28,8 +28,8 @@ static class Uret
     }
     static void Main(string[] arg)
     {
-        string root = arg[0]; var J = JsonDocument.Parse(File.ReadAllText(root + "/ArtSource/bolumler/dunyalar.json")).RootElement; var res = new string[13][][];
-        Parallel.For(1, 13, new ParallelOptions { MaxDegreeOfParallelism = 3 }, w =>
+        string root = arg[0]; var J = JsonDocument.Parse(File.ReadAllText(root + "/ArtSource/bolumler/dunyalar.json")).RootElement; var res = new string[J.GetArrayLength()][][]; int N = res.Length;
+        Parallel.For(1, N, new ParallelOptions { MaxDegreeOfParallelism = 3 }, w =>
         {
             var W = J[w].GetProperty("agirlik").EnumerateArray().Select(e => e.GetDouble()).ToArray(); var used = new HashSet<string>(); res[w] = new string[10][]; var r = new Random(1000 + w);
             for (int l = 1; l <= 10; l++)
@@ -46,9 +46,9 @@ static class Uret
             }
         });
         res[0] = Enumerable.Range(1, 10).Select(l => LevelCatalog.Get(1, l).Pieces.ToArray()).ToArray();
-        var sb = new StringBuilder("// ArtSource/bolumler/Uret.cs üretir; elle değiştirme. Her pist TrackLayoutCheck'ten geçmiştir.\nnamespace ApexBrake.Game\n{\n    public static partial class LevelCatalog\n    {\n        /// <summary>Dünya 2–13: [dünya − 2][bölüm − 1] parça dizileri.</summary>\n        static readonly string[][][] MoreWorlds =\n        {\n");
+        var sb = new StringBuilder("// ArtSource/bolumler/Uret.cs üretir; elle değiştirme. Her pist TrackLayoutCheck'ten geçmiştir.\nnamespace ApexBrake.Game\n{\n    public static partial class LevelCatalog\n    {\n        /// <summary>Dünya 2 ve sonrası: [dünya − 2][bölüm − 1] parça dizileri.</summary>\n        static readonly string[][][] MoreWorlds =\n        {\n");
         var js = new List<object>();
-        for (int w = 0; w < 13; w++)
+        for (int w = 0; w < N; w++)
         {
             var e = J[w]; if (w > 0) sb.Append($"            // {w + 1} — {e.GetProperty("ad").GetString()}: {e.GetProperty("karakter").GetString()}\n            new[]\n            {{\n"); var L = new List<object>();
             for (int l = 1; l <= 10; l++)

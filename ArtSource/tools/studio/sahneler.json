@@ -5,76 +5,100 @@
   "start": 250,
   "ev": "crash@59,topple@181@@1@crane,flood@275"
  },
+ "pist": {
+  "sc": 30.060000000000002,
+  "bolum": 10,
+  "start": 532,
+  "ev": "crash@55,topple@173@@1,burst@228@@.7"
+ },
  "kar": {
-  "sc": 30.66,
-  "bolum": 9,
-  "start": 340,
-  "ev": "crash@58,icefall@239,avalanche@305"
- },
- "col": {
-  "sc": 30.94,
-  "bolum": 10,
-  "start": 466,
-  "ev": "crash@114,burst@209@@.7,topple@286@@1"
- },
- "orman": {
-  "sc": 30.58,
-  "bolum": 9,
-  "start": 628,
-  "ev": "crash@67,logs@300,topple@378@@1@giant"
- },
- "sahil": {
-  "sc": 29.62,
-  "bolum": 10,
-  "start": 40,
-  "ev": "crash@72,topple@224@@.9@ferris,flood@282"
- },
- "volkan": {
-  "sc": 31.3,
-  "bolum": 10,
-  "start": 304,
-  "ev": "burst@124@@.6,lava@273,eruption@344"
- },
- "yeralti": {
-  "sc": 30.16,
-  "bolum": 6,
-  "start": 316,
-  "ev": "crash@109,geyser@228,rockfall@298"
- },
- "oyuncak": {
-  "sc": 30.380000000000003,
-  "bolum": 9,
-  "start": 700,
-  "ev": "crash@137,domino@231,topple@309@@1@blockcastle"
- },
- "gokyuzu": {
   "sc": 30.78,
   "bolum": 9,
-  "start": 436,
-  "ev": "crash@88,islandfall@193,storm@315"
+  "start": 526,
+  "ev": "crash@61,icefall@234,avalanche@300"
  },
- "perili": {
-  "sc": 29.44,
-  "bolum": 7,
-  "start": 184,
-  "ev": "burst@119@@.6,topple@245@@1@clocktower,storm@287"
+ "col": {
+  "sc": 28.939999999999998,
+  "bolum": 10,
+  "start": 880,
+  "ev": "crash@74,burst@168@@.7,topple@327@@1"
  },
- "seker": {
-  "sc": 29.36,
-  "bolum": 5,
-  "start": 658,
-  "ev": "burst@128@@.6,flood@300,topple@389@@1"
- },
- "uzay": {
-  "sc": 30.3,
+ "orman": {
+  "sc": 29.939999999999998,
   "bolum": 9,
-  "start": 922,
-  "ev": "meteor@159,burst@214@@.6,eruption@344"
+  "start": 964,
+  "ev": "crash@95,logs@238,topple@364@@1@giant"
+ },
+ "sahil": {
+  "sc": 30.58,
+  "bolum": 10,
+  "start": 580,
+  "ev": "crash@72,topple@193@@.9,flood@287"
+ },
+ "liman": {
+  "sc": 30.5,
+  "bolum": 9,
+  "start": 946,
+  "ev": "crash@81,topple@242@@1,flood@301"
+ },
+ "dag": {
+  "sc": 30.94,
+  "bolum": 10,
+  "start": 544,
+  "ev": "crash@97,rockfall@208,topple@312@@1"
+ },
+ "volkan": {
+  "sc": 31.5,
+  "bolum": 9,
+  "start": 40,
+  "ev": "burst@200@@.6,lava@280,eruption@349"
+ },
+ "otoyol": {
+  "sc": 29.939999999999998,
+  "bolum": 9,
+  "start": 220,
+  "ev": "crash@60,burst@157@@.6,topple@282@@1"
+ },
+ "kanyon": {
+  "sc": 30.78,
+  "bolum": 10,
+  "start": 664,
+  "ev": "crash@95,rockfall@284,flood@385"
+ },
+ "sanayi": {
+  "sc": 30.5,
+  "bolum": 10,
+  "start": 388,
+  "ev": "burst@190@@.6,topple@268@@1,geyser@329"
+ },
+ "metropol": {
+  "sc": 30.22,
+  "bolum": 9,
+  "start": 40,
+  "ev": "crash@120,topple@293@@1,flood@350"
+ },
+ "maden": {
+  "sc": 30.060000000000002,
+  "bolum": 9,
+  "start": 40,
+  "ev": "crash@120,rockfall@233,topple@310@@1"
+ },
+ "yeralti": {
+  "sc": 29.619999999999997,
+  "bolum": 9,
+  "start": 580,
+  "ev": "crash@66,geyser@238,rockfall@308"
  },
  "neon": {
-  "sc": 29.52,
-  "bolum": 6,
-  "start": 610,
-  "ev": "crash@60,topple@187@@1,blackout@209"
+  "sc": 29.3,
+  "bolum": 10,
+  "start": 862,
+  "ev": "crash@62,topple@299@@1,blackout@321"
+ },
+ "uzay": {
+  "sc": 30.7,
+  "bolum": 9,
+  "start": 706,
+  "ev": "meteor@133,burst@188@@.6,eruption@257"
  }
 }

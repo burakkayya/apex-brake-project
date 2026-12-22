@@ -12,9 +12,9 @@ namespace ApexBrake.Tests.EditMode
 
         [Test] public void World1_Has10Levels() => Assert.AreEqual(10, LevelCatalog.LevelCount(1));
 
-        [Test] public void Has13Worlds_With10LevelsEach()
+        [Test] public void Has17Worlds_With10LevelsEach()
         {
-            Assert.AreEqual(13, LevelCatalog.WorldCount);
+            Assert.AreEqual(17, LevelCatalog.WorldCount);
             for (int w = 1; w <= LevelCatalog.WorldCount; w++) Assert.AreEqual(10, LevelCatalog.LevelCount(w), $"dünya {w}");
         }
 

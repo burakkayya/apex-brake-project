@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ApexBrake.Game
 {
-    /// <summary>Dünya ve bölüm parça dizileri. Dünya 1 = Şehir, 2–13 LevelCatalog.Worlds.cs'te; dünya başına 10 bölüm. Kurallar TrackLayoutCheck'te.</summary>
+    /// <summary>Dünya ve bölüm parça dizileri. Dünya 1 = Şehir, 2–17 LevelCatalog.Worlds.cs'te; dünya başına 10 bölüm. Kurallar TrackLayoutCheck'te.</summary>
     public static partial class LevelCatalog
     {
         const string S25 = PieceIds.Straight25, S50 = PieceIds.Straight50, S100 = PieceIds.Straight100;
