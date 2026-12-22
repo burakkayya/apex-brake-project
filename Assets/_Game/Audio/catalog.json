@@ -1,0 +1,629 @@
+{
+ "engine_v8_truck_on": {
+  "file": "Engines/engine_v8_truck_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.276,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_truck_off": {
+  "file": "Engines/engine_v8_truck_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.214,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_muscle_on": {
+  "file": "Engines/engine_v8_muscle_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.242,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_off": {
+  "file": "Engines/engine_v8_muscle_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.172,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Kaslı V8"
+ },
+ "engine_baja_on": {
+  "file": "Engines/engine_baja_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.245,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_off": {
+  "file": "Engines/engine_baja_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.218,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_boxer_on": {
+  "file": "Engines/engine_boxer_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.298,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_off": {
+  "file": "Engines/engine_boxer_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.287,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Buggy boksör"
+ },
+ "engine_turbo4_on": {
+  "file": "Engines/engine_turbo4_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.316,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Turbo ralli"
+ },
+ "engine_turbo4_off": {
+  "file": "Engines/engine_turbo4_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.306,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Turbo ralli"
+ },
+ "engine_diesel_on": {
+  "file": "Engines/engine_diesel_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.255,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Dizel"
+ },
+ "engine_diesel_off": {
+  "file": "Engines/engine_diesel_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.215,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Dizel"
+ },
+ "engine_flat_high_on": {
+  "file": "Engines/engine_flat_high_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.279,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_off": {
+  "file": "Engines/engine_flat_high_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.256,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_electric_on": {
+  "file": "Engines/engine_electric_on.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.273,
+  "rms_db": -17.0,
+  "rpm": 3000,
+  "title": "Elektrikli"
+ },
+ "engine_electric_off": {
+  "file": "Engines/engine_electric_off.wav",
+  "loop": true,
+  "seconds": 1.6,
+  "peak": 0.197,
+  "rms_db": -20.0,
+  "rpm": 3000,
+  "title": "Elektrikli"
+ },
+ "surface_asphalt": {
+  "file": "Surface/surface_asphalt.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.367,
+  "rms_db": -22.0
+ },
+ "surface_gravel": {
+  "file": "Surface/surface_gravel.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.46,
+  "rms_db": -22.0
+ },
+ "surface_ash": {
+  "file": "Surface/surface_ash.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.524,
+  "rms_db": -22.0
+ },
+ "surface_snow": {
+  "file": "Surface/surface_snow.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.399,
+  "rms_db": -22.0
+ },
+ "surface_sand": {
+  "file": "Surface/surface_sand.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.359,
+  "rms_db": -22.0
+ },
+ "surface_wood": {
+  "file": "Surface/surface_wood.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.431,
+  "rms_db": -22.0
+ },
+ "surface_metal": {
+  "file": "Surface/surface_metal.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.345,
+  "rms_db": -22.0
+ },
+ "surface_wet": {
+  "file": "Surface/surface_wet.wav",
+  "loop": true,
+  "seconds": 6.0,
+  "peak": 0.385,
+  "rms_db": -22.0
+ },
+ "skid_asphalt": {
+  "file": "Surface/skid_asphalt.wav",
+  "loop": true,
+  "seconds": 4.0,
+  "peak": 0.369,
+  "rms_db": -20.0
+ },
+ "skid_loose": {
+  "file": "Surface/skid_loose.wav",
+  "loop": true,
+  "seconds": 4.0,
+  "peak": 0.534,
+  "rms_db": -20.0
+ },
+ "wind": {
+  "file": "Surface/wind.wav",
+  "loop": true,
+  "seconds": 8.0,
+  "peak": 0.39,
+  "rms_db": -22.0
+ },
+ "scrape": {
+  "file": "Impacts/scrape.wav",
+  "loop": true,
+  "seconds": 3.0,
+  "peak": 0.476,
+  "rms_db": -20.0
+ },
+ "impact_1a": {
+  "file": "Impacts/impact_1a.wav",
+  "loop": false,
+  "seconds": 1.12,
+  "peak": 0.89,
+  "rms_db": -16.6
+ },
+ "land_1a": {
+  "file": "Impacts/land_1a.wav",
+  "loop": false,
+  "seconds": 0.779,
+  "peak": 0.89,
+  "rms_db": -12.9
+ },
+ "impact_1b": {
+  "file": "Impacts/impact_1b.wav",
+  "loop": false,
+  "seconds": 1.166,
+  "peak": 0.89,
+  "rms_db": -18.6
+ },
+ "land_1b": {
+  "file": "Impacts/land_1b.wav",
+  "loop": false,
+  "seconds": 1.1,
+  "peak": 0.89,
+  "rms_db": -14.2
+ },
+ "impact_2a": {
+  "file": "Impacts/impact_2a.wav",
+  "loop": false,
+  "seconds": 1.56,
+  "peak": 0.89,
+  "rms_db": -16.3
+ },
+ "land_2a": {
+  "file": "Impacts/land_2a.wav",
+  "loop": false,
+  "seconds": 1.1,
+  "peak": 0.89,
+  "rms_db": -12.1
+ },
+ "impact_2b": {
+  "file": "Impacts/impact_2b.wav",
+  "loop": false,
+  "seconds": 1.512,
+  "peak": 0.89,
+  "rms_db": -16.3
+ },
+ "land_2b": {
+  "file": "Impacts/land_2b.wav",
+  "loop": false,
+  "seconds": 1.1,
+  "peak": 0.89,
+  "rms_db": -11.9
+ },
+ "impact_3a": {
+  "file": "Impacts/impact_3a.wav",
+  "loop": false,
+  "seconds": 2.007,
+  "peak": 0.89,
+  "rms_db": -15.8
+ },
+ "land_3a": {
+  "file": "Impacts/land_3a.wav",
+  "loop": false,
+  "seconds": 1.1,
+  "peak": 0.89,
+  "rms_db": -10.5
+ },
+ "impact_3b": {
+  "file": "Impacts/impact_3b.wav",
+  "loop": false,
+  "seconds": 2.013,
+  "peak": 0.89,
+  "rms_db": -16.3
+ },
+ "land_3b": {
+  "file": "Impacts/land_3b.wav",
+  "loop": false,
+  "seconds": 1.1,
+  "peak": 0.89,
+  "rms_db": -10.5
+ },
+ "gear": {
+  "file": "Vehicle/gear.wav",
+  "loop": false,
+  "seconds": 0.3,
+  "peak": 0.89,
+  "rms_db": -19.3
+ },
+ "turbo": {
+  "file": "Vehicle/turbo.wav",
+  "loop": false,
+  "seconds": 0.55,
+  "peak": 0.89,
+  "rms_db": -22.2
+ },
+ "pop_a": {
+  "file": "Vehicle/pop_a.wav",
+  "loop": false,
+  "seconds": 1.2,
+  "peak": 0.89,
+  "rms_db": -15.5
+ },
+ "pop_b": {
+  "file": "Vehicle/pop_b.wav",
+  "loop": false,
+  "seconds": 0.551,
+  "peak": 0.89,
+  "rms_db": -14.7
+ },
+ "pop_c": {
+  "file": "Vehicle/pop_c.wav",
+  "loop": false,
+  "seconds": 0.537,
+  "peak": 0.89,
+  "rms_db": -16.5
+ },
+ "splash": {
+  "file": "Vehicle/splash.wav",
+  "loop": false,
+  "seconds": 1.2,
+  "peak": 0.89,
+  "rms_db": -20.9
+ },
+ "whoosh": {
+  "file": "Vehicle/whoosh.wav",
+  "loop": false,
+  "seconds": 0.675,
+  "peak": 0.89,
+  "rms_db": -18.6
+ },
+ "boost": {
+  "file": "Vehicle/boost.wav",
+  "loop": false,
+  "seconds": 1.858,
+  "peak": 0.89,
+  "rms_db": -19.5
+ },
+ "amb_sehir": {
+  "file": "Ambience/amb_sehir.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.309,
+  "rms_db": -26.0
+ },
+ "event_sehir": {
+  "file": "Events/event_sehir.ogg",
+  "loop": false,
+  "seconds": 4.761,
+  "peak": 0.89,
+  "rms_db": -13.3
+ },
+ "amb_kar": {
+  "file": "Ambience/amb_kar.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.321,
+  "rms_db": -26.0
+ },
+ "event_kar": {
+  "file": "Events/event_kar.ogg",
+  "loop": false,
+  "seconds": 8.0,
+  "peak": 0.89,
+  "rms_db": -15.2
+ },
+ "amb_col": {
+  "file": "Ambience/amb_col.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.264,
+  "rms_db": -26.0
+ },
+ "event_col": {
+  "file": "Events/event_col.ogg",
+  "loop": false,
+  "seconds": 9.0,
+  "peak": 0.89,
+  "rms_db": -18.5
+ },
+ "amb_orman": {
+  "file": "Ambience/amb_orman.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.276,
+  "rms_db": -26.0
+ },
+ "event_orman": {
+  "file": "Events/event_orman.ogg",
+  "loop": false,
+  "seconds": 3.6,
+  "peak": 0.89,
+  "rms_db": -19.0
+ },
+ "amb_sahil": {
+  "file": "Ambience/amb_sahil.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.28,
+  "rms_db": -26.0
+ },
+ "event_sahil": {
+  "file": "Events/event_sahil.ogg",
+  "loop": false,
+  "seconds": 7.0,
+  "peak": 0.89,
+  "rms_db": -20.6
+ },
+ "amb_volkan": {
+  "file": "Ambience/amb_volkan.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.223,
+  "rms_db": -26.0
+ },
+ "event_volkan": {
+  "file": "Events/event_volkan.ogg",
+  "loop": false,
+  "seconds": 9.0,
+  "peak": 0.89,
+  "rms_db": -14.5
+ },
+ "amb_yeralti": {
+  "file": "Ambience/amb_yeralti.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.236,
+  "rms_db": -26.0
+ },
+ "event_yeralti": {
+  "file": "Events/event_yeralti.ogg",
+  "loop": false,
+  "seconds": 5.4,
+  "peak": 0.89,
+  "rms_db": -21.5
+ },
+ "amb_oyuncak": {
+  "file": "Ambience/amb_oyuncak.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.254,
+  "rms_db": -26.0
+ },
+ "event_oyuncak": {
+  "file": "Events/event_oyuncak.ogg",
+  "loop": false,
+  "seconds": 1.964,
+  "peak": 0.89,
+  "rms_db": -14.7
+ },
+ "amb_gokyuzu": {
+  "file": "Ambience/amb_gokyuzu.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.281,
+  "rms_db": -26.0
+ },
+ "event_gokyuzu": {
+  "file": "Events/event_gokyuzu.ogg",
+  "loop": false,
+  "seconds": 6.0,
+  "peak": 0.89,
+  "rms_db": -20.6
+ },
+ "amb_perili": {
+  "file": "Ambience/amb_perili.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.295,
+  "rms_db": -26.0
+ },
+ "event_perili": {
+  "file": "Events/event_perili.ogg",
+  "loop": false,
+  "seconds": 6.997,
+  "peak": 0.89,
+  "rms_db": -13.8
+ },
+ "amb_seker": {
+  "file": "Ambience/amb_seker.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.29,
+  "rms_db": -26.0
+ },
+ "event_seker": {
+  "file": "Events/event_seker.ogg",
+  "loop": false,
+  "seconds": 1.69,
+  "peak": 0.89,
+  "rms_db": -14.0
+ },
+ "amb_uzay": {
+  "file": "Ambience/amb_uzay.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.166,
+  "rms_db": -26.0
+ },
+ "event_uzay": {
+  "file": "Events/event_uzay.ogg",
+  "loop": false,
+  "seconds": 7.0,
+  "peak": 0.89,
+  "rms_db": -18.4
+ },
+ "amb_neon": {
+  "file": "Ambience/amb_neon.ogg",
+  "loop": true,
+  "seconds": 20.0,
+  "peak": 0.21,
+  "rms_db": -26.0
+ },
+ "event_neon": {
+  "file": "Events/event_neon.ogg",
+  "loop": false,
+  "seconds": 3.0,
+  "peak": 0.89,
+  "rms_db": -15.2
+ },
+ "ui_click": {
+  "file": "Ui/ui_click.wav",
+  "loop": false,
+  "seconds": 0.07,
+  "peak": 0.89,
+  "rms_db": -18.3
+ },
+ "ui_hold": {
+  "file": "Ui/ui_hold.wav",
+  "loop": false,
+  "seconds": 0.5,
+  "peak": 0.89,
+  "rms_db": -4.6
+ },
+ "ui_error": {
+  "file": "Ui/ui_error.wav",
+  "loop": false,
+  "seconds": 0.28,
+  "peak": 0.89,
+  "rms_db": -5.3
+ },
+ "ui_buy": {
+  "file": "Ui/ui_buy.wav",
+  "loop": false,
+  "seconds": 0.976,
+  "peak": 0.89,
+  "rms_db": -16.0
+ },
+ "ui_upgrade": {
+  "file": "Ui/ui_upgrade.wav",
+  "loop": false,
+  "seconds": 1.282,
+  "peak": 0.89,
+  "rms_db": -15.9
+ },
+ "ui_unlock": {
+  "file": "Ui/ui_unlock.wav",
+  "loop": false,
+  "seconds": 1.773,
+  "peak": 0.89,
+  "rms_db": -15.5
+ },
+ "ui_perfect": {
+  "file": "Ui/ui_perfect.wav",
+  "loop": false,
+  "seconds": 1.048,
+  "peak": 0.89,
+  "rms_db": -17.3
+ },
+ "finish_win": {
+  "file": "Ui/finish_win.wav",
+  "loop": false,
+  "seconds": 2.302,
+  "peak": 0.89,
+  "rms_db": -14.1
+ },
+ "finish_lose": {
+  "file": "Ui/finish_lose.wav",
+  "loop": false,
+  "seconds": 1.946,
+  "peak": 0.89,
+  "rms_db": -13.9
+ },
+ "countdown": {
+  "file": "Ui/countdown.wav",
+  "loop": false,
+  "seconds": 0.96,
+  "peak": 0.89,
+  "rms_db": -18.1
+ },
+ "go": {
+  "file": "Ui/go.wav",
+  "loop": false,
+  "seconds": 1.323,
+  "peak": 0.89,
+  "rms_db": -15.6
+ }
+}

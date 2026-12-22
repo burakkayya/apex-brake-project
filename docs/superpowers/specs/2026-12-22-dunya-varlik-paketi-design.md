@@ -62,4 +62,24 @@ nadirlik/kilit işareti, dünya haritası düğümleri, yükseltme ve para ikonl
 2. Eski modeller ve referansları kaldırılır; sahneler ve testler onlarsız geçer.
 3. Diğer 12 dünya aynı hatla, §3 sırasıyla. Her dünya bitince commit ve push.
 
-Hedef dışı: 260 bölümün pist tarifi ve denge ölçümü (varlıklardan sonra ayrı iş), ses ve müzik, telefonda performans ölçümü.
+Hedef dışı: 260 bölümün pist tarifi ve denge ölçümü (varlıklardan sonra ayrı iş), telefonda performans ölçümü.
+
+## 8. Yön değişikliği: "Kül yolu" hissi (2026-12-22)
+**[K]** Kullanıcı, `ApexBrake volkan pisti` sahnesini (https://claude.ai/artifact/U83n87164StT42Xx6J1VFp) bütün oyunun hissi olarak
+gösterdi; modeller, sesler ve animasyonlar buna göre üretilecek. Çelişen yerlerde bu bölüm §1'in araç tarzı ile §4'ün bütçe ve düz
+yüzey kurallarının yerine geçer. Dünya listesi, dünya başına 5 araç, 20 bölüm ve 3D Builds kararı aynen kalır.
+
+Referanstan ölçülenler: araç 46–51 bin üçgen; gövde, 4 teker, 4 salıncak ve 4 amortisör ayrı parça; 14 PBR malzeme; kask takmış sürücü;
+yarış numarası; çamur örtüsü; ACES ton eşleme ve hafif bloom; alçak turuncu güneş; ışık alan toz ve duman; bütün sesler sentez.
+
+Uygulama kuralları **[Ö]**:
+- **Araç:** oranlar gerçekçi arazi/yarış aracı; açık süspansiyon, boru kafes, dişli lastik, sürücü, numara, bayrak. Kenarlar pahlı,
+  yüzeyler yumuşak normalli. Oyuncu aracı yakın LOD ≤ 16 bin üçgen, orta LOD ≤ 5 bin, uzak LOD ≤ 1,5 bin (60 fps telefon hedefi için).
+- **Animasyon parçaları:** `body`, `wheel_XX`, `arm_XX`, `shock_XX`, `driver_head`, `flag`. Teker süspansiyonla iner kalkar, kol döner,
+  amortisör kısalır, ön teker kırılır, kafa yana yatar, bayrak dalgalanır. Hepsi fizikten okunur; fiziği değiştirmez.
+- **Malzeme:** renk + metal/pürüz haritası; kir, gövdenin altından yukarı doğru ve üst yüzeylerde.
+- **Işık:** dünya başına alçak ve renkli güneş, renkli sis, sıcak/soğuk karşıtlığı. Her dünyanın bir büyük canlı olayı var
+  (Volkan: patlama; Kar: çığ; Çöl: kum fırtınası…).
+- **Ses:** araç sınıfı başına motor döngüsü, yol/lastik, rüzgâr, iniş, çarpışma, dünya ortamı ve dünya olayı; `ArtSource/audio/` üretecinden.
+- **Sıra:** Volkan pilotu referansla yan yana karşılaştırılır; onaylanınca diğer dünyalar. Daha önce üretilen Şehir, Kar, Çöl araçları ve
+  Orman araçları uzak LOD olarak kullanılabilir ya da değiştirilir.

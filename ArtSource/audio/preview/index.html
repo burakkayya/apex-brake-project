@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Brake sesleri</title>
+<meta name="claude:search" content="Apex Brake yarış oyununun ses paketi için dinleme sayfası. Gaz pedalına basılı tutarak sekiz motoru vites atarak dinlersin, zemin ve dünya seçersin, dünya olaylarını ve çarpışma seslerini çalarsın. Racing game sound board with a throttle pedal and rev counter.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1420;--deep:#1b0d16;--ink:#fff1e2;--hot:#ff6a2b;--sun:#ffc23d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#5a1d22,#a33d1e 34vh,var(--bg) 70vh) var(--bg) no-repeat;color:var(--ink);font:600 17px/1.4 "Saira Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:20px 16px 48px}
+h1{margin:0;font-size:38px;line-height:1.05;font-weight:800}h2{margin:30px 0 10px;font-size:23px;font-weight:800}
+p{margin:6px 0 0;font-weight:500;max-width:62ch}
+#cock{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:14px}
+svg{width:100%;max-height:330px;display:block}
+#gas{width:100%;min-height:190px;border:0;border-radius:18px;background:var(--hot);color:#2a0f0a;font:800 30px/1.1 inherit;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#gas.on{background:var(--sun);transform:translateY(3px)}
+.g{display:flex;flex-wrap:wrap;gap:8px}
+.g button{font:inherit;color:inherit;min-height:46px;padding:0 15px;border:0;border-radius:9px;background:#ffffff1f;cursor:pointer}
+.g button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.g button:active{background:var(--hot)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{min-height:24px;margin-top:8px}
+@media(max-width:620px){#cock{grid-template-columns:minmax(0,1fr);gap:6px}#gas{min-height:120px}h1{font-size:32px}}
+</style></head><body><main>
+<h1>Apex Brake sesleri</h1>
+<p>Gaza basılı tut: araç hızlanır, vites atar. Bırakınca motor yavaşlar, egzoz patlar. Bilgisayarda boşluk tuşu da çalışır.</p>
+<div id="cock"><svg id="dial" viewBox="0 0 400 250" role="img" aria-label="Devir göstergesi"></svg><button id="gas">Gaz</button></div>
+<div id="msg" role="status">İlk dokunuşta sesler yüklenir.</div>
+<h2>Motor</h2><div class="g" id="eng"></div>
+<h2>Zemin</h2><div class="g" id="sur"></div>
+<h2>Dünya</h2><div class="g" id="wor"></div>
+<div class="g" style="margin-top:12px"><button id="ev" style="background:var(--hot);color:#2a0f0a;font-weight:800">Dünya olayını çal</button></div>
+<h2>Araç ve çarpışma</h2><div class="g" id="one"></div>
+<h2>Arayüz</h2><div class="g" id="ui"></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ENG={baja:'Çöl yarışçısı',v8_truck:'V8 kamyonet',v8_muscle:'Kaslı V8',boxer:'Buggy boksör',turbo4:'Turbo ralli',flat_high:'Yüksek devirli spor',diesel:'Dizel',electric:'Elektrikli'};
+const TOP={baja:1,v8_truck:.8,v8_muscle:.95,boxer:1.3,turbo4:1.15,flat_high:1.3,diesel:.75,electric:1.2};
+const SUR={ash:'Kül',gravel:'Çakıl',asphalt:'Asfalt',snow:'Kar',sand:'Kum',wood:'Ahşap',metal:'Metal köprü',wet:'Islak'};
+const WOR={volkan:['Volkan','patlama'],sehir:['Şehir','siren'],kar:['Kar','çığ'],col:['Çöl','kum fırtınası'],orman:['Orman','devrilen ağaç'],sahil:['Sahil','dev dalga'],yeralti:['Yer altı','gayzer'],oyuncak:['Oyuncak odası','yıkılan bloklar'],gokyuzu:['Gökyüzü','rüzgâr duvarı'],perili:['Perili kasaba','çan'],seker:['Şeker','jöle'],uzay:['Uzay','roket kalkışı'],neon:['Neon','elektrik kesintisi']};
+const ONE={gear:'Vites',turbo:'Turbo',pop_a:'Egzoz patlaması',boost:'Perfect hızlanma',whoosh:'Yakın geçiş',splash:'Su',land_1a:'Hafif iniş',land_3a:'Sert iniş',impact_1a:'Sürtme',impact_2a:'Çarpma',impact_3a:'Ağır kaza'};
+const UI={countdown:'Geri sayım',go:'Başla',finish_win:'Kazandın',finish_lose:'Kaybettin',ui_click:'Dokunuş',ui_buy:'Satın alma',ui_upgrade:'Yükseltme',ui_unlock:'Kilit açıldı',ui_perfect:'Perfect',ui_error:'Hata'};
+let C,out,B={},L={},eng='baja',sur='ash',wor='volkan',gas=false,rpm=950,v=0,gear=1,cut=0,ready;
+const get=async n=>B[n]||(B[n]=fetch('s/'+n+(/^event/.test(n)?'.mp3':'.wav')).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(a=>C.decodeAudioData(a)));
+const say=t=>$('msg').textContent=t;
+async function init(){if(C){C.resume();return ready}
+ C=new(window.AudioContext||window.webkitAudioContext)();out=C.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=5;const m=C.createGain();m.gain.value=1.7;out.connect(m);m.connect(C.destination);
+ say('Yükleniyor…');return ready=(async()=>{await Promise.all([loop('on','engine_'+eng+'_on'),loop('off','engine_'+eng+'_off'),loop('sur','surface_'+sur),loop('wind','wind'),loop('amb','amb_'+wor)]);say('')})().catch(e=>{say('Ses yüklenemedi: '+e.message)})}
+async function loop(slot,n){const b=await get(n),s=C.createBufferSource(),g=C.createGain(),o=L[slot];s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(out);s.start();L[slot]={s,g,n};if(o){o.g.gain.setTargetAtTime(0,C.currentTime,.08);o.s.stop(C.currentTime+.5)}}
+async function shot(n,vol=.8,rate=1){await init();const s=C.createBufferSource(),g=C.createGain();s.buffer=await get(n);s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(out);s.start()}
+const chips=(id,M,cur,fn)=>{$(id).innerHTML=Object.keys(M).map(k=>`<button id="${id}-${k}" data-k="${k}">${[].concat(M[k])[0]}</button>`).join('');const mark=k=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.k===k)};if(cur)mark(cur);$(id).onclick=e=>{const b=e.target.closest('button');if(b){if(cur)mark(b.dataset.k);fn(b.dataset.k)}}};
+const evName=()=>$('ev').textContent='Olayı çal: '+WOR[wor][1];
+chips('eng',ENG,eng,async k=>{await init();eng=k;loop('on','engine_'+k+'_on');loop('off','engine_'+k+'_off')});
+chips('sur',SUR,sur,async k=>{await init();sur=k;loop('sur','surface_'+k)});
+chips('wor',WOR,wor,async k=>{wor=k;evName();await init();loop('amb','amb_'+k)});
+chips('one',ONE,0,k=>shot(k));chips('ui',UI,0,k=>shot(k,.5));evName();$('ev').onclick=()=>shot('event_'+wor,1);
+const press=x=>{if(x)init();if(gas&&!x&&rpm>4200){setTimeout(()=>shot('pop_'+'abc'[Math.random()*3|0],.4),120);if(eng==='turbo4'||eng==='baja')shot('turbo',.3)}gas=x;$('gas').classList.toggle('on',x)};
+$('gas').onpointerdown=e=>{e.preventDefault();$('gas').setPointerCapture(e.pointerId);press(true)};$('gas').onpointerup=$('gas').onpointercancel=()=>gas&&press(false);$('gas').oncontextmenu=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)press(true)}});addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();press(false)}});addEventListener('blur',()=>gas&&press(false));
+document.addEventListener('visibilitychange',()=>C&&(document.hidden?C.suspend():C.resume()));
+// gösterge
+const P=(a,r)=>[200+r*Math.cos(a),215+r*Math.sin(a)],ang=x=>Math.PI*(1+x/8000);
+let h='<path d="M20 215A180 180 0 0 1 380 215Z" fill="#1b0d16"/>';for(let k=0;k<=8;k++){const a=ang(k*1000),p=P(a,172),q=P(a,152),t=P(a,132);h+=`<path d="M${p}L${q}" stroke="${k>6?'#ff6a2b':'#fff1e2'}" stroke-width="5"/><text x="${t[0]}" y="${t[1]+7}" text-anchor="middle" font-size="22" font-weight="800" fill="${k>6?'#ff6a2b':'#fff1e2'}">${k}</text>`}
+$('dial').innerHTML=h+'<path id="nd" stroke="#ffc23d" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="215" r="13" fill="#ffc23d"/><text id="km" x="200" y="160" text-anchor="middle" font-size="46" font-weight="800" fill="#fff1e2">0</text><text id="gr" x="200" y="184" text-anchor="middle" font-size="18" font-weight="600" fill="#fff1e2">km/sa, 1. vites</text>';
+const Q=[0,9.5,16,24,33,46];let last=0;
+function tick(q){const dt=Math.min(.05,(q-last)/1000||0);last=q;if(cut>0)cut-=dt;
+ if(gas&&cut<=0)v+=dt*(11-v*.19);else v=Math.max(0,v-dt*(4+v*.12));v=Math.min(v,43);
+ let r=900+v/Q[gear]*5600;if(r>6300&&gear<5){gear++;cut=.13;if(C)shot('gear',.35)}else if(gear>1&&v/Q[gear-1]*5600+900<4600)gear--;
+ r=900+v/Q[gear]*5600;if(gas&&v<3)r=Math.max(r,2600);rpm+=(r-rpm)*Math.min(1,dt*14);
+ const e=P(ang(Math.min(rpm,8000)),140);$('nd').setAttribute('d',`M200 215L${e}`);$('km').textContent=Math.round(v*3.6);$('gr').textContent=`km/sa, ${gear}. vites`;
+ if(C&&L.on){const w=C.currentTime,p=rpm/3000*TOP[eng],ld=gas&&cut<=0?1:0,T=.05,k=.6+.4*rpm/6300;for(const s of['on','off'])L[s]&&L[s].s.playbackRate.setTargetAtTime(p,w,.03);L.on.g.gain.setTargetAtTime(ld*k*.9,w,T);L.off&&L.off.g.gain.setTargetAtTime((1-ld)*k*.75,w,T);
+  if(L.sur){L.sur.g.gain.setTargetAtTime(Math.min(1,v/30)*.7,w,.1);L.sur.s.playbackRate.setTargetAtTime(.7+v/70,w,.1)}if(L.wind)L.wind.g.gain.setTargetAtTime((v/43)**2*.8,w,.2);if(L.amb)L.amb.g.gain.setTargetAtTime(1.1,w,.4)}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}
+</script></body></html>
