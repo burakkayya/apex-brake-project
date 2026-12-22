@@ -1,0 +1,87 @@
+{
+ "world": "kar",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "rally",
+   "title": "Ralli coupe",
+   "tris": 2694,
+   "size": [
+    2.07,
+    1.69,
+    4.34
+   ],
+   "paint": "#FF4D5A",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.455
+  },
+  {
+   "key": "pickup",
+   "title": "Kar pikabı",
+   "tris": 2754,
+   "size": [
+    2.07,
+    2.01,
+    4.5
+   ],
+   "paint": "#2C7DA0",
+   "paintSeedUv": [
+    0.53125,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "bubble",
+   "title": "Çivili hatchback",
+   "tris": 2836,
+   "size": [
+    2.03,
+    2.3,
+    4.33
+   ],
+   "paint": "#5CC3F2",
+   "paintSeedUv": [
+    0.71875,
+    0.96875
+   ],
+   "wheelRadius": 0.444
+  },
+  {
+   "key": "wagon",
+   "title": "Dağ vagonu",
+   "tris": 2932,
+   "size": [
+    2.03,
+    2.18,
+    4.35
+   ],
+   "paint": "#2F9E83",
+   "paintSeedUv": [
+    0.90625,
+    0.96875
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "plow",
+   "title": "Kar küreme aracı",
+   "tris": 2652,
+   "size": [
+    2.18,
+    2.24,
+    4.56
+   ],
+   "paint": "#FF8A1F",
+   "paintSeedUv": [
+    0.15625,
+    0.90625
+   ],
+   "wheelRadius": 0.45
+  }
+ ],
+ "props": []
+}

@@ -1,0 +1,310 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "rally": {
+   "title": "Ralli coupe",
+   "tris": 2694,
+   "wheel_radius_m": 0.455,
+   "parts": {
+    "body/paint": {
+     "tris": 650,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 128,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 60,
+     "color": "#F4F9FF",
+     "closed": true
+    },
+    "body/blue": {
+     "tris": 136,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 136,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 204,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 168,
+     "color": "#F4F9FF",
+     "closed": true
+    }
+   }
+  },
+  "pickup": {
+   "title": "Kar pikabı",
+   "tris": 2754,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 642,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 40,
+     "color": "#F4F9FF",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 156,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 52,
+     "color": "#C9D1DB",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 136,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 48,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#3F4756",
+     "closed": true
+    }
+   }
+  },
+  "bubble": {
+   "title": "Çivili hatchback",
+   "tris": 2836,
+   "wheel_radius_m": 0.444,
+   "parts": {
+    "body/paint": {
+     "tris": 692,
+     "color": "#5CC3F2",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 48,
+     "color": "#F4F9FF",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 76,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 76,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 72,
+     "color": "#DDE8F2",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 72,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 300,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 132,
+     "color": "#FF4D5A",
+     "closed": true
+    }
+   }
+  },
+  "wagon": {
+   "title": "Dağ vagonu",
+   "tris": 2932,
+   "wheel_radius_m": 0.44,
+   "parts": {
+    "body/paint": {
+     "tris": 632,
+     "color": "#2F9E83",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 72,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/alpine": {
+     "tris": 36,
+     "color": "#B7E3FF",
+     "closed": true
+    },
+    "body/wood": {
+     "tris": 36,
+     "color": "#B9824F",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 240,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/ski": {
+     "tris": 64,
+     "color": "#FF4D5A",
+     "closed": true
+    },
+    "body/box": {
+     "tris": 12,
+     "color": "#F4F9FF",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 40,
+     "color": "#C9D1DB",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 112,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 236,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 180,
+     "color": "#E3C9A4",
+     "closed": true
+    }
+   }
+  },
+  "plow": {
+   "title": "Kar küreme aracı",
+   "tris": 2652,
+   "wheel_radius_m": 0.45,
+   "parts": {
+    "body/paint": {
+     "tris": 596,
+     "color": "#FF8A1F",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/blade": {
+     "tris": 36,
+     "color": "#2C7DA0",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 96,
+     "color": "#F4F9FF",
+     "closed": true
+    },
+    "body/hopper": {
+     "tris": 28,
+     "color": "#C9D1DB",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 192,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/beacon": {
+     "tris": 24,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 48,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 80,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 220,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  }
+ }
+}
