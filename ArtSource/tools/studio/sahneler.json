@@ -45,7 +45,7 @@
   "sc": 30.380000000000003,
   "bolum": 9,
   "start": 700,
-  "ev": "crash@137,domino@231,topple@309@@1"
+  "ev": "crash@137,domino@231,topple@309@@1@blockcastle"
  },
  "gokyuzu": {
   "sc": 30.78,
@@ -57,7 +57,7 @@
   "sc": 29.44,
   "bolum": 7,
   "start": 184,
-  "ev": "burst@119@@.6,topple@245@@1,storm@287"
+  "ev": "burst@119@@.6,topple@245@@1@clocktower,storm@287"
  },
  "seker": {
   "sc": 29.36,
