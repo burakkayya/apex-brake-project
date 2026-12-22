@@ -1,0 +1,306 @@
+{
+ "key": "magma",
+ "title": "Magma coupe",
+ "axes": "OBJ sağ elli, metre, üst +Y, ön +Z, sol +X; Unity X'i çevirir (sol -X)",
+ "wheelRadius": 0.474,
+ "palette": "magma_palette.png",
+ "metallicSmoothness": "magma_metallic_smoothness.png (R: metal, A: pürüzsüzlük)",
+ "emission": "magma_emission.png",
+ "paintSeedUv": [
+  0.0625,
+  0.9375
+ ],
+ "materials": {
+  "paint": {
+   "color": "#D8401A",
+   "metallic": 0.1,
+   "smoothness": 0.72,
+   "emissive": 0
+  },
+  "frame": {
+   "color": "#33363C",
+   "metallic": 0.65,
+   "smoothness": 0.52,
+   "emissive": 0
+  },
+  "dark": {
+   "color": "#1C1D21",
+   "metallic": 0,
+   "smoothness": 0.3,
+   "emissive": 0
+  },
+  "metal": {
+   "color": "#8E959E",
+   "metallic": 0.9,
+   "smoothness": 0.62,
+   "emissive": 0
+  },
+  "rim": {
+   "color": "#B98635",
+   "metallic": 0.85,
+   "smoothness": 0.62,
+   "emissive": 0
+  },
+  "rubber": {
+   "color": "#121214",
+   "metallic": 0,
+   "smoothness": 0.1,
+   "emissive": 0
+  },
+  "cream": {
+   "color": "#E9DCC3",
+   "metallic": 0,
+   "smoothness": 0.5,
+   "emissive": 0
+  },
+  "lamp": {
+   "color": "#FFE9BE",
+   "metallic": 0,
+   "smoothness": 0.85,
+   "emissive": 1
+  },
+  "tail": {
+   "color": "#FF2A14",
+   "metallic": 0,
+   "smoothness": 0.75,
+   "emissive": 1
+  },
+  "amber": {
+   "color": "#FF9A1F",
+   "metallic": 0,
+   "smoothness": 0.75,
+   "emissive": 1
+  },
+  "spring": {
+   "color": "#FFC23D",
+   "metallic": 0.25,
+   "smoothness": 0.6,
+   "emissive": 0
+  },
+  "suit": {
+   "color": "#E4E0D8",
+   "metallic": 0,
+   "smoothness": 0.22,
+   "emissive": 0
+  },
+  "helmet": {
+   "color": "#1FA7A0",
+   "metallic": 0.05,
+   "smoothness": 0.82,
+   "emissive": 0
+  },
+  "glass": {
+   "color": "#0E1116",
+   "metallic": 0.4,
+   "smoothness": 0.94,
+   "emissive": 0
+  },
+  "seat": {
+   "color": "#8C1F16",
+   "metallic": 0,
+   "smoothness": 0.25,
+   "emissive": 0
+  },
+  "flag": {
+   "color": "#FFC23D",
+   "metallic": 0,
+   "smoothness": 0.15,
+   "emissive": 0
+  }
+ },
+ "objects": {
+  "body": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "driver_head": {
+   "pivot": [
+    0.0,
+    1.085,
+    -0.235
+   ]
+  },
+  "flag": {
+   "pivot": [
+    -0.43,
+    1.165,
+    -1.19
+   ]
+  },
+  "wheel_FL": {
+   "pivot": [
+    0.85,
+    0.474,
+    1.3
+   ]
+  },
+  "wheel_FR": {
+   "pivot": [
+    -0.85,
+    0.474,
+    1.3
+   ]
+  },
+  "wheel_RL": {
+   "pivot": [
+    0.85,
+    0.474,
+    -1.3
+   ]
+  },
+  "wheel_RR": {
+   "pivot": [
+    -0.85,
+    0.474,
+    -1.3
+   ]
+  },
+  "arm_FL": {
+   "pivot": [
+    0.33,
+    0.505,
+    1.3
+   ]
+  },
+  "arm_FR": {
+   "pivot": [
+    -0.33,
+    0.505,
+    1.3
+   ]
+  },
+  "arm_RL": {
+   "pivot": [
+    0.33,
+    0.505,
+    -1.3
+   ]
+  },
+  "arm_RR": {
+   "pivot": [
+    -0.33,
+    0.505,
+    -1.3
+   ]
+  },
+  "shock_FL": {
+   "pivot": [
+    0.545,
+    0.965,
+    1.205
+   ],
+   "end": [
+    0.65,
+    0.52,
+    1.26
+   ]
+  },
+  "shock_FR": {
+   "pivot": [
+    -0.545,
+    0.965,
+    1.205
+   ],
+   "end": [
+    -0.65,
+    0.52,
+    1.26
+   ]
+  },
+  "shock_RL": {
+   "pivot": [
+    0.545,
+    0.965,
+    -1.205
+   ],
+   "end": [
+    0.65,
+    0.52,
+    -1.26
+   ]
+  },
+  "shock_RR": {
+   "pivot": [
+    -0.545,
+    0.965,
+    -1.205
+   ],
+   "end": [
+    -0.65,
+    0.52,
+    -1.26
+   ]
+  }
+ },
+ "lods": [
+  {
+   "file": "magma_LOD0.obj",
+   "tris": 15802,
+   "limit": 16000,
+   "objects": {
+    "body": 6189,
+    "driver_head": 373,
+    "flag": 76,
+    "wheel_FL": 1599,
+    "wheel_FR": 1599,
+    "wheel_RL": 1599,
+    "wheel_RR": 1599,
+    "arm_FL": 322,
+    "arm_FR": 322,
+    "arm_RL": 322,
+    "arm_RR": 322,
+    "shock_FL": 370,
+    "shock_FR": 370,
+    "shock_RL": 370,
+    "shock_RR": 370
+   }
+  },
+  {
+   "file": "magma_LOD1.obj",
+   "tris": 4992,
+   "limit": 5000,
+   "objects": {
+    "body": 2610,
+    "driver_head": 104,
+    "flag": 30,
+    "wheel_FL": 328,
+    "wheel_FR": 328,
+    "wheel_RL": 328,
+    "wheel_RR": 328,
+    "arm_FL": 136,
+    "arm_FR": 136,
+    "arm_RL": 136,
+    "arm_RR": 136,
+    "shock_FL": 98,
+    "shock_FR": 98,
+    "shock_RL": 98,
+    "shock_RR": 98
+   }
+  },
+  {
+   "file": "magma_LOD2.obj",
+   "tris": 1423,
+   "limit": 1500,
+   "objects": {
+    "body": 733,
+    "driver_head": 36,
+    "flag": 30,
+    "wheel_FL": 116,
+    "wheel_FR": 116,
+    "wheel_RL": 116,
+    "wheel_RR": 116,
+    "arm_FL": 24,
+    "arm_FR": 24,
+    "arm_RL": 24,
+    "arm_RR": 24,
+    "shock_FL": 16,
+    "shock_FR": 16,
+    "shock_RL": 16,
+    "shock_RR": 16
+   }
+  }
+ ]
+}

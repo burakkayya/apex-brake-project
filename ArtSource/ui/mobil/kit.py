@@ -1,0 +1,149 @@
+"""Apex Brake mobil arayüz parçaları: her şey düz yüzeylerden (faset) kurulur, model diliyle aynı."""
+INK, WHITE, MUTED = "#1A1F3A", "#FFFFFF", "#C3CBEE"
+CUT = "polygon(13px 0, calc(100% - 5px) 3px, 100% calc(100% - 15px), calc(100% - 14px) 100%, 4px calc(100% - 3px), 0 14px)"
+CUT_S = "polygon(8px 0, calc(100% - 3px) 2px, 100% calc(100% - 9px), calc(100% - 8px) 100%, 3px calc(100% - 2px), 0 9px)"
+HEX = "polygon(50% 0, 96% 24%, 100% 74%, 52% 100%, 4% 77%, 0 27%)"
+# ton: açık, orta, koyu yüz, alt kenar, yazı
+TONE = {
+    "yellow": ("#FFDC5C", "#FFC928", "#F5B400", "#A86400", INK), "blue": ("#46539A", "#3B478A", "#323D7A", "#141A3C", WHITE),
+    "red": ("#F0503E", "#E23C2E", "#C92D22", "#74130E", WHITE), "green": ("#5BE0A2", "#3CCB8B", "#2BB478", "#12694A", INK),
+    "dark": ("#2B3363", "#242C57", "#1E254B", "#0E1230", WHITE), "ice": ("#FFFFFF", "#EDF2FF", "#D9E3FA", "#7F8DBE", INK)}
+
+
+def face(t, a=112, s1=34, s2=71):
+    c = TONE[t]; return f"linear-gradient({a}deg, {c[0]} 0 {s1}%, {c[1]} {s1}% {s2}%, {c[2]} {s2}% 100%)"
+
+
+PANEL = "linear-gradient(158deg, #2D3566 0 38%, #262E5B 38% 74%, #212850 74% 100%)"
+
+
+def svg(w, h, body, vb=None, style="", label=None):
+    acc = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    return f'<svg {acc} width="{w}" height="{h}" viewBox="{vb or f"0 0 {w} {h}"}" style="display: block; flex: none; {style}">{body}</svg>'
+
+
+def P(pts, c): return f'<polygon points="{pts}" fill="{c}"></polygon>'
+
+
+# 24x24 fasetli simgeler: (açık, orta, koyu)
+Y3, W3, B3, G3, R3 = ("#FFE58A", "#FFC928", "#D99400"), ("#FFFFFF", "#DCE4FF", "#A9B6E6"), ("#8FD0FF", "#4BA6F5", "#2A78C8"), ("#8CF0C0", "#3CCB8B", "#1F9766"), ("#FF9A8A", "#F0503E", "#B92A1E")
+
+
+def ico(n, s=24, c=None):
+    a, b, d = c or {"coin": Y3, "accel": Y3, "speed": B3, "tire": W3, "income": G3}.get(n, W3)
+    q = {
+        "coin": P("12,1 20,4.5 12,12", a) + P("20,4.5 23,12 12,12", b) + P("23,12 19.5,20 12,12", d) + P("19.5,20 12,23 12,12", d) + P("12,23 4,19.5 12,12", d) + P("4,19.5 1,12 12,12", b) + P("1,12 4.5,4 12,12", a) + P("4.5,4 12,1 12,12", a) + P("12,6 17,12 12,18 7,12", d) + P("12,6 12,18 7,12", b),
+        "accel": P("14,1 4,14 11,13", a) + P("14,1 11,13 13,10", b) + P("20,9 13,10 11,13 9,23", d) + P("11,13 9,23 13,10", b),
+        "speed": P("12,19 1,17 3,9", d) + P("12,19 3,9 9,4", b) + P("12,19 9,4 16,4", a) + P("12,19 16,4 21,9", b) + P("12,19 21,9 23,17", d) + P("12,20 10,18 18,8 13.5,19.5", "#FFFFFF"),
+        "tire": P("12,1 20,4.5 12,12", a) + P("20,4.5 23,12 12,12", b) + P("23,12 19.5,20 12,12", d) + P("19.5,20 12,23 12,12", d) + P("12,23 4,19.5 12,12", d) + P("4,19.5 1,12 12,12", b) + P("1,12 4.5,4 12,12", a) + P("4.5,4 12,1 12,12", a) + P("12,5.5 17.5,9 17.5,15 12,18.5 6.5,15 6.5,9", INK) + P("12,8.5 15,12 12,15.5 9,12", "#FF7A3C"),
+        "income": P("2,20 2,14 7,13 7,20", b) + P("9,20 9,10 14,9 14,20", a) + P("16,20 16,5 21,4 21,20", b) + P("19,4 21,4 21,20 19,20", d) + P("5,13.4 7,13 7,20 5,20", d) + P("12,9.4 14,9 14,20 12,20", d),
+        "gear": P("10,1 14,1 15,5 19,3.5 21.5,7 18.5,10 23,12 21.5,16 17.5,15.5 18,20 14,22.5 12,19 9,22.5 5.5,20 6.5,15.5 2,16 1,12 5,10 2.5,7 5.5,3.5 9,5", b) + P("10,1 14,1 15,5 12,12 9,5", a) + P("9,5 5.5,3.5 2.5,7 5,10 12,12", a) + P("23,12 21.5,16 17.5,15.5 12,12", d) + P("17.5,15.5 18,20 14,22.5 12,19 12,12", d) + P("12,8 16,12 12,16 8,12", INK),
+        "world": P("12,3 23,9 12,14", b) + P("12,3 1,9 12,14", a) + P("1,9 12,14 11,22", d) + P("23,9 12,14 11,22", "#6F7EB8") + P("8,1 11,8 5,8", "#3CCB8B") + P("8,1 11,8 8,8", "#1F9766"),
+        "map": P("1,5 8,2 8,19 1,22", a) + P("8,2 16,5 16,22 8,19", b) + P("16,5 23,2 23,19 16,22", d) + P("4,16 8,11 13,14 19,7 20,8.5 13,16.5 8.5,13.5 5,17.5", "#F0503E"),
+        "pause": P("4,3 10,2 10,22 4,21", b) + P("4,3 7,2.5 7,21.5 4,21", a) + P("14,2 20,3 20,21 14,22", d) + P("14,2 17,2.5 17,21.5 14,22", b),
+        "play": P("5,2 21,12 5,12", a) + P("5,12 21,12 5,22", d) + P("5,2 11,12 5,22", b),
+        "back": P("15,2 5,12 15,12", a) + P("5,12 15,12 15,22", d) + P("15,2 19,5 12,12 15,12", b) + P("12,12 19,19 15,22 15,12", d),
+        "retry": P("12,2 20,5 16,9 12,7", a) + P("12,2 12,7 7,10 3,6", b) + P("3,6 7,10 6,15 1,14", a) + P("1,14 6,15 10,18 7,22", d) + P("7,22 10,18 16,17 19,20", d) + P("19,20 16,17 17.5,12.5 23,13", b) + P("20,5 23,0 23,11 12.5,10.5", a),
+        "home": P("12,2 23,11 12,11", d) + P("12,2 1,11 12,11", a) + P("4,11 12,11 12,22 4,22", b) + P("12,11 20,11 20,22 12,22", "#8290C8") + P("9,14 15,14 15,22 9,22", INK),
+        "lock": P("6,11 6,6 12,1 18,6 18,11 15,11 15,7 12,4.5 9,7 9,11", d) + P("3,10 21,10 12,23", b) + P("3,10 12,23 4,21", a) + P("21,10 20,21 12,23", d),
+        "check": P("2,12 6,8 10,16 10,21", a) + P("10,16 20,3 23,6 10,21", b),
+        "flag": P("4,1 7,1 7,23 4,23", d) + P("7,2 21,4 16,9 7,9", b) + P("7,9 16,9 20,14 7,14", "#F0503E") + P("7,2 14,3 7,9", a),
+        "sound": P("2,9 6,9 6,15 2,15", d) + P("6,9 13,3 13,12 6,12", a) + P("6,12 13,12 13,21 6,15", b) + P("16,8 18,7 19,12 18,17 16,16 17,12", a) + P("20,5 22,4 23.5,12 22,20 20,19 21.2,12", b),
+        "music": P("9,4 21,1 21,6 9,9", b) + P("9,4 11,3.5 11,18 9,18", a) + P("19,1.5 21,1 21,15 19,15", d) + P("11,18 8,22 3,21 4,16 9,15", a) + P("21,15 18,19 13,18 14,13 19,12", b),
+        "buzz": P("8,3 16,3 16,21 8,21", b) + P("8,3 16,3 8,21", a) + P("4,7 6,6 6,18 4,17", d) + P("18,6 20,7 20,17 18,18", d) + P("1,10 2.5,9 2.5,15 1,14", d) + P("21.5,9 23,10 23,14 21.5,15", d),
+        "next": P("3,3 12,12 3,12", a) + P("3,12 12,12 3,21", d) + P("12,3 21,12 12,12", a) + P("12,12 21,12 12,21", d),
+        "bulb": P("12,1 20,6 12,10", a) + P("12,1 4,6 12,10", b) + P("4,6 12,10 9,17", d) + P("20,6 12,10 15,17", b) + P("12,10 15,17 9,17", a) + P("9,18.5 15,18.5 13,23 11,23", "#A9B6E6")}[n]
+    return svg(s, s, q, "0 0 24 24")
+
+
+def txt(t, size, w=700, c=WHITE, extra="", tag="div"):
+    return f'<{tag} style="margin: 0; font-size: {size}px; line-height: 1.12; font-weight: {w}; color: {c}; {extra}">{t}</{tag}>'
+
+
+def box(inner, style): return f'<div style="{style}">{inner}</div>'
+
+
+def row(inner, gap=8, extra=""): return box(inner, f"display: flex; align-items: center; gap: {gap}px; {extra}")
+
+
+def col(inner, gap=8, extra=""): return box(inner, f"display: flex; flex-direction: column; gap: {gap}px; {extra}")
+
+
+def btn(inner, href=None, tone="yellow", h=64, extra="", size=24, attrs="", lip=7, cut=None):
+    """Kalın düğme: koyu alt kenar + üç yüzlü üst. href varsa bağlantı, yoksa düğme."""
+    c = TONE[tone]; cut = cut or (CUT if h >= 56 else CUT_S); tag = "a" if href else "button"
+    at = f'href="{href}"' if href else 'type="button"'
+    return (f'<{tag} {at} {attrs} style="position: relative; display: block; box-sizing: border-box; height: {h}px; padding: 0; border: 0; background: {c[3]}; clip-path: {cut}; text-decoration: none; cursor: pointer; font-family: inherit; {extra}">'
+            f'<span style="position: absolute; left: 0; top: 0; right: 0; bottom: {lip}px; display: flex; align-items: center; justify-content: center; gap: 10px; background: {face(tone)}; clip-path: {cut}; color: {c[4]}; font-size: {size}px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; line-height: 1">{inner}</span></{tag}>')
+
+
+def ibtn(icon, label, href=None, tone="dark", s=52, attrs="", isize=26, extra=""):
+    return btn(ico(icon, isize), href, tone, s, f"width: {s}px; flex: none; {extra}", 20, f'aria-label="{label}" {attrs}', 5, CUT_S)
+
+
+def panel(inner, pad="16px", extra="", bg=PANEL): return box(inner, f"box-sizing: border-box; padding: {pad}; background: {bg}; clip-path: {CUT}; {extra}")
+
+
+def coin(v, tone="dark"): return row(ico("coin", 24) + txt(v, 21, 800, WHITE), 8, f"height: 48px; padding: 0 18px 0 12px; background: {face(tone)}; clip-path: {CUT_S}")
+
+
+def gem(n, s=76, tone="yellow", sub="", fs=None):
+    c = TONE[tone]
+    body = P("50,0 96,24 50,50", c[0]) + P("96,24 100,74 50,50", c[1]) + P("100,74 52,100 50,50", c[2]) + P("52,100 4,77 50,50", c[2]) + P("4,77 0,27 50,50", c[1]) + P("0,27 50,0 50,50", c[0])
+    return box(svg(s, s, body, "0 0 100 100", "position: absolute; inset: 0;") + box(f'<span style="font-size: {fs or int(s * .56)}px; font-weight: 800; font-style: italic">{n}</span>' + (f'<span style="font-size: {int(s * .22)}px; font-weight: 700">{sub}</span>' if sub else ""), f"position: relative; display: flex; align-items: baseline; justify-content: center; line-height: {s}px; color: {c[4]}"), f"position: relative; width: {s}px; height: {s}px; flex: none")
+
+
+def facets(w, h, cols, seed=3, nx=5, ny=9, op=1):
+    """Düz yüzlü low-poly zemin."""
+    import random; r = random.Random(seed); X = [[(i * w / nx + (r.uniform(-.32, .32) * w / nx if 0 < i < nx else 0), j * h / ny + (r.uniform(-.32, .32) * h / ny if 0 < j < ny else 0)) for i in range(nx + 1)] for j in range(ny + 1)]
+    q = ""
+    for j in range(ny):
+        for i in range(nx):
+            a, b, c, d = X[j][i], X[j][i + 1], X[j + 1][i + 1], X[j + 1][i]
+            for t in ((a, b, c), (a, c, d)): k = r.choice(cols); q += f'<polygon points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in t)}" fill="{k}" stroke="{k}" stroke-width="0.7"></polygon>'
+    return svg(w, h, q, None, f"position: absolute; left: 0; top: 0; opacity: {op};")
+
+
+def photo(src, pos="50% 50%", extra=""): return f'<img src="img/{src}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: {pos}; {extra}">'
+
+
+def scrim(top=150, bottom=360, a=.82):
+    return box("", f"position: absolute; left: 0; right: 0; top: 0; height: {top}px; background: linear-gradient(180deg, rgba(20,25,52,{a * .8:.2f}), rgba(20,25,52,0))") + box("", f"position: absolute; left: 0; right: 0; bottom: 0; height: {bottom}px; background: linear-gradient(0deg, rgba(20,25,52,{a}) 30%, rgba(20,25,52,0))")
+
+
+def logo(w=300):
+    """Apeks: üçgen viraj, içinden geçen yol, fren kırmızısı köşe."""
+    mark = P("50,2 98,88 50,62", "#FFC928") + P("50,2 2,88 50,62", "#FFE58A") + P("2,88 50,62 98,88", "#E09A00") + P("40,88 60,88 57,66 66,50 55,40 48,52 43,64", INK) + P("49,84 52,84 51.5,76 49,76", "#FFFFFF") + P("50,70 53,71 56,62 53.5,61", "#FFFFFF") + P("50,2 59,18 41,18", "#E23C2E")
+    return col(svg(int(w * .3), int(w * .28), mark, "0 0 100 92") + f'<h1 style="margin: 0; font-size: {int(w * .235)}px; line-height: 0.84; font-weight: 800; font-style: italic; text-align: center; color: #FFFFFF; text-shadow: 0 4px 0 {INK}">APEX<br><span style="color: #FFC928">BRAKE</span></h1>', 10, "align-items: center")
+
+
+def page(name, title, root, w=390, h=844, js="", props="{}", bg=INK):
+    return f'''<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;0,800;1,800&amp;display=swap">
+<style>
+body{{margin:0}}
+a{{color:#FFC928}}a:hover{{color:#FFDC5C}}
+a:focus-visible,button:focus-visible{{outline:3px solid #FFFFFF;outline-offset:-6px}}
+</style>
+</helmet>
+<div style="position: relative; width: {w}px; height: {h}px; overflow: hidden; box-sizing: border-box; background: {bg}; color: #FFFFFF; font-family: Kanit, 'Segoe UI', sans-serif">
+{root}
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{w},"height":{h}}}}}'>
+class Component extends DCLogic {{
+{js or "renderVals() { return {}; }"}
+}}
+</script>
+</body>
+</html>
+'''

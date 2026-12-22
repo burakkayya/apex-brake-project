@@ -83,5 +83,86 @@
    "wheelRadius": 0.46
   }
  ],
- "props": []
+ "props": [
+  {
+   "key": "station",
+   "title": "Benzinlik",
+   "tris": 632,
+   "size": [
+    12.4,
+    7.96,
+    10.0
+   ]
+  },
+  {
+   "key": "cactus",
+   "title": "Kaktüs",
+   "tris": 312,
+   "size": [
+    3.53,
+    5.39,
+    2.77
+   ]
+  },
+  {
+   "key": "windpump",
+   "title": "Rüzgâr pompası",
+   "tris": 680,
+   "size": [
+    5.95,
+    12.25,
+    5.19
+   ]
+  },
+  {
+   "key": "arch",
+   "title": "Kaya kemeri",
+   "tris": 416,
+   "size": [
+    25.4,
+    12.35,
+    5.95
+   ]
+  },
+  {
+   "key": "mesa",
+   "title": "Kanyon kayası",
+   "tris": 392,
+   "size": [
+    11.73,
+    9.2,
+    8.71
+   ]
+  },
+  {
+   "key": "bones",
+   "title": "İskelet",
+   "tris": 720,
+   "size": [
+    4.57,
+    3.16,
+    9.18
+   ]
+  },
+  {
+   "key": "signpost",
+   "title": "Tabela",
+   "tris": 336,
+   "size": [
+    3.71,
+    4.56,
+    1.94
+   ]
+  },
+  {
+   "key": "shrub",
+   "title": "Çalı",
+   "tris": 316,
+   "size": [
+    2.86,
+    2.69,
+    2.94
+   ]
+  }
+ ]
 }

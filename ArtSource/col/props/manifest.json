@@ -1,0 +1,476 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "station": {
+   "title": "Benzinlik",
+   "tris": 632,
+   "limit": 1200,
+   "parts": {
+    "body/apron": {
+     "tris": 12,
+     "color": "#C9B79A",
+     "closed": true
+    },
+    "body/house": {
+     "tris": 44,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 60,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/panes": {
+     "tris": 36,
+     "color": "#2E4A5E",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 12,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/inset": {
+     "tris": 12,
+     "color": "#2E4A5E",
+     "closed": true
+    },
+    "body/canopy": {
+     "tris": 12,
+     "color": "#E9A23B",
+     "closed": true
+    },
+    "body/fascia": {
+     "tris": 12,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/posts": {
+     "tris": 24,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/island": {
+     "tris": 12,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/pumps": {
+     "tris": 24,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/pump_heads": {
+     "tris": 40,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/dials": {
+     "tris": 24,
+     "color": "#3B3A40",
+     "closed": true
+    },
+    "body/sign_pole": {
+     "tris": 24,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/sign": {
+     "tris": 44,
+     "color": "#E9A23B",
+     "closed": true
+    },
+    "body/sign_core": {
+     "tris": 44,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/sign_mark": {
+     "tris": 20,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/sign_board": {
+     "tris": 12,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/tank": {
+     "tris": 68,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/tires": {
+     "tris": 84,
+     "color": "#3B3A40",
+     "closed": true
+    },
+    "body/cooler": {
+     "tris": 12,
+     "color": "#8D99A3",
+     "closed": true
+    }
+   }
+  },
+  "cactus": {
+   "title": "Kaktüs",
+   "tris": 312,
+   "limit": 400,
+   "parts": {
+    "body/trunk": {
+     "tris": 92,
+     "color": "#4E9A54",
+     "closed": true
+    },
+    "body/elbows": {
+     "tris": 40,
+     "color": "#4E9A54",
+     "closed": true
+    },
+    "body/arms": {
+     "tris": 104,
+     "color": "#6DB35E",
+     "closed": true
+    },
+    "body/flowers": {
+     "tris": 48,
+     "color": "#FF5C7A",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 28,
+     "color": "#D9B06C",
+     "closed": true
+    }
+   }
+  },
+  "windpump": {
+   "title": "Rüzgâr pompası",
+   "tris": 680,
+   "limit": 1200,
+   "parts": {
+    "body/legs": {
+     "tris": 48,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/rings": {
+     "tris": 144,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/braces": {
+     "tris": 144,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 12,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/nacelle": {
+     "tris": 44,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/tail": {
+     "tris": 12,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/blades_red": {
+     "tris": 72,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/blades_cream": {
+     "tris": 72,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/hub": {
+     "tris": 76,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/rod": {
+     "tris": 12,
+     "color": "#3B3A40",
+     "closed": true
+    },
+    "body/trough": {
+     "tris": 12,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/water": {
+     "tris": 12,
+     "color": "#5CCBD6",
+     "closed": true
+    },
+    "body/pipe": {
+     "tris": 20,
+     "color": "#8D99A3",
+     "closed": true
+    }
+   }
+  },
+  "arch": {
+   "title": "Kaya kemeri",
+   "tris": 416,
+   "limit": 1200,
+   "parts": {
+    "body/left_kiremit": {
+     "tris": 56,
+     "color": "#963A24",
+     "closed": true
+    },
+    "body/left_kum": {
+     "tris": 28,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/left_pas": {
+     "tris": 28,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/left_turuncu": {
+     "tris": 28,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/right_kiremit": {
+     "tris": 56,
+     "color": "#963A24",
+     "closed": true
+    },
+    "body/right_kum": {
+     "tris": 28,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/right_pas": {
+     "tris": 28,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/right_turuncu": {
+     "tris": 28,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/span": {
+     "tris": 32,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/seam": {
+     "tris": 12,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/crown": {
+     "tris": 28,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/cap": {
+     "tris": 16,
+     "color": "#963A24",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 48,
+     "color": "#CF6A3C",
+     "closed": true
+    }
+   }
+  },
+  "mesa": {
+   "title": "Kanyon kayası",
+   "tris": 392,
+   "limit": 1200,
+   "parts": {
+    "body/main_kiremit": {
+     "tris": 64,
+     "color": "#963A24",
+     "closed": true
+    },
+    "body/main_kum": {
+     "tris": 64,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/main_pas": {
+     "tris": 64,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/main_turuncu": {
+     "tris": 32,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/side_kiremit": {
+     "tris": 48,
+     "color": "#963A24",
+     "closed": true
+    },
+    "body/side_kum": {
+     "tris": 24,
+     "color": "#E8C98A",
+     "closed": true
+    },
+    "body/side_pas": {
+     "tris": 24,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/side_turuncu": {
+     "tris": 24,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 48,
+     "color": "#CF6A3C",
+     "closed": true
+    }
+   }
+  },
+  "bones": {
+   "title": "İskelet",
+   "tris": 720,
+   "limit": 1200,
+   "parts": {
+    "body/ribs": {
+     "tris": 280,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/spine": {
+     "tris": 252,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/skull": {
+     "tris": 32,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/jaw": {
+     "tris": 12,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/sockets": {
+     "tris": 32,
+     "color": "#3B3A40",
+     "closed": true
+    },
+    "body/horns": {
+     "tris": 64,
+     "color": "#D9B06C",
+     "closed": true
+    },
+    "body/neck": {
+     "tris": 12,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 36,
+     "color": "#D9B06C",
+     "closed": true
+    }
+   }
+  },
+  "signpost": {
+   "title": "Tabela",
+   "tris": 336,
+   "limit": 400,
+   "parts": {
+    "body/post": {
+     "tris": 12,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/board_top": {
+     "tris": 16,
+     "color": "#E2492F",
+     "closed": true
+    },
+    "body/marks_top": {
+     "tris": 60,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/board_middle": {
+     "tris": 16,
+     "color": "#21B6A8",
+     "closed": true
+    },
+    "body/marks_middle": {
+     "tris": 60,
+     "color": "#FFD9A0",
+     "closed": true
+    },
+    "body/board_low": {
+     "tris": 16,
+     "color": "#E9A23B",
+     "closed": true
+    },
+    "body/marks_low": {
+     "tris": 60,
+     "color": "#3B3A40",
+     "closed": true
+    },
+    "body/cap": {
+     "tris": 20,
+     "color": "#F6E7C8",
+     "closed": true
+    },
+    "body/stones": {
+     "tris": 48,
+     "color": "#CF6A3C",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 28,
+     "color": "#D9B06C",
+     "closed": true
+    }
+   }
+  },
+  "shrub": {
+   "title": "Çalı",
+   "tris": 316,
+   "limit": 400,
+   "parts": {
+    "body/outer": {
+     "tris": 140,
+     "color": "#5FA66A",
+     "closed": true
+    },
+    "body/inner": {
+     "tris": 100,
+     "color": "#86C46E",
+     "closed": true
+    },
+    "body/stalk": {
+     "tris": 16,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/bloom": {
+     "tris": 60,
+     "color": "#E9A23B",
+     "closed": true
+    }
+   }
+  }
+ }
+}

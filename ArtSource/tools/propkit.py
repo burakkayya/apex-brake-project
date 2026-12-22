@@ -4,7 +4,10 @@ import os, math, sys
 from carkit import Part
 BIG, SMALL = 1200, 400   # üçgen sınırları (tasarım dokümanı §4)
 
-def ngon(r, n=8, cx=0, cy=0, ph=0.5): return [(cx+r*math.cos(2*math.pi*(i+ph)/n), cy+r*math.sin(2*math.pi*(i+ph)/n)) for i in range(n)]
+def ngon(r, n=8, cx=0, cy=0, ph=0.5):
+    """Birim çokgen 3, yarıçap 2 basamak: çarpım 5 basamakta tam kalır; ölçeklenmiş iki çokgenin kenarları tam paralel olur, yüzler bükülmez."""
+    r, cx, cy = round(r, 2), round(cx, 5), round(cy, 5)
+    return [(cx+r*round(math.cos(2*math.pi*(i+ph)/n), 3), cy+r*round(math.sin(2*math.pi*(i+ph)/n), 3)) for i in range(n)]
 def box2(x0, x1, y0, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def spread(n, lo, hi): return [lo+(hi-lo)*(i+.5)/n for i in range(n)]
 

@@ -83,3 +83,12 @@ Uygulama kuralları **[Ö]**:
 - **Ses:** araç sınıfı başına motor döngüsü, yol/lastik, rüzgâr, iniş, çarpışma, dünya ortamı ve dünya olayı; `ArtSource/audio/` üretecinden.
 - **Sıra:** Volkan pilotu referansla yan yana karşılaştırılır; onaylanınca diğer dünyalar. Daha önce üretilen Şehir, Kar, Çöl araçları ve
   Orman araçları uzak LOD olarak kullanılabilir ya da değiştirilir.
+
+### Netleştirme (2026-12-22): referans yalnız oyun görüntüsü içindir
+
+- Referans simülasyon **oyunun görünümünü** belirler (ışık, sis, toz, süspansiyon). Arayüzü belirlemez.
+- Arayüz baştan sona ayrı tasarlandı: dikey mobil, tek başparmak, low-poly (düz yüzlü) parçalar. Kaynak `ArtSource/ui/mobil/`
+  (`kit.py` parçalar, `build.py` ekranlar, `onizle.py` yerel kontrol), tuval: https://claude.ai/artifact/9UAZKwTHXp9oSU2mJttGaa
+- Kurallar: ana eylem hep altta ve sarı; yarışta bilgi üstte, alt üçte bir başparmağa boş; kırmızı yalnız fren; yeşil kazanç; yazı Kanit.
+- §6'daki düz vektör arka planlar yerini gerçek model çekimlerine bırakır; amblemler kalır.
+- Görsel üretimi: `ArtSource/tools/studio/` (sayfa, saydam kesim, ada, sürüş videosu); son çekimler `ArtSource/onizleme/`.
