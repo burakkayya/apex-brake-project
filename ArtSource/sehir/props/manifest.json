@@ -1,0 +1,516 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "apartment": {
+   "title": "Tuğla apartman",
+   "tris": 588,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 28,
+     "color": "#C65A3E",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 56,
+     "color": "#F3E3C3",
+     "closed": true
+    },
+    "body/panes": {
+     "tris": 144,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/panes_side": {
+     "tris": 144,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/lit": {
+     "tris": 48,
+     "color": "#FFE58A",
+     "closed": true
+    },
+    "body/balcony": {
+     "tris": 84,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/awning": {
+     "tris": 40,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/tank": {
+     "tris": 44,
+     "color": "#8A5A33",
+     "closed": true
+    }
+   }
+  },
+  "office": {
+   "title": "Cam ofis kulesi",
+   "tris": 332,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 28,
+     "color": "#3E7FC4",
+     "closed": true
+    },
+    "body/slabs": {
+     "tris": 132,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/fins": {
+     "tris": 88,
+     "color": "#5B6472",
+     "closed": true
+    },
+    "body/accent": {
+     "tris": 52,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/beacon": {
+     "tris": 20,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 12,
+     "color": "#27405C",
+     "closed": true
+    }
+   }
+  },
+  "deco": {
+   "title": "Basamaklı kule",
+   "tris": 428,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 44,
+     "color": "#F3E3C3",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 60,
+     "color": "#2E9E8F",
+     "closed": true
+    },
+    "body/panes": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/panes_side": {
+     "tris": 36,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/base_panes": {
+     "tris": 96,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/lit": {
+     "tris": 36,
+     "color": "#FFE58A",
+     "closed": true
+    },
+    "body/base_side": {
+     "tris": 36,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 20,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/clock": {
+     "tris": 28,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/hands": {
+     "tris": 24,
+     "color": "#3A3F4A",
+     "closed": true
+    }
+   }
+  },
+  "loft": {
+   "title": "Çatı katlı atölye",
+   "tris": 480,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 52,
+     "color": "#8E4A3A",
+     "closed": true
+    },
+    "body/skylights": {
+     "tris": 36,
+     "color": "#FFE58A",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 24,
+     "color": "#F3E3C3",
+     "closed": true
+    },
+    "body/panes": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/panes_side": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/steel": {
+     "tris": 164,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/shutter": {
+     "tris": 24,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/billboard": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/chevron": {
+     "tris": 60,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 12,
+     "color": "#FF5A3C",
+     "closed": true
+    }
+   }
+  },
+  "shop": {
+   "title": "Köşe dükkânı",
+   "tris": 476,
+   "limit": 1200,
+   "parts": {
+    "body/body": {
+     "tris": 12,
+     "color": "#F2B8A0",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 104,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/glass": {
+     "tris": 36,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 12,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/awning_red": {
+     "tris": 60,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/awning_white": {
+     "tris": 60,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/sign": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/signmark": {
+     "tris": 60,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/crates": {
+     "tris": 48,
+     "color": "#B9824E",
+     "closed": true
+    },
+    "body/apples": {
+     "tris": 12,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/greens": {
+     "tris": 12,
+     "color": "#57A84D",
+     "closed": true
+    },
+    "body/lemons": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/peppers": {
+     "tris": 12,
+     "color": "#57A84D",
+     "closed": true
+    },
+    "body/ac": {
+     "tris": 24,
+     "color": "#AEB7C4",
+     "closed": true
+    }
+   }
+  },
+  "watertower": {
+   "title": "Su kulesi",
+   "tris": 568,
+   "limit": 1200,
+   "parts": {
+    "body/steel": {
+     "tris": 412,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/tank": {
+     "tris": 36,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/band": {
+     "tris": 36,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 60,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/mark": {
+     "tris": 24,
+     "color": "#FFD21F",
+     "closed": true
+    }
+   }
+  },
+  "busstop": {
+   "title": "Otobüs durağı",
+   "tris": 180,
+   "limit": 400,
+   "parts": {
+    "body/steel": {
+     "tris": 80,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 24,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/glass": {
+     "tris": 12,
+     "color": "#8FD0F0",
+     "closed": true
+    },
+    "body/bench": {
+     "tris": 12,
+     "color": "#B9824E",
+     "closed": true
+    },
+    "body/ad": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/sign": {
+     "tris": 28,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/signmark": {
+     "tris": 12,
+     "color": "#F4F6FA",
+     "closed": true
+    }
+   }
+  },
+  "streetlamp": {
+   "title": "Sokak lambası",
+   "tris": 176,
+   "limit": 400,
+   "parts": {
+    "body/pole": {
+     "tris": 136,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/light": {
+     "tris": 12,
+     "color": "#FFE58A",
+     "closed": true
+    },
+    "body/flag": {
+     "tris": 16,
+     "color": "#2F6BFF",
+     "closed": true
+    },
+    "body/band": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    }
+   }
+  },
+  "trafficlight": {
+   "title": "Trafik ışığı",
+   "tris": 284,
+   "limit": 400,
+   "parts": {
+    "body/pole": {
+     "tris": 140,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/backs": {
+     "tris": 24,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/red": {
+     "tris": 40,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/amber": {
+     "tris": 40,
+     "color": "#FFB02E",
+     "closed": true
+    },
+    "body/green": {
+     "tris": 40,
+     "color": "#2BE38C",
+     "closed": true
+    }
+   }
+  },
+  "tree": {
+   "title": "Cadde ağacı",
+   "tris": 214,
+   "limit": 400,
+   "parts": {
+    "body/trunk": {
+     "tris": 20,
+     "color": "#7A5233",
+     "closed": true
+    },
+    "body/crown": {
+     "tris": 60,
+     "color": "#57A84D",
+     "closed": true
+    },
+    "body/crown_right": {
+     "tris": 54,
+     "color": "#6BBF57",
+     "closed": true
+    },
+    "body/crown_left": {
+     "tris": 56,
+     "color": "#478F42",
+     "closed": true
+    },
+    "body/planter": {
+     "tris": 12,
+     "color": "#AEB7C4",
+     "closed": true
+    },
+    "body/soil": {
+     "tris": 12,
+     "color": "#5A3F2C",
+     "closed": true
+    }
+   }
+  },
+  "banner": {
+   "title": "Yarış afişi",
+   "tris": 320,
+   "limit": 400,
+   "parts": {
+    "body/steel": {
+     "tris": 56,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/cloth": {
+     "tris": 12,
+     "color": "#FFD21F",
+     "closed": true
+    },
+    "body/checks": {
+     "tris": 192,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/arrows": {
+     "tris": 60,
+     "color": "#FF5A3C",
+     "closed": true
+    }
+   }
+  },
+  "barrier": {
+   "title": "Yol bariyeri",
+   "tris": 136,
+   "limit": 400,
+   "parts": {
+    "body/body": {
+     "tris": 28,
+     "color": "#F4F6FA",
+     "closed": true
+    },
+    "body/stripes": {
+     "tris": 84,
+     "color": "#FF5A3C",
+     "closed": true
+    },
+    "body/reflector": {
+     "tris": 24,
+     "color": "#FFD21F",
+     "closed": true
+    }
+   }
+  },
+  "cone": {
+   "title": "Trafik konisi",
+   "tris": 100,
+   "limit": 400,
+   "parts": {
+    "body/body": {
+     "tris": 44,
+     "color": "#FF7A1F",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 56,
+     "color": "#F4F6FA",
+     "closed": true
+    }
+   }
+  }
+ }
+}

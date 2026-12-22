@@ -83,5 +83,136 @@
    "wheelRadius": 0.46
   }
  ],
- "props": []
+ "props": [
+  {
+   "key": "apartment",
+   "title": "Tuğla apartman",
+   "tris": 588,
+   "size": [
+    11.0,
+    19.9,
+    9.8
+   ]
+  },
+  {
+   "key": "office",
+   "title": "Cam ofis kulesi",
+   "tris": 332,
+   "size": [
+    10.6,
+    37.7,
+    12.3
+   ]
+  },
+  {
+   "key": "deco",
+   "title": "Basamaklı kule",
+   "tris": 428,
+   "size": [
+    11.76,
+    35.0,
+    9.76
+   ]
+  },
+  {
+   "key": "loft",
+   "title": "Çatı katlı atölye",
+   "tris": 480,
+   "size": [
+    14.26,
+    12.6,
+    9.28
+   ]
+  },
+  {
+   "key": "shop",
+   "title": "Köşe dükkânı",
+   "tris": 476,
+   "size": [
+    9.5,
+    7.1,
+    8.45
+   ]
+  },
+  {
+   "key": "watertower",
+   "title": "Su kulesi",
+   "tris": 568,
+   "size": [
+    5.71,
+    16.1,
+    6.0
+   ]
+  },
+  {
+   "key": "busstop",
+   "title": "Otobüs durağı",
+   "tris": 180,
+   "size": [
+    5.29,
+    3.14,
+    1.66
+   ]
+  },
+  {
+   "key": "streetlamp",
+   "title": "Sokak lambası",
+   "tris": 176,
+   "size": [
+    1.3,
+    6.85,
+    2.88
+   ]
+  },
+  {
+   "key": "trafficlight",
+   "title": "Trafik ışığı",
+   "tris": 284,
+   "size": [
+    3.98,
+    5.82,
+    0.76
+   ]
+  },
+  {
+   "key": "tree",
+   "title": "Cadde ağacı",
+   "tris": 214,
+   "size": [
+    3.9,
+    4.6,
+    3.22
+   ]
+  },
+  {
+   "key": "banner",
+   "title": "Yarış afişi",
+   "tris": 320,
+   "size": [
+    6.66,
+    3.6,
+    1.4
+   ]
+  },
+  {
+   "key": "barrier",
+   "title": "Yol bariyeri",
+   "tris": 136,
+   "size": [
+    3.02,
+    0.96,
+    0.66
+   ]
+  },
+  {
+   "key": "cone",
+   "title": "Trafik konisi",
+   "tris": 100,
+   "size": [
+    0.52,
+    0.76,
+    0.52
+   ]
+  }
+ ]
 }

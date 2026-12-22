@@ -1,11 +1,12 @@
-"""Kullanım: python ArtSource/tools/pack.py <dünya>/cars
+"""Kullanım: python ArtSource/tools/pack.py <dünya>/cars  ya da  <dünya>/props
 stl/ → <araç>.obj + ortak palette.mtl + manifest.json. Metre; sağ elli OBJ, ön +Z, üst +Y. Yüzler düz gölgelenir."""
 import struct, os, json, sys
 from collections import defaultdict
 sys.dont_write_bytecode = True
 T = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(os.path.dirname(T), *sys.argv[1].split("/"))
 sys.path[:0] = [T, D]
-from cars import ALL
+KIND = os.path.basename(D)
+ALL = __import__(KIND).ALL   # cars.py ya da props.py
 from simplify import simplify
 def read(p):
     b = open(p, "rb").read(); n = struct.unpack_from("<I", b, 80)[0]
@@ -24,12 +25,13 @@ def closed(ts):
         for k in range(3): a, b = q(t[k]), q(t[(k+1) % 3]); e[(a, b)] += 1; e[(b, a)] -= 1
     return all(v == 0 for v in e.values())
 if __name__ == "__main__":
-    man = {"axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)", "cars": {}}; mats = {}
+    man = {"axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)", KIND: {}}; mats = {}
     for f in ALL:
         c = f(); body = {n: load(f"{D}/stl/{c.key}_{n}.stl") for n in c.parts}
-        wheel = {n: load(f"{D}/stl/{c.key}_{n}.stl") for n in ("tire", "rim")}
-        objs = [("body", body, 0, 0, 0, 1)]
-        for w, sx, y in (("FL",1,-c.WB),("FR",-1,-c.WB),("RL",1,c.WB),("RR",-1,c.WB)): objs.append((f"wheel_{w}", wheel, sx*c.HX, y, c.R, sx))
+        objs = [("body", body, 0, 0, 0, 1)]; wheel = {}
+        if KIND == "cars":
+          wheel = {n: load(f"{D}/stl/{c.key}_{n}.stl") for n in ("tire", "rim")}
+          for w, sx, y in (("FL",1,-c.WB),("FR",-1,-c.WB),("RL",1,c.WB),("RR",-1,c.WB)): objs.append((f"wheel_{w}", wheel, sx*c.HX, y, c.R, sx))
         for n, ts in list(body.items())+list(wheel.items()):
             v0 = vol(read(f"{D}/stl/{c.key}_{n}.stl"))
             if abs(vol(ts)-v0) > 2e-4*abs(v0): print("  HACİM FARKI", c.key, n, v0, vol(ts))
@@ -38,8 +40,8 @@ if __name__ == "__main__":
         for name, ps, ox, oy, oz, s in objs:
             faces.append(f"o {name}")
             for pn, ts in ps.items():
-                col = (c.parts.get(pn) or {"tire": c.tire, "rim": c.rim}.get(pn)).color
-                m = "paint" if pn == "paint" else "c_" + col[1:]; mats[m if m != "paint" else "paint"] = col
+                col = (c.parts.get(pn) or getattr(c, pn)).color
+                m = "paint" if pn == "paint" and KIND == "cars" else "c_" + col[1:]; mats[m if m != "paint" else "paint"] = col
                 faces.append(f"usemtl {m}")
                 k = 0
                 for t in ts:
@@ -54,7 +56,8 @@ if __name__ == "__main__":
                     faces.append("f %d %d %d" % tuple(ids)); k += 1
                 info[f"{name}/{pn}"] = {"tris": k, "color": col, "closed": closed(ts)}; total += k
         open(f"{D}/{c.key}.obj", "w", encoding="utf-8", newline="\n").write("\n".join(out+verts+faces)+"\n")
-        man["cars"][c.key] = {"title": c.title, "tris": total, "wheel_radius_m": c.R/1000, "parts": {k: v for k, v in info.items() if not k.startswith("wheel_") or k.startswith("wheel_FL")}}
+        if KIND == "props" and total > c.limit: print("  SINIR AŞILDI", c.key, total, ">", c.limit)
+        man[KIND][c.key] = {"title": c.title, "tris": total, **({"wheel_radius_m": c.R/1000} if KIND == "cars" else {"limit": c.limit}), "parts": {k: v for k, v in info.items() if not k.startswith("wheel_") or k.startswith("wheel_FL")}}
         print(c.key, total, "acik:", [k for k, v in info.items() if not v["closed"]], {k: v["tris"] for k, v in info.items() if "wheel_F" not in k or "FL" in k})
     with open(f"{D}/palette.mtl", "w", newline="\n") as h:
         for m, col in sorted(mats.items()): h.write("newmtl %s\nKd %.4f %.4f %.4f\nd 1\n" % ((m,)+tuple(int(col[i:i+2], 16)/255 for i in (1, 3, 5))))
