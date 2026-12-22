@@ -1,0 +1,502 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "crusher": {
+   "title": "Kaya ezici",
+   "tris": 3186,
+   "wheel_radius_m": 0.48,
+   "moves": {
+    "flywheel": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.23,
+      -0.3
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "load": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      1.9,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 28,
+     "speed": 5,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.45,
+      1.66,
+      1.05
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 16,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 694,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 156,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/stripes": {
+     "tris": 96,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/suit": {
+     "tris": 68,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/screen": {
+     "tris": 12,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 48,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/beacon": {
+     "tris": 20,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "flywheel/flywheel": {
+     "tris": 164,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "flywheel/flywheel_arms": {
+     "tris": 88,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "load/rocks": {
+     "tris": 140,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "load/embers": {
+     "tris": 84,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "driver_head/helmet": {
+     "tris": 44,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "driver_head/visor": {
+     "tris": 12,
+     "color": "#27405C",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 228,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  },
+  "heatshield": {
+   "title": "Isı kalkanlı kamyonet",
+   "tris": 2922,
+   "wheel_radius_m": 0.46,
+   "moves": {
+    "louver_1": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.785,
+      -0.45
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_2": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.652,
+      -0.82
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_3": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.519,
+      -1.19
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_4": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.386,
+      -1.56
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "fan": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      0.79,
+      -2.14
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 540,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 610,
+     "color": "#1FA39A",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/shield": {
+     "tris": 60,
+     "color": "#DDE3E8",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 188,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/radiator": {
+     "tris": 184,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 136,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "louver_1/louver_1": {
+     "tris": 12,
+     "color": "#DDE3E8",
+     "closed": true
+    },
+    "louver_2/louver_2": {
+     "tris": 12,
+     "color": "#FF8A3D",
+     "closed": true
+    },
+    "louver_3/louver_3": {
+     "tris": 12,
+     "color": "#DDE3E8",
+     "closed": true
+    },
+    "louver_4/louver_4": {
+     "tris": 12,
+     "color": "#FF8A3D",
+     "closed": true
+    },
+    "fan/fan": {
+     "tris": 56,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 212,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 180,
+     "color": "#DDE3E8",
+     "closed": true
+    }
+   }
+  },
+  "obsidian": {
+   "title": "Obsidyen spor",
+   "tris": 2562,
+   "wheel_radius_m": 0.45,
+   "moves": {
+    "wing": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.34,
+      -1.91
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 670,
+     "color": "#6B4FA0",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#332A4D",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#332A4D",
+     "closed": true
+    },
+    "body/shards": {
+     "tris": 96,
+     "color": "#8E76C9",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 80,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 144,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 24,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wing/wing": {
+     "tris": 20,
+     "color": "#8E76C9",
+     "closed": true
+    },
+    "wing/wing_tips": {
+     "tris": 24,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 220,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "ashrally": {
+   "title": "Kül rallisi",
+   "tris": 3006,
+   "wheel_radius_m": 0.46,
+   "moves": {
+    "cyclone": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.85,
+      -0.09
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wipers": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.08,
+      0.78
+     ],
+     "axis": [
+      0.0,
+      0.63059,
+      0.77611
+     ],
+     "amount": 9,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 562,
+     "color": "#DCD3C4",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/orange": {
+     "tris": 84,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 168,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/spare": {
+     "tris": 68,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "body/spare_rim": {
+     "tris": 56,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/ash": {
+     "tris": 12,
+     "color": "#A3978F",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 136,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "cyclone/cyclone": {
+     "tris": 92,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "cyclone/cyclone_cap": {
+     "tris": 28,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "wipers/wipers": {
+     "tris": 24,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 252,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 168,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  }
+ }
+}

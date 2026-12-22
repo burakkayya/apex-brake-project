@@ -1,0 +1,830 @@
+{
+ "world": "volkan",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "magma",
+   "title": "Magma coupe",
+   "tris": 15802,
+   "size": [
+    2.03,
+    2.36,
+    4.11
+   ],
+   "paint": "#D8401A",
+   "paintSeedUv": [
+    0.0625,
+    0.9375
+   ],
+   "wheelRadius": 0.474,
+   "palette": "Cars/magma_palette.png",
+   "manifest": "Cars/magma_manifest.json",
+   "lods": [
+    {
+     "file": "magma_LOD0.obj",
+     "tris": 15802
+    },
+    {
+     "file": "magma_LOD1.obj",
+     "tris": 4992
+    },
+    {
+     "file": "magma_LOD2.obj",
+     "tris": 1423
+    }
+   ]
+  },
+  {
+   "key": "crusher",
+   "title": "Kaya ezici",
+   "tris": 3186,
+   "size": [
+    2.22,
+    2.46,
+    4.44
+   ],
+   "moves": {
+    "flywheel": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.23,
+      -0.3
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "load": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      1.9,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 28,
+     "speed": 5,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.45,
+      1.66,
+      1.05
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 16,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FFC23D",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.48
+  },
+  {
+   "key": "heatshield",
+   "title": "Isı kalkanlı kamyonet",
+   "tris": 2922,
+   "size": [
+    2.06,
+    1.87,
+    4.41
+   ],
+   "moves": {
+    "louver_1": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.785,
+      -0.45
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_2": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.652,
+      -0.82
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_3": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.519,
+      -1.19
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "louver_4": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.386,
+      -1.56
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.45,
+     "trigger": "always"
+    },
+    "fan": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      0.79,
+      -2.14
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 540,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "paint": "#1FA39A",
+   "paintSeedUv": [
+    0.65625,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "obsidian",
+   "title": "Obsidyen spor",
+   "tris": 2562,
+   "size": [
+    2.08,
+    1.46,
+    4.48
+   ],
+   "moves": {
+    "wing": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.34,
+      -1.91
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#6B4FA0",
+   "paintSeedUv": [
+    0.84375,
+    0.96875
+   ],
+   "wheelRadius": 0.45
+  },
+  {
+   "key": "ashrally",
+   "title": "Kül rallisi",
+   "tris": 3006,
+   "size": [
+    2.07,
+    2.23,
+    4.56
+   ],
+   "moves": {
+    "cyclone": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.85,
+      -0.09
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "wipers": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.08,
+      0.78
+     ],
+     "axis": [
+      0.0,
+      0.63059,
+      0.77611
+     ],
+     "amount": 9,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "paint": "#DCD3C4",
+   "paintSeedUv": [
+    0.03125,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  }
+ ],
+ "props": [
+  {
+   "key": "cone",
+   "title": "Kraterli koni",
+   "tris": 1390,
+   "size": [
+    25.07,
+    22.45,
+    25.66
+   ],
+   "moves": {
+    "lava_lake": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      10.8,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "rim_1": {
+     "kind": "hinge",
+     "pivot": [
+      3.5507,
+      11.1,
+      -2.05
+     ],
+     "axis": [
+      -0.5,
+      0.0,
+      -0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_2": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      11.1,
+      -4.1
+     ],
+     "axis": [
+      -1.0,
+      0.0,
+      -0.0
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_3": {
+     "kind": "hinge",
+     "pivot": [
+      -3.5507,
+      11.1,
+      -2.05
+     ],
+     "axis": [
+      -0.5,
+      0.0,
+      0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_4": {
+     "kind": "hinge",
+     "pivot": [
+      -3.5507,
+      11.1,
+      2.05
+     ],
+     "axis": [
+      0.5,
+      0.0,
+      0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_5": {
+     "kind": "hinge",
+     "pivot": [
+      -0.0,
+      11.1,
+      4.1
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_6": {
+     "kind": "hinge",
+     "pivot": [
+      3.5507,
+      11.1,
+      2.05
+     ],
+     "axis": [
+      0.5,
+      0.0,
+      -0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "plume": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      16.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 500,
+     "speed": 0.18,
+     "trigger": "always"
+    },
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      11.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 1.6,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 2500
+  },
+  {
+   "key": "lava_arch",
+   "title": "Lav kemeri",
+   "tris": 576,
+   "size": [
+    25.71,
+    13.4,
+    7.23
+   ],
+   "moves": {
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      9.0,
+      1.0
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 1.1,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "lavafall",
+   "title": "Lav şelalesi",
+   "tris": 644,
+   "size": [
+    11.83,
+    9.9,
+    8.8
+   ],
+   "moves": {
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      8.0,
+      0.5
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 3,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "basalt_bridge",
+   "title": "Bazalt köprü",
+   "tris": 664,
+   "size": [
+    14.6,
+    6.47,
+    3.8
+   ],
+   "moves": {
+    "gap_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      4.9,
+      -0.4
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.03,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "metal_bridge",
+   "title": "Metal köprü",
+   "tris": 560,
+   "size": [
+    13.4,
+    6.28,
+    3.52
+   ],
+   "moves": {
+    "hot_joint": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      3.075,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.06,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "columns",
+   "title": "Bazalt sütun",
+   "tris": 580,
+   "size": [
+    5.42,
+    7.79,
+    4.33
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "crane",
+   "title": "Maden vinci",
+   "tris": 468,
+   "size": [
+    8.89,
+    9.1,
+    3.88
+   ],
+   "moves": {
+    "bucket": {
+     "kind": "swing",
+     "pivot": [
+      5.09,
+      8.4,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 9,
+     "speed": 0.35,
+     "trigger": "always"
+    },
+    "pulley": {
+     "kind": "spin",
+     "pivot": [
+      5.09,
+      8.48,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 60,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "gas_vent",
+   "title": "Gaz bacası",
+   "tris": 790,
+   "size": [
+    6.05,
+    8.32,
+    6.27
+   ],
+   "moves": {
+    "puff_1": {
+     "kind": "slide",
+     "pivot": [
+      -1.42,
+      4.9,
+      -0.5
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 260,
+     "speed": 0.3,
+     "trigger": "always"
+    },
+    "puff_2": {
+     "kind": "slide",
+     "pivot": [
+      1.23,
+      3.5,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 320,
+     "speed": 0.38,
+     "trigger": "always"
+    },
+    "puff_3": {
+     "kind": "slide",
+     "pivot": [
+      0.38,
+      2.3,
+      1.35
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 380,
+     "speed": 0.45999999999999996,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "obsidian_rock",
+   "title": "Obsidyen kristal",
+   "tris": 372,
+   "size": [
+    7.48,
+    6.4,
+    7.03
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "lava_rock",
+   "title": "Lav kayası",
+   "tris": 186,
+   "size": [
+    3.8,
+    2.3,
+    4.22
+   ],
+   "tough": "solid",
+   "limit": 400
+  },
+  {
+   "key": "ember_rock",
+   "title": "Kor kaya",
+   "tris": 236,
+   "size": [
+    2.68,
+    2.15,
+    2.68
+   ],
+   "moves": {
+    "ember": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.05,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.07,
+     "speed": 0.9,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "burnt_tree",
+   "title": "Yanık ağaç",
+   "tris": 210,
+   "size": [
+    4.52,
+    6.6,
+    2.68
+   ],
+   "moves": {
+    "crack_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.9,
+      0.25
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "coal_barrel",
+   "title": "Kömür varili",
+   "tris": 300,
+   "size": [
+    2.15,
+    2.06,
+    1.58
+   ],
+   "moves": {
+    "ember_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.65,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.08,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 400
+  },
+  {
+   "key": "mine_cart",
+   "title": "Maden arabası",
+   "tris": 228,
+   "size": [
+    4.6,
+    2.65,
+    1.9
+   ],
+   "moves": {
+    "cart": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 0.18,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 400
+  }
+ ]
+}

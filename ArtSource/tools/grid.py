@@ -1,6 +1,6 @@
 import sys, os, struct
 # grid.py make <proje> [parça...] : grid.asm.txt | grid.py split <proje> <stl> <hedef> [parça...]
-S=12000; N=8
+S=30000; N=12   # hücre 30 m: kemer ve kule gibi geniş modeller sığar
 def parts(d, sel): return sel or sorted(f[:-9] for f in os.listdir(d) if f.endswith(".part.txt"))
 def cell(i): return ((i%N)-N//2)*S, ((i//N)-N//2)*S
 m, d = sys.argv[1:3]

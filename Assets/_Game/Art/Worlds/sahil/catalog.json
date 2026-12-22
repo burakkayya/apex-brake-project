@@ -1,0 +1,596 @@
+{
+ "world": "sahil",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "beach",
+   "title": "Plaj arabası",
+   "tris": 3038,
+   "size": [
+    2.06,
+    1.95,
+    4.4
+   ],
+   "moves": {
+    "duck": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.04,
+      -1.42
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 5,
+     "speed": 1.6,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FF7F6B",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "surfvan",
+   "title": "Sörf minibüsü",
+   "tris": 2740,
+   "size": [
+    2.06,
+    2.67,
+    4.44
+   ],
+   "moves": {
+    "pinwheel": {
+     "kind": "spin",
+     "pivot": [
+      0.71,
+      2.33,
+      -2.12
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 260,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "paint": "#1FB5C9",
+   "paintSeedUv": [
+    0.84375,
+    0.96875
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "cabrio",
+   "title": "Üstü açık klasik",
+   "tris": 2765,
+   "size": [
+    1.98,
+    1.76,
+    4.58
+   ],
+   "moves": {
+    "scarf": {
+     "kind": "swing",
+     "pivot": [
+      0.31,
+      1.33,
+      -0.29
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 2.4,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FF9EB5",
+   "paintSeedUv": [
+    0.03125,
+    0.90625
+   ],
+   "wheelRadius": 0.43
+  },
+  {
+   "key": "islander",
+   "title": "Ada jipi",
+   "tris": 3508,
+   "size": [
+    2.06,
+    2.42,
+    4.42
+   ],
+   "moves": {
+    "pineapple": {
+     "kind": "swing",
+     "pivot": [
+      0.42,
+      1.87,
+      -2.01
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 16,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FFE05C",
+   "paintSeedUv": [
+    0.15625,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "icecream",
+   "title": "Dondurma kamyoneti",
+   "tris": 2856,
+   "size": [
+    2.26,
+    3.55,
+    4.44
+   ],
+   "moves": {
+    "cone": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      2.19,
+      -0.72
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 55,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "paint": "#7FDDBD",
+   "paintSeedUv": [
+    0.46875,
+    0.90625
+   ],
+   "wheelRadius": 0.44
+  }
+ ],
+ "props": [
+  {
+   "key": "lighthouse",
+   "title": "Deniz feneri",
+   "tris": 1372,
+   "size": [
+    11.72,
+    18.9,
+    12.24
+   ],
+   "moves": {
+    "light": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      16.05,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 45,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 2500
+  },
+  {
+   "key": "shellarch",
+   "title": "Deniz kabuğu kemeri",
+   "tris": 756,
+   "size": [
+    24.42,
+    14.3,
+    4.97
+   ],
+   "moves": {
+    "glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      10.25,
+      1.75
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.1,
+     "speed": 0.7,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "ferris",
+   "title": "Dönme dolap",
+   "tris": 1120,
+   "size": [
+    12.48,
+    13.84,
+    5.2
+   ],
+   "moves": {
+    "wheel": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      7.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 14,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "bungalow",
+   "title": "Bungalov",
+   "tris": 516,
+   "size": [
+    8.4,
+    7.48,
+    7.7
+   ],
+   "moves": {
+    "hammock_swing": {
+     "kind": "swing",
+     "pivot": [
+      -2.3,
+      3.9,
+      2.2
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "pier",
+   "title": "İskele",
+   "tris": 536,
+   "size": [
+    11.2,
+    5.4,
+    5.15
+   ],
+   "moves": {
+    "pier_end": {
+     "kind": "hinge",
+     "pivot": [
+      0.22,
+      1.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 24,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "boat_bob": {
+     "kind": "slide",
+     "pivot": [
+      -3.3,
+      0.5,
+      2.35
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 130,
+     "speed": 0.4,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "boat",
+   "title": "Yelkenli tekne",
+   "tris": 272,
+   "size": [
+    8.13,
+    8.3,
+    2.66
+   ],
+   "moves": {
+    "mainsail": {
+     "kind": "swing",
+     "pivot": [
+      0.4,
+      3.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 11,
+     "speed": 0.3,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "guard",
+   "title": "Cankurtaran kulesi",
+   "tris": 396,
+   "size": [
+    5.62,
+    7.9,
+    7.62
+   ],
+   "moves": {
+    "flag_wave": {
+     "kind": "swing",
+     "pivot": [
+      1.7,
+      7.2,
+      0.05
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 20,
+     "speed": 0.9,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "breakwater",
+   "title": "Dalgakıran",
+   "tris": 1096,
+   "size": [
+    11.8,
+    4.35,
+    5.66
+   ],
+   "moves": {
+    "wave_splash": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.1,
+      1.9
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.22,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "rock",
+   "title": "Deniz kayası",
+   "tris": 544,
+   "size": [
+    9.07,
+    6.5,
+    6.93
+   ],
+   "moves": {
+    "crab_walk": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      0.0,
+      3.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 900,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "palm",
+   "title": "Palmiye",
+   "tris": 396,
+   "size": [
+    6.08,
+    7.35,
+    6.31
+   ],
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.5,
+      6.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 4,
+     "speed": 0.4,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "umbrella",
+   "title": "Plaj şemsiyesi",
+   "tris": 252,
+   "size": [
+    3.51,
+    3.72,
+    3.51
+   ],
+   "moves": {
+    "canopy": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 5,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "surfboards",
+   "title": "Sörf tahtaları",
+   "tris": 272,
+   "size": [
+    3.88,
+    3.75,
+    1.55
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "buoy",
+   "title": "Şamandıra",
+   "tris": 252,
+   "size": [
+    3.23,
+    3.33,
+    3.4
+   ],
+   "moves": {
+    "bob": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "crate",
+   "title": "Meyve sandığı",
+   "tris": 338,
+   "size": [
+    2.12,
+    2.23,
+    1.78
+   ],
+   "moves": {
+    "lid_open": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      1.38,
+      -0.86
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -75,
+     "speed": 1,
+     "trigger": "hit"
+    }
+   },
+   "tough": "burst",
+   "limit": 400
+  }
+ ]
+}

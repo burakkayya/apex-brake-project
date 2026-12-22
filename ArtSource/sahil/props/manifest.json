@@ -1,0 +1,1068 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "lighthouse": {
+   "title": "Deniz feneri",
+   "tris": 1372,
+   "limit": 2500,
+   "tough": "solid",
+   "moves": {
+    "light": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      16.05,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 45,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/rocks": {
+     "tris": 172,
+     "color": "#9A8478",
+     "closed": true
+    },
+    "body/foam": {
+     "tris": 28,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/grass": {
+     "tris": 28,
+     "color": "#7CCB5A",
+     "closed": true
+    },
+    "body/tower": {
+     "tris": 148,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/stripes": {
+     "tris": 72,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/gallery": {
+     "tris": 484,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/lantern": {
+     "tris": 28,
+     "color": "#8FE3FF",
+     "closed": true
+    },
+    "body/mullions": {
+     "tris": 188,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/finial": {
+     "tris": 32,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/doors": {
+     "tris": 48,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/cottage": {
+     "tris": 12,
+     "color": "#FFEBC8",
+     "closed": true
+    },
+    "body/cottage_roof": {
+     "tris": 24,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/cottage_glow": {
+     "tris": 24,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/steps": {
+     "tris": 44,
+     "color": "#C9C3B8",
+     "closed": true
+    },
+    "light/beam": {
+     "tris": 40,
+     "color": "#FFF3B0",
+     "closed": true
+    }
+   }
+  },
+  "shellarch": {
+   "title": "Deniz kabuğu kemeri",
+   "tris": 756,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      10.25,
+      1.75
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.1,
+     "speed": 0.7,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/ribs": {
+     "tris": 84,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/ribs_b": {
+     "tris": 72,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/fan": {
+     "tris": 80,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/fan_b": {
+     "tris": 64,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/nacre": {
+     "tris": 12,
+     "color": "#FFB3A6",
+     "closed": true
+    },
+    "body/spiral": {
+     "tris": 272,
+     "color": "#E2B457",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 56,
+     "color": "#F6DFA6",
+     "closed": true
+    },
+    "body/star": {
+     "tris": 72,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "glow/pearl": {
+     "tris": 44,
+     "color": "#FFF6FA",
+     "closed": true
+    }
+   }
+  },
+  "ferris": {
+   "title": "Dönme dolap",
+   "tris": 1120,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "wheel": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      7.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 14,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/platform": {
+     "tris": 28,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/legs": {
+     "tris": 188,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/booth": {
+     "tris": 12,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/booth_roof": {
+     "tris": 12,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/booth_window": {
+     "tris": 12,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "wheel/rim": {
+     "tris": 156,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "wheel/spokes": {
+     "tris": 124,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "wheel/star": {
+     "tris": 44,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "wheel/cabin_sea": {
+     "tris": 56,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "wheel/cabin_sun": {
+     "tris": 56,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "wheel/cabin_leaf": {
+     "tris": 56,
+     "color": "#7CCB5A",
+     "closed": true
+    },
+    "wheel/cabin_pink": {
+     "tris": 56,
+     "color": "#FFB3A6",
+     "closed": true
+    },
+    "wheel/canopy": {
+     "tris": 224,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "wheel/bulbs": {
+     "tris": 96,
+     "color": "#FFB347",
+     "closed": true
+    }
+   }
+  },
+  "bungalow": {
+   "title": "Bungalov",
+   "tris": 516,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "hammock_swing": {
+     "kind": "swing",
+     "pivot": [
+      -2.3,
+      3.9,
+      2.2
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/floor": {
+     "tris": 12,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/posts": {
+     "tris": 96,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/wall_front": {
+     "tris": 28,
+     "color": "#F6DFA6",
+     "closed": true
+    },
+    "body/wall_back": {
+     "tris": 12,
+     "color": "#F6DFA6",
+     "closed": true
+    },
+    "body/wall_left": {
+     "tris": 12,
+     "color": "#EBCB8B",
+     "closed": true
+    },
+    "body/wall_right": {
+     "tris": 12,
+     "color": "#EBCB8B",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 12,
+     "color": "#FFB347",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/shutters": {
+     "tris": 48,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/thatch": {
+     "tris": 92,
+     "color": "#C98F3C",
+     "closed": true
+    },
+    "body/thatch_top": {
+     "tris": 36,
+     "color": "#E2B457",
+     "closed": true
+    },
+    "body/steps": {
+     "tris": 28,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/rail": {
+     "tris": 68,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "hammock_swing/hammock": {
+     "tris": 36,
+     "color": "#FF7F6B",
+     "closed": true
+    }
+   }
+  },
+  "pier": {
+   "title": "İskele",
+   "tris": 536,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "pier_end": {
+     "kind": "hinge",
+     "pivot": [
+      0.22,
+      1.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 24,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "boat_bob": {
+     "kind": "slide",
+     "pivot": [
+      -3.3,
+      0.5,
+      2.35
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 130,
+     "speed": 0.4,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/deck_a": {
+     "tris": 24,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/deck_b": {
+     "tris": 24,
+     "color": "#DDA56E",
+     "closed": true
+    },
+    "body/piles": {
+     "tris": 120,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 60,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/ropes": {
+     "tris": 52,
+     "color": "#E2B457",
+     "closed": true
+    },
+    "pier_end/end_deck": {
+     "tris": 12,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "pier_end/end_piles": {
+     "tris": 80,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "pier_end/hut": {
+     "tris": 12,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "pier_end/hut_roof": {
+     "tris": 8,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "pier_end/hut_door": {
+     "tris": 24,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "pier_end/ring": {
+     "tris": 64,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "boat_bob/boat": {
+     "tris": 16,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "boat_bob/boat_in": {
+     "tris": 16,
+     "color": "#F6DFA6",
+     "closed": true
+    },
+    "boat_bob/boat_seat": {
+     "tris": 24,
+     "color": "#8A5636",
+     "closed": true
+    }
+   }
+  },
+  "boat": {
+   "title": "Yelkenli tekne",
+   "tris": 272,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "mainsail": {
+     "kind": "swing",
+     "pivot": [
+      0.4,
+      3.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 11,
+     "speed": 0.3,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/hull": {
+     "tris": 16,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/gunwale": {
+     "tris": 16,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 16,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/cabin": {
+     "tris": 12,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/cabin_roof": {
+     "tris": 12,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/ports": {
+     "tris": 40,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 20,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/jib": {
+     "tris": 8,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/keel": {
+     "tris": 76,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/pennant": {
+     "tris": 8,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "mainsail/sail": {
+     "tris": 24,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "mainsail/sail_band": {
+     "tris": 12,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "mainsail/boom": {
+     "tris": 12,
+     "color": "#8A5636",
+     "closed": true
+    }
+   }
+  },
+  "guard": {
+   "title": "Cankurtaran kulesi",
+   "tris": 396,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "flag_wave": {
+     "kind": "swing",
+     "pivot": [
+      1.7,
+      7.2,
+      0.05
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 20,
+     "speed": 0.9,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/legs": {
+     "tris": 48,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/braces": {
+     "tris": 48,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 12,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/ramp": {
+     "tris": 12,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/walls": {
+     "tris": 12,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 12,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/window": {
+     "tris": 24,
+     "color": "#8FE3FF",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 12,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/rails": {
+     "tris": 76,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/pole": {
+     "tris": 12,
+     "color": "#C9D1D6",
+     "closed": true
+    },
+    "body/ring": {
+     "tris": 64,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/rescue": {
+     "tris": 40,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "flag_wave/flag": {
+     "tris": 12,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "flag_wave/flag_b": {
+     "tris": 12,
+     "color": "#FFE05C",
+     "closed": true
+    }
+   }
+  },
+  "breakwater": {
+   "title": "Dalgakıran",
+   "tris": 1096,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "wave_splash": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.1,
+      1.9
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.22,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/blocks": {
+     "tris": 518,
+     "color": "#C9C3B8",
+     "closed": true
+    },
+    "body/blocks_b": {
+     "tris": 378,
+     "color": "#A9A79F",
+     "closed": true
+    },
+    "body/rocks": {
+     "tris": 68,
+     "color": "#9A8478",
+     "closed": true
+    },
+    "body/water": {
+     "tris": 28,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "wave_splash/splash": {
+     "tris": 104,
+     "color": "#FFF8EC",
+     "closed": true
+    }
+   }
+  },
+  "rock": {
+   "title": "Deniz kayası",
+   "tris": 544,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "crab_walk": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      0.0,
+      3.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 900,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/stone_low": {
+     "tris": 148,
+     "color": "#9A8478",
+     "closed": true
+    },
+    "body/stone_mid": {
+     "tris": 96,
+     "color": "#B9A08C",
+     "closed": true
+    },
+    "body/moss": {
+     "tris": 56,
+     "color": "#7CCB5A",
+     "closed": true
+    },
+    "body/foam": {
+     "tris": 52,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/star": {
+     "tris": 36,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "crab_walk/crab": {
+     "tris": 132,
+     "color": "#FF5A45",
+     "closed": true
+    },
+    "crab_walk/crab_eyes": {
+     "tris": 24,
+     "color": "#3A3F4A",
+     "closed": true
+    }
+   }
+  },
+  "palm": {
+   "title": "Palmiye",
+   "tris": 396,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.5,
+      6.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 4,
+     "speed": 0.4,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/trunk": {
+     "tris": 56,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 28,
+     "color": "#F6DFA6",
+     "closed": true
+    },
+    "crown/fronds": {
+     "tris": 170,
+     "color": "#3FAE62",
+     "closed": true
+    },
+    "crown/fronds_b": {
+     "tris": 102,
+     "color": "#7CCB5A",
+     "closed": true
+    },
+    "crown/coconuts": {
+     "tris": 40,
+     "color": "#8A5636",
+     "closed": true
+    }
+   }
+  },
+  "umbrella": {
+   "title": "Plaj şemsiyesi",
+   "tris": 252,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "canopy": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 5,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/pole": {
+     "tris": 20,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/lounger": {
+     "tris": 20,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/feet": {
+     "tris": 24,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/ball": {
+     "tris": 44,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/ball_cap": {
+     "tris": 28,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "canopy/panels": {
+     "tris": 48,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "canopy/panels_b": {
+     "tris": 48,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "canopy/tip": {
+     "tris": 20,
+     "color": "#FFE05C",
+     "closed": true
+    }
+   }
+  },
+  "surfboards": {
+   "title": "Sörf tahtaları",
+   "tris": 272,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/board_coral": {
+     "tris": 40,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "body/board_sea": {
+     "tris": 40,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/board_sun": {
+     "tris": 40,
+     "color": "#FFE05C",
+     "closed": true
+    },
+    "body/stripes": {
+     "tris": 48,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "body/rack": {
+     "tris": 76,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/sand": {
+     "tris": 28,
+     "color": "#F6DFA6",
+     "closed": true
+    }
+   }
+  },
+  "buoy": {
+   "title": "Şamandıra",
+   "tris": 252,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "bob": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/ripple": {
+     "tris": 36,
+     "color": "#1FB5C9",
+     "closed": true
+    },
+    "body/foam": {
+     "tris": 36,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "bob/float": {
+     "tris": 76,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "bob/band": {
+     "tris": 28,
+     "color": "#FFF8EC",
+     "closed": true
+    },
+    "bob/top": {
+     "tris": 56,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "bob/lamp": {
+     "tris": 20,
+     "color": "#FFE05C",
+     "closed": true
+    }
+   }
+  },
+  "crate": {
+   "title": "Meyve sandığı",
+   "tris": 338,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {
+    "lid_open": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      1.38,
+      -0.86
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -75,
+     "speed": 1,
+     "trigger": "hit"
+    }
+   },
+   "parts": {
+    "body/core": {
+     "tris": 12,
+     "color": "#5A3420",
+     "closed": true
+    },
+    "body/side_front": {
+     "tris": 36,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/side_back": {
+     "tris": 36,
+     "color": "#C98B57",
+     "closed": true
+    },
+    "body/side_left": {
+     "tris": 36,
+     "color": "#B87A49",
+     "closed": true
+    },
+    "body/side_right": {
+     "tris": 36,
+     "color": "#B87A49",
+     "closed": true
+    },
+    "body/corners": {
+     "tris": 48,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/oranges": {
+     "tris": 64,
+     "color": "#FF9A2E",
+     "closed": true
+    },
+    "body/melon": {
+     "tris": 38,
+     "color": "#3FAE62",
+     "closed": true
+    },
+    "body/seal": {
+     "tris": 20,
+     "color": "#FF7F6B",
+     "closed": true
+    },
+    "lid_open/lid": {
+     "tris": 12,
+     "color": "#DDA56E",
+     "closed": true
+    }
+   }
+  }
+ }
+}

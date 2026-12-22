@@ -83,5 +83,438 @@
    "wheelRadius": 0.46
   }
  ],
- "props": []
+ "props": [
+  {
+   "key": "giant",
+   "title": "Dev ağaç",
+   "tris": 1532,
+   "size": [
+    14.57,
+    16.5,
+    10.95
+   ],
+   "moves": {
+    "tree": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      1.75,
+      1.3
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 86,
+     "speed": 1.0,
+     "trigger": "event"
+    }
+   },
+   "tough": "topple",
+   "limit": 2500
+  },
+  {
+   "key": "ropebridge",
+   "title": "Asma köprü kemeri",
+   "tris": 1160,
+   "size": [
+    20.6,
+    12.3,
+    4.5
+   ],
+   "moves": {
+    "deck": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      9.6,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 4,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "mill",
+   "title": "Değirmen",
+   "tris": 900,
+   "size": [
+    9.35,
+    8.75,
+    9.53
+   ],
+   "moves": {
+    "wheel": {
+     "kind": "spin",
+     "pivot": [
+      -1.5,
+      2.45,
+      3.2
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 40,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "water": {
+     "kind": "flow",
+     "pivot": [
+      -3.9,
+      2.5,
+      3.2
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 1.6,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "tower",
+   "title": "Gözlem kulesi",
+   "tris": 892,
+   "size": [
+    5.43,
+    14.01,
+    6.01
+   ],
+   "moves": {
+    "pennant": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      13.4,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 24,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "falls",
+   "title": "Şelale kayası",
+   "tris": 876,
+   "size": [
+    12.32,
+    9.4,
+    9.2
+   ],
+   "moves": {
+    "cascade": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      3.2,
+      0.6
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 4,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "splash": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.06,
+      1.2
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.16,
+     "speed": 1.6,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "stonebridge",
+   "title": "Taş köprü",
+   "tris": 604,
+   "size": [
+    10.4,
+    4.8,
+    6.6
+   ],
+   "moves": {
+    "water": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "amount": 1.2,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "pine",
+   "title": "Çam",
+   "tris": 308,
+   "size": [
+    4.47,
+    9.6,
+    4.58
+   ],
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.7,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 2.2,
+     "speed": 0.3,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "tent",
+   "title": "Kamp çadırı",
+   "tris": 646,
+   "size": [
+    6.72,
+    3.53,
+    6.91
+   ],
+   "moves": {
+    "fire": {
+     "kind": "pulse",
+     "pivot": [
+      0.9,
+      0.25,
+      3.5
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.18,
+     "speed": 2.4,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "raft",
+   "title": "Tomruk salı",
+   "tris": 828,
+   "size": [
+    8.24,
+    4.7,
+    6.44
+   ],
+   "moves": {
+    "float": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      0.33,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 90,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "log",
+   "title": "Kütük",
+   "tris": 252,
+   "size": [
+    4.8,
+    2.35,
+    2.63
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "mushroom",
+   "title": "Mantar",
+   "tris": 386,
+   "size": [
+    4.21,
+    3.02,
+    2.77
+   ],
+   "moves": {
+    "caps": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.7,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "bush",
+   "title": "Çalı",
+   "tris": 392,
+   "size": [
+    3.68,
+    1.9,
+    2.87
+   ],
+   "moves": {
+    "leaves": {
+     "kind": "swing",
+     "pivot": [
+      0.15,
+      0.0,
+      0.25
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 0.45,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "logpile",
+   "title": "Tomruk yığını",
+   "tris": 376,
+   "size": [
+    3.85,
+    2.92,
+    4.35
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "beehive",
+   "title": "Arı kovanı",
+   "tris": 572,
+   "size": [
+    3.41,
+    4.7,
+    3.59
+   ],
+   "moves": {
+    "hive": {
+     "kind": "swing",
+     "pivot": [
+      0.1,
+      3.7,
+      -0.2
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 7,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "bees": {
+     "kind": "spin",
+     "pivot": [
+      0.1,
+      2.1,
+      -0.2
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 110,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 1200
+  }
+ ]
 }

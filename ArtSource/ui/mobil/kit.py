@@ -14,6 +14,31 @@ def face(t, a=112, s1=34, s2=71):
     c = TONE[t]; return f"linear-gradient({a}deg, {c[0]} 0 {s1}%, {c[1]} {s1}% {s2}%, {c[2]} {s2}% 100%)"
 
 
+# hareket: bitmiş görünüm öğenin kendi stilinde durur, canlandırma yalnız girişi ve döngüyü ekler
+MOVES = {"pop": (.42, "cubic-bezier(.2,1.5,.4,1)"), "up": (.45, "cubic-bezier(.2,1.3,.4,1)"), "down": (.45, "cubic-bezier(.2,1.3,.4,1)"), "lft": (.42, "cubic-bezier(.2,1.25,.4,1)"), "rgt": (.42, "cubic-bezier(.2,1.25,.4,1)"),
+         "slam": (.4, "cubic-bezier(.3,1.4,.5,1)"), "fade": (.4, "ease-out"), "drop": (.7, "cubic-bezier(.3,1.5,.5,1)")}
+LOOPS = {"beat": (1.5, "ease-in-out"), "bob": (3.6, "ease-in-out"), "zoom": (9, "ease-in-out alternate"), "turn": (40, "linear"), "sway": (2.4, "ease-in-out"), "flip": (3.2, "ease-in-out"), "shine": (3.4, "ease-in-out"), "rattle": (.28, "linear"), "ring": (1.1, "ease-out")}
+
+
+def A(*k):
+    """A("up", .2) ya da A(("up", .2), "beat"): animation bildirimi."""
+    k = [k] if isinstance(k[0], str) and (len(k) == 1 or not isinstance(k[1], (str, tuple))) else k; o = []
+    for q in k:
+        n, d = (q + (0,))[:2] if isinstance(q, tuple) else (q, 0)
+        if n in MOVES: o.append(f"{n} {MOVES[n][0]}s {MOVES[n][1]} {d}s backwards")
+        else: o.append(f"{n} {LOOPS[n][0]}s {LOOPS[n][1]} {d}s infinite")
+    return "animation: " + ", ".join(o) + ";"
+
+
+CSS = """@keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes fade{from{opacity:0}}@keyframes slam{from{opacity:0;transform:scale(2.6) rotate(-9deg)}}
+@keyframes up{from{opacity:0;transform:translateY(90px)}}@keyframes down{from{opacity:0;transform:translateY(-90px)}}@keyframes lft{from{opacity:0;transform:translateX(-120px)}}@keyframes rgt{from{opacity:0;transform:translateX(120px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-260px) rotate(-14deg)}}@keyframes beat{0%,60%,100%{transform:none}78%{transform:scale(1.045)}}@keyframes bob{50%{transform:translateY(-10px) rotate(.8deg)}}
+@keyframes zoom{to{transform:scale(1.09)}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes sway{50%{transform:translateX(5px)}}@keyframes flip{0%,70%,100%{transform:none}85%{transform:scaleX(-1)}}
+@keyframes shine{0%,55%{transform:translateX(-160%) skewX(-22deg)}85%,100%{transform:translateX(620%) skewX(-22deg)}}@keyframes rattle{25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+@keyframes ring{from{opacity:.75;transform:scale(.8)}to{opacity:0;transform:scale(1.55)}}@keyframes fall{from{transform:translateY(-480px) rotate(-220deg)}}@keyframes tick3{0%{opacity:0;transform:scale(2)}6%,26%{opacity:1;transform:none}33%,100%{opacity:0;transform:scale(.7)}}
+a,button{transition:transform .09s ease-out,filter .09s}a:active,button:active{transform:translateY(5px) scale(.985);filter:brightness(1.08)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}"""
+
 PANEL = "linear-gradient(158deg, #2D3566 0 38%, #262E5B 38% 74%, #212850 74% 100%)"
 
 
@@ -74,7 +99,10 @@ def btn(inner, href=None, tone="yellow", h=64, extra="", size=24, attrs="", lip=
     c = TONE[tone]; cut = cut or (CUT if h >= 56 else CUT_S); tag = "a" if href else "button"
     at = f'href="{href}"' if href else 'type="button"'
     return (f'<{tag} {at} {attrs} style="position: relative; display: block; box-sizing: border-box; height: {h}px; padding: 0; border: 0; background: {c[3]}; clip-path: {cut}; text-decoration: none; cursor: pointer; font-family: inherit; {extra}">'
-            f'<span style="position: absolute; left: 0; top: 0; right: 0; bottom: {lip}px; display: flex; align-items: center; justify-content: center; gap: 10px; background: {face(tone)}; clip-path: {cut}; color: {c[4]}; font-size: {size}px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; line-height: 1">{inner}</span></{tag}>')
+            f'<span style="position: absolute; left: 0; top: 0; right: 0; bottom: {lip}px; display: flex; align-items: center; justify-content: center; gap: 10px; background: {face(tone)}; clip-path: {cut}; color: {c[4]}; font-size: {size}px; font-weight: 800; font-style: italic; letter-spacing: 0.3px; line-height: 1">{inner}{SHINE if tone == "yellow" and h >= 66 else ""}</span></{tag}>')
+
+
+SHINE = f'<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 18%; background: rgba(255,255,255,.45); transform: translateX(-160%) skewX(-22deg); {A("shine", .8)}"></span>'
 
 
 def ibtn(icon, label, href=None, tone="dark", s=52, attrs="", isize=26, extra=""):
@@ -84,7 +112,7 @@ def ibtn(icon, label, href=None, tone="dark", s=52, attrs="", isize=26, extra=""
 def panel(inner, pad="16px", extra="", bg=PANEL): return box(inner, f"box-sizing: border-box; padding: {pad}; background: {bg}; clip-path: {CUT}; {extra}")
 
 
-def coin(v, tone="dark"): return row(ico("coin", 24) + txt(v, 21, 800, WHITE), 8, f"height: 48px; padding: 0 18px 0 12px; background: {face(tone)}; clip-path: {CUT_S}")
+def coin(v, tone="dark"): return row(box(ico("coin", 24), A("flip", 1)) + txt(v, 21, 800, WHITE), 8, f"height: 48px; padding: 0 18px 0 12px; background: {face(tone)}; clip-path: {CUT_S}")
 
 
 def gem(n, s=76, tone="yellow", sub="", fs=None):
@@ -133,6 +161,7 @@ def page(name, title, root, w=390, h=844, js="", props="{}", bg=INK):
 body{{margin:0}}
 a{{color:#FFC928}}a:hover{{color:#FFDC5C}}
 a:focus-visible,button:focus-visible{{outline:3px solid #FFFFFF;outline-offset:-6px}}
+{CSS}
 </style>
 </helmet>
 <div style="position: relative; width: {w}px; height: {h}px; overflow: hidden; box-sizing: border-box; background: {bg}; color: #FFFFFF; font-family: Kanit, 'Segoe UI', sans-serif">

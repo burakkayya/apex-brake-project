@@ -1,0 +1,1074 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "cone": {
+   "title": "Kraterli koni",
+   "tris": 1390,
+   "limit": 2500,
+   "tough": "solid",
+   "moves": {
+    "lava_lake": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      10.8,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 0.7,
+     "trigger": "always"
+    },
+    "rim_1": {
+     "kind": "hinge",
+     "pivot": [
+      3.5507,
+      11.1,
+      -2.05
+     ],
+     "axis": [
+      -0.5,
+      0.0,
+      -0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_2": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      11.1,
+      -4.1
+     ],
+     "axis": [
+      -1.0,
+      0.0,
+      -0.0
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_3": {
+     "kind": "hinge",
+     "pivot": [
+      -3.5507,
+      11.1,
+      -2.05
+     ],
+     "axis": [
+      -0.5,
+      0.0,
+      0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_4": {
+     "kind": "hinge",
+     "pivot": [
+      -3.5507,
+      11.1,
+      2.05
+     ],
+     "axis": [
+      0.5,
+      0.0,
+      0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_5": {
+     "kind": "hinge",
+     "pivot": [
+      -0.0,
+      11.1,
+      4.1
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "rim_6": {
+     "kind": "hinge",
+     "pivot": [
+      3.5507,
+      11.1,
+      2.05
+     ],
+     "axis": [
+      0.5,
+      0.0,
+      -0.86603
+     ],
+     "amount": 125,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "plume": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      16.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 500,
+     "speed": 0.18,
+     "trigger": "always"
+    },
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      11.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 1.6,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/skirt": {
+     "tris": 92,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/waist": {
+     "tris": 44,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/neck": {
+     "tris": 44,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/band": {
+     "tris": 88,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/ridges": {
+     "tris": 216,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/vent": {
+     "tris": 38,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/vent_lava": {
+     "tris": 44,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/boulders": {
+     "tris": 64,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "lava_lake/core": {
+     "tris": 32,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "lava_lake/heart": {
+     "tris": 24,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "rim_1/rim_1": {
+     "tris": 36,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "rim_1/rim_1_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "rim_2/rim_2": {
+     "tris": 32,
+     "color": "#57494A",
+     "closed": true
+    },
+    "rim_2/rim_2_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "rim_3/rim_3": {
+     "tris": 36,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "rim_3/rim_3_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "rim_4/rim_4": {
+     "tris": 32,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "rim_4/rim_4_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "rim_5/rim_5": {
+     "tris": 36,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "rim_5/rim_5_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "rim_6/rim_6": {
+     "tris": 32,
+     "color": "#57494A",
+     "closed": true
+    },
+    "rim_6/rim_6_glow": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "plume/plume": {
+     "tris": 176,
+     "color": "#EADFD6",
+     "closed": true
+    },
+    "lava_flow/streams": {
+     "tris": 144,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "lava_flow/streams_hot": {
+     "tris": 108,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  },
+  "lava_arch": {
+   "title": "Lav kemeri",
+   "tris": 576,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      9.0,
+      1.0
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 1.1,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/left_foot": {
+     "tris": 28,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/left_leg": {
+     "tris": 28,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/left_shoulder": {
+     "tris": 44,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/right_foot": {
+     "tris": 28,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/right_leg": {
+     "tris": 28,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/right_shoulder": {
+     "tris": 44,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/crown": {
+     "tris": 76,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/horns": {
+     "tris": 64,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/pools": {
+     "tris": 40,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 48,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "lava_flow/seam": {
+     "tris": 148,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "lavafall": {
+   "title": "Lav şelalesi",
+   "tris": 644,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "lava_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      8.0,
+      0.5
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 3,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/cliff": {
+     "tris": 136,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/cliff_red": {
+     "tris": 80,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 160,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/shelf": {
+     "tris": 12,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/pool": {
+     "tris": 28,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 80,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "lava_flow/fall": {
+     "tris": 44,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "lava_flow/fall_hot": {
+     "tris": 104,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  },
+  "basalt_bridge": {
+   "title": "Bazalt köprü",
+   "tris": 664,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "gap_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      4.9,
+      -0.4
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.03,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/pillars": {
+     "tris": 180,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/capitals": {
+     "tris": 36,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 100,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/rail": {
+     "tris": 280,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/pool": {
+     "tris": 20,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "gap_glow/core": {
+     "tris": 48,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "metal_bridge": {
+   "title": "Metal köprü",
+   "tris": 560,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "hot_joint": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      3.075,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.06,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/piers": {
+     "tris": 24,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 24,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/chord_front": {
+     "tris": 24,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/web_front": {
+     "tris": 92,
+     "color": "#D9653A",
+     "closed": true
+    },
+    "body/plates_front": {
+     "tris": 100,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/chord_back": {
+     "tris": 24,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/web_back": {
+     "tris": 92,
+     "color": "#D9653A",
+     "closed": true
+    },
+    "body/plates_back": {
+     "tris": 100,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/ties": {
+     "tris": 36,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 32,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "hot_joint/joint_plate": {
+     "tris": 12,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "columns": {
+   "title": "Bazalt sütun",
+   "tris": 580,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/inner": {
+     "tris": 100,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/mid": {
+     "tris": 120,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/outer": {
+     "tris": 120,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 220,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 20,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "crane": {
+   "title": "Maden vinci",
+   "tris": 468,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "bucket": {
+     "kind": "swing",
+     "pivot": [
+      5.09,
+      8.4,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 9,
+     "speed": 0.35,
+     "trigger": "always"
+    },
+    "pulley": {
+     "kind": "spin",
+     "pivot": [
+      5.09,
+      8.48,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 60,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/plinth": {
+     "tris": 28,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 240,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "body/cabin": {
+     "tris": 12,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/cabin_roof": {
+     "tris": 16,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/pane": {
+     "tris": 12,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/boom": {
+     "tris": 20,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/ballast": {
+     "tris": 12,
+     "color": "#4A3B3B",
+     "closed": true
+    },
+    "bucket/rope": {
+     "tris": 12,
+     "color": "#4A3B3B",
+     "closed": true
+    },
+    "bucket/bucket": {
+     "tris": 40,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "bucket/ore": {
+     "tris": 20,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "pulley/pulley": {
+     "tris": 56,
+     "color": "#B5482A",
+     "closed": true
+    }
+   }
+  },
+  "gas_vent": {
+   "title": "Gaz bacası",
+   "tris": 790,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "puff_1": {
+     "kind": "slide",
+     "pivot": [
+      -1.42,
+      4.9,
+      -0.5
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 260,
+     "speed": 0.3,
+     "trigger": "always"
+    },
+    "puff_2": {
+     "kind": "slide",
+     "pivot": [
+      1.23,
+      3.5,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 320,
+     "speed": 0.38,
+     "trigger": "always"
+    },
+    "puff_3": {
+     "kind": "slide",
+     "pivot": [
+      0.38,
+      2.3,
+      1.35
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 380,
+     "speed": 0.45999999999999996,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/chimney": {
+     "tris": 114,
+     "color": "#6A5656",
+     "closed": true
+    },
+    "body/sulphur": {
+     "tris": 144,
+     "color": "#E8C948",
+     "closed": true
+    },
+    "body/throat": {
+     "tris": 60,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/chimney_foot": {
+     "tris": 96,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/crust": {
+     "tris": 28,
+     "color": "#E8C948",
+     "closed": true
+    },
+    "puff_1/puff_1": {
+     "tris": 120,
+     "color": "#EADFD6",
+     "closed": true
+    },
+    "puff_2/puff_2": {
+     "tris": 120,
+     "color": "#EADFD6",
+     "closed": true
+    },
+    "puff_3/puff_3": {
+     "tris": 108,
+     "color": "#EADFD6",
+     "closed": true
+    }
+   }
+  },
+  "obsidian_rock": {
+   "title": "Obsidyen kristal",
+   "tris": 372,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/dark": {
+     "tris": 140,
+     "color": "#6B4FA0",
+     "closed": true
+    },
+    "body/light": {
+     "tris": 140,
+     "color": "#9C86D6",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 28,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 64,
+     "color": "#57494A",
+     "closed": true
+    }
+   }
+  },
+  "lava_rock": {
+   "title": "Lav kayası",
+   "tris": 186,
+   "limit": 400,
+   "tough": "solid",
+   "moves": {},
+   "parts": {
+    "body/slabs": {
+     "tris": 96,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/slab_red": {
+     "tris": 32,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/core": {
+     "tris": 38,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "body/puddle": {
+     "tris": 20,
+     "color": "#FFC23D",
+     "closed": true
+    }
+   }
+  },
+  "ember_rock": {
+   "title": "Kor kaya",
+   "tris": 236,
+   "limit": 400,
+   "tough": "break",
+   "moves": {
+    "ember": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.05,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.07,
+     "speed": 0.9,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/plates": {
+     "tris": 140,
+     "color": "#57494A",
+     "closed": true
+    },
+    "body/crown": {
+     "tris": 16,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/ash": {
+     "tris": 28,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "ember/core": {
+     "tris": 52,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "burnt_tree": {
+   "title": "Yanık ağaç",
+   "tris": 210,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "crack_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.9,
+      0.25
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/trunk": {
+     "tris": 46,
+     "color": "#3B3236",
+     "closed": true
+    },
+    "body/limbs": {
+     "tris": 80,
+     "color": "#3B3236",
+     "closed": true
+    },
+    "body/ash": {
+     "tris": 28,
+     "color": "#A3918A",
+     "closed": true
+    },
+    "body/embers": {
+     "tris": 32,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "crack_glow/cracks": {
+     "tris": 24,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "coal_barrel": {
+   "title": "Kömür varili",
+   "tris": 300,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {
+    "ember_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.65,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.08,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/drum": {
+     "tris": 36,
+     "color": "#8A3B33",
+     "closed": true
+    },
+    "body/hoops": {
+     "tris": 108,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/label": {
+     "tris": 36,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "body/coal": {
+     "tris": 24,
+     "color": "#3B3236",
+     "closed": true
+    },
+    "body/spill": {
+     "tris": 48,
+     "color": "#3B3236",
+     "closed": true
+    },
+    "ember_glow/embers": {
+     "tris": 48,
+     "color": "#FF5A1F",
+     "closed": true
+    }
+   }
+  },
+  "mine_cart": {
+   "title": "Maden arabası",
+   "tris": 228,
+   "limit": 400,
+   "tough": "break",
+   "moves": {
+    "cart": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 0.18,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/rails": {
+     "tris": 24,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "body/sleepers": {
+     "tris": 48,
+     "color": "#8A5636",
+     "closed": true
+    },
+    "cart/tub": {
+     "tris": 12,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "cart/lip": {
+     "tris": 12,
+     "color": "#FFC23D",
+     "closed": true
+    },
+    "cart/chassis": {
+     "tris": 12,
+     "color": "#3B3236",
+     "closed": true
+    },
+    "cart/wheels": {
+     "tris": 56,
+     "color": "#8D99A3",
+     "closed": true
+    },
+    "cart/ore": {
+     "tris": 32,
+     "color": "#FF5A1F",
+     "closed": true
+    },
+    "cart/gems": {
+     "tris": 32,
+     "color": "#9C86D6",
+     "closed": true
+    }
+   }
+  }
+ }
+}
