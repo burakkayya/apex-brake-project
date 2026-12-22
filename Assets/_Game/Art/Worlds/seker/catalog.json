@@ -1,0 +1,512 @@
+{
+ "world": "seker",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "donutcup",
+   "title": "Donut kupa",
+   "tris": 2890,
+   "size": [
+    2.05,
+    2.05,
+    4.41
+   ],
+   "moves": {
+    "donut": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.5,
+      -1.66
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 50,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "paint": "#8DE0D0",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.445
+  },
+  {
+   "key": "conevan",
+   "title": "Külah minibüs",
+   "tris": 4148,
+   "size": [
+    2.0,
+    2.95,
+    4.4
+   ],
+   "moves": {
+    "scoops": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.6,
+      -1.1
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FF8CC6",
+   "paintSeedUv": [
+    0.78125,
+    0.96875
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "gummy",
+   "title": "Jelibon buggy",
+   "tris": 3390,
+   "size": [
+    2.06,
+    2.14,
+    4.28
+   ],
+   "moves": {
+    "wave": {
+     "kind": "swing",
+     "pivot": [
+      0.3024,
+      1.446,
+      -1.33
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 16,
+     "speed": 1.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#FFD23F",
+   "paintSeedUv": [
+    0.28125,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "choctruck",
+   "title": "Çikolata kamyon",
+   "tris": 2830,
+   "size": [
+    2.03,
+    2.73,
+    4.43
+   ],
+   "moves": {
+    "foil_flap": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.32,
+      -0.85
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 2.2,
+     "trigger": "always"
+    }
+   },
+   "paint": "#B56A42",
+   "paintSeedUv": [
+    0.53125,
+    0.90625
+   ],
+   "wheelRadius": 0.455
+  },
+  {
+   "key": "macaron",
+   "title": "Makaron spor",
+   "tris": 3828,
+   "size": [
+    2.01,
+    2.02,
+    4.47
+   ],
+   "moves": {
+    "tower": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.255,
+      -1.88
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 4,
+     "speed": 1.7,
+     "trigger": "always"
+    }
+   },
+   "paint": "#B99AF2",
+   "paintSeedUv": [
+    0.71875,
+    0.90625
+   ],
+   "wheelRadius": 0.42
+  }
+ ],
+ "props": [
+  {
+   "key": "cake",
+   "title": "Katlı pasta",
+   "tris": 2460,
+   "size": [
+    17.66,
+    17.3,
+    17.66
+   ],
+   "moves": {
+    "fall": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      11.7,
+      0.65
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 62,
+     "speed": 1.0,
+     "trigger": "event"
+    },
+    "flicker": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      13.4,
+      -1.5
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.12,
+     "speed": 3,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 2500
+  },
+  {
+   "key": "donutarch",
+   "title": "Donut kemer",
+   "tris": 784,
+   "size": [
+    26.39,
+    14.65,
+    4.99
+   ],
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "wafflearch",
+   "title": "Waffle kemeri",
+   "tris": 852,
+   "size": [
+    22.02,
+    16.07,
+    4.7
+   ],
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "fountain",
+   "title": "Çikolata çeşmesi",
+   "tris": 1136,
+   "size": [
+    9.44,
+    8.6,
+    9.47
+   ],
+   "moves": {
+    "choc_flow": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 2.2,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "house",
+   "title": "Kurabiye ev",
+   "tris": 1154,
+   "size": [
+    7.8,
+    10.47,
+    6.1
+   ],
+   "moves": {
+    "puff": {
+     "kind": "pulse",
+     "pivot": [
+      1.95,
+      7.9,
+      -1.35
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.1,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "icemount",
+   "title": "Dondurma dağı",
+   "tris": 956,
+   "size": [
+    12.8,
+    12.6,
+    13.0
+   ],
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "gumball",
+   "title": "Sakız makinesi",
+   "tris": 1180,
+   "size": [
+    3.89,
+    6.91,
+    3.94
+   ],
+   "moves": {
+    "turn": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      2.52,
+      1.4
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 1200
+  },
+  {
+   "key": "cottontree",
+   "title": "Pamuk şeker ağacı",
+   "tris": 662,
+   "size": [
+    5.54,
+    8.4,
+    3.69
+   ],
+   "moves": {
+    "sway": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      3.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "cupcake",
+   "title": "Kek",
+   "tris": 524,
+   "size": [
+    3.38,
+    5.05,
+    3.38
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "jelly",
+   "title": "Jöle",
+   "tris": 344,
+   "size": [
+    4.06,
+    3.9,
+    4.06
+   ],
+   "moves": {
+    "wobble": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.28,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.06,
+     "speed": 1.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 1200
+  },
+  {
+   "key": "lollipop",
+   "title": "Lolipop",
+   "tris": 456,
+   "size": [
+    3.34,
+    6.67,
+    1.29
+   ],
+   "moves": {
+    "twirl": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 40,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "cane",
+   "title": "Şeker bastonu",
+   "tris": 584,
+   "size": [
+    3.18,
+    5.69,
+    1.02
+   ],
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "jar",
+   "title": "Şeker kavanozu",
+   "tris": 1084,
+   "size": [
+    3.17,
+    3.98,
+    3.3
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "marsh",
+   "title": "Marşmelov yığını",
+   "tris": 312,
+   "size": [
+    3.9,
+    2.9,
+    3.25
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "macarons",
+   "title": "Makaron yığını",
+   "tris": 508,
+   "size": [
+    2.55,
+    3.32,
+    2.49
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "fence",
+   "title": "Gofret çit",
+   "tris": 432,
+   "size": [
+    6.0,
+    1.97,
+    0.42
+   ],
+   "tough": "break",
+   "limit": 1200
+  }
+ ]
+}

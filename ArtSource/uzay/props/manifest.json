@@ -1,0 +1,1228 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "props": {
+  "launchtower": {
+   "title": "Fırlatma kulesi ve roket",
+   "tris": 1616,
+   "limit": 2500,
+   "tough": "break",
+   "moves": {
+    "rocket": {
+     "kind": "slide",
+     "pivot": [
+      1.9,
+      9.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 60000,
+     "speed": 0.03,
+     "trigger": "event"
+    },
+    "steam": {
+     "kind": "pulse",
+     "pivot": [
+      1.9,
+      0.7,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.05,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "arms": {
+     "kind": "hinge",
+     "pivot": [
+      -2.85,
+      11.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": -80,
+     "speed": 1.0,
+     "trigger": "event"
+    },
+    "beacon": {
+     "kind": "spin",
+     "pivot": [
+      -4.1,
+      21.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 130,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/pad": {
+     "tris": 28,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/pad_ring": {
+     "tris": 44,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "body/pad_mark": {
+     "tris": 44,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/pad_lamps": {
+     "tris": 160,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/tower_low": {
+     "tris": 132,
+     "color": "#8C6BFF",
+     "closed": true
+    },
+    "body/tower_mid": {
+     "tris": 132,
+     "color": "#6F7BFF",
+     "closed": true
+    },
+    "body/tower_high": {
+     "tris": 132,
+     "color": "#8C6BFF",
+     "closed": true
+    },
+    "body/lift": {
+     "tris": 12,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "body/cabin": {
+     "tris": 12,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/cabin_glow": {
+     "tris": 44,
+     "color": "#FFD75A",
+     "closed": true
+    },
+    "rocket/hull": {
+     "tris": 112,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "rocket/hull_core": {
+     "tris": 28,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "rocket/bands": {
+     "tris": 112,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "rocket/fins": {
+     "tris": 96,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "rocket/port_rings": {
+     "tris": 72,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "rocket/ports": {
+     "tris": 72,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "rocket/bell": {
+     "tris": 36,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "rocket/glow": {
+     "tris": 28,
+     "color": "#FFD75A",
+     "closed": true
+    },
+    "rocket/nose_star": {
+     "tris": 44,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "steam/steam": {
+     "tris": 160,
+     "color": "#CFE4FF",
+     "closed": true
+    },
+    "arms/arms": {
+     "tris": 24,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "arms/arm_glow": {
+     "tris": 24,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "beacon/beacon": {
+     "tris": 68,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "ringarch": {
+   "title": "Halka kemer",
+   "tris": 520,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {},
+   "parts": {
+    "body/blocks": {
+     "tris": 140,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/links": {
+     "tris": 72,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/strip": {
+     "tris": 116,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/panels": {
+     "tris": 84,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "body/feet": {
+     "tris": 24,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/feet_top": {
+     "tris": 24,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/runners": {
+     "tris": 60,
+     "color": "#FFC22E",
+     "closed": true
+    }
+   }
+  },
+  "dome": {
+   "title": "Kubbe",
+   "tris": 696,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "antenna": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      8.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/ring": {
+     "tris": 44,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/core": {
+     "tris": 28,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "body/glass_low": {
+     "tris": 44,
+     "color": "#2F7BFF",
+     "closed": true
+    },
+    "body/glass_mid": {
+     "tris": 44,
+     "color": "#4AA3FF",
+     "closed": true
+    },
+    "body/glass_top": {
+     "tris": 44,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/ribs": {
+     "tris": 212,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/hub": {
+     "tris": 28,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/airlock": {
+     "tris": 20,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/airlock_ring": {
+     "tris": 20,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 20,
+     "color": "#FFD75A",
+     "closed": true
+    },
+    "body/green_base": {
+     "tris": 60,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/greenhouse": {
+     "tris": 56,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "antenna/antenna": {
+     "tris": 76,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "dish": {
+   "title": "Dev anten",
+   "tris": 424,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "dish": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      6.5,
+      -0.1
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 32,
+     "speed": 0.12,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/house": {
+     "tris": 12,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/house_core": {
+     "tris": 12,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "body/house_glow": {
+     "tris": 12,
+     "color": "#FFD75A",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 28,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/column": {
+     "tris": 52,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "dish/bowl": {
+     "tris": 140,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "dish/bowl_ring": {
+     "tris": 96,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "dish/bowl_glow": {
+     "tris": 28,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "dish/horn": {
+     "tris": 44,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "planet": {
+   "title": "Halkalı gezegen",
+   "tris": 808,
+   "limit": 1200,
+   "tough": "solid",
+   "moves": {
+    "planet": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      7.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "orbit": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      7.6,
+      0.0
+     ],
+     "axis": [
+      -0.34,
+      0.87681,
+      0.34
+     ],
+     "amount": 24,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/soil": {
+     "tris": 28,
+     "color": "#514D78",
+     "closed": true
+    },
+    "body/emitter": {
+     "tris": 36,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/emitter_glow": {
+     "tris": 36,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/prongs": {
+     "tris": 48,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "planet/planet_low": {
+     "tris": 68,
+     "color": "#8C6BFF",
+     "closed": true
+    },
+    "planet/planet_mid": {
+     "tris": 44,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "planet/planet_top": {
+     "tris": 68,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "planet/spots": {
+     "tris": 120,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "orbit/orbit": {
+     "tris": 128,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "orbit/orbit_outer": {
+     "tris": 128,
+     "color": "#FFD75A",
+     "closed": true
+    },
+    "orbit/moons": {
+     "tris": 104,
+     "color": "#F2F4F8",
+     "closed": true
+    }
+   }
+  },
+  "solar": {
+   "title": "Güneş paneli",
+   "tris": 348,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "panel": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      3.7,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 20,
+     "speed": 0.12,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/soil": {
+     "tris": 28,
+     "color": "#6E6A96",
+     "closed": true
+    },
+    "body/foot": {
+     "tris": 28,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/post": {
+     "tris": 28,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/hinge": {
+     "tris": 12,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/battery": {
+     "tris": 12,
+     "color": "#16C7B0",
+     "closed": true
+    },
+    "body/charge": {
+     "tris": 36,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "panel/panel": {
+     "tris": 60,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "panel/cells": {
+     "tris": 72,
+     "color": "#2F7BFF",
+     "closed": true
+    },
+    "panel/cells_b": {
+     "tris": 72,
+     "color": "#45B4FF",
+     "closed": true
+    }
+   }
+  },
+  "landingpad": {
+   "title": "İniş rampası",
+   "tris": 616,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "lander": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 320,
+     "speed": 0.22,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/deck": {
+     "tris": 28,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/legs": {
+     "tris": 48,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/target": {
+     "tris": 44,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "body/target_in": {
+     "tris": 44,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/ramp": {
+     "tris": 16,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 160,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "lander/lander_low": {
+     "tris": 44,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "lander/lander": {
+     "tris": 44,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "lander/lander_glow": {
+     "tris": 28,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "lander/lander_legs": {
+     "tris": 112,
+     "color": "#C3C8DA",
+     "closed": true
+    },
+    "lander/lander_flame": {
+     "tris": 28,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "lander/lander_top": {
+     "tris": 20,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "fueltank": {
+   "title": "Yakıt tankı",
+   "tris": 580,
+   "limit": 1200,
+   "tough": "burst",
+   "moves": {
+    "valve": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      6.49,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 50,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/soil": {
+     "tris": 28,
+     "color": "#6E6A96",
+     "closed": true
+    },
+    "body/core": {
+     "tris": 28,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "body/tank_low": {
+     "tris": 68,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/tank_top": {
+     "tris": 68,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/belt": {
+     "tris": 44,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/legs": {
+     "tris": 112,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/gauge": {
+     "tris": 36,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "body/drop": {
+     "tris": 20,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/cap": {
+     "tris": 28,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/pipe": {
+     "tris": 44,
+     "color": "#C3C8DA",
+     "closed": true
+    },
+    "body/pump": {
+     "tris": 12,
+     "color": "#16C7B0",
+     "closed": true
+    },
+    "valve/valve": {
+     "tris": 92,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "satellite": {
+   "title": "Uydu",
+   "tris": 536,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "satellite": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      4.7,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 26,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/soil": {
+     "tris": 28,
+     "color": "#6E6A96",
+     "closed": true
+    },
+    "body/stand": {
+     "tris": 52,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/stand_glow": {
+     "tris": 28,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "satellite/bus": {
+     "tris": 28,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "satellite/bus_core": {
+     "tris": 20,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "satellite/bands": {
+     "tris": 68,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "satellite/frames": {
+     "tris": 24,
+     "color": "#C3C8DA",
+     "closed": true
+    },
+    "satellite/cells": {
+     "tris": 144,
+     "color": "#2F7BFF",
+     "closed": true
+    },
+    "satellite/dish": {
+     "tris": 36,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "satellite/dish_glow": {
+     "tris": 36,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "satellite/horn": {
+     "tris": 20,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "satellite/top": {
+     "tris": 52,
+     "color": "#FF6A2B",
+     "closed": true
+    }
+   }
+  },
+  "crystals": {
+   "title": "Kristal öbeği",
+   "tris": 374,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "shards": {
+     "kind": "spin",
+     "pivot": [
+      0.1,
+      5.2,
+      -0.2
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 35,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/soil": {
+     "tris": 28,
+     "color": "#514D78",
+     "closed": true
+    },
+    "body/rock": {
+     "tris": 76,
+     "color": "#8580AE",
+     "closed": true
+    },
+    "body/big": {
+     "tris": 32,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/left": {
+     "tris": 32,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "body/right": {
+     "tris": 32,
+     "color": "#8C6BFF",
+     "closed": true
+    },
+    "body/front": {
+     "tris": 32,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "body/small": {
+     "tris": 64,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "shards/shards": {
+     "tris": 78,
+     "color": "#FFD75A",
+     "closed": true
+    }
+   }
+  },
+  "robot": {
+   "title": "Gezgin robot",
+   "tris": 656,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "head": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.3,
+      0.75
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 30,
+     "speed": 0.35,
+     "trigger": "always"
+    },
+    "arm": {
+     "kind": "swing",
+     "pivot": [
+      1.05,
+      1.35,
+      0.9
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 14,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/wheels": {
+     "tris": 216,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/hubs": {
+     "tris": 120,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/rocker": {
+     "tris": 20,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/body": {
+     "tris": 12,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/body_core": {
+     "tris": 12,
+     "color": "#C4502A",
+     "closed": true
+    },
+    "body/cells": {
+     "tris": 36,
+     "color": "#2F7BFF",
+     "closed": true
+    },
+    "body/chest": {
+     "tris": 36,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "body/neck": {
+     "tris": 20,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "head/head": {
+     "tris": 12,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "head/eyes": {
+     "tris": 56,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "head/ears": {
+     "tris": 72,
+     "color": "#FF3FA4",
+     "closed": true
+    },
+    "arm/arm": {
+     "tris": 44,
+     "color": "#FFC22E",
+     "closed": true
+    }
+   }
+  },
+  "oxygen": {
+   "title": "Oksijen tankı",
+   "tris": 312,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {},
+   "parts": {
+    "body/sled": {
+     "tris": 28,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/tank_a": {
+     "tris": 28,
+     "color": "#8CFF5A",
+     "closed": true
+    },
+    "body/tank_b": {
+     "tris": 28,
+     "color": "#16C7B0",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 56,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/valves": {
+     "tris": 104,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/strap": {
+     "tris": 12,
+     "color": "#343C6B",
+     "closed": true
+    },
+    "body/gauge": {
+     "tris": 56,
+     "color": "#4FE3FF",
+     "closed": true
+    }
+   }
+  },
+  "crater": {
+   "title": "Krater",
+   "tris": 244,
+   "limit": 400,
+   "tough": "solid",
+   "moves": {
+    "gems": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.18,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.07,
+     "speed": 0.6,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/rim": {
+     "tris": 92,
+     "color": "#8580AE",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 44,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/stones": {
+     "tris": 56,
+     "color": "#514D78",
+     "closed": true
+    },
+    "gems/gems": {
+     "tris": 52,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "cargobox": {
+   "title": "Kargo kutuları",
+   "tris": 216,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {},
+   "parts": {
+    "body/low_a": {
+     "tris": 12,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/low_a_trim": {
+     "tris": 48,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/low_a_glow": {
+     "tris": 12,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/low_b": {
+     "tris": 12,
+     "color": "#16C7B0",
+     "closed": true
+    },
+    "body/low_b_trim": {
+     "tris": 48,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/low_b_glow": {
+     "tris": 12,
+     "color": "#FFC22E",
+     "closed": true
+    },
+    "body/high": {
+     "tris": 12,
+     "color": "#8C6BFF",
+     "closed": true
+    },
+    "body/high_trim": {
+     "tris": 48,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/high_glow": {
+     "tris": 12,
+     "color": "#8CFF5A",
+     "closed": true
+    }
+   }
+  },
+  "craterrock": {
+   "title": "Krater kayası",
+   "tris": 214,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/rock_a": {
+     "tris": 44,
+     "color": "#8580AE",
+     "closed": true
+    },
+    "body/rock_b": {
+     "tris": 44,
+     "color": "#514D78",
+     "closed": true
+    },
+    "body/pits": {
+     "tris": 48,
+     "color": "#A9A4D0",
+     "closed": true
+    },
+    "body/vein": {
+     "tris": 52,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/vein_b": {
+     "tris": 26,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  },
+  "marslamp": {
+   "title": "Yol feneri",
+   "tris": 280,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "ring": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      4.96,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 80,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/foot": {
+     "tris": 28,
+     "color": "#8B8FA3",
+     "closed": true
+    },
+    "body/pole": {
+     "tris": 20,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "body/collar": {
+     "tris": 48,
+     "color": "#FF6A2B",
+     "closed": true
+    },
+    "body/light": {
+     "tris": 60,
+     "color": "#4FE3FF",
+     "closed": true
+    },
+    "body/cap": {
+     "tris": 28,
+     "color": "#F2F4F8",
+     "closed": true
+    },
+    "ring/ring": {
+     "tris": 96,
+     "color": "#FF3FA4",
+     "closed": true
+    }
+   }
+  }
+ }
+}

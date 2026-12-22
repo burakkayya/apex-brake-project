@@ -1,0 +1,57 @@
+newmtl c_16C7B0
+Kd 0.0863 0.7804 0.6902
+d 1
+newmtl c_1C2A5E
+Kd 0.1098 0.1647 0.3686
+d 1
+newmtl c_2A3158
+Kd 0.1647 0.1922 0.3451
+d 1
+newmtl c_2B2D33
+Kd 0.1686 0.1765 0.2000
+d 1
+newmtl c_2F7BFF
+Kd 0.1843 0.4824 1.0000
+d 1
+newmtl c_4FE3FF
+Kd 0.3098 0.8902 1.0000
+d 1
+newmtl c_7C4DFF
+Kd 0.4863 0.3020 1.0000
+d 1
+newmtl c_8B8FA3
+Kd 0.5451 0.5608 0.6392
+d 1
+newmtl c_8CFF5A
+Kd 0.5490 1.0000 0.3529
+d 1
+newmtl c_A4A9BF
+Kd 0.6431 0.6627 0.7490
+d 1
+newmtl c_C3C8DA
+Kd 0.7647 0.7843 0.8549
+d 1
+newmtl c_F2F4F8
+Kd 0.9490 0.9569 0.9725
+d 1
+newmtl c_FF3B4A
+Kd 1.0000 0.2314 0.2902
+d 1
+newmtl c_FF3FA4
+Kd 1.0000 0.2471 0.6431
+d 1
+newmtl c_FF6A2B
+Kd 1.0000 0.4157 0.1686
+d 1
+newmtl c_FFC22E
+Kd 1.0000 0.7608 0.1804
+d 1
+newmtl c_FFD75A
+Kd 1.0000 0.8431 0.3529
+d 1
+newmtl c_FFE9A8
+Kd 1.0000 0.9137 0.6588
+d 1
+newmtl paint
+Kd 1.0000 0.2471 0.6431
+d 1

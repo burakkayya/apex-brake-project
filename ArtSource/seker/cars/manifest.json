@@ -1,0 +1,550 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "donutcup": {
+   "title": "Donut kupa",
+   "tris": 2890,
+   "wheel_radius_m": 0.445,
+   "moves": {
+    "donut": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.5,
+      -1.66
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 50,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 650,
+     "color": "#8DE0D0",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/icing": {
+     "tris": 360,
+     "color": "#FF5FA8",
+     "closed": true
+    },
+    "body/wafer": {
+     "tris": 48,
+     "color": "#FFE3B0",
+     "closed": true
+    },
+    "body/mouth": {
+     "tris": 20,
+     "color": "#5A3A4A",
+     "closed": true
+    },
+    "body/straw": {
+     "tris": 56,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 56,
+     "color": "#FFF6D0",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 88,
+     "color": "#FF3B4E",
+     "closed": true
+    },
+    "donut/dough": {
+     "tris": 144,
+     "color": "#E9B26C",
+     "closed": true
+    },
+    "donut/glaze": {
+     "tris": 208,
+     "color": "#FF5FA8",
+     "closed": true
+    },
+    "donut/sprinkle_a": {
+     "tris": 60,
+     "color": "#FFD23F",
+     "closed": true
+    },
+    "donut/sprinkle_b": {
+     "tris": 60,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "donut/sprinkle_d": {
+     "tris": 60,
+     "color": "#6FC8FF",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 156,
+     "color": "#E9B26C",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 96,
+     "color": "#FF5FA8",
+     "closed": true
+    }
+   }
+  },
+  "conevan": {
+   "title": "Külah minibüs",
+   "tris": 4148,
+   "wheel_radius_m": 0.44,
+   "moves": {
+    "scoops": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.6,
+      -1.1
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 3,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 644,
+     "color": "#FF8CC6",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 156,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/cup": {
+     "tris": 12,
+     "color": "#EDB868",
+     "closed": true
+    },
+    "body/lattice": {
+     "tris": 900,
+     "color": "#C88843",
+     "closed": true
+    },
+    "body/collar": {
+     "tris": 12,
+     "color": "#FFE3B0",
+     "closed": true
+    },
+    "body/chrome": {
+     "tris": 52,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 56,
+     "color": "#FFF6D0",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 88,
+     "color": "#FF3B4E",
+     "closed": true
+    },
+    "scoops/strawberry": {
+     "tris": 96,
+     "color": "#FFD6EC",
+     "closed": true
+    },
+    "scoops/mint": {
+     "tris": 96,
+     "color": "#8DE0D0",
+     "closed": true
+    },
+    "scoops/vanilla": {
+     "tris": 96,
+     "color": "#FFD23F",
+     "closed": true
+    },
+    "scoops/lilac": {
+     "tris": 96,
+     "color": "#B99AF2",
+     "closed": true
+    },
+    "scoops/sauce": {
+     "tris": 184,
+     "color": "#7A4A32",
+     "closed": true
+    },
+    "scoops/cherry": {
+     "tris": 60,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "scoops/wafer": {
+     "tris": 24,
+     "color": "#C88843",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 220,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 156,
+     "color": "#FFD6EC",
+     "closed": true
+    }
+   }
+  },
+  "gummy": {
+   "title": "Jelibon buggy",
+   "tris": 3390,
+   "wheel_radius_m": 0.46,
+   "moves": {
+    "wave": {
+     "kind": "swing",
+     "pivot": [
+      0.3024,
+      1.446,
+      -1.33
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 16,
+     "speed": 1.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 124,
+     "color": "#FFD23F",
+     "closed": true
+    },
+    "body/fenders": {
+     "tris": 272,
+     "color": "#FF9A3D",
+     "closed": true
+    },
+    "body/axles": {
+     "tris": 92,
+     "color": "#5A3A4A",
+     "closed": true
+    },
+    "body/cane_red": {
+     "tris": 108,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "body/cane_white": {
+     "tris": 128,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/driver": {
+     "tris": 300,
+     "color": "#8EDB5A",
+     "closed": true
+    },
+    "body/driver_snout": {
+     "tris": 28,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/driver_eyes": {
+     "tris": 36,
+     "color": "#5A3A4A",
+     "closed": true
+    },
+    "body/rider": {
+     "tris": 274,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "body/rider_snout": {
+     "tris": 28,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/rider_eyes": {
+     "tris": 36,
+     "color": "#5B3322",
+     "closed": true
+    },
+    "body/beans_a": {
+     "tris": 88,
+     "color": "#6FC8FF",
+     "closed": true
+    },
+    "body/beans_b": {
+     "tris": 88,
+     "color": "#FF5FA8",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 56,
+     "color": "#FFF6D0",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 88,
+     "color": "#FF3B4E",
+     "closed": true
+    },
+    "wave/rider_arm": {
+     "tris": 12,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 264,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FF5FA8",
+     "closed": true
+    }
+   }
+  },
+  "choctruck": {
+   "title": "Çikolata kamyon",
+   "tris": 2830,
+   "wheel_radius_m": 0.455,
+   "moves": {
+    "foil_flap": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.32,
+      -0.85
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 2.2,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 570,
+     "color": "#B56A42",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/bar": {
+     "tris": 432,
+     "color": "#5B3322",
+     "closed": true
+    },
+    "body/caramel": {
+     "tris": 52,
+     "color": "#FFC445",
+     "closed": true
+    },
+    "body/foil": {
+     "tris": 44,
+     "color": "#FFC445",
+     "closed": true
+    },
+    "body/label": {
+     "tris": 12,
+     "color": "#FF5FA8",
+     "closed": true
+    },
+    "body/heart": {
+     "tris": 36,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 84,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/cherry": {
+     "tris": 60,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 56,
+     "color": "#FFF6D0",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B4E",
+     "closed": true
+    },
+    "foil_flap/flap": {
+     "tris": 20,
+     "color": "#FFD977",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 212,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 136,
+     "color": "#FFC445",
+     "closed": true
+    }
+   }
+  },
+  "macaron": {
+   "title": "Makaron spor",
+   "tris": 3828,
+   "wheel_radius_m": 0.42,
+   "moves": {
+    "tower": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.255,
+      -1.88
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 4,
+     "speed": 1.7,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 1072,
+     "color": "#B99AF2",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#4A3A5C",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 172,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "body/wing": {
+     "tris": 76,
+     "color": "#EDB868",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 24,
+     "color": "#5A3A4A",
+     "closed": true
+    },
+    "body/pipes": {
+     "tris": 56,
+     "color": "#C88843",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 24,
+     "color": "#FFF6D0",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 176,
+     "color": "#FF3B4E",
+     "closed": true
+    },
+    "tower/mac_a": {
+     "tris": 112,
+     "color": "#FF8CC6",
+     "closed": true
+    },
+    "tower/fill_a": {
+     "tris": 56,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "tower/mac_b": {
+     "tris": 112,
+     "color": "#8DE0D0",
+     "closed": true
+    },
+    "tower/fill_b": {
+     "tris": 56,
+     "color": "#FFF7EA",
+     "closed": true
+    },
+    "tower/berry": {
+     "tris": 44,
+     "color": "#F2304A",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 296,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 148,
+     "color": "#FF8CC6",
+     "closed": true
+    }
+   }
+  }
+ }
+}
