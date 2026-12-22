@@ -12,7 +12,7 @@ h1{margin:0;font-size:38px;line-height:1.05;font-weight:800}h2{margin:30px 0 10p
 p{margin:6px 0 0;font-weight:500;max-width:62ch}
 #cock{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:14px}
 svg{width:100%;max-height:330px;display:block}
-#gas{width:100%;min-height:190px;border:0;border-radius:18px;background:var(--hot);color:#2a0f0a;font:800 30px/1.1 inherit;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#gas{width:100%;min-height:190px;border:0;border-radius:18px;background:var(--hot);color:#2a0f0a;font-family:inherit;font-size:44px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #gas.on{background:var(--sun);transform:translateY(3px)}
 .g{display:flex;flex-wrap:wrap;gap:8px}
 .g button{font:inherit;color:inherit;min-height:46px;padding:0 15px;border:0;border-radius:9px;background:#ffffff1f;cursor:pointer}
@@ -42,7 +42,9 @@ const WOR={volkan:['Volkan','patlama'],sehir:['Şehir','siren'],kar:['Kar','çı
 const ONE={gear:'Vites',turbo:'Turbo',pop_a:'Egzoz patlaması',boost:'Perfect hızlanma',whoosh:'Yakın geçiş',splash:'Su',land_1a:'Hafif iniş',land_3a:'Sert iniş',impact_1a:'Sürtme',impact_2a:'Çarpma',impact_3a:'Ağır kaza'};
 const UI={countdown:'Geri sayım',go:'Başla',finish_win:'Kazandın',finish_lose:'Kaybettin',ui_click:'Dokunuş',ui_buy:'Satın alma',ui_upgrade:'Yükseltme',ui_unlock:'Kilit açıldı',ui_perfect:'Perfect',ui_error:'Hata'};
 let C,out,B={},L={},eng='baja',sur='ash',wor='volkan',gas=false,rpm=950,v=0,gear=1,cut=0,ready;
-const get=async n=>B[n]||(B[n]=fetch('s/'+n+(/^event/.test(n)?'.mp3':'.wav')).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(a=>C.decodeAudioData(a)));
+const F={},file=f=>F[f]||(F[f]=fetch(f).then(r=>{if(!r.ok)throw Error(f);return f.endsWith('json')?r.json():r.arrayBuffer()}).catch(e=>{delete F[f];throw e}));
+// packs.json: ses -> [dosya, örnekleme hızı, başlangıç, uzunluk]; WAV başlığı 44 bayt
+const get=async n=>{if(B[n])return B[n];const[p,rate,at,len]=(await file('packs.json'))[n],d=new Int16Array(await file(p+'.wav'),44+at*2,len),b=C.createBuffer(1,len,rate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=d[i]/32768;return B[n]=b};
 const say=t=>$('msg').textContent=t;
 async function init(){if(C){C.resume();return ready}
  C=new(window.AudioContext||window.webkitAudioContext)();out=C.createDynamicsCompressor();out.threshold.value=-12;out.ratio.value=5;const m=C.createGain();m.gain.value=1.7;out.connect(m);m.connect(C.destination);
@@ -62,7 +64,7 @@ document.addEventListener('visibilitychange',()=>C&&(document.hidden?C.suspend()
 // gösterge
 const P=(a,r)=>[200+r*Math.cos(a),215+r*Math.sin(a)],ang=x=>Math.PI*(1+x/8000);
 let h='<path d="M20 215A180 180 0 0 1 380 215Z" fill="#1b0d16"/>';for(let k=0;k<=8;k++){const a=ang(k*1000),p=P(a,172),q=P(a,152),t=P(a,132);h+=`<path d="M${p}L${q}" stroke="${k>6?'#ff6a2b':'#fff1e2'}" stroke-width="5"/><text x="${t[0]}" y="${t[1]+7}" text-anchor="middle" font-size="22" font-weight="800" fill="${k>6?'#ff6a2b':'#fff1e2'}">${k}</text>`}
-$('dial').innerHTML=h+'<path id="nd" stroke="#ffc23d" stroke-width="7" stroke-linecap="round"/><circle cx="200" cy="215" r="13" fill="#ffc23d"/><text id="km" x="200" y="160" text-anchor="middle" font-size="46" font-weight="800" fill="#fff1e2">0</text><text id="gr" x="200" y="184" text-anchor="middle" font-size="18" font-weight="600" fill="#fff1e2">km/sa, 1. vites</text>';
+$('dial').innerHTML=h+'<path id="nd" stroke="#ffc23d" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="215" r="13" fill="#ffc23d"/><text id="km" x="200" y="160" text-anchor="middle" font-size="46" font-weight="800" fill="#fff1e2" stroke="#1b0d16" stroke-width="7" paint-order="stroke">0</text><text id="gr" x="200" y="184" text-anchor="middle" font-size="18" font-weight="600" fill="#fff1e2" stroke="#1b0d16" stroke-width="6" paint-order="stroke">km/sa, 1. vites</text>';
 const Q=[0,9.5,16,24,33,46];let last=0;
 function tick(q){const dt=Math.min(.05,(q-last)/1000||0);last=q;if(cut>0)cut-=dt;
  if(gas&&cut<=0)v+=dt*(11-v*.19);else v=Math.max(0,v-dt*(4+v*.12));v=Math.min(v,43);
