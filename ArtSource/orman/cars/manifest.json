@@ -1,0 +1,340 @@
+{
+ "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
+ "cars": {
+  "forest": {
+   "title": "Orman 4x4'ü",
+   "tris": 2590,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 586,
+     "color": "#5FAE4A",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/canvas": {
+     "tris": 44,
+     "color": "#FFB02E",
+     "closed": true
+    },
+    "body/wood": {
+     "tris": 100,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 96,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 124,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 112,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 220,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FFB02E",
+     "closed": true
+    }
+   }
+  },
+  "logger": {
+   "title": "Tomruk kamyonu",
+   "tris": 2488,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 220,
+     "color": "#D9482F",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/wood": {
+     "tris": 144,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/cut_wood": {
+     "tris": 112,
+     "color": "#E0B070",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 176,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 96,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 92,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 88,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 244,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 134,
+     "color": "#FFF1D2",
+     "closed": true
+    }
+   }
+  },
+  "mossy": {
+   "title": "Yosunlu klasik",
+   "tris": 2686,
+   "wheel_radius_m": 0.44,
+   "parts": {
+    "body/paint": {
+     "tris": 634,
+     "color": "#8CC4C0",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 48,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/moss": {
+     "tris": 92,
+     "color": "#5FAE4A",
+     "closed": true
+    },
+    "body/pine": {
+     "tris": 56,
+     "color": "#3E6B3A",
+     "closed": true
+    },
+    "body/bark": {
+     "tris": 20,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 60,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 116,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 76,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 48,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 56,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 220,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 144,
+     "color": "#FFF1D2",
+     "closed": true
+    }
+   }
+  },
+  "mudder": {
+   "title": "Çamur buggy'si",
+   "tris": 2368,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 252,
+     "color": "#9A55B8",
+     "closed": true
+    },
+    "body/screen": {
+     "tris": 12,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/mud": {
+     "tris": 80,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/sun": {
+     "tris": 64,
+     "color": "#FFB02E",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 348,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 92,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 96,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/pupil": {
+     "tris": 24,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 212,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 132,
+     "color": "#FFB02E",
+     "closed": true
+    }
+   }
+  },
+  "ranger": {
+   "title": "Korucu pikabı",
+   "tris": 2364,
+   "wheel_radius_m": 0.46,
+   "parts": {
+    "body/paint": {
+     "tris": 416,
+     "color": "#2F7F6B",
+     "closed": true
+    },
+    "body/screens": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/windows": {
+     "tris": 24,
+     "color": "#27405C",
+     "closed": true
+    },
+    "body/wood": {
+     "tris": 108,
+     "color": "#8A5A33",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 16,
+     "color": "#B5482A",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 48,
+     "color": "#C9CDD1",
+     "closed": true
+    },
+    "body/cream": {
+     "tris": 48,
+     "color": "#FFF1D2",
+     "closed": true
+    },
+    "body/emblem": {
+     "tris": 48,
+     "color": "#3E6B3A",
+     "closed": true
+    },
+    "body/light": {
+     "tris": 48,
+     "color": "#FFB02E",
+     "closed": true
+    },
+    "body/trim": {
+     "tris": 112,
+     "color": "#3A3F4A",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 24,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "body/tails": {
+     "tris": 24,
+     "color": "#FF3B30",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 228,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 128,
+     "color": "#FFF1D2",
+     "closed": true
+    }
+   }
+  }
+ }
+}

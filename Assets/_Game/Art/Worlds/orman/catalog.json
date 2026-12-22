@@ -1,0 +1,87 @@
+{
+ "world": "orman",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "forest",
+   "title": "Orman 4x4'ü",
+   "tris": 2590,
+   "size": [
+    2.04,
+    2.0,
+    4.35
+   ],
+   "paint": "#5FAE4A",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "logger",
+   "title": "Tomruk kamyonu",
+   "tris": 2488,
+   "size": [
+    2.04,
+    2.22,
+    4.38
+   ],
+   "paint": "#D9482F",
+   "paintSeedUv": [
+    0.59375,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "mossy",
+   "title": "Yosunlu klasik",
+   "tris": 2686,
+   "size": [
+    2.0,
+    2.12,
+    4.36
+   ],
+   "paint": "#8CC4C0",
+   "paintSeedUv": [
+    0.78125,
+    0.96875
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "mudder",
+   "title": "Çamur buggy'si",
+   "tris": 2368,
+   "size": [
+    2.1,
+    1.88,
+    4.37
+   ],
+   "paint": "#9A55B8",
+   "paintSeedUv": [
+    0.96875,
+    0.96875
+   ],
+   "wheelRadius": 0.46
+  },
+  {
+   "key": "ranger",
+   "title": "Korucu pikabı",
+   "tris": 2364,
+   "size": [
+    2.03,
+    2.27,
+    4.36
+   ],
+   "paint": "#2F7F6B",
+   "paintSeedUv": [
+    0.03125,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  }
+ ],
+ "props": []
+}
