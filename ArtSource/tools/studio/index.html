@@ -13,7 +13,7 @@ const LOOK={
  col:{top:0x3a78a8,hor:0xffb060,sun:0xffc084,fog:0xf0a868,sky:0x9db4dc,gnd:0xa0603a,land:0xd89a58,road:0xb87440,edge:0x9a5a30,dust:0xe8b478,far:.0055},
  orman:{top:0x3b82a0,hor:0xffe0a0,sun:0xffe2a8,fog:0xc8d8a8,sky:0x9cc4d0,gnd:0x44603a,land:0x5a8a48,road:0x7a5a3c,edge:0x5a4028,dust:0xb09870,far:.007},
  volkan:{top:0x2a1224,hor:0xff6a26,sun:0xffa870,fog:0x7a3024,sky:0x8a78a0,gnd:0x5a2a20,land:0x6a4a44,road:0x5e4640,edge:0x35272a,dust:0x8a6a5e,far:.008}};
-const L=LOOK[W],wd=job==='cars'||job==='props'?1600:720,ht=job==='cars'?620:job==='props'?1240:1280;
+const L=LOOK[W]||LOOK.sehir,wd=job==='cars'||job==='props'?1600:720,ht=job==='cars'?620:job==='props'?1240:1280;
 const R=new T.WebGLRenderer({antialias:true,alpha:job==='cut'||job==='island',preserveDrawingBuffer:true,powerPreference:'high-performance'});
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=W==='volkan'?1.45:1.0;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,1500);
