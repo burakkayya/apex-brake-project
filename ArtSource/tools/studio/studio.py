@@ -26,6 +26,7 @@ def run(job):
     class H(SimpleHTTPRequestHandler):
         def __init__(s, *a): super().__init__(*a, directory=str(ROOT))
         def log_message(s, *a): pass
+        def translate_path(s, p): return str(OUT / unquote(p.split('?')[0])[5:]) if p.startswith('/out/') else super().translate_path(p)
         def do_POST(s):
             body = s.rfile.read(int(s.headers.get("Content-Length", 0))); p = unquote(s.path)
             if p.startswith("/save/"):
@@ -35,7 +36,7 @@ def run(job):
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin', 'ada') else 'index'}.html?job={kind}&w={rest}"
+        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin', 'ada', 'bak') else 'index'}.html?job={kind}&w={rest}"
         b = subprocess.Popen([BROWSER, "--headless=new", "--use-angle=d3d11", "--no-first-run", "--disable-background-timer-throttling", f"--user-data-dir={prof}", "--window-size=1600,1280", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ok = done.wait(LIMIT); subprocess.run(["taskkill", "/PID", str(b.pid), "/T", "/F"], capture_output=True); srv.shutdown()
     if kind == "oyun" and res.get("msg") == "ok" and "from=" not in rest:

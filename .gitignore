@@ -157,3 +157,6 @@ Screenshots/
 /ArtSource/**/stl/
 __pycache__/
 ArtSource/onizleme/**/*.mp4
+
+# Onaya kadar yeni tarz paket çıktısı (paket.py üretir)
+ArtSource/yeni/

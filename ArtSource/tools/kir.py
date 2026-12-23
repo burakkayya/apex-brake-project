@@ -136,30 +136,34 @@ def fracture(F, im, rnd, most):
         m = (box(c)[0]+box(c)[1])/2; i = min(range(len(keep)), key=lambda i: float(np.linalg.norm(np.maximum(0, np.maximum(B[i][0]-m, m-B[i][1]))))); keep[i] = keep[i]+c
     return keep, skip
 fracture.dark = {}
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    w = sys.argv[1]; A = f"{R}/Assets/_Game/Art/Worlds/{w}"; im = Image.open(f"{A}/palette.png").convert("RGB"); C = json.load(open(f"{A}/catalog.json", encoding="utf-8")); os.makedirs(f"{A}/Props/Kirik", exist_ok=True); man = {}
+def one(a):
+    """Tek modelin kırık dosyasını yazar; katalog kaydını döner."""
+    A, w, p = a; im = Image.open(f"{A}/palette.png").convert("RGB"); fracture.dark = {}
     cell = [(x, y) for y in range(4, im.height, 8) for x in range(4, im.width, 8)]; koyu = min(cell, key=lambda q: abs(sum(im.getpixel(q))-190)+max(im.getpixel(q))-min(im.getpixel(q))); koyu = ((koyu[0])/im.width, 1-(koyu[1])/im.height)
-    for p in C["props"]:
-        F = load(f"{A}/Props/{p['key']}.obj"); rnd = random.Random(p["key"]); most = 26 if p["tris"] > 900 else 18 if max(p["size"]) > 4 else 9
-        P, skip = fracture(F, im, rnd, most); v0, v1 = vol(F), sum(vol(c) for c in P)
-        if abs(v0-v1) > 2e-3*abs(v0): print("  HACİM FARKI", p["key"], v0, v1)
-        out = [f"# {p['key']} yıkım parçaları"]; vi = ti = ni = 0; info = []
-        for i, c in enumerate(P):
-            out.append(f"o p{i:02d}"); vs, tx, fs = {}, {}, []
-            body = []
-            for t, uv in c:
-                n = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0])); l = np.linalg.norm(n)
-                if l < 1e-9: continue
-                if w == "neon" and l > 24 and max(im.getpixel((int(uv[0]*im.width), int((1-uv[1])*im.height)))) > 150: uv = koyu   # gövdenin içinden geçen gizli ışık plakası
-                body.append((t, uv, n/l))
-            for t, _, _ in body:
-                for q in t:
-                    if key(q) not in vs: vs[key(q)] = vi = vi+1; out.append("v %g %g %g" % key(q))
-            for _, uv, _ in body:
-                if uv not in tx: tx[uv] = ti = ti+1; out.append("vt %.5f %.5f" % uv)
-            for t, uv, n in body: ni += 1; out.append("vn %.4f %.4f %.4f" % tuple(n)); fs.append("f "+" ".join(f"{vs[key(q)]}/{tx[uv]}/{ni}" for q in t))
-            out += fs; a, b = box(c); info.append({"center": [round(float(x), 3) for x in (a+b)/2], "size": [round(float(x), 3) for x in b-a], "tris": len(body)})
-        open(f"{A}/Props/Kirik/{p['key']}.obj", "w", encoding="utf-8", newline="\n").write("\n".join(out)+"\n"); man[p["key"]] = info
-        print(w, p["key"], len(P), "parça", sum(x["tris"] for x in info), "üçgen", f"({skip} açık katı bütün kaldı)" if skip else "")
-    json.dump(man, open(f"{A}/Props/Kirik/kirik.json", "w", encoding="utf-8"), ensure_ascii=False)
+    F = load(f"{A}/Props/{p['key']}.obj"); rnd = random.Random(p["key"]); most = 26 if p["tris"] > 900 else 18 if max(p["size"]) > 4 else 9
+    P, skip = fracture(F, im, rnd, most); v0, v1 = vol(F), sum(vol(c) for c in P)
+    if abs(v0-v1) > 2e-3*abs(v0): print("  HACİM FARKI", p["key"], v0, v1)
+    out = [f"# {p['key']} yıkım parçaları"]; vi = ti = ni = 0; info = []
+    for i, c in enumerate(P):
+        out.append(f"o p{i:02d}"); vs, tx, fs = {}, {}, []
+        body = []
+        for t, uv in c:
+            n = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0])); l = np.linalg.norm(n)
+            if l < 1e-9: continue
+            if w == "neon" and l > 24 and max(im.getpixel((int(uv[0]*im.width), int((1-uv[1])*im.height)))) > 150: uv = koyu   # gövdenin içinden geçen gizli ışık plakası
+            body.append((t, uv, n/l))
+        for t, _, _ in body:
+            for q in t:
+                if key(q) not in vs: vs[key(q)] = vi = vi+1; out.append("v %g %g %g" % key(q))
+        for _, uv, _ in body:
+            if uv not in tx: tx[uv] = ti = ti+1; out.append("vt %.5f %.5f" % uv)
+        for t, uv, n in body: ni += 1; out.append("vn %.4f %.4f %.4f" % tuple(n)); fs.append("f "+" ".join(f"{vs[key(q)]}/{tx[uv]}/{ni}" for q in t))
+        out += fs; a, b = box(c); info.append({"center": [round(float(x), 3) for x in (a+b)/2], "size": [round(float(x), 3) for x in b-a], "tris": len(body)})
+    open(f"{A}/Props/Kirik/{p['key']}.obj", "w", encoding="utf-8", newline="\n").write("\n".join(out)+"\n")
+    skip and print(w, p["key"], f"({skip} açık katı bütün kaldı)")
+    return p['key'], info
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8"); from concurrent.futures import ProcessPoolExecutor
+    w = sys.argv[1]; A = f"{sys.argv[2] if len(sys.argv) > 2 else R+'/Assets/_Game/Art/Worlds'}/{w}"; C = json.load(open(f"{A}/catalog.json", encoding="utf-8")); os.makedirs(f"{A}/Props/Kirik", exist_ok=True)
+    with ProcessPoolExecutor(5) as ex: man = dict(ex.map(one, [(A, w, p) for p in C["props"] if p.get("cat") is None or p["tough"] != "solid"]))
+    json.dump(man, open(f"{A}/Props/Kirik/kirik.json", "w", encoding="utf-8"), ensure_ascii=False); print(w, len(man), "model kırıldı,", sum(len(v) for v in man.values()), "parça")
