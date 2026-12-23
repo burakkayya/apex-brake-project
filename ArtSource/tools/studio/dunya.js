@@ -50,4 +50,4 @@ async function car(w,e){const key=e.key,mg=key==='magma',mt=await material(w,mg?
  if(!mg)rig(g,e.moves);
  for(const m of g.children){let c=pv[m.name]?.pivot;if(!c&&/^wheel/.test(m.name)){m.geometry.computeBoundingBox();const v=m.geometry.boundingBox.getCenter(V());c=[v.x,v.y,v.z]}if(c){m.geometry.translate(-c[0],-c[1],-c[2]);m.position.set(...c)}m.userData.y=m.position.y;m.rotation.order='YXZ';o.parts[m.name]=m}
  o.R=o.parts.wheel_FL.position.y;g.rotation.order='YXZ';return o}
-const post=(name,blob)=>fetch('/save/'+name,{method:'POST',body:blob});
+const post=async(name,blob)=>{for(let k=0;;k++)try{return await fetch('/save/'+name,{method:'POST',body:blob})}catch(e){if(k>4)throw e;await new Promise(s=>setTimeout(s,150))}};
