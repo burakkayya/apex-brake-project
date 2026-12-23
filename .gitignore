@@ -156,4 +156,4 @@ Screenshots/
 # 3D Builds ham dışa aktarımı (export.sh yeniden üretir)
 /ArtSource/**/stl/
 __pycache__/
-ArtSource/onizleme/*.mp4
+ArtSource/onizleme/**/*.mp4
