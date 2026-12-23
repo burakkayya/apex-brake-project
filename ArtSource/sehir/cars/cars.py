@@ -84,9 +84,8 @@ def plates(c, num, u, v, side, h=230, w=430, tilt=50, plate=WHITE, ink=TRIM):
 def blocks(p, y, z, side, sizes, h=64, lean=26, note="Sponsor blokları"):
     for i, w in enumerate(sizes): p.px("sponsor", [(y, z), (y+w, z), (y+w+lean, z+h), (y+lean, z+h)], side-15, side+14, True, note if i == 0 else ""); y += w+34
 def twin(p, x, z, r, y0, y1, core, note="Egzoz"):
-    p.py("exhaust", ngon(r, 8, x, z), y0, y1, True, note); core.py("exhaust_core", ngon(r*.66, 8, x, z), y1-5, y1+8, True)
-def center(p, xs, z, r, y0, y1, core, note="Egzoz"):
-    for i, x in enumerate(xs): p.py("exhaust", ngon(r, 8, x, z), y0, y1, note=note if i == 0 else ""); core.py("exhaust_core", ngon(r*.66, 8, x, z), y1-5, y1+8)
+    a, b = r*1.15, r*.55; p.py("exhaust", box2(x-a, x+a, z-b, z+b), y0, y1, True, note)   # köşeli: yuvarlak çift boru uzaktan göz gibi duruyordu
+    core.py("exhaust_core", box2(x-a+15, x+a-15, z-b+13, z+b-13), y1-5, y1+8, True)
 
 def hatch():
     c = Car("hatch", "Sokak hatchback"); p = c.part("paint", "boyalı gövde", ORANGE)
@@ -123,9 +122,9 @@ def hatch():
     l = c.part("lamps", "farlar", LAMP); l.py("headlamp", [(500,620),(790,640),(820,740),(560,760)], -2100, -1760, True, "Kısık far"); l.py("day_light", [(620,400),(760,470),(760,520),(620,450)], -2110, -1950, True)
     r = c.part("tails", "stop lambaları", TAIL)
     r.py("tail", [(330,770),(700,770),(760,600),(830,600),(790,850),(330,850)], 2040, 2090, True, "Kanca biçimli stop"); r.box("rain_light", -60, 60, 2195, 2235, 300, 380, note="Yağmur ışığı")
-    e = c.part("metal", "egzoz", METAL); center(e, (-105, 105), 470, 88, 2030, 2230, t, "Ortada çift egzoz")
+    e = c.part("metal", "egzoz", METAL); twin(e, 700, 470, 84, 2030, 2215, t, "Yanlarda köşeli egzoz")
     cockpit(c, 790, 1475, RED, WHITE, ORANGE, stays=(430, 1150, 800), cross=(1040, 460, 830, 420, 1420))
-    tow(c, RED, z=420, x=-560); c.wheels(r=458, w=310, rim_r=275, spokes=5, rim_color=WHITE); return c
+    tow(c, RED, z=420, x=-400); c.wheels(r=458, w=310, rim_r=275, spokes=5, rim_color=WHITE); return c
 
 def taxi():
     c = Car("taxi", "Sprint sedan"); p = c.part("paint", "boyalı gövde", YEL)
@@ -194,17 +193,13 @@ def van():
     t.py("mouth", [(-640,330),(640,330),(700,450),(620,640),(-620,640),(-700,450)], -2098, -1980, note="Geniş ağız")
     t.box("sill", 800, 1015, -780, 780, 205, 290, True, "Yan etek"); diffuser(t, w=690, back=2210, n=6)
     t.box("rear_bumper", -880, 880, 1990, 2120, 420, 600, note="Arka çerçeve")
-    for x in (-310, 310): t.py("fan_ring", ngon(255, 10, x, 1420), 2060, 2100, note="Radyatör fanı yuvası" if x < 0 else "")
+    t.py("grille_frame", [(-560,1200),(560,1200),(530,1640),(-530,1640)], 2060, 2098, note="Arka radyatör ızgarası")
     t.loft("roof_scoop", "xy(1785)", box2(-230,230,-640,60), "xy(1925)", box2(-190,190,-620,-160), note="Tavan hava girişi")
     t.px("wing_post", [(1760,1840),(1900,1840),(1990,2010),(1880,2010)], 420, 455, True, "Kanat ayağı"); endplate(t, 800, 1820, 2040, 330, 230)
     t.loft("side_louvre", "xy(1250)", box2(805,850,1150,1160), "xy(1550)", box2(760,800,1250,1260), True)
     w = c.part("wing", "mavi kanat", BLUE); wing(w, 1820, 2030, 800, 330, 58)
-    f = c.part("fans", "sol fan", METAL); g = c.part("fans_r", "sağ fan", METAL)
-    for q, x in ((f, 310), (g, -310)):
-        q.py("hub", ngon(62, 6, x, 1420), 2092, 2128, note="Fan göbeği")
-        for i in range(5):
-            a = 2*math.pi*i/5; e = lambda r, d: (x+r*math.cos(a+d), 1420+r*math.sin(a+d)); q.py("blade", ccw([e(40,-.5), e(222,-.1), e(222,.4), e(40,.5)]), 2096, 2114, note="Fan kanatları" if i == 0 else "")
-    c.move("fan_l", ["fans"], "spin", (310, 2105, 1420), (0, 1, 0), 620); c.move("fan_r", ["fans_r"], "spin", (-310, 2105, 1420), (0, 1, 0), -620)
+    g = c.part("grille", "radyatör kanatları", METAL)
+    for i in range(5): z = 1245+i*76; w2 = 508-i*5; g.px("slat", [(2088,z),(2100,z),(2132,z+34),(2120,z+34)], -w2, w2, note="Eğik radyatör kanatları" if i == 0 else "")
     pl, dg = plates(c, "35", -330, 720, 905, h=230, w=420, plate=YEL); number(dg, "35", "T", 0, 620, 440, 1788, 1806)
     pl.py("rear_plate", [(-250,680),(250,680),(270,940),(-270,940)], 2060, 2090, note="Arka numara levhası"); number(dg, "35", "B", 0, 810, 190, 2086, 2104)
     s = c.part("sponsor", "sponsor blokları", YEL); blocks(s, -700, 440, 905, (110, 180), 60); s.py("tail_logo", [(-420,1080),(420,1080),(440,1130),(-440,1130)], 2060, 2086, note="Arka kapak bloğu")
@@ -252,7 +247,7 @@ def patrol():
     l = c.part("lamps", "farlar", LAMP); l.py("headlamp", [(470,660),(800,730),(820,810),(500,740)], -2090, -1720, True, "Çatık far"); l.py("day_light", [(660,400),(780,480),(780,540),(660,460)], -2100, -1900, True)
     r = c.part("tails", "stop lambaları", TAIL); r.py("tail_bar", box2(-790, 790, 860, 915), 2060, 2104, note="Boydan boya stop"); r.py("tail", [(620,740),(790,740),(790,870),(680,870)], 2060, 2112, True, "Köşe stop"); r.box("rain_light", -60, 60, 2225, 2265, 300, 380)
     e = c.part("metal", "egzoz", METAL)
-    for x in (420, 590): twin(e, x, 470, 66, 2040, 2250, t, "Dörtlü egzoz" if x == 420 else "")
+    for x in (365, 545): twin(e, x, 485, 66, 2040, 2250, t, "Dörtlü egzoz" if x == 365 else "")
     cockpit(c, 790, 1425, WHITE, RED, WHITE, y=110, hoop=(500, 440, 430), stays=(430, 900, 800), cross=(840, 460, 1030, 430, 1390))
     tow(c, YEL, z=420, x=-660); c.wheels(r=462, w=315, rim_r=278, spokes=5, rim_color=RED); return c
 
@@ -298,7 +293,7 @@ def muscle():
     r.box("rain_light", -60, 60, 2210, 2250, 300, 380)
     m = c.part("metal", "egzoz boruları", METAL)
     for z in (330, 420): m.box("side_pipe", 900, 1000, -680, 640, z-32, z+32, True, "Yan egzoz borusu" if z == 330 else "")
-    twin(m, 480, 500, 92, 2040, 2230, t, "İri arka egzoz")
+    twin(m, 590, 500, 92, 2040, 2230, t, "İri arka egzoz")
     cockpit(c, 790, 1380, VIOLET, YEL, VIOLET, y=330, hoop=(480, 410, 640))
     tow(c, RED, z=400, x=-660); c.wheels(r=468, w=330, rim_r=280, spokes=5, rim_color=YEL); return c
 

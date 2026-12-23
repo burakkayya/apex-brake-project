@@ -5,11 +5,11 @@
   {
    "key": "hatch",
    "title": "Sokak hatchback",
-   "tris": 3812,
+   "tris": 3748,
    "size": [
     2.08,
     1.71,
-    4.52
+    4.51
    ],
    "moves": {
     "driver_head": {
@@ -39,7 +39,7 @@
   {
    "key": "taxi",
    "title": "Sprint sedan",
-   "tris": 4298,
+   "tris": 4234,
    "size": [
     2.06,
     1.87,
@@ -89,45 +89,13 @@
   {
    "key": "van",
    "title": "Panel yarışçı",
-   "tris": 4160,
+   "tris": 3864,
    "size": [
     2.1,
     2.12,
     4.5
    ],
    "moves": {
-    "fan_l": {
-     "kind": "spin",
-     "pivot": [
-      0.31,
-      1.42,
-      -2.105
-     ],
-     "axis": [
-      0.0,
-      0.0,
-      -1.0
-     ],
-     "amount": 620,
-     "speed": 1.0,
-     "trigger": "always"
-    },
-    "fan_r": {
-     "kind": "spin",
-     "pivot": [
-      -0.31,
-      1.42,
-      -2.105
-     ],
-     "axis": [
-      0.0,
-      0.0,
-      -1.0
-     ],
-     "amount": -620,
-     "speed": 1.0,
-     "trigger": "always"
-    },
     "driver_head": {
      "kind": "swing",
      "pivot": [
@@ -155,7 +123,7 @@
   {
    "key": "patrol",
    "title": "Pist sedanı",
-   "tris": 4148,
+   "tris": 4020,
    "size": [
     2.09,
     1.68,
@@ -205,7 +173,7 @@
   {
    "key": "muscle",
    "title": "Kaslı coupe",
-   "tris": 3916,
+   "tris": 3852,
    "size": [
     2.14,
     1.55,

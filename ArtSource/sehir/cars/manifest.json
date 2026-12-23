@@ -3,7 +3,7 @@
  "cars": {
   "hatch": {
    "title": "Sokak hatchback",
-   "tris": 3812,
+   "tris": 3748,
    "wheel_radius_m": 0.458,
    "moves": {
     "driver_head": {
@@ -40,7 +40,7 @@
      "closed": true
     },
     "body/trim": {
-     "tris": 396,
+     "tris": 364,
      "color": "#33373F",
      "closed": true
     },
@@ -75,7 +75,7 @@
      "closed": true
     },
     "body/metal": {
-     "tris": 56,
+     "tris": 24,
      "color": "#B9C1CC",
      "closed": true
     },
@@ -123,7 +123,7 @@
   },
   "taxi": {
    "title": "Sprint sedan",
-   "tris": 4298,
+   "tris": 4234,
    "wheel_radius_m": 0.452,
    "moves": {
     "driver_head": {
@@ -176,7 +176,7 @@
      "closed": true
     },
     "body/trim": {
-     "tris": 468,
+     "tris": 436,
      "color": "#33373F",
      "closed": true
     },
@@ -221,7 +221,7 @@
      "closed": true
     },
     "body/metal": {
-     "tris": 80,
+     "tris": 48,
      "color": "#B9C1CC",
      "closed": true
     },
@@ -274,41 +274,9 @@
   },
   "van": {
    "title": "Panel yarışçı",
-   "tris": 4160,
+   "tris": 3864,
    "wheel_radius_m": 0.455,
    "moves": {
-    "fan_l": {
-     "kind": "spin",
-     "pivot": [
-      0.31,
-      1.42,
-      -2.105
-     ],
-     "axis": [
-      0.0,
-      0.0,
-      -1.0
-     ],
-     "amount": 620,
-     "speed": 1.0,
-     "trigger": "always"
-    },
-    "fan_r": {
-     "kind": "spin",
-     "pivot": [
-      -0.31,
-      1.42,
-      -2.105
-     ],
-     "axis": [
-      0.0,
-      0.0,
-      -1.0
-     ],
-     "amount": -620,
-     "speed": 1.0,
-     "trigger": "always"
-    },
     "driver_head": {
      "kind": "swing",
      "pivot": [
@@ -348,13 +316,18 @@
      "closed": true
     },
     "body/trim": {
-     "tris": 476,
+     "tris": 384,
      "color": "#33373F",
      "closed": true
     },
     "body/wing": {
      "tris": 20,
      "color": "#1F5BE0",
+     "closed": true
+    },
+    "body/grille": {
+     "tris": 60,
+     "color": "#B9C1CC",
      "closed": true
     },
     "body/plate": {
@@ -383,7 +356,7 @@
      "closed": true
     },
     "body/metal": {
-     "tris": 56,
+     "tris": 24,
      "color": "#B9C1CC",
      "closed": true
     },
@@ -405,16 +378,6 @@
     "body/tow": {
      "tris": 40,
      "color": "#E23C2E",
-     "closed": true
-    },
-    "fan_l/fans": {
-     "tris": 116,
-     "color": "#B9C1CC",
-     "closed": true
-    },
-    "fan_r/fans_r": {
-     "tris": 116,
-     "color": "#B9C1CC",
      "closed": true
     },
     "driver_head/helmet": {
@@ -441,7 +404,7 @@
   },
   "patrol": {
    "title": "Pist sedanı",
-   "tris": 4148,
+   "tris": 4020,
    "wheel_radius_m": 0.462,
    "moves": {
     "flap": {
@@ -504,7 +467,7 @@
      "closed": true
     },
     "body/trim": {
-     "tris": 400,
+     "tris": 336,
      "color": "#33373F",
      "closed": true
     },
@@ -544,7 +507,7 @@
      "closed": true
     },
     "body/metal": {
-     "tris": 112,
+     "tris": 48,
      "color": "#B9C1CC",
      "closed": true
     },
@@ -597,7 +560,7 @@
   },
   "muscle": {
    "title": "Kaslı coupe",
-   "tris": 3916,
+   "tris": 3852,
    "wheel_radius_m": 0.468,
    "moves": {
     "scoop": {
@@ -650,7 +613,7 @@
      "closed": true
     },
     "body/trim": {
-     "tris": 404,
+     "tris": 372,
      "color": "#33373F",
      "closed": true
     },
@@ -695,7 +658,7 @@
      "closed": true
     },
     "body/metal": {
-     "tris": 104,
+     "tris": 72,
      "color": "#B9C1CC",
      "closed": true
     },

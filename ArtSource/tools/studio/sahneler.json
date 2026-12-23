@@ -63,7 +63,7 @@
   "sc": 30.78,
   "bolum": 10,
   "start": 664,
-  "ev": "crash@95,rockfall@284,flood@385"
+  "ev": "crash@95,rockfall@215,flood@305"
  },
  "sanayi": {
   "sc": 30.5,
