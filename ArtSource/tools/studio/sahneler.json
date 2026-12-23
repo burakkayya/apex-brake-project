@@ -75,7 +75,7 @@
   "sc": 30.22,
   "bolum": 9,
   "start": 40,
-  "ev": "crash@120,topple@293@@1,flood@350"
+  "ev": "crash@120,topple@293@@1@glasstower,flood@350"
  },
  "maden": {
   "sc": 30.060000000000002,
