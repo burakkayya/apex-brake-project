@@ -1,0 +1,694 @@
+{
+ "world": "dag",
+ "palette": "palette.png",
+ "cars": [
+  {
+   "key": "driftcoupe",
+   "title": "Drift coupe",
+   "tris": 4052,
+   "size": [
+    2.04,
+    1.74,
+    4.48
+   ],
+   "moves": {
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.27,
+      1.03,
+      -0.09
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "tow_strap": {
+     "kind": "swing",
+     "pivot": [
+      -0.555,
+      0.5,
+      -2.166
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 16,
+     "speed": 1.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#F4F2EA",
+   "paintSeedUv": [
+    0.03125,
+    0.96875
+   ],
+   "wheelRadius": 0.435
+  },
+  {
+   "key": "mountsedan",
+   "title": "Dağ sedanı",
+   "tris": 4400,
+   "size": [
+    2.02,
+    1.97,
+    4.38
+   ],
+   "moves": {
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.3,
+      1.11,
+      -0.06
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "antenna": {
+     "kind": "swing",
+     "pivot": [
+      0.451,
+      1.52,
+      -0.831
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 1.9,
+     "trigger": "always"
+    },
+    "mudflaps": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.52,
+      -1.81
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 12,
+     "speed": 1.6,
+     "trigger": "always"
+    }
+   },
+   "paint": "#1F5138",
+   "paintSeedUv": [
+    0.84375,
+    0.96875
+   ],
+   "wheelRadius": 0.455
+  },
+  {
+   "key": "lighthatch",
+   "title": "Hafif hatch",
+   "tris": 3770,
+   "size": [
+    2.04,
+    1.71,
+    4.04
+   ],
+   "moves": {
+    "engine_shake": {
+     "kind": "slide",
+     "pivot": [
+      0.0,
+      1.05,
+      -1.23
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 7,
+     "speed": 9,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.29,
+      1.07,
+      -0.06
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#DB9A16",
+   "paintSeedUv": [
+    0.15625,
+    0.90625
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "roadster",
+   "title": "Eski usul roadster",
+   "tris": 4304,
+   "size": [
+    2.02,
+    1.32,
+    4.47
+   ],
+   "moves": {
+    "tail_spoiler": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.78,
+      -1.9
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.27,
+      0.94,
+      -0.23
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "paint": "#1FA3C8",
+   "paintSeedUv": [
+    0.28125,
+    0.90625
+   ],
+   "wheelRadius": 0.44
+  },
+  {
+   "key": "climber",
+   "title": "Tırmanış canavarı",
+   "tris": 3996,
+   "size": [
+    2.07,
+    2.05,
+    4.92
+   ],
+   "moves": {
+    "wing_flap": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.86,
+      -2.27
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 8,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.25,
+      1.02,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "rain_light": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      1.346,
+      -2.28
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.15,
+     "speed": 2.2,
+     "trigger": "always"
+    }
+   },
+   "paint": "#C8362B",
+   "paintSeedUv": [
+    0.40625,
+    0.90625
+   ],
+   "wheelRadius": 0.46
+  }
+ ],
+ "props": [
+  {
+   "key": "tower",
+   "title": "Verici kulesi",
+   "tris": 2464,
+   "size": [
+    12.6,
+    27.05,
+    8.0
+   ],
+   "moves": {
+    "side_dish": {
+     "kind": "swing",
+     "pivot": [
+      0.9,
+      18.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 0.15,
+     "trigger": "always"
+    },
+    "beacon": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      26.8,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.22,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 2500
+  },
+  {
+   "key": "portal",
+   "title": "Taş tünel kapısı",
+   "tris": 836,
+   "size": [
+    27.8,
+    16.6,
+    7.4
+   ],
+   "moves": {
+    "warning_lamps": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      6.675,
+      3.03
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.06,
+     "speed": 1.4,
+     "trigger": "always"
+    }
+   },
+   "tough": "solid",
+   "limit": 1200
+  },
+  {
+   "key": "viaduct",
+   "title": "Viyadük ayağı",
+   "tris": 920,
+   "size": [
+    25.0,
+    15.15,
+    7.8
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "station",
+   "title": "Dağ istasyonu",
+   "tris": 956,
+   "size": [
+    15.0,
+    12.63,
+    10.57
+   ],
+   "moves": {
+    "windsock": {
+     "kind": "swing",
+     "pivot": [
+      -6.0,
+      12.3,
+      -1.5
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 22,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "cliff",
+   "title": "Kaya perdesi",
+   "tris": 1062,
+   "size": [
+    25.0,
+    14.85,
+    8.36
+   ],
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "maple",
+   "title": "Kızıl akçaağaç",
+   "tris": 524,
+   "size": [
+    7.6,
+    9.22,
+    5.61
+   ],
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      3.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 2.2,
+     "speed": 0.3,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "pine",
+   "title": "Dağ çamı",
+   "tris": 372,
+   "size": [
+    5.68,
+    10.4,
+    4.5
+   ],
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 1.8,
+     "speed": 0.25,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 1200
+  },
+  {
+   "key": "rocknet",
+   "title": "Kaya ağı",
+   "tris": 656,
+   "size": [
+    12.6,
+    5.4,
+    2.66
+   ],
+   "moves": {
+    "net": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.9,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 7,
+     "speed": 2,
+     "trigger": "hit"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "waterfall",
+   "title": "Şelale kayası",
+   "tris": 812,
+   "size": [
+    11.9,
+    9.35,
+    7.25
+   ],
+   "moves": {
+    "cascade": {
+     "kind": "flow",
+     "pivot": [
+      0.0,
+      3.7,
+      0.7
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "amount": 4,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "foam": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.25,
+      1.55
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.12,
+     "speed": 1.6,
+     "trigger": "always"
+    }
+   },
+   "tough": "break",
+   "limit": 1200
+  },
+  {
+   "key": "powerpole",
+   "title": "Elektrik direği",
+   "tris": 764,
+   "size": [
+    4.6,
+    10.3,
+    3.0
+   ],
+   "moves": {
+    "lamp_glow": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      7.06,
+      2.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.08,
+     "speed": 3,
+     "trigger": "always"
+    }
+   },
+   "tough": "burst",
+   "limit": 1200
+  },
+  {
+   "key": "guardrail",
+   "title": "Çelik korkuluk",
+   "tris": 360,
+   "size": [
+    6.84,
+    0.9,
+    0.59
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "mirror",
+   "title": "Viraj aynası",
+   "tris": 256,
+   "size": [
+    1.39,
+    4.04,
+    1.0
+   ],
+   "moves": {
+    "mirror_head": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      3.3,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 24,
+     "speed": 1.6,
+     "trigger": "hit"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "retwall",
+   "title": "İstinat duvarı",
+   "tris": 260,
+   "size": [
+    8.2,
+    3.26,
+    1.68
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "hazard",
+   "title": "İkaz lambası",
+   "tris": 220,
+   "size": [
+    1.7,
+    4.62,
+    0.9
+   ],
+   "moves": {
+    "lamp": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      3.87,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.14,
+     "speed": 1.8,
+     "trigger": "always"
+    }
+   },
+   "tough": "topple",
+   "limit": 400
+  },
+  {
+   "key": "rock",
+   "title": "Kaya",
+   "tris": 224,
+   "size": [
+    3.88,
+    2.29,
+    2.72
+   ],
+   "tough": "break",
+   "limit": 400
+  },
+  {
+   "key": "milestone",
+   "title": "Kilometre taşı",
+   "tris": 224,
+   "size": [
+    2.06,
+    1.64,
+    0.88
+   ],
+   "tough": "break",
+   "limit": 400
+  }
+ ]
+}
