@@ -21,7 +21,7 @@ def top(left, right): return row(left + right, 8, f"{A('down', .05)} {ABS} left:
 
 
 # 1 açılış
-add("Acilis", "Açılış", photo("volkan_low.jpg", "50% 50%", A("zoom")) + scrim(420, 330, .88) + box(logo(290, True), f"{ABS} left: 0; right: 0; top: 84px")
+add("Acilis", "Açılış", photo("otoyol_low.jpg", "50% 50%", A("zoom")) + scrim(420, 210, .85) + box(logo(290, True), f"{ABS} left: 0; right: 0; top: 84px")
     + col(txt("TEK DOKUNUŞLA YARIŞ", 20, 700, WHITE, "letter-spacing: 1.5px; text-align: center")
           + btn("BAŞLA", "Main.dc.html", h=72, size=30), 20, f"{ABS} left: 24px; right: 24px; bottom: 48px; {A(('up', .6), ('beat', 1.4))}"))
 
@@ -60,7 +60,7 @@ XY = []
 for i in range(10): r, k = divmod(i, 2); XY.append((98 + (k if r % 2 == 0 else 1 - k) * 194, 640 - r * 116))
 LV = json.loads((Path(__file__).resolve().parents[2] / "bolumler/bolumler.json").read_text("utf8"))[0]["bolumler"]
 d = "M" + " L".join(f"{x},{y}" for x, y in XY)
-road = svg(390, 844, facets(390, 844, ["#7F9A78", "#87A37F", "#78926F", "#8CAA86"], 9, 6, 12).split(">", 1)[1].rsplit("</svg>", 1)[0] + "".join(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="bevel" stroke-linecap="square" transform="translate(0,{y})"{e}></path>' for c, w, y, e in (("#4E6350", 46, 7, ""), ("#F4F6FA", 44, 0, ""), ("#4A4F60", 36, 0, ""), ("#FFFFFF", 3, 0, ' stroke-dasharray="12 12"'))), None, f"{ABS} left: 0; top: 0;")
+road = svg(390, 844, facets(390, 844, ["#3A4564", "#404C6E", "#35405C", "#465276"], 9, 6, 12).split(">", 1)[1].rsplit("</svg>", 1)[0] + "".join(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="bevel" stroke-linecap="square" transform="translate(0,{y})"{e}></path>' for c, w, y, e in (("#1E2540", 46, 7, ""), ("#F4F6FA", 44, 0, ""), ("#4A4F60", 36, 0, ""), ("#FFFFFF", 3, 0, ' stroke-dasharray="12 12"'))), None, f"{ABS} left: 0; top: 0;")
 nodes = ""
 for i, (x, y) in enumerate(XY):
     n = i + 1; st = "won" if n < 7 else "now" if n == 7 else "lock"; s = {"won": 66, "now": 88, "lock": 60}[st]
@@ -135,11 +135,11 @@ def when(n, inner, ph): return f'<sc-if value="{{{{ {n} }}}}" hint-placeholder-v
 
 add("Yaris", "Yarış: gaz", photo("sehir_race.jpg", extra=A("zoom")) + pad + when("off", hud(4, "Öndeki 14 m", [38, 44, 60, 26, 51], 740, "live", 4, 9) + tp(False, "Basılı tut"), "true")
     + when("on", hud(4, "Öndeki 11 m", [40, 45, 61, 28, 52], 712, "live", 3, 6, True) + edge + tp(True, "FREN"), "false"), js=hold)
-add("Yaris_drift", "Yarış: fren ve drift", photo("kar_race.jpg", extra=A("zoom")) + hud(4, "Öndeki 5 m", [68, 73, 88, 81, 56], 330, 112, 3, 7, True, {"#FFC928": "#2C7DA0", "#8E3FC9": "#F2A33A", "#4B78E8": "#7CC4E8", "#EDF2FF": "#FFD84A"}) + edge + call("DRIFT!", "yellow") + tp(True, "FREN"))
+add("Yaris_drift", "Yarış: fren ve drift", photo("pist_race.jpg", extra=A("zoom")) + hud(4, "Öndeki 5 m", [68, 73, 88, 81, 56], 330, 112, 3, 7, True, {"#FFC928": "#2C7DA0", "#8E3FC9": "#F2A33A", "#4B78E8": "#7CC4E8", "#EDF2FF": "#FFD84A"}) + edge + call("DRIFT!", "yellow") + tp(True, "FREN"))
 
 # 8 duraklat
-add("Duraklat", "Duraklat", photo("col_race.jpg") + box("", f"{ABS} inset: 0; background: rgba(20,25,52,.72); {A('fade')}")
-    + panel(col(col(txt("DURAKLATILDI", 32, 800, WHITE, "font-style: italic; text-align: center", "h1") + txt("Çöl, bölüm 4", 17, 500, MUTED, "text-align: center"), 2)
+add("Duraklat", "Duraklat", photo("dag_race.jpg") + box("", f"{ABS} inset: 0; background: rgba(20,25,52,.72); {A('fade')}")
+    + panel(col(col(txt("DURAKLATILDI", 32, 800, WHITE, "font-style: italic; text-align: center", "h1") + txt("Dağ Geçidi, bölüm 4", 17, 500, MUTED, "text-align: center"), 2)
                 + row(ibtn("sound", "Ses efektleri", s=64, tone="blue", isize=32) + ibtn("music", "Müzik", s=64, tone="blue", isize=32) + ibtn("buzz", "Titreşim", s=64, tone="blue", isize=32), 16, "justify-content: center")
                 + btn(ico("home", 24) + "GARAJA DÖN", "Main.dc.html", "blue", 62, size=22) + btn(ico("retry", 24) + "YENİDEN BAŞLA", "Geri_sayim.dc.html", "blue", 62, size=22) + btn("DEVAM ET", "Yaris.dc.html", h=76, size=30), 14), "26px 20px 20px", f"{ABS} left: 20px; right: 20px; bottom: 40px; {A('up', .1)}"))
 
@@ -166,7 +166,7 @@ add("Kazandin", "Kazandın", photo("sehir_low.jpg", "50% 50%", A("zoom")) + scri
     + col(table([("Sen", CARS[0][1], "41,8 sn"), ("Usta", CARS[1][1], "+0,6"), ("Atak", CARS[2][1], "+1,9"), ("Dengeli", CARS[3][1], "+2,4"), ("Yavaş", CARS[4][1], "+5,1")])
           + row(earn("+640") + txt("Yeni bölüm açıldı!", 17, 700, "#5BE0A2", "text-align: right; margin-left: auto"), 8, "padding: 2px 4px")
           + btn("SONRAKİ BÖLÜM", "Geri_sayim.dc.html", h=76, size=29, extra=A(("up", 1.0), ("beat", 1.8))) + row(btn("TEKRAR", "Geri_sayim.dc.html", "blue", 56, "flex: 1", 20) + btn("GARAJ", "Main.dc.html", "blue", 56, "flex: 1", 20), 10), 12, f"{ABS} left: 16px; right: 16px; bottom: 30px"))
-add("Yenildin", "Yenildin", photo("col_low.jpg", "50% 50%", A("zoom")) + scrim(420, 600, .95)
+add("Yenildin", "Yenildin", photo("liman_low.jpg", "50% 50%", A("zoom")) + scrim(420, 600, .95)
     + col(gem("3", 104, "ice") + txt("İYİ YARIŞ", 44, 800, WHITE, f"font-style: italic; text-shadow: 0 4px 0 {INK}; {A('pop', .35)}", "h1") + chipt("Birinciye 1,9 sn kaldı"), 6, f"{ABS} left: 0; right: 0; top: 60px; align-items: center")
     + col(table([("Usta", CARS[1][1], "40,2 sn"), ("Atak", CARS[2][1], "+0,7"), ("Sen", CARS[0][1], "+1,9"), ("Dengeli", CARS[3][1], "+2,8"), ("Yavaş", CARS[4][1], "+4,6")]) + earn("+210")
           + panel(row(ico("tire", 46) + col(txt("Virajda kayıyorsun", 18, 700) + txt("Lastik Sv 4, sonraki Sv 5", 15, 500, MUTED), 2, "flex: 1") + btn(ico("coin", 18) + "360", None, "green", 52, "width: 96px", 20, 'aria-label="Lastik yükselt, 360"', 5, CUT_S), 12), "12px 12px 12px 16px", A(('up', 1.1), ('beat', 1.8)))
@@ -176,8 +176,8 @@ add("Yenildin", "Yenildin", photo("col_low.jpg", "50% 50%", A("zoom")) + scrim(4
 import math
 rays = "".join(P(f"195,330 {195 + math.cos(a) * 700:.0f},{330 + math.sin(a) * 700:.0f} {195 + math.cos(a + .2) * 700:.0f},{330 + math.sin(a + .2) * 700:.0f}", "#6FBCE0" if i % 2 else "#4FA3CC") for i, a in enumerate(k * 6.2832 / 16 for k in range(16)))
 add("Yeni_dunya", "Yeni dünya", svg(390, 844, P("0,0 390,0 390,844 0,844", "#3A8AB4") + f'<g style="transform-origin: 195px 330px; {A("turn")}">{rays}</g>', None, f"{ABS} left: 0; top: 0;") + txt("YENİ DÜNYA", 24, 800, INK, f"{ABS} left: 0; right: 0; top: 78px; text-align: center; letter-spacing: 1.5px")
-    + txt("KAR", 92, 800, WHITE, f"{ABS} left: 0; right: 0; top: 102px; text-align: center; font-style: italic; line-height: 1; text-shadow: 0 6px 0 {INK}; {A('slam', .55)}", "h1") + f'<img src="img/island_kar.png" alt="" style="{ABS} left: 5px; top: 200px; width: 380px; height: 342px; object-fit: contain; {A(("drop", .2), ("bob", 1))}">'
-    + panel(col(row(ico("speed", 34) + txt("Yol kaygan, erken fren yap", 18, 700), 12) + row(ico("flag", 34) + txt("10 yeni bölüm, 5 yeni araç", 18, 700), 12), 12), "18px 20px", f"{ABS} left: 16px; right: 16px; bottom: 126px; {A('up', .8)}") + btn("KAR'A GEÇ", "Bolumler.dc.html", h=76, size=30, extra=f"{ABS} left: 16px; right: 16px; bottom: 36px; {A(('up', .95), ('beat', 1.6))}"))
+    + txt("YARIŞ PİSTİ", 62, 800, WHITE, f"{ABS} left: 0; right: 0; top: 114px; text-align: center; font-style: italic; line-height: 1; white-space: nowrap; text-shadow: 0 6px 0 {INK}; {A('slam', .55)}", "h1") + f'<img src="img/island_pist.png" alt="" style="{ABS} left: 5px; top: 200px; width: 380px; height: 342px; object-fit: contain; {A(("drop", .2), ("bob", 1))}">'
+    + panel(col(row(ico("speed", 34) + txt("Uzun düzlük, sert fren", 18, 700), 12) + row(ico("flag", 34) + txt("10 yeni bölüm, 5 yeni araç", 18, 700), 12), 12), "18px 20px", f"{ABS} left: 16px; right: 16px; bottom: 126px; {A('up', .8)}") + btn("PİSTE ÇIK", "Bolumler.dc.html", h=76, size=30, extra=f"{ABS} left: 16px; right: 16px; bottom: 36px; {A(('up', .95), ('beat', 1.6))}"))
 
 
 # 12 ayarlar
