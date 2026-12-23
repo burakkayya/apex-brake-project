@@ -81,7 +81,7 @@
   "sc": 30.060000000000002,
   "bolum": 9,
   "start": 40,
-  "ev": "crash@120,rockfall@233,topple@310@@1"
+  "ev": "crash@120,rockfall@233,topple@310@@1@excavator"
  },
  "yeralti": {
   "sc": 29.619999999999997,
