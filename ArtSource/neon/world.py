@@ -6,7 +6,7 @@ d, only = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ""
 items = []
 if only != "props":
     import cars
-    for i, f in enumerate(cars.ALL): items.append((f(), ((0, -2900, 2900, -5800, 5800)[i], 0), "paint"))
+    for i, f in enumerate(cars.ALL): items.append((f(), ((0, -3200, 3200, -6400, 6400)[i], -42000), "paint"))
 if only != "cars":
     import props
     for f in props.ALL: p = f(); items.append((p, props.PLACES[p.key], next(iter(p.parts))))

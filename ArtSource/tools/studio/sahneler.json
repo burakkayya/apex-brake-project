@@ -93,7 +93,7 @@
   "sc": 29.3,
   "bolum": 10,
   "start": 862,
-  "ev": "crash@62,topple@299@@1,blackout@321"
+  "ev": "crash@62,topple@299@@1@neontower,blackout@345"
  },
  "uzay": {
   "sc": 30.7,

@@ -139,6 +139,7 @@ fracture.dark = {}
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     w = sys.argv[1]; A = f"{R}/Assets/_Game/Art/Worlds/{w}"; im = Image.open(f"{A}/palette.png").convert("RGB"); C = json.load(open(f"{A}/catalog.json", encoding="utf-8")); os.makedirs(f"{A}/Props/Kirik", exist_ok=True); man = {}
+    cell = [(x, y) for y in range(4, im.height, 8) for x in range(4, im.width, 8)]; koyu = min(cell, key=lambda q: abs(sum(im.getpixel(q))-190)+max(im.getpixel(q))-min(im.getpixel(q))); koyu = ((koyu[0])/im.width, 1-(koyu[1])/im.height)
     for p in C["props"]:
         F = load(f"{A}/Props/{p['key']}.obj"); rnd = random.Random(p["key"]); most = 26 if p["tris"] > 900 else 18 if max(p["size"]) > 4 else 9
         P, skip = fracture(F, im, rnd, most); v0, v1 = vol(F), sum(vol(c) for c in P)
@@ -150,6 +151,7 @@ if __name__ == "__main__":
             for t, uv in c:
                 n = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0])); l = np.linalg.norm(n)
                 if l < 1e-9: continue
+                if w == "neon" and l > 24 and max(im.getpixel((int(uv[0]*im.width), int((1-uv[1])*im.height)))) > 150: uv = koyu   # gövdenin içinden geçen gizli ışık plakası
                 body.append((t, uv, n/l))
             for t, _, _ in body:
                 for q in t:
