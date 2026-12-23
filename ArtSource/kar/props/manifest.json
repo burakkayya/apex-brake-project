@@ -1,349 +1,1429 @@
 {
  "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
  "props": {
-  "pine": {
-   "title": "Karlı çam",
-   "tris": 356,
-   "limit": 400,
-   "tough": "solid",
-   "moves": {},
+  "glacier": {
+   "title": "Buzul duvarı",
+   "tris": 1242,
+   "limit": 2500,
+   "tough": "break",
+   "moves": {
+    "calving": {
+     "kind": "hinge",
+     "pivot": [
+      0.1,
+      0.0,
+      3.9
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 64,
+     "speed": 1,
+     "trigger": "event"
+    },
+    "beacon": {
+     "kind": "pulse",
+     "pivot": [
+      -12.6,
+      6.35,
+      4.6
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.2,
+     "speed": 1.2,
+     "trigger": "always"
+    }
+   },
    "parts": {
-    "body/trunk": {
-     "tris": 20,
-     "color": "#8A5A3C",
+    "body/heart": {
+     "tris": 36,
+     "color": "#1F5E8A",
      "closed": true
     },
-    "body/boughs_low": {
-     "tris": 52,
-     "color": "#2F7F79",
-     "closed": true
-    },
-    "body/boughs_mid": {
-     "tris": 52,
-     "color": "#38918A",
-     "closed": true
-    },
-    "body/boughs_top": {
-     "tris": 52,
-     "color": "#43A399",
+    "body/bands": {
+     "tris": 204,
+     "color": "#7E95A6",
      "closed": true
     },
     "body/snow": {
-     "tris": 156,
-     "color": "#E8F4FF",
+     "tris": 312,
+     "color": "#EDF3F9",
      "closed": true
     },
-    "body/drift": {
+    "body/serac_0": {
      "tris": 24,
-     "color": "#C9DCE8",
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/serac_1": {
+     "tris": 24,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/serac_2": {
+     "tris": 24,
+     "color": "#74ACCB",
+     "closed": true
+    },
+    "body/serac_3": {
+     "tris": 24,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/serac_4": {
+     "tris": 24,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/serac_5": {
+     "tris": 24,
+     "color": "#74ACCB",
+     "closed": true
+    },
+    "body/serac_6": {
+     "tris": 24,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/front_0": {
+     "tris": 24,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/front_1": {
+     "tris": 24,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/front_2": {
+     "tris": 24,
+     "color": "#74ACCB",
+     "closed": true
+    },
+    "body/front_3": {
+     "tris": 24,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/front_4": {
+     "tris": 24,
+     "color": "#74ACCB",
+     "closed": true
+    },
+    "body/front_5": {
+     "tris": 24,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/rubble": {
+     "tris": 128,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/rubble_blue": {
+     "tris": 78,
+     "color": "#5394BA",
+     "closed": true
+    },
+    "body/toe": {
+     "tris": 12,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 60,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mast_panel": {
+     "tris": 12,
+     "color": "#27435E",
+     "closed": true
+    },
+    "calving/calve": {
+     "tris": 24,
+     "color": "#BFE0F0",
+     "closed": true
+    },
+    "calving/calve_blue": {
+     "tris": 20,
+     "color": "#1F5E8A",
+     "closed": true
+    },
+    "calving/calve_snow": {
+     "tris": 24,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "beacon/beacon": {
+     "tris": 20,
+     "color": "#FF9A24",
      "closed": true
     }
    }
   },
-  "icerock": {
-   "title": "Buz kayası",
-   "tris": 142,
-   "limit": 400,
-   "tough": "solid",
+  "icearch": {
+   "title": "Çelik iskeletli buz kemeri",
+   "tris": 1164,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "lamps": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      8.4,
+      1.165
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.05,
+     "speed": 1.4,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/base_blocks": {
+     "tris": 24,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/leg_left": {
+     "tris": 216,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/leg_right": {
+     "tris": 216,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/truss": {
+     "tris": 288,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/ice_low": {
+     "tris": 92,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/ice_high": {
+     "tris": 40,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/icicles": {
+     "tris": 72,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/board": {
+     "tris": 12,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/board_red": {
+     "tris": 24,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/board_white": {
+     "tris": 120,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 36,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "lamps/lamps": {
+     "tris": 24,
+     "color": "#FF9A24",
+     "closed": true
+    }
+   }
+  },
+  "gallery": {
+   "title": "Çığ galerisi",
+   "tris": 534,
+   "limit": 1200,
+   "tough": "break",
    "moves": {},
    "parts": {
-    "body/main": {
-     "tris": 32,
-     "color": "#B7E3FF",
+    "body/slab": {
+     "tris": 12,
+     "color": "#959BA0",
      "closed": true
     },
-    "body/left": {
-     "tris": 26,
-     "color": "#7CC3EC",
+    "body/wall": {
+     "tris": 36,
+     "color": "#7E868D",
      "closed": true
     },
-    "body/right": {
-     "tris": 26,
-     "color": "#5AAEDC",
+    "body/columns": {
+     "tris": 84,
+     "color": "#B9BEC2",
      "closed": true
     },
-    "body/front": {
-     "tris": 26,
-     "color": "#D6F0FF",
+    "body/roof_a": {
+     "tris": 12,
+     "color": "#A9AFB4",
      "closed": true
     },
-    "body/drift": {
-     "tris": 32,
-     "color": "#E8F4FF",
+    "body/roof_b": {
+     "tris": 12,
+     "color": "#959BA0",
+     "closed": true
+    },
+    "body/roof_c": {
+     "tris": 12,
+     "color": "#A9AFB4",
+     "closed": true
+    },
+    "body/edge": {
+     "tris": 84,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 38,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/spill": {
+     "tris": 64,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "body/icicles": {
+     "tris": 96,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/lights": {
+     "tris": 72,
+     "color": "#FFF1BD",
+     "closed": true
+    },
+    "body/rail": {
+     "tris": 12,
+     "color": "#98A3AE",
      "closed": true
     }
    }
   },
   "chalet": {
-   "title": "Dağ evi",
-   "tris": 596,
+   "title": "Dağ sığınağı",
+   "tris": 512,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "vane": {
+     "kind": "swing",
+     "pivot": [
+      -6.5,
+      13.1,
+      -2.6
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 38,
+     "speed": 0.22,
+     "trigger": "always"
+    }
+   },
    "parts": {
-    "body/body": {
-     "tris": 16,
-     "color": "#B07A4E",
-     "closed": true
-    },
-    "body/timber": {
-     "tris": 236,
-     "color": "#8A5A3C",
-     "closed": true
-    },
-    "body/snow": {
-     "tris": 44,
-     "color": "#E8F4FF",
-     "closed": true
-    },
     "body/stone": {
-     "tris": 56,
-     "color": "#7F8FA3",
+     "tris": 12,
+     "color": "#565D66",
      "closed": true
     },
-    "body/frames": {
-     "tris": 40,
-     "color": "#E8F4FF",
-     "closed": true
-    },
-    "body/panes": {
+    "body/quoins": {
      "tris": 48,
-     "color": "#FFD98A",
+     "color": "#8A9199",
      "closed": true
     },
-    "body/panes_side": {
+    "body/upper": {
      "tris": 24,
-     "color": "#FFD98A",
+     "color": "#6B4A35",
      "closed": true
     },
-    "body/shutters": {
-     "tris": 48,
-     "color": "#2C7DA0",
+    "body/beams": {
+     "tris": 76,
+     "color": "#4B3427",
+     "closed": true
+    },
+    "body/glass": {
+     "tris": 60,
+     "color": "#27435E",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 20,
+     "color": "#39434F",
+     "closed": true
+    },
+    "body/roof_snow": {
+     "tris": 80,
+     "color": "#EDF3F9",
      "closed": true
     },
     "body/door": {
      "tris": 12,
-     "color": "#FF4D5A",
+     "color": "#C8202F",
      "closed": true
     },
-    "body/logs": {
-     "tris": 60,
-     "color": "#8A5A3C",
+    "body/steps": {
+     "tris": 28,
+     "color": "#959BA0",
+     "closed": true
+    },
+    "body/chimney": {
+     "tris": 12,
+     "color": "#8A9199",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 84,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/solar": {
+     "tris": 12,
+     "color": "#27435E",
      "closed": true
     },
     "body/drift": {
-     "tris": 12,
-     "color": "#C9DCE8",
-     "closed": true
-    }
-   }
-  },
-  "snowman": {
-   "title": "Kardan adam",
-   "tris": 380,
-   "limit": 400,
-   "tough": "solid",
-   "moves": {},
-   "parts": {
-    "body/belly": {
-     "tris": 60,
-     "color": "#E8F4FF",
-     "closed": true
-    },
-    "body/chest": {
-     "tris": 60,
-     "color": "#F4FAFF",
-     "closed": true
-    },
-    "body/head": {
-     "tris": 60,
-     "color": "#E8F4FF",
-     "closed": true
-    },
-    "body/coal": {
-     "tris": 48,
-     "color": "#3A3F4A",
-     "closed": true
-    },
-    "body/nose": {
-     "tris": 16,
-     "color": "#FF9A3D",
-     "closed": true
-    },
-    "body/scarf": {
-     "tris": 52,
-     "color": "#FF4D5A",
-     "closed": true
-    },
-    "body/hat": {
-     "tris": 60,
-     "color": "#2C7DA0",
-     "closed": true
-    },
-    "body/arms": {
      "tris": 24,
-     "color": "#8A5A3C",
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "vane/vane": {
+     "tris": 20,
+     "color": "#C8202F",
      "closed": true
     }
    }
   },
   "pylon": {
    "title": "Teleferik direği",
-   "tris": 784,
+   "tris": 1156,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "topple",
+   "moves": {
+    "cabin": {
+     "kind": "swing",
+     "pivot": [
+      4.0,
+      13.23,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 5,
+     "speed": 0.35,
+     "trigger": "always"
+    }
+   },
    "parts": {
-    "body/mast": {
-     "tris": 336,
-     "color": "#5F7488",
-     "closed": true
-    },
     "body/foot": {
      "tris": 12,
-     "color": "#7F8FA3",
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 68,
+     "color": "#98A3AE",
      "closed": true
     },
     "body/bands": {
      "tris": 56,
-     "color": "#FF4D5A",
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/bands_white": {
+     "tris": 56,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/ladder": {
+     "tris": 184,
+     "color": "#56616D",
      "closed": true
     },
     "body/beams": {
-     "tris": 44,
-     "color": "#2C7DA0",
+     "tris": 24,
+     "color": "#56616D",
      "closed": true
     },
     "body/wheels": {
      "tris": 168,
-     "color": "#3A3F4A",
+     "color": "#22262D",
      "closed": true
     },
-    "body/cabin": {
+    "body/rope": {
      "tris": 24,
-     "color": "#FF4D5A",
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 384,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 24,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "cabin/hanger": {
+     "tris": 44,
+     "color": "#56616D",
+     "closed": true
+    },
+    "cabin/cabin": {
+     "tris": 24,
+     "color": "#1D3557",
+     "closed": true
+    },
+    "cabin/cabin_glass": {
+     "tris": 12,
+     "color": "#27435E",
+     "closed": true
+    },
+    "cabin/cabin_red": {
+     "tris": 76,
+     "color": "#C8202F",
+     "closed": true
+    }
+   }
+  },
+  "bridge": {
+   "title": "Buz sarkıtlı köprü",
+   "tris": 952,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/piers": {
+     "tris": 24,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 24,
+     "color": "#959BA0",
+     "closed": true
+    },
+    "body/truss_a": {
+     "tris": 168,
+     "color": "#2F5F78",
+     "closed": true
+    },
+    "body/deck_a": {
+     "tris": 12,
+     "color": "#A9AFB4",
+     "closed": true
+    },
+    "body/truss_b": {
+     "tris": 168,
+     "color": "#2F5F78",
+     "closed": true
+    },
+    "body/deck_b": {
+     "tris": 12,
+     "color": "#959BA0",
+     "closed": true
+    },
+    "body/truss_c": {
+     "tris": 168,
+     "color": "#2F5F78",
+     "closed": true
+    },
+    "body/deck_c": {
+     "tris": 12,
+     "color": "#A9AFB4",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 36,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/icicles": {
+     "tris": 144,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/frozen": {
+     "tris": 88,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/marks": {
+     "tris": 12,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mark_stripes": {
+     "tris": 60,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 24,
+     "color": "#C9D8E5",
+     "closed": true
+    }
+   }
+  },
+  "controlpost": {
+   "title": "Ralli kontrol noktası",
+   "tris": 668,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "colon": {
+     "kind": "pulse",
+     "pivot": [
+      5.37,
+      5.45,
+      0.585
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.35,
+     "speed": 1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/skid": {
+     "tris": 24,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/hut": {
+     "tris": 12,
+     "color": "#1D3557",
      "closed": true
     },
     "body/glass": {
      "tris": 12,
-     "color": "#BFE9FF",
+     "color": "#27435E",
      "closed": true
     },
-    "body/posts": {
-     "tris": 48,
-     "color": "#E8F4FF",
+    "body/stripes": {
+     "tris": 60,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/door": {
+     "tris": 24,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 12,
+     "color": "#39434F",
      "closed": true
     },
     "body/snow": {
+     "tris": 12,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/rack": {
+     "tris": 100,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/board": {
+     "tris": 12,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/digits": {
+     "tris": 156,
+     "color": "#FF9A24",
+     "closed": true
+    },
+    "body/board_edge": {
+     "tris": 24,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/barrier_legs": {
+     "tris": 48,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 68,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/lights": {
+     "tris": 36,
+     "color": "#FFF1BD",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 44,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "colon/colon": {
+     "tris": 24,
+     "color": "#FF9A24",
+     "closed": true
+    }
+   }
+  },
+  "avfence": {
+   "title": "Çığ bariyeri",
+   "tris": 506,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/footing": {
+     "tris": 96,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/posts": {
+     "tris": 112,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/beams_a": {
+     "tris": 72,
+     "color": "#6B4A3A",
+     "closed": true
+    },
+    "body/beams_b": {
+     "tris": 72,
+     "color": "#7A5442",
+     "closed": true
+    },
+    "body/beams_c": {
+     "tris": 72,
+     "color": "#6B4A3A",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 34,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/top_snow": {
+     "tris": 24,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "body/marks": {
+     "tris": 24,
+     "color": "#FFC928",
+     "closed": true
+    }
+   }
+  },
+  "weather": {
+   "title": "Hava ölçüm istasyonu",
+   "tris": 676,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "cups": {
+     "kind": "spin",
+     "pivot": [
+      -1.6,
+      8.0,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 260,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "vane": {
+     "kind": "swing",
+     "pivot": [
+      1.6,
+      8.1,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 40,
+     "speed": 0.3,
+     "trigger": "always"
+    },
+    "beacon": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      8.44,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.22,
+     "speed": 1.1,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/pad": {
+     "tris": 12,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 20,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/legs": {
+     "tris": 88,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 40,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/arms": {
+     "tris": 24,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/shield": {
+     "tris": 112,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/shield_core": {
+     "tris": 20,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/cabinet": {
+     "tris": 12,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/cabinet_door": {
+     "tris": 24,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/solar": {
+     "tris": 12,
+     "color": "#27435E",
+     "closed": true
+    },
+    "body/solar_frame": {
+     "tris": 12,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 12,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "cups/cups": {
+     "tris": 196,
+     "color": "#22262D",
+     "closed": true
+    },
+    "vane/vane": {
+     "tris": 72,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "beacon/beacon": {
+     "tris": 20,
+     "color": "#FF9A24",
+     "closed": true
+    }
+   }
+  },
+  "snowfan": {
+   "title": "Kar üretme fanı",
+   "tris": 1064,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "blades": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      2.65,
+      0.09
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/chassis": {
+     "tris": 220,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/tyres": {
+     "tris": 72,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/rims": {
+     "tris": 56,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/yoke": {
+     "tris": 92,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/duct": {
+     "tris": 96,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/rings": {
+     "tris": 96,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/guard": {
+     "tris": 172,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/cabinet": {
+     "tris": 12,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/cabinet_mark": {
+     "tris": 36,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 64,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "blades/blades": {
+     "tris": 148,
+     "color": "#F4F6F8",
+     "closed": true
+    }
+   }
+  },
+  "fueltank": {
+   "title": "Isıtma yakıtı tankı",
+   "tris": 640,
+   "limit": 1200,
+   "tough": "burst",
+   "moves": {},
+   "parts": {
+    "body/bund": {
+     "tris": 28,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/saddles": {
+     "tris": 24,
+     "color": "#959BA0",
+     "closed": true
+    },
+    "body/tank": {
+     "tris": 92,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 44,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/straps": {
+     "tris": 88,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/warning": {
+     "tris": 8,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/warning_mark": {
+     "tris": 24,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/pipes": {
+     "tris": 52,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/valve": {
+     "tris": 48,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/ladder": {
+     "tris": 164,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 68,
+     "color": "#EDF3F9",
+     "closed": true
+    }
+   }
+  },
+  "transformer": {
+   "title": "Dağ trafosu",
+   "tris": 904,
+   "limit": 1200,
+   "tough": "burst",
+   "moves": {},
+   "parts": {
+    "body/pad": {
+     "tris": 12,
+     "color": "#B9BEC2",
+     "closed": true
+    },
+    "body/tank": {
+     "tris": 28,
+     "color": "#4E6470",
+     "closed": true
+    },
+    "body/fins": {
+     "tris": 168,
+     "color": "#6E8490",
+     "closed": true
+    },
+    "body/bushings": {
+     "tris": 348,
+     "color": "#8E3B2C",
+     "closed": true
+    },
+    "body/caps": {
+     "tris": 72,
+     "color": "#98A3AE",
+     "closed": true
+    },
+    "body/conservator": {
+     "tris": 76,
+     "color": "#6E8490",
+     "closed": true
+    },
+    "body/warning": {
+     "tris": 12,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/bolt": {
+     "tris": 20,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/bollards": {
+     "tris": 60,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/bollard_bands": {
+     "tris": 60,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 48,
+     "color": "#EDF3F9",
+     "closed": true
+    }
+   }
+  },
+  "pine": {
+   "title": "Karlı dağ çamı",
+   "tris": 490,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      1.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 1.6,
+     "speed": 0.25,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/trunk": {
+     "tris": 40,
+     "color": "#4B3427",
+     "closed": true
+    },
+    "body/small_tiers": {
+     "tris": 68,
+     "color": "#2B5748",
+     "closed": true
+    },
+    "body/small_snow": {
+     "tris": 40,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 32,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "crown/tiers": {
+     "tris": 114,
+     "color": "#1F4438",
+     "closed": true
+    },
+    "crown/tiers_light": {
+     "tris": 76,
+     "color": "#2B5748",
+     "closed": true
+    },
+    "crown/snow": {
+     "tris": 120,
+     "color": "#EDF3F9",
+     "closed": true
+    }
+   }
+  },
+  "logpile": {
+   "title": "Odun istifi",
+   "tris": 680,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/rack": {
+     "tris": 88,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/logs_dark": {
      "tris": 84,
-     "color": "#E8F4FF",
+     "color": "#4B3427",
+     "closed": true
+    },
+    "body/logs_mid": {
+     "tris": 84,
+     "color": "#6B4A35",
+     "closed": true
+    },
+    "body/logs_grey": {
+     "tris": 84,
+     "color": "#6E5847",
+     "closed": true
+    },
+    "body/ends": {
+     "tris": 252,
+     "color": "#C79A63",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 40,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/marks": {
+     "tris": 48,
+     "color": "#C8202F",
+     "closed": true
+    }
+   }
+  },
+  "icerock": {
+   "title": "Buzlu kaya",
+   "tris": 256,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/rock": {
+     "tris": 56,
+     "color": "#565D66",
+     "closed": true
+    },
+    "body/rock_side": {
+     "tris": 20,
+     "color": "#727981",
+     "closed": true
+    },
+    "body/ice": {
+     "tris": 20,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/shards": {
+     "tris": 40,
+     "color": "#5394BA",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 88,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 32,
+     "color": "#C9D8E5",
      "closed": true
     }
    }
   },
   "snowpile": {
-   "title": "Kar yığını",
-   "tris": 212,
+   "title": "Küreme kar bankı",
+   "tris": 304,
    "limit": 400,
-   "tough": "solid",
+   "tough": "break",
    "moves": {},
    "parts": {
-    "body/heap_big": {
-     "tris": 50,
-     "color": "#E8F4FF",
+    "body/bank_a": {
+     "tris": 16,
+     "color": "#EDF3F9",
      "closed": true
     },
-    "body/heap_right": {
-     "tris": 44,
-     "color": "#F4FAFF",
+    "body/bank_b": {
+     "tris": 16,
+     "color": "#D9E6F0",
      "closed": true
     },
-    "body/heap_front": {
-     "tris": 38,
-     "color": "#C9DCE8",
+    "body/bank_c": {
+     "tris": 16,
+     "color": "#EDF3F9",
      "closed": true
     },
-    "body/marker": {
+    "body/chunks": {
+     "tris": 180,
+     "color": "#C9D8E5",
+     "closed": true
+    },
+    "body/grit": {
+     "tris": 16,
+     "color": "#7E95A6",
+     "closed": true
+    },
+    "body/pole": {
      "tris": 20,
-     "color": "#F4F6FA",
+     "color": "#FFC928",
      "closed": true
     },
-    "body/bands": {
-     "tris": 60,
-     "color": "#FF4D5A",
+    "body/pole_bands": {
+     "tris": 40,
+     "color": "#22262D",
      "closed": true
     }
    }
   },
   "fence": {
-   "title": "Karlı çit",
-   "tris": 204,
+   "title": "Rüzgâr kar perdesi",
+   "tris": 266,
    "limit": 400,
-   "tough": "solid",
+   "tough": "break",
    "moves": {},
    "parts": {
     "body/posts": {
-     "tris": 36,
-     "color": "#8A5A3C",
+     "tris": 96,
+     "color": "#56616D",
+     "closed": true
+    },
+    "body/slats_a": {
+     "tris": 60,
+     "color": "#6B4A35",
+     "closed": true
+    },
+    "body/slats_b": {
+     "tris": 60,
+     "color": "#7A5E48",
+     "closed": true
+    },
+    "body/marks": {
+     "tris": 24,
+     "color": "#C8202F",
      "closed": true
     },
     "body/snow": {
-     "tris": 132,
-     "color": "#E8F4FF",
-     "closed": true
-    },
-    "body/rails": {
-     "tris": 24,
-     "color": "#B07A4E",
-     "closed": true
-    },
-    "body/drift": {
-     "tris": 12,
-     "color": "#C9DCE8",
+     "tris": 26,
+     "color": "#EDF3F9",
      "closed": true
     }
    }
   },
-  "icearch": {
-   "title": "Buz kemeri",
-   "tris": 460,
-   "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+  "snowpole": {
+   "title": "Kar direği",
+   "tris": 292,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "lamp": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      4.43,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.2,
+     "speed": 1.3,
+     "trigger": "always"
+    }
+   },
    "parts": {
-    "body/blocks_dark": {
-     "tris": 84,
-     "color": "#7CC3EC",
+    "body/foot": {
+     "tris": 12,
+     "color": "#B9BEC2",
      "closed": true
     },
-    "body/blocks_light": {
-     "tris": 72,
-     "color": "#B7E3FF",
+    "body/pole": {
+     "tris": 28,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/bands": {
+     "tris": 84,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/arrow": {
+     "tris": 12,
+     "color": "#22262D",
+     "closed": true
+    },
+    "body/arrow_mark": {
+     "tris": 40,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/reflectors": {
+     "tris": 24,
+     "color": "#FF9A24",
+     "closed": true
+    },
+    "body/lamp_base": {
+     "tris": 40,
+     "color": "#22262D",
      "closed": true
     },
     "body/snow": {
-     "tris": 68,
-     "color": "#E8F4FF",
-     "closed": true
-    },
-    "body/icicles": {
-     "tris": 84,
-     "color": "#D6F0FF",
-     "closed": true
-    },
-    "body/crystals": {
-     "tris": 52,
-     "color": "#5AAEDC",
-     "closed": true
-    },
-    "body/pennants": {
      "tris": 32,
-     "color": "#FF4D5A",
+     "color": "#EDF3F9",
      "closed": true
     },
-    "body/flake": {
-     "tris": 68,
-     "color": "#FFFFFF",
+    "lamp/lamp": {
+     "tris": 20,
+     "color": "#FF9A24",
+     "closed": true
+    }
+   }
+  },
+  "icewall": {
+   "title": "Buz blok bariyeri",
+   "tris": 180,
+   "limit": 400,
+   "tough": "break",
+   "moves": {},
+   "parts": {
+    "body/blocks_a": {
+     "tris": 36,
+     "color": "#A9D3E8",
+     "closed": true
+    },
+    "body/blocks_b": {
+     "tris": 24,
+     "color": "#8DBFDA",
+     "closed": true
+    },
+    "body/blocks_c": {
+     "tris": 24,
+     "color": "#5394BA",
+     "closed": true
+    },
+    "body/board": {
+     "tris": 12,
+     "color": "#C8202F",
+     "closed": true
+    },
+    "body/board_white": {
+     "tris": 48,
+     "color": "#F4F6F8",
+     "closed": true
+    },
+    "body/snow": {
+     "tris": 24,
+     "color": "#EDF3F9",
+     "closed": true
+    },
+    "body/drift": {
+     "tris": 12,
+     "color": "#C9D8E5",
      "closed": true
     }
    }
