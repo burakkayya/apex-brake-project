@@ -1,17 +1,20 @@
-"""Apex Brake mobil arayüz parçaları: her şey düz yüzeylerden (faset) kurulur, model diliyle aynı."""
-INK, WHITE, MUTED = "#1A1F3A", "#FFFFFF", "#C3CBEE"
-CUT = "polygon(13px 0, calc(100% - 5px) 3px, 100% calc(100% - 15px), calc(100% - 14px) 100%, 4px calc(100% - 3px), 0 14px)"
-CUT_S = "polygon(8px 0, calc(100% - 3px) 2px, 100% calc(100% - 9px), calc(100% - 8px) 100%, 3px calc(100% - 2px), 0 9px)"
-HEX = "polygon(50% 0, 96% 24%, 100% 74%, 52% 100%, 4% 77%, 0 27%)"
-# ton: açık, orta, koyu yüz, alt kenar, yazı
+"""Apex Brake mobil arayüz parçaları. Yeni tarz (2026-12-24): modellerle aynı dil, düz renk, düzgün 45° pah, üstte ışıklı altta gölgeli kenar, gündüz renkleri."""
+INK, WHITE, MUTED, SOFT = "#18203F", "#FFFFFF", "#C9D4EE", "#56638C"
+
+
+def octa(k): return f"polygon({k}px 0, calc(100% - {k}px) 0, 100% {k}px, 100% calc(100% - {k}px), calc(100% - {k}px) 100%, {k}px 100%, 0 calc(100% - {k}px), 0 {k}px)"
+
+
+CUT, CUT_S = octa(12), octa(8)
+# ton: üst pah, yüz, alt pah, yan kenar, yazı
 TONE = {
-    "yellow": ("#FFDC5C", "#FFC928", "#F5B400", "#A86400", INK), "blue": ("#46539A", "#3B478A", "#323D7A", "#141A3C", WHITE),
-    "red": ("#F0503E", "#E23C2E", "#C92D22", "#74130E", WHITE), "green": ("#5BE0A2", "#3CCB8B", "#2BB478", "#12694A", INK),
-    "dark": ("#2B3363", "#242C57", "#1E254B", "#0E1230", WHITE), "ice": ("#FFFFFF", "#EDF2FF", "#D9E3FA", "#7F8DBE", INK)}
+    "yellow": ("#FFE384", "#FFC41F", "#F2A900", "#B47400", INK), "blue": ("#5FA6F5", "#1F74D6", "#195FB4", "#123F7C", WHITE),
+    "red": ("#FF8F7D", "#E23A2A", "#C22C1F", "#861A11", WHITE), "green": ("#8CEBB2", "#3FC477", "#2CA55F", "#176A3B", INK),
+    "dark": ("#46568C", "#25305C", "#1B2448", "#10162F", WHITE), "ice": ("#FFFFFF", "#F1F5FB", "#D5DEED", "#9FAEC8", INK)}
 
 
-def face(t, a=112, s1=34, s2=71):
-    c = TONE[t]; return f"linear-gradient({a}deg, {c[0]} 0 {s1}%, {c[1]} {s1}% {s2}%, {c[2]} {s2}% 100%)"
+def face(t, k=4):
+    c = TONE[t]; return f"linear-gradient(180deg, {c[0]} 0 {k}px, {c[1]} {k}px calc(100% - {k}px), {c[2]} calc(100% - {k}px) 100%)"
 
 
 # hareket: bitmiş görünüm öğenin kendi stilinde durur, canlandırma yalnız girişi ve döngüyü ekler
@@ -40,7 +43,8 @@ CSS = """@keyframes pop{from{opacity:0;transform:scale(.3)}}@keyframes fade{from
 a,button{transition:transform .09s ease-out,filter .09s}a:active,button:active{transform:translateY(5px) scale(.985);filter:brightness(1.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}"""
 
-PANEL = "linear-gradient(158deg, #2D3566 0 38%, #262E5B 38% 74%, #212850 74% 100%)"
+PANEL = "linear-gradient(180deg, #FFFFFF 0 5px, #F1F5FB 5px calc(100% - 6px), #C9D4E6 calc(100% - 6px) 100%)"
+HEX, HEX_IN = "50,1 93,25.5 93,74.5 50,99 7,74.5 7,25.5", "50,12 83,31 83,69 50,88 17,69 17,31"
 
 
 def svg(w, h, body, vb=None, style="", label=None):
@@ -58,10 +62,10 @@ Y3, W3, B3, G3, R3 = ("#FFE58A", "#FFC928", "#D99400"), ("#FFFFFF", "#DCE4FF", "
 def ico(n, s=24, c=None):
     a, b, d = c or {"coin": Y3, "accel": Y3, "speed": B3, "tire": W3, "income": G3}.get(n, W3)
     q = {
-        "coin": P("12,1 20,4.5 12,12", a) + P("20,4.5 23,12 12,12", b) + P("23,12 19.5,20 12,12", d) + P("19.5,20 12,23 12,12", d) + P("12,23 4,19.5 12,12", d) + P("4,19.5 1,12 12,12", b) + P("1,12 4.5,4 12,12", a) + P("4.5,4 12,1 12,12", a) + P("12,6 17,12 12,18 7,12", d) + P("12,6 12,18 7,12", b),
+        "coin": P("7.5,1 16.5,1 23,7.5 23,16.5 16.5,23 7.5,23 1,16.5 1,7.5", d) + P("7.5,1 16.5,1 23,7.5 1,7.5", a) + P("8.5,4 15.5,4 20,8.5 20,15.5 15.5,20 8.5,20 4,15.5 4,8.5", b) + P("12,6.5 16.5,12 12,17.5 7.5,12", d) + P("12,6.5 12,17.5 7.5,12", a),
         "accel": P("14,1 4,14 11,13", a) + P("14,1 11,13 13,10", b) + P("20,9 13,10 11,13 9,23", d) + P("11,13 9,23 13,10", b),
         "speed": P("12,19 1,17 3,9", d) + P("12,19 3,9 9,4", b) + P("12,19 9,4 16,4", a) + P("12,19 16,4 21,9", b) + P("12,19 21,9 23,17", d) + P("12,20 10,18 18,8 13.5,19.5", "#FFFFFF"),
-        "tire": P("12,1 20,4.5 12,12", a) + P("20,4.5 23,12 12,12", b) + P("23,12 19.5,20 12,12", d) + P("19.5,20 12,23 12,12", d) + P("12,23 4,19.5 12,12", d) + P("4,19.5 1,12 12,12", b) + P("1,12 4.5,4 12,12", a) + P("4.5,4 12,1 12,12", a) + P("12,5.5 17.5,9 17.5,15 12,18.5 6.5,15 6.5,9", INK) + P("12,8.5 15,12 12,15.5 9,12", "#FF7A3C"),
+        "tire": P("7.5,1 16.5,1 23,7.5 23,16.5 16.5,23 7.5,23 1,16.5 1,7.5", INK) + P("7.5,1 16.5,1 23,7.5 1,7.5", "#3A4670") + P("9,5 15,5 19,9 19,15 15,19 9,19 5,15 5,9", b) + P("9,5 15,5 19,9 5,9", a) + P("12,8 16,12 12,16 8,12", INK),
         "income": P("2,20 2,14 7,13 7,20", b) + P("9,20 9,10 14,9 14,20", a) + P("16,20 16,5 21,4 21,20", b) + P("19,4 21,4 21,20 19,20", d) + P("5,13.4 7,13 7,20 5,20", d) + P("12,9.4 14,9 14,20 12,20", d),
         "gear": P("10,1 14,1 15,5 19,3.5 21.5,7 18.5,10 23,12 21.5,16 17.5,15.5 18,20 14,22.5 12,19 9,22.5 5.5,20 6.5,15.5 2,16 1,12 5,10 2.5,7 5.5,3.5 9,5", b) + P("10,1 14,1 15,5 12,12 9,5", a) + P("9,5 5.5,3.5 2.5,7 5,10 12,12", a) + P("23,12 21.5,16 17.5,15.5 12,12", d) + P("17.5,15.5 18,20 14,22.5 12,19 12,12", d) + P("12,8 16,12 12,16 8,12", INK),
         "world": P("12,3 23,9 12,14", b) + P("12,3 1,9 12,14", a) + P("1,9 12,14 11,22", d) + P("23,9 12,14 11,22", "#6F7EB8") + P("8,1 11,8 5,8", "#3CCB8B") + P("8,1 11,8 8,8", "#1F9766"),
@@ -110,34 +114,48 @@ def ibtn(icon, label, href=None, tone="dark", s=52, attrs="", isize=26, extra=""
     return btn(ico(icon, isize), href, tone, s, f"width: {s}px; flex: none; {extra}", 20, f'aria-label="{label}" {attrs}', 5, CUT_S)
 
 
-def panel(inner, pad="16px", extra="", bg=PANEL): return box(inner, f"box-sizing: border-box; padding: {pad}; background: {bg}; clip-path: {CUT}; {extra}")
+def light(t):
+    """Açık panelde txt() renkleri: beyaz -> lacivert, soluk -> gri mavi, sarı -> koyu amber."""
+    import re
+    return re.sub(r"(line-height: 1\.12; font-weight: \d+; color: )(#FFFFFF|#C9D4EE|#FFDC5C)", lambda m: m[1] + {"#FFFFFF": INK, "#C9D4EE": SOFT, "#FFDC5C": "#A35F00"}[m[2]], t)
+
+
+def panel(inner, pad="16px", extra="", bg=PANEL): return box(light(inner), f"box-sizing: border-box; padding: {pad}; background: {bg}; clip-path: {CUT}; {extra}")
 
 
 def coin(v, tone="dark"): return row(box(ico("coin", 24), A("flip", 1)) + txt(v, 21, 800, WHITE), 8, f"height: 48px; padding: 0 18px 0 12px; background: {face(tone)}; clip-path: {CUT_S}")
 
 
+def hexa(t):
+    """Düzgün altıgen: dış yüz pahlı, iç yüz düz (somun biçimi)."""
+    c = TONE[t]; o = [(50, 1), (93, 25.5), (93, 74.5), (50, 99), (7, 74.5), (7, 25.5)]; n = [(50, 12), (83, 31), (83, 69), (50, 88), (17, 69), (17, 31)]
+    return "".join(P(" ".join(f"{x},{y}" for x, y in (o[i], o[(i + 1) % 6], n[(i + 1) % 6], n[i])), c[k]) for i, k in enumerate((0, 2, 3, 3, 2, 0))) + P(HEX_IN, c[1])
+
+
 def gem(n, s=76, tone="yellow", sub="", fs=None):
     c = TONE[tone]
-    body = P("50,0 96,24 50,50", c[0]) + P("96,24 100,74 50,50", c[1]) + P("100,74 52,100 50,50", c[2]) + P("52,100 4,77 50,50", c[2]) + P("4,77 0,27 50,50", c[1]) + P("0,27 50,0 50,50", c[0])
-    return box(svg(s, s, body, "0 0 100 100", "position: absolute; inset: 0;") + box(f'<span style="font-size: {fs or int(s * .56)}px; font-weight: 800; font-style: italic">{n}</span>' + (f'<span style="font-size: {int(s * .22)}px; font-weight: 700">{sub}</span>' if sub else ""), f"position: relative; display: flex; align-items: baseline; justify-content: center; line-height: {s}px; color: {c[4]}"), f"position: relative; width: {s}px; height: {s}px; flex: none")
+    return box(svg(s, s, hexa(tone), "0 0 100 100", "position: absolute; inset: 0;") + box(f'<span style="font-size: {fs or int(s * .5)}px; font-weight: 800; font-style: italic">{n}</span>' + (f'<span style="font-size: {int(s * .2)}px; font-weight: 700">{sub}</span>' if sub else ""), f"position: relative; display: flex; align-items: baseline; justify-content: center; line-height: {s}px; color: {c[4]}"), f"position: relative; width: {s}px; height: {s}px; flex: none")
 
 
-def facets(w, h, cols, seed=3, nx=5, ny=9, op=1):
-    """Düz yüzlü low-poly zemin."""
-    import random; r = random.Random(seed); X = [[(i * w / nx + (r.uniform(-.32, .32) * w / nx if 0 < i < nx else 0), j * h / ny + (r.uniform(-.32, .32) * h / ny if 0 < j < ny else 0)) for i in range(nx + 1)] for j in range(ny + 1)]
-    q = ""
-    for j in range(ny):
-        for i in range(nx):
-            a, b, c, d = X[j][i], X[j][i + 1], X[j + 1][i + 1], X[j + 1][i]
-            for t in ((a, b, c), (a, c, d)): k = r.choice(cols); q += f'<polygon points="{" ".join(f"{x:.0f},{y:.0f}" for x, y in t)}" fill="{k}" stroke="{k}" stroke-width="0.7"></polygon>'
-    return svg(w, h, q, None, f"position: absolute; left: 0; top: 0; opacity: {op};")
+def sky(w, h, seed=3, city=True, base=0):
+    """Gündüz göğü: düz renk kuşakları, ufukta soluk şehir silueti."""
+    import random; r = random.Random(seed); C = ["#3F86A6", "#5899B5", "#79AFC4", "#9CC5D1", "#C0D8D9", "#DEE5DA"]; q = ""
+    for i, k in enumerate(C): q += P(f"0,{h * i / 6:.0f} {w},{h * i / 6:.0f} {w},{h} 0,{h}", k)
+    for x, y, z in ((w * .9, h * .245, .8), (w * .04, h * .3, .7), (w * .78, h * .36, .45)):
+        f = lambda t: " ".join(f"{x + float(a) * z:.0f},{y + float(b) * z:.0f}" for a, b in (p.split(",") for p in t.split()))
+        q += P(f("-62,20 -50,2 -30,-4 -16,-22 12,-24 28,-8 50,-6 64,20"), "#FBF2E1") + P(f("-62,20 64,20 54,30 -50,30"), "#DFCFB8") + P(f("12,-24 28,-8 50,-6 64,20 20,20"), "#F1E4CE")
+    if city:
+        for hh, k, k2 in ((.40, "#A9C1C8", "#9BB5BE"), (.28, "#7F9FAD", "#72929F")):
+            x = -10; q += P(f"0,{h - base - h * hh * .45:.0f} {w},{h - base - h * hh * .45:.0f} {w},{h} 0,{h}", k)
+            while x < w: a = r.randint(26, 58); t = h - base - h * hh * r.uniform(.45, 1); q += P(f"{x},{t:.0f} {x + a},{t:.0f} {x + a},{h} {x},{h}", k) + P(f"{x + a * .68:.0f},{t:.0f} {x + a},{t:.0f} {x + a},{h - base - h * hh * .45:.0f} {x + a * .68:.0f},{h - base - h * hh * .45:.0f}", k2); x += a + r.randint(0, 10)
+    return svg(w, h, q, None, "position: absolute; left: 0; top: 0;")
 
 
 def photo(src, pos="50% 50%", extra=""): return f'<img src="img/{src}" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: {pos}; {extra}">'
 
 
 def scrim(top=150, bottom=360, a=.82):
-    return box("", f"position: absolute; left: 0; right: 0; top: 0; height: {top}px; background: linear-gradient(180deg, rgba(20,25,52,{a * .8:.2f}), rgba(20,25,52,0))") + box("", f"position: absolute; left: 0; right: 0; bottom: 0; height: {bottom}px; background: linear-gradient(0deg, rgba(20,25,52,{a}) 30%, rgba(20,25,52,0))")
+    return box("", f"position: absolute; left: 0; right: 0; top: 0; height: {top}px; background: linear-gradient(180deg, rgba(16,28,62,{a * .8:.2f}), rgba(16,28,62,0))") + box("", f"position: absolute; left: 0; right: 0; bottom: 0; height: {bottom}px; background: linear-gradient(0deg, rgba(16,28,62,{a}) 20%, rgba(16,28,62,0))")
 
 
 def logo(w=300, intro=False):

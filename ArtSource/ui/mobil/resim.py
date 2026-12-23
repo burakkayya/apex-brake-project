@@ -9,8 +9,15 @@ for w in D:
     if (S / f"island_{w}.png").exists():
         m = Image.open(S / f"island_{w}.png"); m = m.crop(m.getbbox()); m.thumbnail((760, 700)); m.quantize(200, dither=Image.Dither.NONE).save(O / f"island_{w}.png", optimize=True)
     if (S / f"{w}_poz").exists(): m = mid(f"{w}_poz", .5); m.crop((60, 330, 660, 986)).resize((168, 184), Image.LANCZOS).save(O / f"kart_{w}.jpg", quality=86)
-for w in ("otoyol", "sehir", "liman"):   # açılış, ana ekran, yeni dünya (uz=1.35)
+YENI = {"sehir_a": "sehir_pa", "sehir_b": "sehir_pb", "sehir_c": "sehir_pc", "sehir_d": "sehir_pd"}   # yeni tarz şehir pozları
+for n, d in YENI.items():
+    if (S / d).exists(): mid(d, .9).save(O / f"{n}.jpg", quality=86)
+for n, k in {"sehir_race": 4, "sehir_start": 2, "sehir_drift": 7}.items():
+    if (S / "sehir_te").exists(): Image.open(S / f"sehir_te/{k:04d}.jpg").save(O / f"{n}.jpg", quality=86)
+if (S / "harita_sehir.jpg").exists(): Image.open(S / "harita_sehir.jpg").save(O / "harita_sehir.jpg", quality=86)
+if (S / "sehir_pa").exists(): mid("sehir_pa", .9).crop((60, 330, 660, 986)).resize((168, 184), Image.LANCZOS).save(O / "kart_sehir.jpg", quality=86)
+for w in ("otoyol", "liman"):   # açılış, ana ekran, yeni dünya (uz=1.35)
     if (S / f"{w}_genis").exists(): mid(f"{w}_genis", .5).save(O / f"{w}_low.jpg", quality=86)
-for n, (w, k) in {"sehir_race": ("sehir", 4), "sehir_start": ("sehir", 2), "pist_race": ("pist", 2), "dag_race": ("dag", 2)}.items():   # HUD'suz oyun kareleri
+for n, (w, k) in {"pist_race": ("pist", 2), "dag_race": ("dag", 2)}.items():   # HUD'suz oyun kareleri
     if (S / f"{w}_temiz").exists(): Image.open(S / f"{w}_temiz/{k:04d}.jpg").save(O / f"{n}.jpg", quality=86)
 print(sum(f.stat().st_size for f in O.iterdir()) // 1024, "KB")

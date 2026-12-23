@@ -167,3 +167,33 @@ Her biri 5 araç (ilki oyuncu) + 16 çevre: 1 işaret, 1 yol üstü kemer, 3 bü
 ### Logo
 **[K]** Seçilen logo: 3. Fren Diski (delikli disk, kırmızı kaliper, göbekte A). Kaynak `ArtSource/logo/logo.py` (`disk`), arayüz parçaları
 `ArtSource/logo/secilen.py`. Açılışta disk döner, kaliper sıkar, disk durur, yazı çarpar. Diğer beş öneri yalnız kayıt için durur.
+
+## 11. Yeni tarz (2026-12-24): gerçek oranlı low poly
+
+**[K]** Bütün modeller polyperfect paketlerinin (Poly Universal, Cars, City) görünüm, ayrıntı ve çeşitlilik seviyesinde yeniden yapılır; doğa, su ve lav
+Low Poly Ultimate gibi köşeli, sade ve düz renklidir. **[K]** Dünya başına en az 100 farklı model, ayrıca ortak pist parçaları. **[K]** Önce Şehir;
+kullanıcı onaylayınca kalan 16 dünya durmadan. **[K]** Arayüz bu tarzla uyumlu; logo aynı. Bu bölüm §10'daki tıknaz oran kararının yerine geçer.
+
+### Kurallar
+- **Araç:** gerçek oran (dingil 2,6 m, teker yarıçapı 0,34 m), dünya başına 5 farklı gövde, 6–6,5 bin üçgen. Gerçek marka, amblem ya da tek bir modelin birebir kopyası yok.
+- **Bina:** her pencere, söve, korniş, tente ve çatı donanımı gerçek geometri; doku yok. Kenarlar pahlı, yüzeyler düz gölgeli, renk 250 tonluk tek paletten.
+- **Doğa:** köşeli yaprak kütleleri, her kütlede 3–4 ton. **Akışkan:** üçgen yüzlü düz renkli dalga; lavda çukur parlak, tepe koyu kabuk.
+- **Yerleşim:** kaldırım, bitişik bina sırası, arkada kuleler, düzenli lamba ve ağaç, aralarda sokak donatısı, kenarda park etmiş taşıt. Seyir halinde trafik yok.
+- **Işık:** her dünyada alçak sıcak güneş, renkli pus, temas gölgesi, sıcak ışık / soğuk gölge ayrımı, hafif parlama ve kenar kararması (`studio/isik.js`; Unity karşılığı URP SSAO, Color Adjustments, Split Toning, Bloom, Vignette). Şehir sahil şehridir: güneş alçak, pus turkuaz. Diğer dünyalar kendi hava ve saatini korur, ışık kalitesi aynıdır.
+- **Şehir yolu:** bir yanda kordon, kumsal ve deniz, öbür yanda bina sırası; körfezin karşısında fener, dönme dolap, iskele ve kuleler.
+- **Arayüz:** düz renk, düzgün 45° pah, üstte açık altta koyu kenar; menüde açık paneller, yarışta lacivert; arka planlar dünyanın kendi modellerinden.
+- Silah, mühimmat ve patlayıcı düzenek hiçbir modelde bulunmaz.
+
+### Üretim hattı
+Modeller Python'da doğrudan üretilir: `tools/poly.py` (yüzeyler), `araba.py` (araç), `cevre.py` (ortak çevre parçaları), `<dünya>/yeni/*.py` (modeller).
+`paket.py <dünya>` onaya kadar `ArtSource/yeni/` altına yazar (depoya girmez), onaydan sonra `Assets/_Game/Art/Worlds` altına. `kir.py <dünya> ../yeni` kırık parçaları
+çıkarır. Önizleme: stüdyo işlerine `&yeni=1`; kuş bakışı tanıtım sahnesi `kule:<dünya>&yeni=1`; video için `YENI=1 python tools/studio/video.py …`.
+
+### Şehir listesi (164 model, ayrıca 26 ortak pist parçası)
+- **Araçlar (5):** Sokak coupesi, Sıcak hatchback, Kaslı coupe, Turbo sedan, Kama süper araç
+- **Binalar (31):** Köşe apartmanı, Yangın merdivenli apartman, Cumbalı apartman, Mansart çatılı sıra ev, Taş sıra ev, Boyalı sıra ev, Dönüştürülmüş fabrika loftu, Üçlü dükkân sırası, Köşe market, Teraslı kafe, Krom lokanta, Kavisli cam kule, Mavi ofis kulesi, Koyu cam kule, Basamaklı taş kule, Balkonlu konut bloğu, Klasik otel, Taş belediye binası, İtfaiye binası, Katlı otopark, Akaryakıt istasyonu, Eski sinema, Tuğla depo, İnşaat halinde bina, Sütunlu banka, Marina kulesi, Lacivert kule, Bronz cepheli kule, Eğik tepeli kule, Köprülü ikiz kule, Teraslı kıyı apartmanı
+- **Sokak (68):** Klasik sokak lambası, Çift kollu lamba, Cadde aydınlatması, Kollu trafik ışığı, Yaya ışığı, Dur işareti, Girilmez işareti, Hız işareti, Yol ver işareti, Tek yön işareti, Park işareti, Yaya geçidi işareti, Yol çalışması işareti, Sokak adı tabelaları, Cadde üstü yön tabelası, Ahşap bank, Taş bank, Çöp kutusu, Geri dönüşüm kutuları, Yangın musluğu, Posta kutusu, Gazete büfesi, Sekizgen kiosk, Cam durak, Telefon kabini, Yol babaları, Zincirli babalar, Park sayacı, Bisikletlik, Saksılı cadde ağacı, Çiçekli saksı, Demir parmaklık, Taş kapı sütunu, Tuğla bahçe duvarı, Bayrak direkleri, Meydan havuzu, Halka heykel, Meydan saati, Büyük reklam panosu, Alçak pano, Dijital reklam ekranı, Şemsiyeli kafe masası, Kafe önü masaları, Yiyecek arabası, Çöp konteyneri, Tahta kasalar, Palet yığını, Trafo dolabı, Çöp torbaları, Trafolu elektrik direği, Tüp kafesi, Kablo makarası, Beton boru yığını, Cephe iskelesi, Kule vinç, Yükseltilmiş yol parçası, Metro viyadüğü, Metro vagonu, Yaya üst geçidi, Metro girişi, Çatı uydu antenleri, Güneş panelleri, Klima üniteleri, Ahşap su deposu, Havalandırma bacaları, Çatı feneri, Kaldırım parçası, Yaya geçidi
+- **Park etmiş taşıtlar (12):** Aile sedanı, Küçük hatchback, Arazi tipi SUV, Pikap, Panelvan, Kutu kasalı kamyon, Şehir otobüsü, Çöp kamyonu, Çekici, Park etmiş scooterlar, Yarış ekibi römorku, Yayın helikopteri
+- **Doğa (23):** Yuvarlak ağaç, Uzun ağaç, Geniş çınar, Eğik ağaç, Sonbahar ağacı, Kızıl akçaağaç, Çiçekli ağaç, Destekli fidan, Çam, Selvi, Uzun palmiye, Çift palmiye, Çalı, Çiçekli çalı, Budanmış çit, Top budama, Çiçek tarhı, Ot öbeği, Büyük kaya, Kaya öbeği, Çimli ada, Bulut, Uzun bulut
+- **Sahil (25):** Deniz feneri, Dönme dolap, İskele parçası, İskele pavyonu, Kıyı kayaları, Kayalık burun, Şemsiye ve şezlonglar, Şezlong sırası, Havlular ve top, Cankurtaran kulesi, Plaj büfesi, Soyunma kabinleri, Sörf tahtaları, Plaj voleybolu filesi, Kanolar, Plaj duşu, Kordon parçası, Yelkenli, Motoryat, Sürat teknesi, Şamandıra, Marina iskelesi, Afişli gösteri uçağı, Kıyı köprüsü parçası, Palmiyeli orta refüj
+- **Ortak pist (26):** Start kapısı, Lastik duvarı, Beton blok, Plastik bariyer, Çelik bariyer, Viraj levhası, Mesafe levhası, Pist kenarı pankartı, Gözetmen kulesi, Projektör kulesi, Koni, Şeritli varil, Güvenlik ağı, Çatılı tribün, Açık tribün, Pit çadırları, Pit garajları, Podyum, Sıralama kulesi, Işıklı ok panosu, Şişme takı, Pist kenar taşı, Yayın kamerası kulesi, Yangın söndürme noktası, Lastik yığını, Pit duvarı standı

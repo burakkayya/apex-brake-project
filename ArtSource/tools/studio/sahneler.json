@@ -3,7 +3,7 @@
   "sc": 31.06,
   "bolum": 9,
   "start": 250,
-  "ev": "crash@59,topple@181@@1@crane,flood@275"
+  "ev": "crash@59,topple@181@@1@crane,flood@275@-1"
  },
  "pist": {
   "sc": 30.060000000000002,

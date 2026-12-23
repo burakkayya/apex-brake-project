@@ -11,18 +11,29 @@ def studio(out, jobs):
     subprocess.run([sys.executable, str(H / "studio.py"), str(out), *jobs], env={**os.environ, "STUDIO_LIMIT": "900", "PYTHONIOENCODING": "utf-8"}, check=True)
 
 
-def oyun_url(w): s = SC[w]; return f"oyun:{w}&bolum={s['bolum']}&start={s['start']}&sec=14&ev={s['ev']}"
+YENI = "&yeni=1" if os.environ.get("YENI") else ""   # YENI=1: onay bekleyen yeni tarz paket (ArtSource/yeni)
+
+
+def oyun_url(w): s = SC[w]; return f"oyun:{w}{YENI}&bolum={s['bolum']}&start={s['start']}&sec=14&ev={s['ev']}"
+
+
+def vitrin(w, k=6):
+    """Modeller k parçaya bölünür, ikişer ikişer çekilir, sonra uç uca eklenir."""
+    c = json.loads((R / ("ArtSource/yeni" if YENI else "Assets/_Game/Art/Worlds") / w / "catalog.json").read_text("utf8")); L = [p["key"] for p in c["cars"] + c["props"]]; C = V / "cek"
+    n = -(-len(L) // k); studio(C, [f"vitrin:{w}{YENI}&ad=p{i}&only=" + ",".join(L[i * n:(i + 1) * n]) for i in range(k) if L[i * n:]])
+    (C / f"{w}.txt").write_text("".join(f"file '{(C / f'{w}_p{i}.mp4').as_posix()}'\n" for i in range(k) if L[i * n:]), "utf8")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(C / f"{w}.txt"), "-c", "copy", str(V / f"{w}_vitrin.mp4")], check=True)
+    for i in range(k): shutil.rmtree(C / f"{w}_p{i}", ignore_errors=True)
+    shutil.rmtree(V / f"{w}_kart", ignore_errors=True); shutil.move(C / f"{w}_kart", V / f"{w}_kart")
 
 
 def cek(w):
-    C = V / "cek"; ad = "v" if KIND == "oyun" else "vitrin"; studio(C, [oyun_url(w) + "&ad=v" if KIND == "oyun" else f"vitrin:{w}"])
-    d = C / f"{w}_{ad}"; shutil.move(str(d) + ".mp4", V / f"{w}_{KIND}.mp4"); shutil.rmtree(d)
-    if KIND == "vitrin": shutil.rmtree(V / f"{w}_kart", ignore_errors=True); shutil.move(C / f"{w}_kart", V / f"{w}_kart")
+    C = V / "cek"; studio(C, [oyun_url(w) + "&ad=v"]); d = C / f"{w}_v"; shutil.move(str(d) + ".mp4", V / f"{w}_oyun.mp4"); shutil.rmtree(d)
 
 
 def tablo(w):
     from PIL import Image
-    f = sorted((V / f"{w}_kart").glob("*.jpg")); c, W, Hh = 7, 300, 440; o = Image.new("RGB", (c * W, -(-len(f) // c) * Hh), (20, 24, 44))
+    f = sorted((V / f"{w}_kart").glob("*.jpg"), key=lambda p: int(p.name.split("_")[0])); c, W, Hh = 7, 300, 440; o = Image.new("RGB", (c * W, -(-len(f) // c) * Hh), (20, 24, 44))
     for i, p in enumerate(f): o.paste(Image.open(p).crop((0, 190, 720, 1246)).resize((W - 4, Hh - 4), Image.LANCZOS), (i % c * W + 2, i // c * Hh + 2))
     o.save(V / f"{w}_modeller.jpg", quality=88)
 
@@ -73,4 +84,4 @@ def ses(w):
 
 if KIND == "iz": studio(V, [oyun_url(w) + "&every=60&from=0&iz=1&ad=iz" for w in WS])
 else:
-    for w in WS: {"oyun": cek, "vitrin": cek, "tablo": tablo, "ses": ses}[KIND](w)
+    for w in WS: {"oyun": cek, "vitrin": vitrin, "tablo": tablo, "ses": ses}[KIND](w)

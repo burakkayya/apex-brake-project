@@ -49,7 +49,7 @@ def world(w, out):
         assert n <= max(m["limit"], 1)*1.6, (m["key"], n, m["limit"]); assert np.isfinite(A).all() and np.isfinite(N).all(), m["key"]
         if car: assert set(objs) == WHEELS | {"body"} | set(m["moves"]), (m["key"], objs)
         assert set(m["moves"]) <= set(objs), m["key"]
-        if not m["key"].startswith("cloud"):      # tabanı tam yere oturt
+        if not m["key"].startswith("cloud") and m["cat"] != "sahil":      # tabanı tam yere oturt (kıyıda y = 0 su çizgisidir, ayaklar altına iner)
             assert abs(lo[1]) < .1, (m["key"], "taban", lo[1]); A[:, :, 1] -= lo[1]
             for k in m["moves"].values(): k["pivot"][1] = round(k["pivot"][1]-float(lo[1]), 4)
         q = opened(A); q and bad.append((m["key"], q))
