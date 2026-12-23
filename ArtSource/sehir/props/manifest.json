@@ -3,537 +3,1541 @@
  "props": {
   "apartment": {
    "title": "Tuğla apartman",
-   "tris": 588,
+   "tris": 852,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "vent": {
+     "kind": "spin",
+     "pivot": [
+      2.6,
+      17.5,
+      -0.7
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 200,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/body": {
-     "tris": 28,
-     "color": "#C65A3E",
+     "tris": 12,
+     "color": "#A9482F",
+     "closed": true
+    },
+    "body/body_mid": {
+     "tris": 12,
+     "color": "#9E422B",
+     "closed": true
+    },
+    "body/body_top": {
+     "tris": 12,
+     "color": "#A9482F",
      "closed": true
     },
     "body/trim": {
-     "tris": 56,
-     "color": "#F3E3C3",
+     "tris": 64,
+     "color": "#CDC1A8",
      "closed": true
     },
     "body/panes": {
-     "tris": 144,
-     "color": "#27405C",
+     "tris": 180,
+     "color": "#22384F",
+     "closed": true
+    },
+    "body/lit": {
+     "tris": 36,
+     "color": "#FFDF7A",
      "closed": true
     },
     "body/panes_side": {
      "tris": 144,
-     "color": "#27405C",
+     "color": "#22384F",
      "closed": true
     },
-    "body/lit": {
-     "tris": 48,
-     "color": "#FFE58A",
+    "body/escape": {
+     "tris": 180,
+     "color": "#2E333B",
      "closed": true
     },
-    "body/balcony": {
-     "tris": 84,
-     "color": "#3A3F4A",
+    "body/stairs": {
+     "tris": 24,
+     "color": "#7C8794",
      "closed": true
     },
-    "body/awning": {
-     "tris": 40,
-     "color": "#2F6BFF",
+    "body/door": {
+     "tris": 24,
+     "color": "#4E5866",
      "closed": true
     },
-    "body/tank": {
-     "tris": 44,
-     "color": "#8A5A33",
+    "body/mural": {
+     "tris": 60,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/roofbox": {
+     "tris": 12,
+     "color": "#8E3B26",
+     "closed": true
+    },
+    "body/roofcap": {
+     "tris": 32,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "vent/vent": {
+     "tris": 60,
+     "color": "#7C8794",
      "closed": true
     }
    }
   },
   "office": {
    "title": "Cam ofis kulesi",
-   "tris": 332,
+   "tris": 604,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "fan": {
+     "kind": "spin",
+     "pivot": [
+      -1.5,
+      31.64,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 300,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "beacon": {
+     "kind": "pulse",
+     "pivot": [
+      1.4,
+      35.7,
+      -1.2
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.25,
+     "speed": 1,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/body": {
-     "tris": 28,
-     "color": "#3E7FC4",
+     "tris": 12,
+     "color": "#2F5F95",
+     "closed": true
+    },
+    "body/body_mid": {
+     "tris": 12,
+     "color": "#2A5689",
+     "closed": true
+    },
+    "body/body_top": {
+     "tris": 12,
+     "color": "#2F5F95",
+     "closed": true
+    },
+    "body/upper": {
+     "tris": 12,
+     "color": "#2A5689",
      "closed": true
     },
     "body/slabs": {
-     "tris": 132,
-     "color": "#F4F6FA",
+     "tris": 96,
+     "color": "#98A1AD",
      "closed": true
     },
     "body/fins": {
-     "tris": 88,
-     "color": "#5B6472",
+     "tris": 144,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/mullions": {
+     "tris": 72,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/lit": {
+     "tris": 36,
+     "color": "#FFDF7A",
      "closed": true
     },
     "body/accent": {
-     "tris": 52,
-     "color": "#FFD21F",
-     "closed": true
-    },
-    "body/beacon": {
-     "tris": 20,
-     "color": "#FF5A3C",
+     "tris": 44,
+     "color": "#FFC81F",
      "closed": true
     },
     "body/door": {
      "tris": 12,
-     "color": "#27405C",
+     "color": "#22384F",
+     "closed": true
+    },
+    "body/mast": {
+     "tris": 32,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "fan/fan": {
+     "tris": 100,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "beacon/beacon": {
+     "tris": 20,
+     "color": "#E0362A",
      "closed": true
     }
    }
   },
   "deco": {
    "title": "Basamaklı kule",
-   "tris": 428,
+   "tris": 676,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "minute": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      6.6,
+      4.86
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 60,
+     "speed": 1.0,
+     "trigger": "always"
+    },
+    "hour": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      6.6,
+      4.81
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 5,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/body": {
-     "tris": 44,
-     "color": "#F3E3C3",
+     "tris": 12,
+     "color": "#CDC1A8",
+     "closed": true
+    },
+    "body/shaft": {
+     "tris": 12,
+     "color": "#CDC1A8",
+     "closed": true
+    },
+    "body/shaft_top": {
+     "tris": 12,
+     "color": "#C3B69C",
+     "closed": true
+    },
+    "body/crown": {
+     "tris": 12,
+     "color": "#CDC1A8",
      "closed": true
     },
     "body/trim": {
-     "tris": 60,
-     "color": "#2E9E8F",
+     "tris": 72,
+     "color": "#8A6A3C",
+     "closed": true
+    },
+    "body/ribs": {
+     "tris": 120,
+     "color": "#DDD3BE",
      "closed": true
     },
     "body/panes": {
-     "tris": 48,
-     "color": "#27405C",
+     "tris": 96,
+     "color": "#22384F",
      "closed": true
     },
     "body/panes_side": {
-     "tris": 36,
-     "color": "#27405C",
+     "tris": 72,
+     "color": "#22384F",
      "closed": true
     },
     "body/base_panes": {
      "tris": 96,
-     "color": "#27405C",
+     "color": "#22384F",
      "closed": true
     },
     "body/lit": {
      "tris": 36,
-     "color": "#FFE58A",
+     "color": "#FFDF7A",
      "closed": true
     },
     "body/base_side": {
      "tris": 36,
-     "color": "#27405C",
+     "color": "#22384F",
      "closed": true
     },
     "body/door": {
      "tris": 20,
-     "color": "#3A3F4A",
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/clock_rim": {
+     "tris": 28,
+     "color": "#2E333B",
      "closed": true
     },
     "body/clock": {
      "tris": 28,
-     "color": "#FFD21F",
+     "color": "#FFDF7A",
      "closed": true
     },
-    "body/hands": {
-     "tris": 24,
-     "color": "#3A3F4A",
+    "minute/minute": {
+     "tris": 12,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "hour/hour": {
+     "tris": 12,
+     "color": "#E0362A",
      "closed": true
     }
    }
   },
   "loft": {
    "title": "Çatı katlı atölye",
-   "tris": 480,
+   "tris": 616,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "wallfan": {
+     "kind": "spin",
+     "pivot": [
+      7.24,
+      5.6,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 420,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/body": {
-     "tris": 52,
-     "color": "#8E4A3A",
+     "tris": 12,
+     "color": "#7F3F30",
+     "closed": true
+    },
+    "body/body_top": {
+     "tris": 12,
+     "color": "#88463A",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 36,
+     "color": "#4E5866",
      "closed": true
     },
     "body/skylights": {
      "tris": 36,
-     "color": "#FFE58A",
+     "color": "#FFDF7A",
      "closed": true
     },
     "body/trim": {
      "tris": 24,
-     "color": "#F3E3C3",
+     "color": "#98A1AD",
      "closed": true
     },
     "body/panes": {
      "tris": 48,
-     "color": "#27405C",
+     "color": "#22384F",
      "closed": true
     },
     "body/panes_side": {
      "tris": 48,
-     "color": "#27405C",
+     "color": "#22384F",
      "closed": true
     },
     "body/steel": {
-     "tris": 164,
-     "color": "#3A3F4A",
+     "tris": 48,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/sign_legs": {
+     "tris": 36,
+     "color": "#7C8794",
      "closed": true
     },
     "body/shutter": {
      "tris": 24,
-     "color": "#2F6BFF",
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/shutter_mark": {
+     "tris": 24,
+     "color": "#E0362A",
      "closed": true
     },
     "body/billboard": {
      "tris": 12,
-     "color": "#FFD21F",
+     "color": "#2E333B",
      "closed": true
     },
-    "body/chevron": {
+    "body/arrows": {
      "tris": 60,
-     "color": "#3A3F4A",
+     "color": "#FFC81F",
      "closed": true
     },
     "body/door": {
      "tris": 12,
-     "color": "#FF5A3C",
+     "color": "#1F5BE0",
+     "closed": true
+    },
+    "body/duct": {
+     "tris": 56,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/wallfan": {
+     "tris": 28,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "wallfan/blades": {
+     "tris": 100,
+     "color": "#FFC81F",
      "closed": true
     }
    }
   },
   "shop": {
-   "title": "Köşe dükkânı",
-   "tris": 476,
+   "title": "Köşe lastikçisi",
+   "tris": 700,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "bigrim": {
+     "kind": "spin",
+     "pivot": [
+      -2.9,
+      7.15,
+      3.78
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 90,
+     "speed": 1.0,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/body": {
      "tris": 12,
-     "color": "#F2B8A0",
+     "color": "#3A4250",
      "closed": true
     },
     "body/trim": {
-     "tris": 104,
-     "color": "#F4F6FA",
+     "tris": 24,
+     "color": "#98A1AD",
      "closed": true
     },
     "body/glass": {
-     "tris": 36,
-     "color": "#27405C",
+     "tris": 24,
+     "color": "#22384F",
+     "closed": true
+    },
+    "body/shutter": {
+     "tris": 60,
+     "color": "#7C8794",
      "closed": true
     },
     "body/door": {
      "tris": 12,
-     "color": "#2F6BFF",
+     "color": "#E0362A",
      "closed": true
     },
-    "body/awning_red": {
-     "tris": 60,
-     "color": "#FF5A3C",
+    "body/awning": {
+     "tris": 12,
+     "color": "#E0362A",
      "closed": true
     },
-    "body/awning_white": {
-     "tris": 60,
-     "color": "#F4F6FA",
+    "body/awning_edge": {
+     "tris": 12,
+     "color": "#FFC81F",
      "closed": true
     },
     "body/sign": {
      "tris": 12,
-     "color": "#FFD21F",
+     "color": "#2E333B",
      "closed": true
     },
     "body/signmark": {
      "tris": 60,
-     "color": "#3A3F4A",
+     "color": "#FFC81F",
      "closed": true
     },
-    "body/crates": {
-     "tris": 48,
-     "color": "#B9824E",
+    "body/tyres": {
+     "tris": 252,
+     "color": "#23272E",
      "closed": true
     },
-    "body/apples": {
-     "tris": 12,
-     "color": "#FF5A3C",
-     "closed": true
-    },
-    "body/greens": {
-     "tris": 12,
-     "color": "#57A84D",
-     "closed": true
-    },
-    "body/lemons": {
-     "tris": 12,
-     "color": "#FFD21F",
-     "closed": true
-    },
-    "body/peppers": {
-     "tris": 12,
-     "color": "#57A84D",
+    "body/bigtyre": {
+     "tris": 44,
+     "color": "#23272E",
      "closed": true
     },
     "body/ac": {
      "tris": 24,
-     "color": "#AEB7C4",
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/toolbox": {
+     "tris": 12,
+     "color": "#F2541B",
+     "closed": true
+    },
+    "bigrim/bigrim": {
+     "tris": 140,
+     "color": "#F1F3F6",
      "closed": true
     }
    }
   },
   "watertower": {
    "title": "Su kulesi",
-   "tris": 568,
+   "tris": 596,
    "limit": 1200,
-   "tough": "solid",
-   "moves": {},
+   "tough": "burst",
+   "moves": {
+    "beacon": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      16.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.25,
+     "speed": 1.2,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/steel": {
-     "tris": 412,
-     "color": "#3A3F4A",
+     "tris": 48,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/brace_a": {
+     "tris": 72,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/brace_b": {
+     "tris": 72,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/walkway": {
+     "tris": 56,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/railing": {
+     "tris": 120,
+     "color": "#7C8794",
      "closed": true
     },
     "body/tank": {
      "tris": 36,
-     "color": "#F4F6FA",
+     "color": "#F1F3F6",
      "closed": true
     },
     "body/band": {
      "tris": 36,
-     "color": "#2F6BFF",
+     "color": "#E0362A",
+     "closed": true
+    },
+    "body/tank_top": {
+     "tris": 36,
+     "color": "#F1F3F6",
      "closed": true
     },
     "body/roof": {
      "tris": 60,
-     "color": "#FF5A3C",
+     "color": "#4E5866",
      "closed": true
     },
     "body/mark": {
-     "tris": 24,
-     "color": "#FFD21F",
+     "tris": 40,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "beacon/beacon": {
+     "tris": 20,
+     "color": "#F2541B",
      "closed": true
     }
    }
   },
   "busstop": {
-   "title": "Otobüs durağı",
-   "tris": 180,
+   "title": "Cam durak",
+   "tris": 200,
    "limit": 400,
-   "tough": "solid",
-   "moves": {},
+   "tough": "break",
+   "moves": {
+    "sign": {
+     "kind": "swing",
+     "pivot": [
+      3.0,
+      2.9,
+      0.5
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 25,
+     "speed": 5,
+     "trigger": "hit"
+    }
+   },
    "parts": {
     "body/steel": {
-     "tris": 80,
-     "color": "#3A3F4A",
+     "tris": 60,
+     "color": "#2E333B",
      "closed": true
     },
     "body/roof": {
-     "tris": 24,
-     "color": "#2F6BFF",
+     "tris": 12,
+     "color": "#4E5866",
+     "closed": true
+    },
+    "body/roof_edge": {
+     "tris": 12,
+     "color": "#FFC81F",
      "closed": true
     },
     "body/glass": {
-     "tris": 12,
-     "color": "#8FD0F0",
+     "tris": 36,
+     "color": "#5C8FB3",
      "closed": true
     },
     "body/bench": {
      "tris": 12,
-     "color": "#B9824E",
+     "color": "#8B5E37",
+     "closed": true
+    },
+    "body/ad_frame": {
+     "tris": 12,
+     "color": "#2E333B",
      "closed": true
     },
     "body/ad": {
      "tris": 12,
-     "color": "#FFD21F",
+     "color": "#1F5BE0",
      "closed": true
     },
-    "body/sign": {
-     "tris": 28,
-     "color": "#FF5A3C",
-     "closed": true
-    },
-    "body/signmark": {
+    "body/ad_mark": {
      "tris": 12,
-     "color": "#F4F6FA",
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "sign/sign": {
+     "tris": 12,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "sign/signmark": {
+     "tris": 20,
+     "color": "#F1F3F6",
      "closed": true
     }
    }
   },
   "streetlamp": {
    "title": "Sokak lambası",
-   "tris": 176,
+   "tris": 232,
    "limit": 400,
-   "tough": "solid",
-   "moves": {},
+   "tough": "topple",
+   "moves": {
+    "flag": {
+     "kind": "swing",
+     "pivot": [
+      0.1,
+      5.6,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 14,
+     "speed": 0.7,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/pole": {
-     "tris": 136,
-     "color": "#3A3F4A",
+     "tris": 60,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/pole_top": {
+     "tris": 60,
+     "color": "#4E5866",
+     "closed": true
+    },
+    "body/arm": {
+     "tris": 12,
+     "color": "#4E5866",
+     "closed": true
+    },
+    "body/head": {
+     "tris": 12,
+     "color": "#2E333B",
      "closed": true
     },
     "body/light": {
      "tris": 12,
-     "color": "#FFE58A",
+     "color": "#FFDF7A",
      "closed": true
     },
-    "body/flag": {
-     "tris": 16,
-     "color": "#2F6BFF",
+    "body/brackets": {
+     "tris": 24,
+     "color": "#7C8794",
      "closed": true
     },
-    "body/band": {
+    "flag/flag": {
      "tris": 12,
-     "color": "#FFD21F",
+     "color": "#E0362A",
+     "closed": true
+    },
+    "flag/flag_mark": {
+     "tris": 40,
+     "color": "#F1F3F6",
      "closed": true
     }
    }
   },
   "trafficlight": {
-   "title": "Trafik ışığı",
-   "tris": 284,
+   "title": "Start ışıkları",
+   "tris": 380,
    "limit": 400,
-   "tough": "solid",
+   "tough": "topple",
    "moves": {},
    "parts": {
     "body/pole": {
-     "tris": 140,
-     "color": "#3A3F4A",
+     "tris": 60,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/arm": {
+     "tris": 12,
+     "color": "#4E5866",
      "closed": true
     },
     "body/backs": {
+     "tris": 64,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/frame_edge": {
      "tris": 24,
-     "color": "#FFD21F",
+     "color": "#FFC81F",
      "closed": true
     },
     "body/red": {
-     "tris": 40,
-     "color": "#FF3B30",
-     "closed": true
-    },
-    "body/amber": {
-     "tris": 40,
-     "color": "#FFB02E",
+     "tris": 100,
+     "color": "#FF2E2A",
      "closed": true
     },
     "body/green": {
-     "tris": 40,
-     "color": "#2BE38C",
+     "tris": 100,
+     "color": "#22D67F",
+     "closed": true
+    },
+    "body/amber": {
+     "tris": 20,
+     "color": "#FFB02E",
      "closed": true
     }
    }
   },
   "tree": {
    "title": "Cadde ağacı",
-   "tris": 214,
+   "tris": 266,
    "limit": 400,
-   "tough": "solid",
-   "moves": {},
+   "tough": "topple",
+   "moves": {
+    "crown": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      2.3,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 2,
+     "speed": 0.4,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/trunk": {
      "tris": 20,
-     "color": "#7A5233",
-     "closed": true
-    },
-    "body/crown": {
-     "tris": 60,
-     "color": "#57A84D",
-     "closed": true
-    },
-    "body/crown_right": {
-     "tris": 54,
-     "color": "#6BBF57",
-     "closed": true
-    },
-    "body/crown_left": {
-     "tris": 56,
-     "color": "#478F42",
+     "color": "#5F4230",
      "closed": true
     },
     "body/planter": {
      "tris": 12,
-     "color": "#AEB7C4",
+     "color": "#98A1AD",
      "closed": true
     },
     "body/soil": {
      "tris": 12,
-     "color": "#5A3F2C",
+     "color": "#4A3527",
+     "closed": true
+    },
+    "body/guard": {
+     "tris": 48,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/guard_ring": {
+     "tris": 48,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 12,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "crown/crown": {
+     "tris": 38,
+     "color": "#3C7438",
+     "closed": true
+    },
+    "crown/crown_right": {
+     "tris": 38,
+     "color": "#4C8A41",
+     "closed": true
+    },
+    "crown/crown_left": {
+     "tris": 38,
+     "color": "#2F6231",
      "closed": true
     }
    }
   },
   "banner": {
    "title": "Yarış afişi",
-   "tris": 320,
+   "tris": 300,
    "limit": 400,
-   "tough": "solid",
-   "moves": {},
+   "tough": "topple",
+   "moves": {
+    "cloth": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      3.5,
+      0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 5,
+     "speed": 0.8,
+     "trigger": "always"
+    }
+   },
    "parts": {
     "body/steel": {
-     "tris": 56,
-     "color": "#3A3F4A",
+     "tris": 24,
+     "color": "#2E333B",
      "closed": true
     },
-    "body/cloth": {
+    "body/feet": {
+     "tris": 24,
+     "color": "#98A1AD",
+     "closed": true
+    },
+    "body/rope": {
      "tris": 12,
-     "color": "#FFD21F",
+     "color": "#7C8794",
      "closed": true
     },
-    "body/checks": {
-     "tris": 192,
-     "color": "#3A3F4A",
+    "cloth/cloth": {
+     "tris": 12,
+     "color": "#E0362A",
      "closed": true
     },
-    "body/arrows": {
+    "cloth/checks": {
+     "tris": 168,
+     "color": "#F1F3F6",
+     "closed": true
+    },
+    "cloth/arrows": {
      "tris": 60,
-     "color": "#FF5A3C",
+     "color": "#FFC81F",
      "closed": true
     }
    }
   },
   "barrier": {
-   "title": "Yol bariyeri",
-   "tris": 136,
+   "title": "Beton bariyer",
+   "tris": 236,
    "limit": 400,
-   "tough": "solid",
+   "tough": "break",
    "moves": {},
    "parts": {
     "body/body": {
-     "tris": 28,
-     "color": "#F4F6FA",
+     "tris": 84,
+     "color": "#98A1AD",
      "closed": true
     },
     "body/stripes": {
-     "tris": 84,
-     "color": "#FF5A3C",
+     "tris": 56,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "body/white": {
+     "tris": 28,
+     "color": "#F1F3F6",
      "closed": true
     },
     "body/reflector": {
      "tris": 24,
-     "color": "#FFD21F",
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/rail": {
+     "tris": 44,
+     "color": "#7C8794",
      "closed": true
     }
    }
   },
   "cone": {
    "title": "Trafik konisi",
-   "tris": 100,
+   "tris": 96,
    "limit": 400,
-   "tough": "solid",
+   "tough": "topple",
    "moves": {},
    "parts": {
+    "body/foot": {
+     "tris": 12,
+     "color": "#2E333B",
+     "closed": true
+    },
     "body/body": {
-     "tris": 44,
-     "color": "#FF7A1F",
+     "tris": 28,
+     "color": "#F2541B",
      "closed": true
     },
     "body/bands": {
      "tris": 56,
-     "color": "#F4F6FA",
+     "color": "#F1F3F6",
+     "closed": true
+    }
+   }
+  },
+  "crane": {
+   "title": "Kule vinç",
+   "tris": 1496,
+   "limit": 2500,
+   "tough": "topple",
+   "moves": {
+    "jib": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      22.2,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 28,
+     "speed": 0.06,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/foot": {
+     "tris": 60,
+     "color": "#98A1AD",
+     "closed": true
+    },
+    "body/mast_low": {
+     "tris": 48,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/mast_low_lace": {
+     "tris": 144,
+     "color": "#E3A90F",
+     "closed": true
+    },
+    "body/mast_mid": {
+     "tris": 48,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/mast_mid_lace": {
+     "tris": 144,
+     "color": "#E3A90F",
+     "closed": true
+    },
+    "body/mast_top": {
+     "tris": 48,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/mast_top_lace": {
+     "tris": 144,
+     "color": "#E3A90F",
+     "closed": true
+    },
+    "body/collars": {
+     "tris": 140,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "jib/slew": {
+     "tris": 36,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "jib/cab": {
+     "tris": 12,
+     "color": "#F1F3F6",
+     "closed": true
+    },
+    "jib/cab_glass": {
+     "tris": 12,
+     "color": "#22384F",
+     "closed": true
+    },
+    "jib/jib": {
+     "tris": 48,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "jib/jib_lace": {
+     "tris": 356,
+     "color": "#E3A90F",
+     "closed": true
+    },
+    "jib/apex": {
+     "tris": 60,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "jib/ties": {
+     "tris": 24,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "jib/counter": {
+     "tris": 24,
+     "color": "#98A1AD",
+     "closed": true
+    },
+    "jib/winch": {
+     "tris": 12,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "jib/trolley": {
+     "tris": 56,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "jib/cargo": {
+     "tris": 36,
+     "color": "#F2541B",
+     "closed": true
+    },
+    "jib/sling": {
+     "tris": 24,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "jib/beacon": {
+     "tris": 20,
+     "color": "#E0362A",
+     "closed": true
+    }
+   }
+  },
+  "scaffold": {
+   "title": "İnşaat iskelesi",
+   "tris": 932,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "net": {
+     "kind": "swing",
+     "pivot": [
+      -2.5,
+      7.85,
+      0.85
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 5,
+     "speed": 0.7,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/posts": {
+     "tris": 288,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/decks": {
+     "tris": 108,
+     "color": "#8B5E37",
+     "closed": true
+    },
+    "body/rails": {
+     "tris": 60,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/rail_posts": {
+     "tris": 48,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/braces": {
+     "tris": 72,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "body/ladder": {
+     "tris": 204,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/bricks": {
+     "tris": 24,
+     "color": "#A9482F",
+     "closed": true
+    },
+    "body/mixer": {
+     "tris": 56,
+     "color": "#4E5866",
+     "closed": true
+    },
+    "body/panel": {
+     "tris": 12,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/panel_mark": {
+     "tris": 48,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "net/net": {
+     "tris": 12,
+     "color": "#2F7D5B",
+     "closed": true
+    }
+   }
+  },
+  "hydrant": {
+   "title": "Yangın musluğu",
+   "tris": 360,
+   "limit": 400,
+   "tough": "burst",
+   "moves": {
+    "lever": {
+     "kind": "spin",
+     "pivot": [
+      0.0,
+      1.05,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 900,
+     "speed": 1,
+     "trigger": "hit"
+    }
+   },
+   "parts": {
+    "body/body": {
+     "tris": 28,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "body/flange": {
+     "tris": 56,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/skirt": {
+     "tris": 56,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/cap": {
+     "tris": 52,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/nozzles": {
+     "tris": 84,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/plugs": {
+     "tris": 72,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "lever/wheel": {
+     "tris": 12,
+     "color": "#F1F3F6",
+     "closed": true
+    }
+   }
+  },
+  "newsstand": {
+   "title": "Gazete büfesi",
+   "tris": 468,
+   "limit": 1200,
+   "tough": "break",
+   "moves": {
+    "awning": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      2.57,
+      1.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 60,
+     "speed": 1,
+     "trigger": "hit"
+    }
+   },
+   "parts": {
+    "body/body": {
+     "tris": 36,
+     "color": "#1E4D43",
+     "closed": true
+    },
+    "body/plinth": {
+     "tris": 12,
+     "color": "#98A1AD",
+     "closed": true
+    },
+    "body/counter": {
+     "tris": 36,
+     "color": "#8B5E37",
+     "closed": true
+    },
+    "body/roof": {
+     "tris": 12,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/sign": {
+     "tris": 12,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/sign_mark": {
+     "tris": 60,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/papers_a": {
+     "tris": 36,
+     "color": "#F1F3F6",
+     "closed": true
+    },
+    "body/papers_b": {
+     "tris": 24,
+     "color": "#27B6E8",
+     "closed": true
+    },
+    "body/papers_c": {
+     "tris": 36,
+     "color": "#F2541B",
+     "closed": true
+    },
+    "body/papers_d": {
+     "tris": 24,
+     "color": "#1F5BE0",
+     "closed": true
+    },
+    "body/papers_e": {
+     "tris": 36,
+     "color": "#F1F3F6",
+     "closed": true
+    },
+    "body/rack": {
+     "tris": 24,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/rack_mags": {
+     "tris": 96,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/lamp": {
+     "tris": 12,
+     "color": "#FFDF7A",
+     "closed": true
+    },
+    "awning/awning": {
+     "tris": 12,
+     "color": "#E0362A",
+     "closed": true
+    }
+   }
+  },
+  "dumpster": {
+   "title": "Çöp konteyneri",
+   "tris": 300,
+   "limit": 400,
+   "tough": "topple",
+   "moves": {
+    "lid_left": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      1.4,
+      -0.84
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -80,
+     "speed": 1,
+     "trigger": "hit"
+    },
+    "lid_right": {
+     "kind": "hinge",
+     "pivot": [
+      0.0,
+      1.4,
+      -0.84
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": -55,
+     "speed": 1.4,
+     "trigger": "hit"
+    }
+   },
+   "parts": {
+    "body/body": {
+     "tris": 20,
+     "color": "#2B5E46",
+     "closed": true
+    },
+    "body/ribs": {
+     "tris": 72,
+     "color": "#21493A",
+     "closed": true
+    },
+    "body/wheels": {
+     "tris": 112,
+     "color": "#23272E",
+     "closed": true
+    },
+    "body/stripe": {
+     "tris": 24,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/bags": {
+     "tris": 48,
+     "color": "#1F2329",
+     "closed": true
+    },
+    "lid_left/lid_left": {
+     "tris": 12,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "lid_right/lid_right": {
+     "tris": 12,
+     "color": "#3A414B",
+     "closed": true
+    }
+   }
+  },
+  "billboard": {
+   "title": "Yol kenarı panosu",
+   "tris": 584,
+   "limit": 1200,
+   "tough": "topple",
+   "moves": {
+    "lamps": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      8.24,
+      1.1
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "amount": 0.06,
+     "speed": 0.5,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/feet": {
+     "tris": 36,
+     "color": "#98A1AD",
+     "closed": true
+    },
+    "body/posts": {
+     "tris": 36,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/braces": {
+     "tris": 48,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/beams": {
+     "tris": 36,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/panel_a": {
+     "tris": 12,
+     "color": "#16284F",
+     "closed": true
+    },
+    "body/panel_b": {
+     "tris": 12,
+     "color": "#1B3163",
+     "closed": true
+    },
+    "body/panel_c": {
+     "tris": 12,
+     "color": "#16284F",
+     "closed": true
+    },
+    "body/art_road": {
+     "tris": 12,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/art_sun": {
+     "tris": 44,
+     "color": "#F2541B",
+     "closed": true
+    },
+    "body/art_line": {
+     "tris": 36,
+     "color": "#F1F3F6",
+     "closed": true
+    },
+    "body/art_slash": {
+     "tris": 36,
+     "color": "#FFC81F",
+     "closed": true
+    },
+    "body/rim": {
+     "tris": 24,
+     "color": "#E0362A",
+     "closed": true
+    },
+    "body/deck": {
+     "tris": 48,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "body/lamp_arms": {
+     "tris": 60,
+     "color": "#2E333B",
+     "closed": true
+    },
+    "body/ladder": {
+     "tris": 96,
+     "color": "#7C8794",
+     "closed": true
+    },
+    "lamps/lamps": {
+     "tris": 36,
+     "color": "#FFDF7A",
      "closed": true
     }
    }
