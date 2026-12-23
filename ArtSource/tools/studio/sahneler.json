@@ -33,7 +33,7 @@
   "sc": 30.58,
   "bolum": 10,
   "start": 580,
-  "ev": "crash@72,topple@193@@.9,flood@287"
+  "ev": "crash@72,topple@193@@.9@lighthouse,flood@287"
  },
  "liman": {
   "sc": 30.5,
