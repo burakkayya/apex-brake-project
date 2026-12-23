@@ -1,286 +1,271 @@
-"""Volkan'ın 14 çevre modeli: 1 işaret, 1 yol üstü kemer, 3 büyük, 4 orta, 5 küçük."""
-import os, sys, math
+"""Volkan çevresi: 1 simge, 1 yol üstü kemer, 5 büyük, 6 orta, 7 küçük model. mm; yola bakan yüz -Y, taban z = 0.
+Koyu bazalt, kızıl cüruf, çelik ve beton. Lav yalnız ince kollarda ve çatlaklarda görünür. Kırılan modellerde her kütle ayrı katıdır ve ayrı ayrı dağılır.
+Yazı ve marka yok; işaretler yalnız geometrik."""
+import os, sys, math, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from propkit import *
-LAVA, HOT, ROCK, DARK, RED, ASH = "#FF5A1F", "#FFC23D", "#6A5656", "#4A3B3B", "#8A3B33", "#A3918A"
-CRUST, SULPHUR, PUFF, CHAR, WOOD, STEEL, RUST, CREAM, GEM, GEM2 = "#57494A", "#E8C948", "#EADFD6", "#3B3236", "#8A5636", "#8D99A3", "#B5482A", "#FFF1D2", "#6B4FA0", "#9C86D6"
+MEDIUM = BIG
+B1, B2, B3, B4, SCORIA, SCORIA2 = "#4B4C57", "#62636E", "#7B7C86", "#989AA2", "#7A4438", "#5E3A35"   # bazalt: koyudan açığa; kızıl cüruf
+LAVA, HOT, SULPHUR, CHAR, GLASS1, GLASS2 = "#FF5A1F", "#FF9A2E", "#B99F45", "#35333A", "#2B2A3A", "#55536E"
+CONC, CONC2, STEEL, STEEL2, DARK, RUST = "#A9A8A6", "#83838A", "#9AA5B2", "#667282", "#383D48", "#A4492C"
+WHITE, YELLOW, ORANGE, RED, BLUE, PANE = "#EEF1F5", "#F2B824", "#F0641E", "#C42E26", "#2F6FA8", "#22384F"
 
-def scaled(unit, r, cx=0, cy=0):
-    """Ölçekli iki kesit tam paralel kalsın diye birim şekil 3, yarıçap 2 basamak."""
-    r, cx, cy = round(r, 2), round(cx, 2), round(cy, 2); return [(cx+r*round(x, 3), cy+r*round(y, 3)) for x, y in unit]
+# ---------- yardımcılar
+def ccw(q): return q if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(q, q[1:]+q[:1])) > 0 else q[::-1]
+def strut(p, n, a, b, w, d=None, note=""):
+    d = d or w; q = lambda x, y: box2(x-w/2, x+w/2, y-d/2, y+d/2); p.loft(n, f"xy({a[2]:g})", q(a[0], a[1]), f"xy({b[2]:g})", q(b[0], b[1]), note=note)
+def limb(p, n, a, b, r0, r1, k=6, note=""): p.loft(n, f"xy({a[2]:g})", ngon(r0, k, a[0], a[1]), f"xy({b[2]:g})", ngon(r1, k, b[0], b[1]), note=note)
+def bary(p, n, a, b, w, y0, y1, note=""):
+    """XZ düzleminde eğik çubuk; a, b = (x, z). w dik kalınlıktır."""
+    dx, dz = b[0]-a[0], b[1]-a[1]; l = math.hypot(dx, dz); u, v = -dz/l*w/2, dx/l*w/2; p.py(n, ccw([(a[0]+u, a[1]+v), (b[0]+u, b[1]+v), (b[0]-u, b[1]-v), (a[0]-u, a[1]-v)]), y0, y1, note=note)
+def barx(p, n, a, b, w, x0, x1, note=""):
+    """YZ düzleminde eğik çubuk; a, b = (y, z)."""
+    dy, dz = b[0]-a[0], b[1]-a[1]; l = math.hypot(dy, dz); u, v = -dz/l*w/2, dy/l*w/2; p.px(n, ccw([(a[0]+u, a[1]+v), (b[0]+u, b[1]+v), (b[0]-u, b[1]-v), (a[0]-u, a[1]-v)]), x0, x1, note=note)
+def zig(p, face, n, a, b, wide, k, w, lo, hi, note=""):
+    """a → b çizgisi boyunca iki yana wide kadar açılan tek katı zikzak kafes."""
+    dx, dz = b[0]-a[0], b[1]-a[1]; l = math.hypot(dx, dz); e = (dx/l, dz/l); m = (-e[1], e[0]); t = l/k; s = w*wide/(t+w)
+    at = lambda h, q: (round(a[0]+e[0]*h+m[0]*q, 2), round(a[1]+e[1]*h+m[1]*q, 2)); L = [((-wide+s, wide-s)[i % 2], i*t) for i in range(k+1)]
+    getattr(p, face)(n, ccw([at(h, q+s) for q, h in L]+[at(h, q-s) for q, h in reversed(L)]), lo, hi, note=note)
+def rail(p, x0, x1, y, z, n, h=1000, t=70, note="Korkuluk"):
+    for k, zz in enumerate((h-t, h*.5)): p.box("rail", x0, x1, y-t/2, y+t/2, z+zz, z+zz+t, note=note if k == 0 else "")
+    for i in range(n): x = x0+t/2+(x1-x0-t)*i/(n-1); p.box("rail_post", x-t/2, x+t/2, y-t*.45, y+t*.45, z, z+h-t+5)
+def crag(rx, ry, n, seed, rough=.16):
+    """Köşeli kaya kesiti: birim çokgen; ölçeklenince kenarlar paralel kalır, yüzler düz olur."""
+    g = random.Random(seed); return [(round(rx*math.cos(a)*q, 1), round(ry*math.sin(a)*q, 1)) for i in range(n) for a in [2*math.pi*(i+g.uniform(-.2, .2))/n] for q in [1-g.uniform(0, rough)]]
+def slab(p, n, q, z0, k0, z1, k1, x=0, y=0, note=""):
+    """Kaya katmanı: aynı kesit altta k0, üstte k1 ölçeğinde."""
+    f = lambda k: [(x+a*k, y+b*k) for a, b in q]; p.loft(n, f"xy({z0:g})", f(k0), f"xy({z1:g})", f(k1), note=note)
+def boulder(p, x, y, z, r, h, seed, note="", n=7):
+    q = crag(r, r*.86, n, seed, .12); slab(p, "boulder", q, z, .82, z+h*.45, 1, x, y, note); slab(p, "boulder_top", q, z+h*.45, 1, z+h, .55, x, y)
+
 def rough(radii, sx=1, sy=1, ph=0.0):
     n = len(radii); return [(sx*k*math.cos(2*math.pi*(i+ph)/n), sy*k*math.sin(2*math.pi*(i+ph)/n)) for i, k in enumerate(radii)]
 def quad(t, d=.5, w=.5):
     """t yönüne bakan dörtgen birim kesit: d derinlik, w genişlik (yarım)."""
     C, S = math.cos(t), math.sin(t); return [(a*C-b*S, a*S+b*C) for a, b in ((-d, -w), (d, -w), (d, w), (-d, w))]
+def scaled(u, r, cx=0, cy=0):
+    r, cx, cy = round(r, 2), round(cx, 2), round(cy, 2); return [(cx+r*round(x, 3), cy+r*round(y, 3)) for x, y in u]
 def tube(p, n, u, pts, note=""):
     """Kaydırılıp ölçeklenen kesitlerden dikey gövde: pts = (x, y, z, r)."""
-    for i, (a, b) in enumerate(zip(pts, pts[1:])):
-        p.loft(n, f"xy({a[2]:g})", scaled(u, a[3], a[0], a[1]), f"xy({b[2]:g})", scaled(u, b[3], b[0], b[1]), note=note if i == 0 else "")
-def span(p, n, u, pts, note=""):
-    """tube ile aynı, X boyunca: pts = (x, y, z, r)."""
-    for i, (a, b) in enumerate(zip(pts, pts[1:])):
-        p.loft(n, f"yz({a[0]:g})", scaled(u, a[3], a[1], a[2]), f"yz({b[0]:g})", scaled(u, b[3], b[1], b[2]), note=note if i == 0 else "")
-def strut(p, n, a, b, w, note=""):
-    q = lambda x, y: box2(x-w/2, x+w/2, y-w/2, y+w/2)
-    p.loft(n, f"xy({a[2]:g})", q(a[0], a[1]), f"xy({b[2]:g})", q(b[0], b[1]), note=note)
-def bar(a, b, w):
-    """xz düzleminde iki nokta arası çubuk."""
-    l = math.dist(a, b); nx, nz = -(b[1]-a[1])/l*w/2, (b[0]-a[0])/l*w/2
-    return [(a[0]+nx, a[1]+nz), (a[0]-nx, a[1]-nz), (b[0]-nx, b[1]-nz), (b[0]+nx, b[1]+nz)]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])): p.loft(n, f"xy({a[2]:g})", scaled(u, a[3], a[0], a[1]), f"xy({b[2]:g})", scaled(u, b[3], b[0], b[1]), note=note if i == 0 else "")
 def hexes(p, items, note=""):
     """Altıgen bazalt sütunları: (x, y, r, z0, z1)."""
     for i, (x, y, r, z0, z1) in enumerate(items): p.cyl("column", r, z0, z1, 6, x, y, note=note if i == 0 else "")
-def rocks(p, items, note="Düşmüş kaya"):
-    u = rough((1, .8, 1.1, .85, 1.05))
-    for i, (x, y, r, h) in enumerate(items): p.loft("boulder", "xy(0)", scaled(u, r, x, y), f"xy({h:g})", scaled(u, r*.6, x, y), note=note if i == 0 else "")
+def coney(p, n, r0, y0, r1, y1, x, z, k=8, note="", ph=.5): p.loft(n, f"xz({-y0:g})", ngon(r0, k, x, z, ph), f"xz({-y1:g})", ngon(r1, k, x, z, ph), note=note)
+def conex(p, n, r0, x0, r1, x1, y, z, k=8, note="", ph=.5): p.loft(n, f"yz({x0:g})", ngon(r0, k, y, z, ph), f"yz({x1:g})", ngon(r1, k, y, z, ph), note=note)
 
+# ---------- simge
 def cone():
-    c = Prop("cone", "Kraterli koni", HERO)
-    U = rough((1, .9, 1.05, .93, 1.02, .88, 1.04, .92, 1.0, .9, 1.06, .94))
-    for n, t, col, lay in (("skirt", "etek", CRUST, ((0, 1700, 12000, 9900), (1700, 4600, 9700, 7600))), ("waist", "kızıl orta kuşak", RED, ((4560, 8200, 7350, 5350),)),
-                           ("neck", "üst kuşak", ROCK, ((8160, 11200, 5150, 3850),)), ("band", "kül şeritleri", ASH, ((4300, 4760, 7900, 7750), (7950, 8380, 5600, 5480)))):
+    c = Prop("cone", "Yanardağ", HERO, "solid")   # simge ve büyük olay: krater kenarı altı parça halinde dışarı devrilir
+    U = rough((1.02, .88, 1.08, .92, .84, 1.05, .95, 1.1, .86, .98, 1.06, .85)); L = ((0, 14000), (1400, 11700), (3600, 9000), (6400, 6500), (9300, 4800))
+    def surf(a, z):
+        """a açısında, z yüksekliğinde yamacın yarıçapı."""
+        r = next(r0+(r1-r0)*(z-z0)/(z1-z0) for (z0, r0), (z1, r1) in zip(L, L[1:]) if z0 <= z <= z1); C, S = math.cos(a), math.sin(a)
+        for p, q in zip(U, U[1:]+U[:1]):
+            e = (q[0]-p[0], q[1]-p[1]); D = C*e[1]-S*e[0]
+            if abs(D) < 1e-9: continue
+            t = (p[0]*e[1]-p[1]*e[0])/D; s = (p[0]*S-p[1]*C)/D
+            if t > 0 and -1e-6 <= s <= 1+1e-6: return t*r
+    for n, t, col, a, b in (("skirt", "geniş etek", B1, 0, 2), ("slope", "orta yamaç", B2, 2, 3), ("neck", "kızıl cüruf boyun", SCORIA, 3, 4)):
         p = c.part(n, t, col)
-        for i, (z0, z1, r0, r1) in enumerate(lay): p.loft("layer", f"xy({z0})", scaled(U, r0), f"xy({z1})", scaled(U, r1), note="Basamaklı koni" if i == 0 else "")
-    k = c.part("core", "krater içindeki lav", LAVA); k.cone("core", 3300, 10800, 3000, 12300, 9, note="Tepe kopunca görünen lav")
-    h = c.part("heart", "lavın sıcak ortası", HOT); h.cone("heart", 2000, 12200, 1500, 12650, 7, note="Sarı sıcak orta")
-    c.move("lava_lake", ["core", "heart"], "pulse", (0, 0, 10800), (0, 0, 1), .05, .7)
-    # Tepe: altı ayrı kaya; olayda her biri dışarı devrilir
-    for i, (z1, lean, col) in enumerate(((15000, 1.0, ROCK), (13900, .9, CRUST), (15600, 1.05, ROCK), (14300, .9, RED), (15200, 1.0, ROCK), (13600, .95, CRUST))):
-        t = 2*math.pi*(i+.5)/6; C, S = math.cos(t), math.sin(t); u = quad(t, .42, .98); n = f"rim_{i+1}"
-        p = c.part(n, "kopan tepe kayası", col)
-        zm = 11100+(z1-11100)*.5
-        tube(p, "rim", u, [(3350*C, 3350*S, 11100, 1950), (3080*C, 3080*S, zm, 1720), (2620*lean*C, 2620*lean*S, z1, 1150)], "Kraterin kenarındaki kaya")
-        tube(p, "rim_ledge", u, [(3780*C, 3780*S, 11100, 1250), (3520*C, 3520*S, zm-500, 900)], "Dış basamak")
-        g = c.part(n+"_glow", "kayanın kor iç yüzü", LAVA); gu = quad(t, .1, .7)
-        tube(g, "glow", gu, [(2580*C, 2580*S, 12250, 1500), (2400*C, 2400*S, zm+300, 1300)], "Kopan kayanın kor iç yüzü")
-        c.move(n, [n, n+"_glow"], "hinge", (4100*C, 4100*S, 11100), (-S, C, 0), 125, 1, "event")
-    s = c.part("streams", "yamaçtan akan lav", LAVA)
-    for j, (t, w) in enumerate(((-math.pi/2+.05, 1500), (-math.pi/2+1.15, 1000), (-math.pi/2-1.25, 1150), (math.pi*.6, 1100))):
-        u = quad(t, .5, 1.0); C, S = math.cos(t), math.sin(t)
-        pts = ((3700, 11600, .62), (5050, 8150, .75), (7550, 4500, .9), (9750, 1600, 1.05), (11900, 0, 1.25))
-        tube(s, "stream", u, [(r*C, r*S, z, w*k) for r, z, k in pts[::-1]], "Kraterden inen lav kolu" if j == 0 else "")
-    q = c.part("streams_hot", "lavın sarı ortası", HOT)
-    for t, w in ((-math.pi/2+.05, 560), (-math.pi/2+1.15, 380), (-math.pi/2-1.25, 420)):
-        u = quad(t, 1.1, 1.0); C, S = math.cos(t), math.sin(t)
-        tube(q, "stream_hot", u, [((r+220)*C, (r+220)*S, z, w*k) for r, z, k in ((3900, 11500, .62), (5250, 8150, .75), (7800, 4500, .9), (10050, 1600, 1.05), (12250, 0, 1.25))[::-1]], "Akıntının ortası" if w == 560 else "")
-    e = c.part("ridges", "yamaç sırtları", ROCK)
-    for j, (t, w) in enumerate(((-1.05, 900), (-2.15, 1000), (-.05, 1000), (.75, 900), (2.65, 950), (3.45, 850))):
-        u = [(a*math.cos(t)-b*math.sin(t), a*math.sin(t)+b*math.cos(t)) for a, b in ((-1, -.6), (.2, -.6), (.62, 0), (.2, .6), (-1, .6))]
-        tube(e, "ridge", u, [(r*math.cos(t), r*math.sin(t), z, w*k) for r, z, k in ((11700, 0, 1.35), (9500, 2100, 1.15), (7250, 5000, .9), (5600, 7600, .55))], "Yamaçtan inen kaya sırtı" if j == 0 else "")
-    v = c.part("vent", "yan krater", RED); V = rough((1, .9, 1.05, .92, 1.03, .88, 1))
-    tube(v, "vent", V, [(-6900, -8300, 0, 3300), (-6900, -8300, 2300, 2000), (-6900, -8300, 3700, 1250)], "Yamaçtaki küçük krater")
-    o = c.part("vent_lava", "yan kraterin lavı", LAVA); o.cone("vent_lava", 950, 3600, 760, 3860, 7, -6900, -8300, "Küçük kraterin ağzı")
-    tube(o, "vent_stream", quad(-1.9, .5, .9), [(-6900+math.cos(-1.9)*r, -8300+math.sin(-1.9)*r, z, w) for r, z, w in ((3500, 0, 760), (2150, 2300, 560), (1200, 3800, 430))], "Küçük kraterden taşan lav")
-    f = c.part("plume", "tepedeki duman", PUFF); W = rough((1, .92, 1.04, .9, 1, .95, 1.03))
-    for x, y, z, r in ((200, 0, 16300, 1500), (1500, 300, 18300, 2000), (200, 500, 20600, 1600), (2600, 200, 21700, 1150)):
-        tube(f, "puff", W, [(x, y, z-r*.72, r*.55), (x, y, z-r*.1, r), (x, y, z+r*.65, r*.55)], "Yükselen duman" if z == 16300 else "")
-    c.move("plume", ["plume"], "slide", (0, 0, 16000), (0, 0, 1), 500, .18)
-    c.move("lava_flow", ["streams", "streams_hot"], "flow", (0, 0, 11600), (0, 0, -1), 1.6)
-    b = c.part("boulders", "eteğe düşen kayalar", ROCK); rocks(b, ((-1900, -12300, 800, 760), (4700, -11200, 800, 760), (10600, -5200, 1000, 900), (-10900, 3600, 900, 800)))
+        for i in range(a, b): (z0, r0), (z1, r1) = L[i], L[i+1]; p.loft("layer", f"xy({z0})", scaled(U, r0), f"xy({z1})", scaled(U, r1), note="Dikleşen yamaç" if i == a else "")
+    k = c.part("core", "kraterdeki lav", LAVA); k.cone("core", 3300, 9290, 3100, 9900, 9, note="Kenar kopunca görünen lav gölü"); c.move("lava_lake", ["core"], "pulse", (0, 0, 9300), (0, 0, 1), .04, .6)
+    for i, (z1, w, col) in enumerate(((11100, 1.0, B2), (10500, .95, SCORIA2), (11700, 1.05, B2), (10900, 1, B1), (12300, 1, SCORIA2), (10300, .95, B1))):
+        t = 2*math.pi*(i+.5)/6; C, S = math.cos(t), math.sin(t); n = f"rim_{i+1}"; p = c.part(n, "krater kenarı", col)
+        tube(p, "rim", quad(t, .36, .98), [(3780*C, 3780*S, 9250, 2380*w), (3680*C, 3680*S, 9250+(z1-9250)*.45, 2150*w), (3450*C, 3450*S, z1, 1250*w)], "Krater kenarındaki kaya"); c.move(n, [n], "hinge", (4700*C, 4700*S, 9300), (-S, C, 0), 120, 1, "event")
+    s = c.part("streams", "ince lav kolları", LAVA)
+    for j, (P, w) in enumerate(((((-1.62, 9290), (-1.55, 6400), (-1.72, 4900), (-1.52, 3600), (-1.64, 1400), (-1.5, 0)), 330), (((-.62, 9290), (-.75, 6400), (-.6, 3600), (-.76, 1400), (-.7, 0)), 240), (((-1.72, 4900), (-2.0, 3600), (-2.08, 1400), (-2.24, 0)), 230), (((2.4, 9290), (2.25, 6400), (2.4, 3600), (2.3, 1400), (2.42, 0)), 260))):
+        t = sum(a for a, _ in P)/len(P); u = quad(t, 1.3, 1)
+        tube(s, "stream", u, [(math.cos(a)*(surf(a, z)-w*.75), math.sin(a)*(surf(a, z)-w*.75), z, w*(1+.45*(1-z/9300))) for a, z in P[::-1]], "Kraterden kıvrılarak inen lav" if j == 0 else "")
+    c.move("lava_flow", ["streams"], "flow", (0, 0, 9300), (0, 0, -1), 1.4)
+    e = c.part("ridges", "yamaç sırtları", B2)
+    for j, (t, w) in enumerate(((-1.12, 1500), (-2.62, 1800), (-.12, 1700), (.75, 1450), (1.65, 1750), (3.0, 1500))):
+        u = [(a*math.cos(t)-b*math.sin(t), a*math.sin(t)+b*math.cos(t)) for a, b in ((-1, -.8), (.05, -.7), (.34, .1), (.05, .75), (-1, .8))]
+        tube(e, "ridge", u, [(r*math.cos(t), r*math.sin(t), z, w*k) for r, z, k in ((surf(t, 0)*.97, 0, 1.35), (surf(t, 1400)*.98, 1400, 1.15), (surf(t, 3600)*.98, 3600, .8), (surf(t, 5800)*.96, 5800, .4))], "Yamaçtan inen geniş kaya sırtı" if j == 0 else "")
+    v = c.part("side_cone", "yan cüruf konisi", SCORIA2); V = rough((1, .86, 1.08, .9, 1.02, .84, 1.05)); tube(v, "side_cone", V, [(10300, -7600, 0, 3600), (10250, -7500, 1500, 2300), (10200, -7450, 2700, 1350)], "Etekteki eski yan koni")
+    b = c.part("boulders", "etekteki kayalar", B2)
+    for i, (x, y, r, h) in enumerate(((-3300, -13300, 1000, 900), (4200, -12800, 1250, 1200), (13500, -2600, 1000, 900), (-13000, 1500, 1200, 1100))): boulder(b, x, y, 0, r, h, 31+i, "Etekteki kayalar" if i == 0 else "")
     return c
 
+# ---------- kemer
 def lava_arch():
-    c = Prop("lava_arch", "Lav kemeri", BIG)   # iç açıklık yerde 14,4 m, ortada 8 m
-    u = rough((1, .9, 1.04, .9, 1, .92, 1.05, .88), 1, .82, .5); v = rough((.8, .9, .82, .92, .8, .88, .82, .9), 1, 1, .5)
-    for s, n in ((-1, "left"), (1, "right")):
-        f = 1 if s < 0 else .92
-        a = c.part(n+"_foot", "ayak", CRUST); tube(a, "foot", u, [(s*9900, 0, 0, 2650*f), (s*9750, 0, 2500, 2150*f)], "Geniş ayak")
-        b = c.part(n+"_leg", "kızıl orta", RED); tube(b, "leg", u, [(s*9650, 0, 2460, 1950*f), (s*9350, 0, 5200, 1850*f)], "Kızıl kaya")
-        d = c.part(n+"_shoulder", "omuz", ROCK); tube(d, "shoulder", u, [(s*9250, 0, 5160, 2050*f), (s*8900, 0, 8600, 2150*f), (s*8300, 0, 10300, 1150*f)], "Omuz")
-    w = c.part("crown", "kemer kayası", CRUST); span(w, "crown", v, [(-8800, 0, 8450, 1900), (-4300, 0, 9750, 1500), (300, 0, 10250, 1250), (4600, 0, 9800, 1450), (8800, 0, 8350, 1800)], "Köprü kayası")
-    h = c.part("horns", "tepe dikenleri", ROCK)
-    for x, y, z, r, k in ((-6200, 200, 9900, 900, 2600), (-2300, -100, 10700, 700, 1900), (2600, 100, 10900, 800, 2500), (6300, -150, 9900, 850, 1900)): h.loft("horn", f"xy({z})", scaled(rough((1, .85, 1, .9, 1.05)), r, x, y), f"xy({z+k})", scaled(rough((1, .85, 1, .9, 1.05)), r*.25, x*1.05, y), note="Sivri kaya" if x == -6200 else "")
-    l = c.part("seam", "lav damarı", LAVA); q = [(-1, -.5), (.4, -.5), (.4, .5), (-1, .5)]
-    span(l, "seam", q, [(-9300, -1250, 8300, 620), (-4300, -1000, 9850, 560), (300, -820, 10350, 520), (4600, -980, 9900, 560), (9300, -1200, 8250, 620)], "Kemer boyunca lav damarı")
-    for s in (-1, 1): tube(l, "leg_seam", quad(-math.pi/2, .5, .55), [(s*9900, -2350, 0, 1050), (s*9750, -1950, 2500, 800), (s*9350, -1720, 5200, 700), (s*9050, -1700, 8600, 620)], "Ayaktan inen lav" if s < 0 else "")
-    for x, z in ((-5200, 7250), (5400, 7300)): l.cone("drip", 90, z, 330, z+1400, 5, x, -900, "Donmuş lav damlası" if x < 0 else "")
-    c.move("lava_flow", ["seam"], "flow", (0, -1000, 9000), (0, 0, -1), 1.1)
-    e = c.part("pools", "dipteki lav gölcükleri", HOT)
-    for s in (-1, 1): e.loft("pool", "xy(0)", scaled(rough((1, .8, 1.05, .9, 1, .85)), 1500, s*10100, -2700), "xy(110)", scaled(rough((1, .8, 1.05, .9, 1, .85)), 1320, s*10100, -2700), note="Lav gölcüğü" if s < 0 else "")
-    b = c.part("rubble", "dökülen kayalar", ROCK); rocks(b, ((-12100, -1700, 800, 760), (12000, -1500, 900, 850), (8600, 2700, 700, 620)))
+    c = Prop("lava_arch", "Bazalt kemer", BIG, "solid")   # yol açıklığı 15 m genişlik, 6,8 m yükseklik
+    R, sx, sy = 900, 1580, 1370; a = c.part("legs", "sütun demetleri", B2); d = c.part("legs_dark", "öndeki kısa sütunlar", B1); g = c.part("lintel", "asılı sütunlar", B3); H = {(5, 0): 9400, (6, 0): 9100, (7, 0): 7400, (5, 1): 9500, (6, 1): 8300, (7, 1): 5200, (5, -1): 6100, (6, -1): 4200, (7, -1): 2300}
+    q = {"legs": [], "dark": []}
+    for s in (-1, 1):
+        for (i, j), h in H.items(): h = h-(700 if s > 0 and j != 0 else 0); q["dark" if j < 0 else "legs"].append((s*(i*sx+(j % 2)*sx/2+80), j*sy, R, 0, h))
+    hexes(a, q["legs"], "Altıgen bazalt sütunlar"); hexes(d, q["dark"], "Kırık kısa sütunlar")
+    B = (6900, 7000, 7250, 7050, 6850, 7150, 7300, 7000, 6900); B2_ = (7500, 7200, 7000, 7350, 7200, 6950, 7250, 7450)
+    hexes(g, [((i-4)*sx, 0, R, B[i], 9500+(i % 3)*160) for i in range(9)]+[((i-3.5)*sx, sy, R, B2_[i], 9700-(i % 2)*200) for i in range(8)], "Yola bakan asılı sütunlar")
+    k = c.part("cap", "üst lav katmanı", B4); k.px("cap", [(-950, 9350), (2350, 9350), (2250, 10250), (1200, 10650), (-600, 10450), (-1000, 9900)], -8700, 8400, note="Sütunları bağlayan kalın üst katman"); k.px("cap_step", [(-300, 10350), (1900, 10350), (1600, 11200), (100, 11050)], -5200, 2600, note="Üstteki ikinci katman")
+    m = c.part("seam", "ince lav çatlağı", LAVA); m.pz("seam", [(9300, -3300), (10700, -2900), (12100, -3200), (11900, -2700), (10500, -2450), (9400, -2800)], 0, 70, note="Ayak dibinde ince lav")
+    r = c.part("rubble", "düşmüş kayalar", B1)
+    for i, (x, y, r0, h) in enumerate(((-9200, -2900, 800, 800), (-12600, -1700, 1000, 1000), (13300, 200, 850, 800))): boulder(r, x, y, 0, r0, h, 61+i, "Düşmüş kayalar" if i == 0 else "")
     return c
 
+# ---------- büyük
 def lavafall():
-    c = Prop("lavafall", "Lav şelalesi", BIG)
-    a = c.part("cliff", "bazalt duvar", CRUST); hexes(a, ((-4300, 900, 980, 0, 7600), (-2650, 1500, 980, 0, 9300), (2650, 1500, 980, 0, 8900), (4300, 900, 980, 0, 6900), (-5050, -750, 900, 0, 4300), (5050, -750, 900, 0, 3700)), "Altıgen bazalt sütunlar")
-    b = c.part("cliff_red", "kızıl sütunlar", RED); hexes(b, ((-3300, -350, 820, 0, 6000), (3300, -350, 820, 0, 5300), (-1050, 2300, 1000, 0, 9900), (1000, 2300, 1000, 0, 9500)), "Kızıl sütunlar")
-    t = c.part("caps", "kül kaplı başlar", ASH)
-    for i, (x, y, r, z) in enumerate(((-4300, 900, 980, 7600), (-2650, 1500, 980, 9300), (2650, 1500, 980, 8900), (4300, 900, 980, 6900), (-5050, -750, 900, 4300), (5050, -750, 900, 3700), (-3300, -350, 820, 6000), (3300, -350, 820, 5300))): t.cone("ash_cap", r+60, z-30, r*.8, z+260, 6, x, y, "Kül başlığı" if i == 0 else "")
-    k = c.part("shelf", "arka kaya", ROCK); k.taper("shelf", (-2300, 2300, 300, 2200), 0, (-1900, 1900, 700, 2200), 7900, "Lavın üstünden aktığı kaya")
-    f = c.part("fall", "akan lav", LAVA)
-    f.px("fall", [(2100, 7850), (2100, 8350), (500, 8300), (-150, 7700), (-500, 5200), (-650, 5000), (-900, 1900), (-1250, 1500), (-1500, 0), (300, 0), (300, 1500), (700, 7800)], -1650, 1650, note="Basamaklı lav perdesi")
-    h = c.part("fall_hot", "lavın sıcak ortası", HOT)
-    for x0, x1, d in ((-950, -250, 110), (250, 700, 140)): h.px("streak", [(2000, 8300), (2000, 8300+d), (450, 8300+d), (-150-d, 7750), (-500-d, 5230), (-650-d, 5030), (-900-d, 1930), (-1250-d, 1530), (-1500-d, 0), (-1300, 0), (-700, 1900), (-300, 5200), (100, 7600), (520, 8200)], x0, x1, note="Sarı akıntı" if x0 < 0 else "")
-    c.move("lava_flow", ["fall", "fall_hot"], "flow", (0, -500, 8000), (0, 0, -1), 3)
-    u = rough((1, .9, 1.06, .88, 1.02, .92, 1.05, .9), 1.25, .8)
-    p = c.part("pool", "lav havuzu", LAVA); p.loft("pool", "xy(0)", scaled(u, 3300, 0, -2300), "xy(180)", scaled(u, 3100, 0, -2300), note="Lav havuzu")
-    r = c.part("rubble", "havuz kenarı kayaları", ROCK); rocks(r, ((-4100, -3000, 1000, 1000), (3900, -3400, 850, 800), (-1900, -4800, 700, 520), (1700, -4900, 600, 480), (5300, -2400, 650, 560)))
-    return c
-
-def basalt_bridge():
-    c = Prop("basalt_bridge", "Bazalt köprü", BIG, "break")
-    a = c.part("pillars", "altıgen ayaklar", CRUST)
-    for i, x in enumerate((-5200, 0, 5200)): hexes(a, [(x-560, 0, 620, 0, 4300-(i == 1)*300), (x+560, 0, 620, 0, 4100-(i == 1)*300), (x, 960, 620, 0, 4200-(i == 1)*300)], "Üçlü sütun demetleri" if i == 0 else "")
-    k = c.part("capitals", "sütun başları", RED)
-    for i, x in enumerate((-5200, 0, 5200)): k.taper("capital", (x-1150, x+1150, -750, 1650), 3800, (x-1650, x+1650, -1150, 1950), 4500, "Kızıl sütun başı" if i == 0 else "")
-    d = c.part("deck", "taş tabliyeler", ROCK); X = ((-7300, -4000, 0), (-3750, -1450, 260), (-1200, 1200, 420), (1450, 3750, 260), (4000, 7300, 0))
-    for i, (x0, x1, h) in enumerate(X): d.py("slab", [(x0, 4450), (x1, 4450), (x1, 5050+h), (x1-120, 5170+h), (x0+120, 5170+h), (x0, 5050+h)], -1500, 2300, note="Kambur köprünün ayrı taşları" if i == 0 else "")
-    e = c.part("core", "taş arasındaki kor", LAVA)
-    for i, (x, h) in enumerate(((-3875, 60), (-1325, 270), (1325, 270), (3875, 60))): e.box("core", x-500, x+500, -1380, 2180, 4620+h, 4960+h, note="Yarıklardan görünen kor" if i == 0 else "")
-    c.move("gap_glow", ["core"], "pulse", (0, 400, 4900), (0, 0, 1), .03, .8)
-    r = c.part("rail", "korkuluk taşları", ASH)
-    for i, (x, h) in enumerate(((-6700, 0), (-4500, 0), (-2600, 260), (0, 420), (2600, 260), (4500, 0), (6700, 0))):
-        for y in (-1200, 2000): r.cone("rail_post", 300, 5100+h, 230, 6050+h-(i % 3)*160, 6, x, y, "Kısa altıgen korkuluklar" if i == 0 and y < 0 else "")
-    p = c.part("pool", "köprü altındaki lav", LAVA); p.loft("pool", "xy(0)", scaled(rough((1, .9, 1.05, .88, 1.02, .9)), 1500, -2600, 300), "xy(130)", scaled(rough((1, .9, 1.05, .88, 1.02, .9)), 1350, -2600, 300), note="Lav gölcüğü")
+    c = Prop("lavafall", "Lav akan yar", BIG, "solid")
+    def scarp(n, t, col, q, y0, y1, y2, note):
+        """Dişli sırt çizgili kaya duvarı: ön yüzü biraz küçük, arkası düz."""
+        p = c.part(n, t, col); g = [(x*.95, z*.95) for x, z in q]; p.loft(n+"_face", f"xz({-y0:g})", g, f"xz({-y1:g})", q, note=note); k = .82 if n == "scarp_back" else 1; p.loft(n+"_mass", f"xz({-y1:g})", q, f"xz({-y2:g})", [(x*k, z*k) for x, z in q])
+    scarp("scarp_back", "arka duvar", B3, [(-6500,0),(6200,0),(5600,3600),(4000,5200),(3300,7400),(1500,8300),(600,10000),(-900,9500),(-1900,7200),(-2900,7000),(-3500,8900),(-4800,8300),(-5900,5000)], 1200, 1900, 3300, "En yüksek duvar")
+    scarp("scarp_mid", "orta duvar", B2, [(-6900,0),(6800,0),(6300,2600),(4800,3500),(3500,5600),(1900,6100),(700,5000),(-1400,5300),(-1900,4600),(-2900,4600),(-3400,5700),(-5000,6200),(-6300,3800)], -300, 300, 1150, "Orta basamak")
+    scarp("scarp_front", "ön duvar", B1, [(-6200,0),(6900,0),(6500,1500),(5000,2300),(3800,1900),(2300,2900),(600,2200),(-1300,2800),(-1800,2200),(-3000,2200),(-3500,3100),(-5000,2500),(-5900,1300)], -1800, -1250, -350, "Ön basamak")
+    f = c.part("fall", "akan lav", LAVA); f.px("fall", ccw([(2600,7250),(1040,7050),(1040,4850),(-460,4650),(-460,2450),(-1960,2250),(-1960,0),(-1600,0),(-1600,2000),(-100,2150),(-100,4350),(1400,4550),(1400,6750),(2600,6950)]), -2750, -2050, note="Üç basamaktan inen dar lav akıntısı")
+    f.px("fall_low", ccw([(-1000,2330),(-1930,2210),(-2060,0),(-1500,0),(-1500,2000),(-1000,2060)]), -3150, -2760, note="Alt basamakta ayrılan kol"); c.move("lava_flow", ["fall"], "flow", (0, -900, 7000), (0, 0, -1), 2.2)
+    p = c.part("pool", "lav birikintisi", LAVA); w = rough((1, .85, 1.08, .9, 1, .82, 1.05), 1.5, .6); p.loft("pool", "xy(0)", scaled(w, 1500, -2500, -2700), "xy(110)", scaled(w, 1400, -2500, -2700), note="Dipteki birikinti")
+    r = c.part("rubble", "döküntü kayalar", B2)
+    for i, (x, y, r0, h0) in enumerate(((-5700, -2600, 1000, 1000), (700, -2700, 1000, 900), (3200, -2500, 750, 650), (-600, -3700, 600, 480), (6100, -2300, 850, 800))): boulder(r, x, y, 0, r0, h0, 81+i, "Dökülen kayalar" if i == 0 else "")
     return c
 
 def metal_bridge():
-    c = Prop("metal_bridge", "Metal köprü", BIG, "break")
-    f = c.part("piers", "beton ayaklar", ASH, steel=True)
-    for x in (-5400, 5400): f.taper("pier", (x-1000, x+1000, -1700, 1700), 0, (x-650, x+650, -1500, 1500), 3000, "Beton ayak" if x < 0 else "")
-    d = c.part("deck", "tabliye", STEEL); d.box("deck", -6600, -250, -1450, 1450, 2950, 3200, note="Ortadan ayrık iki tabliye"); d.box("deck", 250, 6600, -1450, 1450, 2950, 3200)
-    k = c.part("joint_plate", "kızgın orta parça", LAVA); k.box("joint_plate", -330, 330, -1300, 1300, 2990, 3160, note="Isınan bağlantı")
-    c.move("hot_joint", ["joint_plate"], "pulse", (0, 0, 3075), (0, 0, 1), .06, .8)
+    c = Prop("metal_bridge", "Çelik servis köprüsü", BIG, "break"); f = c.part("piers", "beton ayaklar", CONC2, steel=True)
+    for x in (-5600, 5600): f.taper("pier", (x-1000, x+1000, -1750, 1750), 0, (x-700, x+700, -1600, 1600), 2700, "Beton ayak" if x < 0 else ""); f.box("pier_cap", x-850, x+850, -1850, 1850, 2700, 2960)
+    d = c.part("deck", "çelik döşeme", DARK); [d.box("deck", -6900+i*3460, -6900+i*3460+3400, -1430, 1430, 3000, 3200, note="Dört ayrı döşeme parçası" if i == 0 else "") for i in range(4)]
+    X = [-6700, -4467, -2233, 0, 2233, 4467, 6700]; Z = [3100, 5300, 6250, 6600, 6250, 5300, 3100]
     for s, n in ((-1, "front"), (1, "back")):
-        y0, y1 = sorted((s*1450, s*1700)); a = c.part("chord_"+n, "boyuna kirişler", RUST)
-        a.box("chord", -6700, 6700, y0, y1, 2850, 3250, note="Alt kiriş"); a.box("top_chord", -4500, 4500, y0, y1, 5750, 6050, note="Üst kiriş")
-        b = c.part("web_"+n, "çaprazlar", "#D9653A"); m0, m1 = sorted((s*1490, s*1660))
-        P = [(-6450, 3150), (-4300, 5850), (-2150, 3150), (0, 5850), (2150, 3150), (4300, 5850), (6450, 3150)]
-        for i, (q, w) in enumerate(zip(P, P[1:])): b.py("diagonal", bar(q, w, 240), m0, m1, note="Zikzak çaprazlar" if i == 0 else "")
-        g = c.part("plates_"+n, "bağlantı plakaları", HOT); o0, o1 = sorted((s*1400, s*1760))
-        for i, (x, z) in enumerate(((-4300, 5850), (0, 5850), (4300, 5850), (-2150, 3100), (2150, 3100))): g.py("plate", ngon(430, 6, x, z), o0, o1, note="Altıgen plaka" if i == 0 else "")
-    t = c.part("ties", "üst bağlar", RUST)
-    for x in (-4300, 0, 4300): t.box("tie", x-130, x+130, -1500, 1500, 5800, 6000, note="Üst enine bağ" if x < 0 else "")
-    r = c.part("rubble", "kayalar", ROCK); rocks(r, ((-3300, -900, 800, 700), (3000, 700, 950, 820)))
+        y0, y1 = sorted((s*1460, s*1720)); m0, m1 = sorted((s*1500, s*1680)); a = c.part("chord_"+n, "ana kirişler", RUST); a.box("chord", -6950, 6950, y0, y1, 2960, 3300, note="Alt kiriş")
+        for i in range(6): bary(a, "top_chord", (X[i], Z[i]), (X[i+1], Z[i+1]), 300, y0, y1, "Kırık çizgili üst kiriş" if i == 0 else "")
+        b = c.part("web_"+n, "dikmeler ve çaprazlar", STEEL2)
+        for i in range(1, 6): b.box("post", X[i]-90, X[i]+90, m0, m1, 3150, Z[i], note="Dikmeler" if i == 1 else "")
+        for i, (p, q) in enumerate((((X[1], Z[1]), (X[2], 3200)), ((X[2], Z[2]), (X[3], 3200)), ((X[4], Z[4]), (X[3], 3200)), ((X[5], Z[5]), (X[4], 3200)))): bary(b, "diagonal", p, q, 170, m0, m1, "Çaprazlar" if i == 0 else "")
+    t = c.part("ties", "üst bağlar", RUST); [t.box("tie", x-110, x+110, -1500, 1500, z-120, z+60, note="Üst enine bağ" if x < 0 else "") for x, z in ((X[2], Z[2]), (X[3], Z[3]), (X[4], Z[4]))]
+    w = c.part("warning", "uyarı levhaları", YELLOW); [w.box("warning", x-420, x+420, -1960, -1850, 2250, 2850, note="Köprü başı uyarı levhası" if x < 0 else "") for x in (-5600, 5600)]; k = c.part("warning_mark", "levha şeritleri", DARK)
+    for x in (-5600, 5600): [k.py("mark", [(x+o-120, 2260), (x+o+10, 2260), (x+o+150, 2840), (x+o+20, 2840)], -1975, -1955) for o in (-240, 60)]
     return c
 
 def columns():
-    c = Prop("columns", "Bazalt sütun", BIG, "break")
-    R, sx, sy = 560, 990, 860; C = {"outer": [], "mid": [], "inner": []}
-    H = {(0, 0): 6900, (1, 0): 6100, (-1, 0): 5700, (0, 1): 7600, (1, 1): 5200, (-1, 1): 6500, (0, -1): 4900, (1, -1): 3500, (-1, -1): 4200, (2, 0): 3900, (-2, 0): 3300, (2, 1): 3000, (0, -2): 2500, (1, -2): 1500, (-1, -2): 1900, (2, -1): 2000, (-2, -1): 1400}
-    for (i, j), h in H.items(): C["inner" if h > 5500 else "mid" if h > 3000 else "outer"].append((i*sx+(j % 2)*sx/2-250, j*sy, R, 0, h))
-    for n, col, t in (("inner", ROCK, "yüksek sütunlar"), ("mid", CRUST, "orta sütunlar"), ("outer", RED, "alçak sütunlar")): hexes(c.part(n, t, col), C[n], "Altıgen sütunlar")
-    a = c.part("caps", "kül başlıklar", ASH)
-    for i, (x, y, r, _, z) in enumerate(C["inner"]+C["mid"]): a.cone("ash_cap", r-20, z-30, r*.72, z+190, 6, x, y, "Pahlı baş" if i == 0 else "")
-    g = c.part("glow", "sütun arasındaki kor", LAVA); g.cone("glow", 2050, 0, 1500, 2700, 6, -100, 0, "Aralardan sızan kor")
+    c = Prop("columns", "Bazalt sütunları", BIG, "break"); R, sx, sy = 600, 1060, 920; C = {"high": [], "mid": [], "low": []}
+    H = {(0, 0): 6700, (1, 0): 5300, (-1, 0): 7600, (0, 1): 8300, (1, 1): 6100, (-1, 1): 7200, (0, -1): 4300, (1, -1): 2900, (-1, -1): 5600, (2, 0): 3400, (-2, 0): 4900, (2, 1): 3800, (-1, -2): 2600, (0, -2): 1700, (-2, -1): 3100, (3, 0): 1500}
+    for (i, j), h in H.items(): C["high" if h > 5500 else "mid" if h > 3000 else "low"].append((i*sx+(j % 2)*sx/2-250, j*sy, R, 0, h))
+    for n, col, t in (("high", B3, "yüksek sütunlar"), ("mid", B2, "orta sütunlar"), ("low", B1, "alçak sütunlar")): hexes(c.part(n, t, col), C[n], "Altıgen sütunlar")
+    a = c.part("caps", "kırık sütun başları", B4)
+    for i, (x, y, r, _, z) in enumerate(C["high"]+C["mid"]): p = ngon(r-8, 6, x, y); a.loft("cap", f"xy({z-4})", p, f"xy({z+150})", [(x+(u-x)*.86, y+(v-y)*.86) for u, v in p], note="Aşınmış baş" if i == 0 else "")
+    d = c.part("fallen", "devrilmiş sütunlar", B2); conex(d, "fallen", 520, 1500, 520, 4300, -2300, 455, 6, "Yere yatmış sütun", ph=0); coney(d, "fallen", 480, -4100, 480, -2300, -2300, 420, 6, ph=0)
     return c
 
-def crane():
-    c = Prop("crane", "Maden vinci", BIG, "topple")
-    b = c.part("plinth", "taş kaide", ROCK); b.cone("plinth", 2100, 0, 1800, 600, 8, note="Taş kaide")
-    m = c.part("mast", "ahşap ayaklar", WOOD, steel=True)
-    for i, (x, y) in enumerate(((-1250, -1150), (1250, -1150), (-1250, 1150), (1250, 1150))): strut(m, "leg", (x, y, 550), (x*.32, y*.32, 6400), 300, "Dört eğik ayak" if i == 0 else "")
-    for z, k in ((2300, .8), (4300, .55)):
-        for y in (-1150, 1150): m.box("tie", -1250*k-150, 1250*k+150, y*k-90, y*k+90, z, z+240, note="Ahşap bağ" if z == 2300 and y < 0 else "")
-    h = c.part("cabin", "vinç kulübesi", RUST); h.box("cabin", -800, 800, -800, 800, 6300, 7700, note="Kulübe"); 
-    q = c.part("cabin_roof", "kulübe çatısı", HOT); q.py("cabin_roof", [(-1050, 7650), (1050, 7650), (1050, 7800), (0, 8500), (-1050, 7800)], -1000, 1000, note="Üçgen çatı")
-    w = c.part("pane", "kulübe camı", "#27405C"); w.box("pane", -450, 450, -840, 840, 6750, 7350, note="Pencere")
-    a = c.part("boom", "vinç kolu", HOT); a.py("boom", [(-2300, 6700), (-700, 6500), (5400, 8300), (5400, 8650), (-700, 7250), (-2300, 7250)], -230, 230, note="Yukarı bakan kol")
-    t = c.part("ballast", "karşı ağırlık", DARK); t.box("ballast", -3000, -1900, -650, 650, 6200, 7500, note="Taş ağırlık")
-    k = c.part("rope", "halat", DARK); k.box("rope", 5050, 5130, -40, 40, 3550, 8400, note="Halat")
-    u = c.part("bucket", "maden kovası", STEEL); u.taper("bucket", (4550, 5630, -540, 540), 2000, (4290, 5890, -800, 800), 3100, "Kova"); u.py("bail", [(4350, 3050), (4500, 3050), (5090, 3600), (5680, 3050), (5830, 3050), (5090, 3780)], -70, 70, note="Kova sapı")
-    e = c.part("ore", "kor cevher", LAVA); e.cone("ore", 740, 3050, 330, 3420, 6, 5090, 0, "Kovadaki kor cevher")
-    c.move("bucket", ["rope", "bucket", "ore"], "swing", (5090, 0, 8400), (0, 1, 0), 9, .35)
-    d = c.part("pulley", "makara", RUST); pts = [(r*math.cos(2*math.pi*(i+f)/5), r*math.sin(2*math.pi*(i+f)/5)) for i in range(5) for f, r in ((-.32, 620), (.32, 620), (.5, 260))]
-    d.py("pulley", [(5090+x, 8480+z) for x, z in pts], -330, 330, note="Uçtaki makara")
-    c.move("pulley", ["pulley"], "spin", (5090, 0, 8480), (0, 1, 0), 60)
+def geotherm():
+    c = Prop("geotherm", "Jeotermal buhar ayırıcı", BIG, "burst"); b = c.part("pad", "beton zemin", CONC2); b.box("pad", -4700, 4700, -2100, 2100, 0, 260, note="Beton zemin")
+    s = c.part("saddles", "çelik ayaklar", DARK, steel=True); [s.taper("saddle", (x-160, x+160, -900, 900), 250, (x-160, x+160, -700, 700), 1250, "Tank ayağı" if x < 0 else "") for x in (-500, 3100)]
+    t = c.part("tank", "yatay buhar tankı", STEEL); conex(t, "tank_end", 700, -1550, 1080, -1200, 0, 2000, 12, "Yatay basınç tankı"); conex(t, "tank", 1080, -1200, 1080, 3800, 0, 2000, 12); conex(t, "tank_end", 1080, 3800, 700, 4150, 0, 2000, 12)
+    v = c.part("vessel", "dik ayırıcı", WHITE)
+    v.cyl("vessel", 780, 700, 5600, 12, -3500, 0, "Dik buhar ayırıcı"); v.cone("vessel_top", 780, 5600, 390, 6020, 12, -3500, 0); v.cone("vessel_foot", 468, 260, 780, 700, 12, -3500, 0)
+    o = c.part("bands", "turuncu kuşaklar", ORANGE); o.cyl("band", 810, 3900, 4300, 12, -3500, 0, "Turuncu tanıtım kuşağı"); conex(o, "tank_band", 1110, 1000, 1110, 1450, 0, 2000, 12)
+    p = c.part("pipes", "buhar boruları", STEEL2); p.box("pipe", -3680, -3320, -180, 180, 5950, 6900, note="Buhar çıkış borusu"); p.box("pipe", -3700, 700, -190, 190, 6550, 6930); p.box("pipe", 320, 700, -190, 190, 3000, 6930); p.box("pipe", -2800, -1300, -170, 170, 1800, 2140); p.box("drain", 2400, 2700, -1900, -900, 1200, 1500, note="Boşaltma borusu"); p.box("drain", 2400, 2700, -1900, -1600, 250, 1500)
+    f = c.part("flanges", "flanş ve vanalar", RED); f.box("flange", 230, 790, -280, 280, 3050, 3200, note="Kırmızı flanş"); f.box("flange", -2250, -2050, -280, 280, 1690, 2250); f.py("valve", ngon(300, 8, 2550, 1850), -1800, -1720, note="Vana çarkı"); f.box("valve_stem", 2510, 2590, -1790, -1700, 1480, 1850)
+    g = c.part("platform", "çalışma platformu", DARK); g.box("platform", 900, 3400, -1000, 1000, 3090, 3190, note="Tank üstü platform"); rail(g, 950, 3350, -950, 3180, 3, 850, 70); rail(g, 950, 3350, 950, 3180, 3, 850, 70, "")
+    [g.box("ladder", x, x+70, -1290, -1220, 250, 4030, note="Merdiven" if x < 1500 else "") for x in (1300, 1750)]; [g.box("rung", 1310, 1800, -1280, -1230, 700+i*640, 760+i*640) for i in range(5)]
     return c
 
+def observatory():
+    c = Prop("observatory", "Yanardağ izleme istasyonu", BIG, "break"); b = c.part("plinth", "beton ayaklar", CONC2); b.box("plinth", -4000, 4000, -2100, 2300, 0, 500, note="Beton zemin")
+    [b.box("stilt", x-250, x+250, y-250, y+250, 500, 1100) for x in (-2900, 0) for y in (-1500, 1500)]
+    a = c.part("lab", "ölçüm odası", WHITE); a.box("lab", -3700, 900, -1900, 1900, 1100, 3900, note="Ana ölçüm odası"); t = c.part("tower", "gözlem kulesi", CONC); t.box("tower", 1000, 3600, -1600, 1600, 500, 6000, note="Gözlem kulesi")
+    k = c.part("deck", "gözlem katı", DARK); k.box("deck", 700, 3900, -1950, 1950, 6000, 6250, note="Gözlem katı döşemesi"); k.taper("roof", (650, 3950, -2000, 2000), 7750, (900, 3700, -1700, 1700), 8050, "Eğimli çatı"); k.box("lab_roof", -3950, 950, -2150, 2150, 3900, 4150, note="Kül taşıyan kalın çatı")
+    g = c.part("panes", "camlar", PANE); g.box("glass_room", 900, 3700, -1750, 1750, 6250, 7750, note="Dört yanı camlı gözlem odası"); g.box("pane", -3300, 500, -1940, 1940, 2500, 3350, note="Uzun pencere bandı")
+    m = c.part("mullions", "cam çerçeveleri", STEEL); [m.box("mullion", x-60, x+60, y-60, y+60, 6250, 7750, note="Köşe dikmesi" if x < 1000 and y < 0 else "") for x in (900, 2300, 3700) for y in (-1750, 1750)]; [m.box("mullion", x-50, x+50, -1970, -1930, 2500, 3350) for x in (-2030, -770)]
+    r = c.part("stripe", "turuncu kuşak", ORANGE); r.box("stripe", -3740, 940, -1935, 1935, 1500, 1800, note="Turuncu kuşak"); r.box("tower_stripe", 960, 3640, -1640, 1640, 5000, 5400)
+    d = c.part("door", "kapı ve merdiven", DARK); d.box("door", 1900, 2700, -1660, -1590, 500, 2600, note="Çelik kapı"); d.box("step", 1700, 2900, -2050, -1600, 500, 640)
+    s = c.part("antenna_mast", "anten direği", STEEL2); s.box("antenna_mast", 2200, 2400, -100, 100, 8040, 9000, note="Anten direği"); h = c.part("radar", "dönen tarama anteni", WHITE); h.px("radar", [(-180, 8950), (120, 8950), (260, 9500), (120, 9560), (-60, 9120), (-180, 9080)], 800, 3800, note="Dönen tarama anteni"); c.move("radar_turn", ["radar"], "spin", (2300, 0, 9000), (0, 0, 1), 70)
+    v = c.part("roof_kit", "çatı donanımı", STEEL2); v.box("cooler", -3100, -1900, -700, 700, 4140, 4850, note="Klima dış ünitesi"); v.box("exhaust", -800, -400, -200, 200, 4140, 5150, note="Havalandırma bacası"); v.py("dish_arm", [(-1350, 4140), (-1150, 4140), (-1150, 4900), (-1350, 4900)], -900, -700)
+    coney(v, "dish", 620, -1250, 200, -900, -1250, 5000, 10, "Veri çanağı"); return c
+
+# ---------- orta
 def gas_vent():
-    c = Prop("gas_vent", "Gaz bacası", BIG)
-    u = rough((1, .88, 1.05, .9, 1.02, .86, 1.04)); V = ((-1500, 500, 1250, 4900), (1150, 700, 1050, 3500), (300, -1350, 900, 2300))
-    a = c.part("chimney", "kaya bacalar", ROCK); b = c.part("sulphur", "kükürt halkaları", SULPHUR); k = c.part("throat", "bacanın içi", LAVA); m = c.part("chimney_foot", "baca tabanı", RED)
-    for i, (x, y, r, h) in enumerate(V):
+    c = Prop("gas_vent", "Kükürtlü gaz yarığı", MEDIUM, "solid"); V = ((-1500, 300, 1500, 3600, 0), (1050, 600, 1250, 2500, .4), (300, -1100, 900, 1300, .8))
+    m = c.part("foot", "yarık sırtı", B1); a = c.part("chimney", "kırık baca kayaları", B2); b = c.part("sulphur", "kükürt kabuğu", SULPHUR); k = c.part("throat", "bacanın içi", LAVA)
+    m.loft("mound", "xy(0)", scaled(rough((1, .78, .95, .8, 1.05, .84, .98, .76), 1.45, .85), 2700), "xy(700)", scaled(rough((1, .78, .95, .8, 1.05, .84, .98, .76), 1.45, .85), 1900), note="Alçak yarık sırtı")
+    for i, (x, y, r, h, ph) in enumerate(V):
         nt = lambda s: s if i == 0 else ""
-        tube(m, "foot", u, [(x, y, 0, r*1.35), (x, y, h*.28, r)], nt("Yayvan taban"))
-        tube(a, "chimney", u, [(x, y, h*.27, r*.88), (x+80, y, h*.62, r*.72), (x+80, y, h, r*.62)], nt("Kaya baca"))
-        tube(b, "sulphur", u, [(x+80, y, h-60, r*.62), (x+80, y, h+260, r*.86)], nt("Kükürt kabuğu")); b.loft("sulphur_band", f"xy({h*.6:g})", scaled(u, r*.84, x+80, y), f"xy({h*.6+190:g})", scaled(u, r*.8, x+80, y))
-        k.cone("throat", r*.5, h+200, r*.42, h+320, 6, x+80, y, nt("Kor ağız"))
-        n = f"puff_{i+1}"; p = c.part(n, "buhar topağı", PUFF); w = rough((1, .92, 1.04, .9, 1, .95))
-        for dx, dz, s in ((0, 900, .75), (r*.45, 1850, .95), (-r*.1, 2900, .6)):
-            z = h+dz; tube(p, "puff", w, [(x+80+dx, y, z-r*s*.7, r*s*.55), (x+80+dx, y, z, r*s), (x+80+dx, y, z+r*s*.7, r*s*.5)], nt("Yükselen buhar") if dz == 900 else "")
-        c.move(n, [n], "slide", (x+80, y, h), (0, 0, 1), 260+60*i, .3+.08*i)
-    r = c.part("crust", "kükürtlü zemin", SULPHUR); r.loft("crust", "xy(0)", scaled(rough((1, .85, 1.05, .9, 1, .88, 1.04, .9)), 3000), "xy(120)", scaled(rough((1, .85, 1.05, .9, 1, .88, 1.04, .9)), 2800), note="Sarı kabuk")
-    return c
+        for q, (g, w, e) in enumerate(((1, .74, 1.0), (.72, .8, .9), (.88, .66, 1.05), (.56, .78, .95))):
+            t = ph+.35+q*math.pi/2; C, S = math.cos(t), math.sin(t); u = quad(t, .34, w); a.loft("slab", "xy(300)", scaled(u, r, x+C*r*.72, y+S*r*.72), f"xy({h*g:g})", scaled(u, r*.62, x+C*r*.42*e, y+S*r*.42*e), note=nt("İçe yaslanan kırık kaya levhaları") if q == 0 else "")
+        k.cone("throat", r*.42, 600, r*.24, h*.52, 6, x, y, nt("Levhaların arasından görünen kor"))
+    w = rough((1, .72, 1.08, .8, .95, .7, 1.05, .82), 1.3, .7); b.loft("stain", "xy(0)", scaled(w, 1500, 2300, -1900), "xy(60)", scaled(w, 1420, 2300, -1900), note="Yerdeki kükürt lekesi"); b.loft("stain", "xy(0)", scaled(w, 900, -2900, -1700), "xy(50)", scaled(w, 840, -2900, -1700)); b.loft("crust", "xy(690)", scaled(w, 620, -300, -400), "xy(780)", scaled(w, 520, -300, -400), note="Sırttaki kükürt kabuğu"); c.move("throat_glow", ["throat"], "pulse", (0, 0, 600), (0, 0, 1), .05, .8)
+    r = c.part("rubble", "kaya parçaları", SCORIA2); [boulder(r, x, y, 0, q, h, 101+i, "Kaya parçaları" if i == 0 else "") for i, (x, y, q, h) in enumerate(((-3700, -500, 700, 620), (3900, -300, 620, 560), (-900, -2500, 480, 400)))]; return c
 
 def obsidian():
-    c = Prop("obsidian_rock", "Obsidyen kristal", BIG, "break")
-    d = c.part("dark", "koyu kristaller", GEM); l = c.part("light", "parlak kristaller", GEM2); u = rough((1, .92, 1, .9, 1.04, .94)); 
-    for i, (x, y, r, h, dx, dy) in enumerate(((0, 300, 900, 6400, 250, 200), (-1500, 200, 720, 4700, -1150, 100), (1450, 100, 760, 5100, 1200, 0), (-650, -1200, 560, 2900, -350, -750), (900, -1300, 520, 2500, 500, -800), (-2500, -500, 460, 2300, -1050, -250), (2500, -300, 480, 2700, 1100, -200))):
-        p = d if i in (0, 3, 6, 5) else l; f = .74
-        tube(p, "crystal", u, [(x, y, 0, r*.8), (x+dx*f, y+dy*f, h*f, r)], "Eğik altıgen kristal" if i < 2 else ""); (l if p is d else d).loft("tip", f"xy({h*f:g})", scaled(u, r, x+dx*f, y+dy*f), f"xy({h:g})", scaled(u, r*.16, x+dx*1.05, y+dy*1.05), note="Kesik uç" if i < 2 else "")
-    g = c.part("glow", "dipteki kor", LAVA); w = rough((1, .85, 1.08, .88, 1.02, .9, 1.05, .84)); g.loft("glow", "xy(0)", scaled(w, 3300, 0, -200), "xy(200)", scaled(w, 2900, 0, -200), note="Kristalin çıktığı kor yarık")
-    r = c.part("rubble", "çevre kayaları", CRUST); rocks(r, ((-2700, -2000, 650, 620), (2500, -2100, 750, 700), (0, -2900, 500, 420), (3100, 1200, 600, 700)))
-    return c
+    c = Prop("obsidian_rock", "Obsidyen kayası", MEDIUM, "break"); d = c.part("dark", "camsı koyu levhalar", GLASS1); l = c.part("light", "parlak kırık yüzler", GLASS2); u = rough((1, .72, 1.05, .8, 1), 1.15, .8)
+    for i, (x, y, r, h, dx, dy) in enumerate(((-500, 500, 1500, 4600, 500, 300), (1300, 300, 1150, 3300, 700, 0), (-1900, -100, 1000, 2500, -500, -100), (300, -1100, 950, 1900, 200, -350), (2300, -900, 640, 1300, 350, -200))):
+        p, q = (d, l) if i != 1 else (l, d); f = .7; p.loft("slab", "xy(0)", scaled(u, r, x, y), f"xy({h*f:g})", scaled(u, r*.86, x+dx*f, y+dy*f), note="Eğik kırılmış levha" if i < 2 else ""); q.loft("facet", f"xy({h*f:g})", scaled(u, r*.86, x+dx*f, y+dy*f), f"xy({h:g})", scaled(u, r*.3, x+dx*1.6, y+dy*1.4), note="Keskin kırık yüz" if i < 2 else "")
+    b = c.part("bedrock", "taban kayası", B1); [boulder(b, x, y, 0, r, h, 121+i, "Taban kayaları" if i == 0 else "") for i, (x, y, r, h) in enumerate(((-2300, -1500, 750, 650), (1500, -1900, 700, 560), (2900, 700, 800, 700)))]; return c
 
+def monitor_mast():
+    c = Prop("monitor_mast", "Gaz ölçüm direği", MEDIUM, "topple"); b = c.part("footing", "beton kaide", CONC2); b.box("footing", -1000, 1000, -1000, 1000, 0, 350, note="Beton kaide")
+    m = c.part("legs", "kafes direk", STEEL, steel=True); [strut(m, "leg", (sx*620, sy*620, 340), (sx*230, sy*230, 9000), 130, note="Daralan dört ayak" if sx < 0 and sy < 0 else "") for sx in (-1, 1) for sy in (-1, 1)]
+    e = c.part("bracing", "çaprazlar", STEEL2); W = lambda z: 620-390*(z-340)/8660; Z = (900, 2300, 3700, 5100, 6500, 7900)
+    for i, (z0, z1) in enumerate(zip(Z, Z[1:])):
+        s = (-1)**i; bary(e, "brace_front", (-s*W(z0), z0), (s*W(z1), z1), 80, -W(z0)-30, -W(z1)+50, "Ön ve arka çaprazlar" if i == 0 else ""); bary(e, "brace_back", (s*W(z0), z0), (-s*W(z1), z1), 80, W(z1)-50, W(z0)+30)
+    t = c.part("bands", "kırmızı uyarı kuşakları", RED); [t.box("band", -W(z)-90, W(z)+90, -W(z)-90, W(z)+90, z, z+330, note="Kırmızı uyarı kuşağı" if z < 5000 else "") for z in (4400, 8550)]
+    a = c.part("arms", "ölçüm kolları", DARK); a.box("arm", -1500, 1500, -50, 50, 7250, 7350, note="Ölçüm aletlerinin kolu"); a.box("top_pole", -50, 50, -50, 50, 8850, 10150, note="Tepe direği"); a.box("sensor", -1620, -1220, -200, 200, 6750, 7260, note="Gaz ölçer"); a.box("sensor", 1300, 1560, -130, 130, 7340, 7800)
+    n = c.part("cups", "rüzgârölçer", ORANGE); n.box("cup_arm", -480, 480, -40, 40, 10140, 10220, note="Dönen rüzgârölçer"); n.box("cup_cross", -40, 40, -480, 480, 10225, 10300); [n.box("cup", x-110, x+110, y-110, y+110, 10090, 10330) for x, y in ((-500, 0), (500, 0), (0, -500), (0, 500))]; c.move("wind_cups", ["cups"], "spin", (0, 0, 10180), (0, 0, 1), 220)
+    s = c.part("solar", "güneş paneli", PANE); s.px("solar", [(-1500, 2100), (-1440, 2050), (-700, 3150), (-760, 3200)], -900, 900, note="Eğik güneş paneli"); k = c.part("box", "kayıt kutusu", YELLOW); k.box("logger", -450, 450, -920, -560, 900, 1700, note="Kayıt kutusu"); return c
+
+def pipeline():
+    c = Prop("pipeline", "Buhar boru hattı", MEDIUM, "break"); s = c.part("supports", "çelik ayaklar", DARK, steel=True); R = 330; z = 1500
+    for x in (-5300, -2300, 2300, 5300): s.box("support", x-110, x+110, -700, -520, 0, z-150, note="H ayaklar" if x < -5000 else ""); s.box("support", x-110, x+110, 520, 700, 0, z-150); s.box("support_beam", x-130, x+130, -800, 800, z-R-200, z-R)
+    p = c.part("pipe", "yalıtımlı borular", STEEL); [conex(p, "pipe", R, a, R, b, 0, z, 10, "Yatay boru" if a < -5000 else "") for a, b in ((-6400, -3850), (-3750, -1950), (1950, 3750), (3850, 6400))]
+    q = c.part("bend", "genleşme halkası", STEEL); [q.cyl("riser", R, z-R, 3700, 10, x, 0, "Genleşme halkasının dikmesi" if x < 0 else "") for x in (-1600, 1600)]; conex(q, "crossover", R, -1920, R, 1920, 0, 4040, 10, "Üstten geçen boru")
+    f = c.part("flanges", "flanşlar", ORANGE); [conex(f, "flange", 430, x-55, 430, x+55, 0, z, 10, "Turuncu flanşlar" if x < -3000 else "") for x in (-3800, -1990, 1990, 3800)]; [f.cyl("flange_ring", 430, 2550, 2660, 10, x, 0) for x in (-1600, 1600)]
+    w = c.part("wheel", "vana", RED); w.box("valve_body", 4350, 4850, -200, 200, 1790, 2150, note="Vana gövdesi"); w.cyl("valve_stem", 60, 2140, 2500, 6, 4600, 0); w.cyl("valve_wheel", 380, 2480, 2560, 8, 4600, 0, "Vana çarkı")
+    r = c.part("rocks", "kayalar", B1); [boulder(r, x, y, 0, a, b, 141+i, "Kayalar" if i == 0 else "") for i, (x, y, a, b) in enumerate(((-200, -300, 850, 800), (3700, -700, 520, 450)))]; return c
+
+def ash_shelter():
+    c = Prop("ash_shelter", "Çelik sığınak", MEDIUM, "break"); a = c.part("hut", "konteyner gövde", BLUE); a.box("hut", -2700, 2700, -1200, 1200, 250, 2700, note="Çelik konteyner"); r = c.part("ribs", "saç kıvrımları", "#245A8C"); [r.box("rib", x-90, x+90, -1260, 1260, 420, 2560, note="Oluklu saç" if x < -2300 else "") for x in (-2400, -1900, 1500, 1950, 2400)]
+    k = c.part("skids", "kızaklar ve köşeler", DARK); [k.box("skid", -2800, 2800, y-140, y+140, 0, 260, note="Çelik kızak" if y < 0 else "") for y in (-900, 900)]; [k.box("corner", x-90, x+90, y-90, y+90, 250, 2790) for x in (-2690, 2690) for y in (-1190, 1190)]
+    t = c.part("roof", "kül çatısı", STEEL2); t.py("roof", [(-3100, 3000), (3100, 3500), (3100, 3640), (-3100, 3140)], -1700, 1600, note="Külü kaydıran eğik çatı"); [k.box("roof_post", x-70, x+70, y-70, y+70, 2690, z) for x, z in ((-2500, 3080), (2500, 3480)) for y in (-1000, 1000)]
+    h = c.part("ash_heap", "çatıda biriken kül", B4); h.py("ash_heap", [(-2900, 3150), (900, 3455), (700, 3620), (-2300, 3480)], -1300, 1200, note="Çatıda biriken kül")
+    d = c.part("door", "kapı", ORANGE); d.box("door", -900, 100, -1300, -1190, 300, 2400, note="Turuncu çelik kapı"); d.box("vent_flap", 500, 1200, -1290, -1190, 1500, 2100, note="Kepenk"); g = c.part("panes", "cam", PANE); g.box("pane", -650, -150, -1330, -1290, 1550, 2100, note="Kapı camı")
+    m = c.part("kit", "dış donanım", STEEL); m.box("generator", 2850, 4000, -700, 500, 0, 1100, note="Jeneratör kutusu"); m.box("exhaust", 3050, 3200, 150, 300, 1090, 1750); m.box("locker", -3600, -2850, -600, 500, 0, 1400, note="Dolap"); y = c.part("marks", "sarı levhalar", YELLOW); y.py("mark", [(-2100, 1700), (-1300, 1700), (-1700, 2400)], -1300, -1250, note="Üçgen uyarı levhası"); y.box("kit_mark", 3100, 3750, -730, -690, 500, 800); return c
+
+def lavawall():
+    c = Prop("lavawall", "Lav yönlendirme duvarı", MEDIUM, "break"); a = c.part("blocks", "beton bloklar", CONC); b = c.part("blocks_dark", "isli bloklar", CONC2); y = c.part("bands", "sarı uyarı bandı", YELLOW)
+    J = lambda x0, x1, z0: [(x0+60, z0), (x1-60, z0), (x1, z0+80), (x1, z0+1080), (x1-60, z0+1140), (x0+60, z0+1140), (x0, z0+1080), (x0, z0+80)]
+    for k, (z, X) in enumerate(((0, (-4500, -2250, 0, 2250, 4500)), (1150, (-3375, -1125, 1125, 3375)), (2300, (-2250, 0)))):
+        for i, x in enumerate(X): (a if (i+k) % 3 else b).py("block", J(x-1100, x+1100, z), -650+k*40, 650-k*40, note="Üst üste geçen beton blok" if (k, i) in ((0, 0), (0, 1)) else "")
+    [y.box("band", x-1000, x+1000, -680, -630, 700, 960, note="Uyarı bandı" if x < -4000 else "") for x in (-4500, 0, 4500)]; s = c.part("stripes", "band şeritleri", DARK); [s.py("stripe", [(x+o, 700), (x+o+220, 700), (x+o+420, 960), (x+o+200, 960)], -695, -675) for x in (-4500, 0, 4500) for o in (-800, 100)]
+    l = c.part("crust", "arkada soğuyan lav", CHAR); l.px("crust", [(600, 0), (3400, 0), (2900, 900), (1700, 1900), (680, 2100)], -4300, 3300, note="Duvarın arkasında yığılmış lav kabuğu"); g = c.part("glow", "kabuk çatlakları", LAVA); [barx(g, "crack", (690, 2110), (1720, 1910), 60, x-90, x+90, "Kabuktaki kor çatlak" if x < -3000 else "") for x in (-3300, -1400, 700, 2500)]; c.move("crack_glow", ["glow"], "pulse", (0, 1200, 2000), (0, 0, 1), .04, .7); return c
+
+# ---------- küçük
 def lava_rock():
-    c = Prop("lava_rock", "Lav kayası", SMALL)
-    a = c.part("slabs", "çatlak kabuk", CRUST); b = c.part("slab_red", "kızıl kabuk", RED); R = rough((1, .9, 1.05, .92, 1.03, .9))
-    for i, (x, y, r, z) in enumerate(((-850, 100, 900, 1900), (820, 250, 820, 1500), (50, -950, 620, 1000), (150, 1150, 700, 2300))):
-        p = b if i == 1 else a; u = R; tube(p, "slab", u, [(x*1.15, y*1.15, 0, r*1.12), (x, y, z*.6, r), (x*.8, y*.8, z, r*.6)], "Lavın ayırdığı kabuk" if i < 2 else "")
-    k = c.part("core", "lav çekirdeği", LAVA); k.cone("core", 1500, 0, 1050, 1250, 7, 0, 100, "Aralardan görünen lav"); k.cone("core_top", 1050, 1250, 450, 1650, 7, 0, 100)
-    p = c.part("puddle", "sızan lav", HOT); w = rough((1, .8, 1.06, .86, 1.02, .84)); p.loft("puddle", "xy(0)", scaled(w, 1000, 900, -1300), "xy(90)", scaled(w, 880, 900, -1300), note="Sızan lav")
-    return c
-
-def ember_rock():
-    c = Prop("ember_rock", "Kor kaya", SMALL, "break")
-    k = c.part("core", "kor çekirdek", LAVA); n = 7
-    for z0, r0, z1, r1 in ((220, 620, 750, 1010), (750, 1010, 1350, 1010), (1350, 1010, 1880, 620)): k.cone("core", r0, z0, r1, z1, n, note="Kor küre" if z0 == 220 else "")
-    c.move("ember", ["core"], "pulse", (0, 0, 1050), (0, 0, 1), .07, .9)
-    p = c.part("plates", "soğumuş kabuk", CRUST)
-    for i in range(5):
-        t = 2*math.pi*(i+.25)/5; u = quad(t, .22, .54); C, S = math.cos(t), math.sin(t)
-        tube(p, "plate", u, [(760*C, 760*S, 60, 700), (1010*C, 1010*S, 760, 900), (1010*C, 1010*S, 1320, 900), (720*C, 720*S, 1980, 560)], "Küreyi saran kabuk" if i == 0 else "")
-    h = c.part("crown", "tepe kabuğu", RED); h.cone("crown", 520, 1840, 300, 2150, 5, note="Tepe kabuğu")
-    a = c.part("ash", "dipteki kül", ASH); a.cone("ash", 1450, 0, 1050, 150, 8, note="Kül halkası")
-    return c
+    c = Prop("lava_rock", "Kor çatlaklı kaya", SMALL, "solid"); a = c.part("shell", "kaya kabuk", B1); b = c.part("shell_red", "kızıl kabuk", SCORIA2); R = rough((1.1, .74, 1.02, .8, 1.12, .7))
+    for i, (x, y, r, z) in enumerate(((-780, 150, 880, 1900), (820, 300, 800, 1450), (80, -900, 640, 1050))): p = b if i == 1 else a; tube(p, "shell", R, [(x*1.1, y*1.1, 0, r*1.12), (x*1.05, y*1.05, z*.5, r), (x*.8+90*i, y*.8, z, r*.45)], "Ayrılmış kabuk" if i < 2 else "")
+    k = c.part("core", "içteki kor", LAVA); k.cone("core", 850, 0, 560, 1080, 7, 0, 80, "Çatlaklardan görünen kor"); return c
 
 def burnt_tree():
-    c = Prop("burnt_tree", "Yanık ağaç", SMALL, "topple")
-    u = rough((1, .85, 1.05, .9, 1.0)); t = c.part("trunk", "kömürleşmiş gövde", CHAR)
-    tube(t, "trunk", u, [(0, 0, 0, 720), (60, 0, 700, 430), (-120, 40, 2700, 330), (160, 0, 4700, 210), (520, 0, 6500, 50)], "Bükülen gövde")
-    b = c.part("limbs", "dallar", CHAR); w = rough((1, 1, 1, 1))
-    for i, P in enumerate((((-120, 0, 2500, 230), (-1500, 100, 3900, 160), (-1750, 100, 5600, 40)), ((60, 0, 3400, 210), (1500, -150, 4500, 140), (2150, -200, 5900, 35)), ((-1000, 60, 3400, 130), (-2300, 0, 3900, 35)), ((100, 0, 4400, 150), (-650, -100, 5500, 110), (-600, -100, 6600, 30)))): tube(b, "limb", w, P, "Yapraksız çatal dal" if i == 0 else "")
-    e = c.part("cracks", "gövdedeki kor", LAVA)
-    for x, z, h in ((-110, 700, 1100), (80, 2100, 1300)): strut(e, "crack", (x, -330 if z < 1000 else -250, z), (x-80 if z < 1000 else x+60, -230 if z < 1000 else -150, z+h), 200, "Kabuk çatlağı" if z == 700 else "")
-    c.move("crack_glow", ["cracks"], "pulse", (0, -250, 1900), (0, 0, 1), .05, 1.1)
-    a = c.part("ash", "dipteki kül", ASH); a.cone("ash", 1450, 0, 800, 230, 8, note="Kül yığını")
-    s = c.part("embers", "közler", HOT); rocks(s, ((900, -700, 240, 330), (-820, -850, 190, 290)), "Köz")
-    return c
+    c = Prop("burnt_tree", "Yanmış ağaç", SMALL, "topple"); t = c.part("trunk", "kömürleşmiş gövde", CHAR); [limb(t, "trunk", a, b, r0, r1, 6, "Eğri gövde" if a[2] == 0 else "") for a, b, r0, r1 in (((0, 0, 0), (50, 0, 700), 520, 330), ((50, 0, 700), (-90, 40, 3000), 330, 240), ((-90, 40, 3000), (220, 0, 5600), 240, 60))]
+    b = c.part("limbs", "çıplak dallar", "#4A4549"); [limb(b, "limb", p, q, r0, r1, 5, "Çıplak dal" if i == 0 else "") for i, (p, q, r0, r1) in enumerate((((-80, 40, 2500), (-1300, 100, 4100), 150, 45), ((0, 0, 3500), (1350, -150, 4700), 130, 40), ((-700, 70, 3300), (-1700, -200, 3900), 80, 30), ((90, 0, 4500), (-500, 200, 5700), 90, 30), ((700, -70, 4100), (900, 300, 5200), 70, 25)))]
+    a = c.part("ash", "dipteki kül", B4); a.cone("ash", 1250, 0, 700, 190, 8, note="Kül yığını"); return c
 
-def coal_barrel():
-    c = Prop("coal_barrel", "Kömür varili", SMALL, "burst")
-    b = c.part("drum", "varil", RED, steel=True); b.cyl("drum", 600, 0, 1650, 10, note="Sac varil")
-    r = c.part("hoops", "varil çemberleri", STEEL)
-    for z in (80, 760, 1500): r.cyl("hoop", 650, z, z+130, 10, note="Çember" if z == 80 else "")
-    p = c.part("label", "sarı kuşak", HOT); p.cyl("label", 615, 960, 1330, 10, note="Sarı kuşak")
-    k = c.part("coal", "kömür", CHAR); k.cone("coal", 545, 1600, 260, 1980, 7, note="Kömür yığını")
-    e = c.part("embers", "yanan kömür", LAVA); 
-    for x, y, q, h in ((230, -230, 230, 2010), (-260, -60, 210, 2060), (60, 270, 200, 1980)): e.cone("ember", q, 1620, q*.5, h, 5, x, y, "Yanan parça" if x == 230 else "")
-    c.move("ember_glow", ["embers"], "pulse", (0, 0, 1650), (0, 0, 1), .08, 1.3)
-    s = c.part("spill", "dökülen kömür", CHAR); rocks(s, ((900, -350, 230, 260), (720, -760, 170, 180), (-840, -420, 200, 210)), "Yere düşen kömür")
-    return c
+def fuel_drums():
+    c = Prop("fuel_drums", "Yakıt varilleri", SMALL, "burst"); p = c.part("pallet", "çelik palet", DARK); [p.box("pallet_foot", -1350, 1350, y-90, y+90, 0, 130, note="Palet ayağı" if y < 0 else "") for y in (-800, 800)]; p.box("pallet", -1400, 1400, -950, 950, 130, 230, note="Çelik palet")
+    D = ((-680, -300), (640, -350), (0, 560)); b = c.part("drums", "kırmızı variller", RED, steel=True); [b.cyl("drum", 560, 230, 1850, 10, x, y, "Yakıt varili" if x < -600 else "") for x, y in D]
+    r = c.part("hoops", "varil çemberleri", STEEL2); [r.cyl("hoop", 590, 960, 1060, 10, x, y, "Orta çember" if x < -600 else "") for x, y in D]; w = c.part("marks", "uyarı levhaları", YELLOW); [w.py("mark", [(x-210, 1430), (x, 1220), (x+210, 1430), (x, 1640)], y-575, y-530, note="Baklava uyarı levhası" if x < 0 else "") for x, y in D[:2]]
+    s = c.part("cap", "dolum ağızları", DARK); [s.box("cap", x+120, x+300, y-90, y+90, 1845, 1910) for x, y in D]; return c
 
-def mine_cart():
-    c = Prop("mine_cart", "Maden arabası", SMALL, "break")
-    t = c.part("tub", "sac tekne", RUST); t.py("tub", [(-1050, 700), (1050, 700), (1450, 1850), (-1450, 1850)], -780, 780, note="Öne arkaya açılan tekne")
-    r = c.part("lip", "tekne ağzı", HOT); r.box("lip", -1540, 1540, -860, 860, 1780, 1930, note="Kalın ağız"); 
-    f = c.part("chassis", "şasi", CHAR); f.box("chassis", -1250, 1250, -620, 620, 520, 740, note="Şasi")
-    w = c.part("wheels", "tekerler", STEEL)
-    for x in (-720, 720): w.py("wheel", ngon(360, 8, x, 480), -800, 800, note="Ray tekerleri" if x < 0 else "")
-    o = c.part("ore", "kor cevher", LAVA); u = rough((1, .85, 1.05, .9, 1))
-    for i, (x, y, q, h) in enumerate(((-650, 100, 620, 2500), (550, -80, 680, 2650))): tube(o, "ore", u, [(x, y, 1850, q), (x+40, y, h, q*.45)], "Kor cevher" if i == 0 else "")
-    g = c.part("gems", "obsidyen parçaları", GEM2)
-    for x, y, q, h in ((-60, -420, 260, 2650), (80, 420, 280, 2500)): g.cone("gem", q, 1850, q*.2, h, 5, x, y, "Kristal" if y < 0 else "")
-    c.move("cart", ["tub", "lip", "chassis", "wheels", "ore", "gems"], "slide", (0, 0, 0), (1, 0, 0), 420, .18)
-    l = c.part("rails", "raylar", STEEL, steel=True)
-    for y in (-620, 620): l.box("rail", -2300, 2300, y-60, y+60, 60, 135, note="Ray" if y < 0 else "")
-    s = c.part("sleepers", "traversler", WOOD)
-    for i in range(4): x = -1800+i*1200; s.box("sleeper", x-170, x+170, -950, 950, 0, 80, note="Travers" if i == 0 else "")
-    return c
+def hazard_sign():
+    c = Prop("hazard_sign", "Uyarı levhası", SMALL, "topple"); p = c.part("posts", "çelik direkler", STEEL2, steel=True); [p.box("post", x-70, x+70, -60, 60, 0, 3300, note="Çelik direk" if x < 0 else "") for x in (-600, 600)]
+    b = c.part("board", "siyah kenar", DARK); b.py("board", [(-1450, 1700), (1450, 1700), (0, 4150)], -130, -60, note="Üçgen levha"); b.box("lower", -1150, 1150, -130, -60, 1080, 1560, note="Alt levha")
+    y = c.part("face", "sarı yüz", YELLOW); y.py("face", [(-1180, 1850), (1180, 1850), (0, 3850)], -160, -125, note="Sarı yüz"); s = c.part("symbol", "yanardağ simgesi", DARK); s.py("symbol", [(-640, 2000), (640, 2000), (190, 2720), (-190, 2720)], -185, -155, note="Yanardağ simgesi"); r = c.part("arrow", "kırmızı ok", RED); r.py("eruption", [(-90, 2790), (90, 2790), (150, 3250), (-150, 3250)], -185, -155, note="Püskürme çizgisi"); r.py("arrow", [(-900, 1250), (350, 1250), (350, 1130), (950, 1320), (350, 1510), (350, 1390), (-900, 1390)], -160, -125, note="Kaçış yönü oku"); return c
 
-ALL = [cone, lava_arch, lavafall, basalt_bridge, metal_bridge, columns, crane, gas_vent, obsidian, lava_rock, ember_rock, burnt_tree, coal_barrel, mine_cart]
-PLACES = {"cone": (0, 0), "lava_arch": (29000, 0), "lavafall": (-21000, 0), "basalt_bridge": (-23000, -17000), "metal_bridge": (-5500, -17000), "columns": (7000, -17000), "crane": (15000, -17000),
-          "gas_vent": (26000, -17000), "obsidian_rock": (35000, -17000), "lava_rock": (-14000, -29000), "ember_rock": (-8000, -29000), "burnt_tree": (-2000, -29000), "coal_barrel": (3000, -29000), "mine_cart": (8500, -29000)}
+def seismo():
+    c = Prop("seismo", "Deprem ölçüm kutusu", SMALL, "topple"); b = c.part("pad", "beton taban", CONC2); b.box("pad", -950, 950, -700, 700, 0, 200, note="Beton taban"); a = c.part("cabinet", "alet dolabı", WHITE); a.box("cabinet", -750, 250, -450, 450, 200, 1450, note="Alet dolabı")
+    d = c.part("trim", "dolap ayrıntıları", DARK); d.box("lid", -810, 310, -510, 510, 1450, 1540, note="Kapak"); d.box("grille", -600, 100, -475, -440, 380, 620); d.box("mast", 560, 680, -60, 60, 200, 3050, note="Direk"); o = c.part("stripe", "turuncu kuşak", ORANGE); o.box("stripe", -765, 265, -465, 465, 950, 1150, note="Turuncu kuşak"); o.box("beacon", 540, 700, -80, 80, 3050, 3260, note="İkaz lambası")
+    s = c.part("solar", "güneş paneli", PANE); s.px("solar", [(-560, 1950), (-510, 1900), (330, 2600), (280, 2660)], -100, 1340, note="Eğik güneş paneli"); g = c.part("solar_edge", "panel çerçevesi", STEEL); g.px("solar_edge", [(-590, 1880), (-540, 1835), (360, 2585), (310, 2630)], -150, -100); g.px("solar_edge", [(-590, 1880), (-540, 1835), (360, 2585), (310, 2630)], 1340, 1390); return c
+
+def windsock():
+    c = Prop("windsock", "Rüzgâr hortumu", SMALL, "topple"); b = c.part("footing", "beton kaide", CONC2); b.box("footing", -450, 450, -450, 450, 0, 300, note="Beton kaide"); p = c.part("pole", "çelik direk", STEEL, steel=True); p.cyl("pole", 85, 290, 5600, 6, note="Çelik direk")
+    f = c.part("ring", "ağız halkası", DARK); f.box("swivel", -110, 420, -60, 60, 5150, 5270, note="Döner bağlantı"); conex(f, "ring", 440, 400, 440, 480, 0, 5210, 8, "Ağız halkası"); o = c.part("sock_orange", "turuncu dilimler", ORANGE); w = c.part("sock_white", "beyaz dilimler", WHITE)
+    r = lambda i: 420-i*48; z = lambda i: 5210-i*45
+    for i in range(5): q = o if i % 2 == 0 else w; q.loft("sock", f"yz({480+i*520})", ngon(r(i), 8, 0, z(i)), f"yz({480+(i+1)*520})", ngon(r(i+1), 8, 0, z(i+1)), note="Kumaş dilimi" if i < 2 else "")
+    c.move("sock", ["ring", "sock_orange", "sock_white"], "swing", (0, 0, 5210), (0, 0, 1), 22, .35); return c
+
+def basaltpile():
+    c = Prop("basaltpile", "Devrik sütun parçaları", SMALL, "break"); a = c.part("lying", "yatan sütunlar", B2); conex(a, "lying", 480, -1700, 480, 700, -350, 418, 6, "Yatan sütun", ph=0); conex(a, "lying", 440, -1300, 440, 900, 560, 384, 6, ph=0); conex(a, "lying", 430, -1000, 430, 1000, 60, 1130, 6, "Üstteki sütun", ph=0)
+    b = c.part("standing", "dik kırık sütunlar", B1); [b.cyl("standing", r, 0, h, 6, x, y, "Dik kırık sütun" if i == 0 else "") for i, (x, y, r, h) in enumerate(((1500, 100, 520, 1700), (1250, 1080, 500, 1150), (1700, -950, 440, 620)))]
+    t = c.part("faces", "taze kırık yüzler", B4); [t.cyl("broken_top", r*.86, h-5, h+60, 6, x, y) for x, y, r, h in ((1500, 100, 520, 1700), (1250, 1080, 500, 1150))]; conex(t, "broken_end", 400, -1740, 400, -1695, -350, 418, 6, "Taze kırık uç", ph=0); return c
+
+ALL = [cone, lava_arch, lavafall, metal_bridge, columns, geotherm, observatory, gas_vent, obsidian, monitor_mast, pipeline, ash_shelter, lavawall, lava_rock, burnt_tree, fuel_drums, hazard_sign, seismo, windsock, basaltpile]
+PLACES = {"cone": (0, 0), "lava_arch": (31000, 0), "lavafall": (-24000, 0), "metal_bridge": (-29000, -17000), "columns": (-16000, -17000), "geotherm": (-5000, -17000), "observatory": (6500, -17000), "gas_vent": (17000, -17000), "obsidian_rock": (25500, -17000), "monitor_mast": (33000, -17000),
+          "pipeline": (-28000, -28000), "ash_shelter": (-15000, -28000), "lavawall": (-3000, -28000), "lava_rock": (6500, -28000), "burnt_tree": (11500, -28000), "fuel_drums": (16000, -28000), "hazard_sign": (20500, -28000), "seismo": (25000, -28000), "windsock": (29000, -28000), "basaltpile": (35500, -28000)}
 if __name__ == "__main__": main(ALL, "Volkan çevresi", PLACES)

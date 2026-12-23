@@ -238,10 +238,10 @@
  "lods": [
   {
    "file": "magma_LOD0.obj",
-   "tris": 15802,
+   "tris": 15623,
    "limit": 16000,
    "objects": {
-    "body": 6189,
+    "body": 6010,
     "driver_head": 373,
     "flag": 76,
     "wheel_FL": 1599,
@@ -260,10 +260,10 @@
   },
   {
    "file": "magma_LOD1.obj",
-   "tris": 4992,
+   "tris": 4903,
    "limit": 5000,
    "objects": {
-    "body": 2610,
+    "body": 2521,
     "driver_head": 104,
     "flag": 30,
     "wheel_FL": 328,
@@ -282,10 +282,10 @@
   },
   {
    "file": "magma_LOD2.obj",
-   "tris": 1423,
+   "tris": 1411,
    "limit": 1500,
    "objects": {
-    "body": 733,
+    "body": 721,
     "driver_head": 36,
     "flag": 30,
     "wheel_FL": 116,

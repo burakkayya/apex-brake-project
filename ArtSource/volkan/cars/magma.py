@@ -149,9 +149,13 @@ def body():
     p = part("body_dark_digits", "yarış numarası")
     for x0, x1, f in ((694, 699, 1), (-699, -694, -1)):
         for g in digits(p, f, (-20, 705), 1.35): p.solid("side_number", "x", g if f > 0 else g[::-1], x0, x1)
+    for g in digits(p, -1, (0, 752), .72): p.solid("rear_number", "y", g[::-1], 1994, 2001)
     p = part("body_cream", "numara panelleri")
     plate = [(-265, 540), (225, 540), (255, 570), (235, 860), (205, 880), (-250, 865), (-280, 835), (-290, 570)]
     p.solid("plate", "x", plate, 684, 695, 3, "b", True, "Kapıdaki numara zemini")
+    p.box("rear_plate", -175, 175, 1984, 1996, 668, 836, note="Arka tampondaki numara zemini")
+    p.solid("tail_edge", "x", [(1936, 1186), (1958, 1190), (1962, 1206), (1940, 1202)], -640, 640, note="Kuyruk dudağında krem şerit")
+    p.solid("door_slash", "x", [(300, 560), (390, 560), (500, 850), (410, 850)], 686, 697, mir=True, note="Kapıda eğik blok")
 
 def cage():
     p = part("body_frame_cage", "boru kafes")
@@ -182,19 +186,20 @@ def mech():
     p.solid("head", "y", [(60, 840), (250, 900), (215, 1010), (25, 950)], 790, 1170, 14, mir=True, note="V silindir kapakları")
     p.lathe("filter", [(95, 0), (105, 12), (105, 70), (80, 88)], (0, 960, 985), (0, 0, 1), 12, note="Hava filtresi")
     p.box("gearbox", -140, 140, 1200, 1560, 480, 720, 40, note="Şanzıman")
-    p.lathe("muffler", [(48, 0), (78, 22), (78, 250), (52, 275), (44, 350)], (170, 1640, 700), (0, 1, 0.05), 10, True, "Susturucular")
-    p.tube("header_pipe", [(200, 900, 830), (330, 1050, 700), (250, 1400, 640), (170, 1650, 700)], 46, 7, True, b=110)
+    p.lathe("muffler", [(60, 0), (88, 24), (88, 496), (60, 520)], (-260, 1700, 640), (1, 0, 0), 10, note="Enine yatan susturucu")
+    p.box("tail_outlet", 236, 372, 1760, 1990, 548, 612, 8, "b", True, "Yanda dikdörtgen egzoz çıkışı")
+    p.tube("header_pipe", [(200, 900, 830), (330, 1050, 700), (250, 1400, 640), (170, 1650, 650)], 46, 7, True, b=110)
     p.box("radiator", -300, 300, 1300, 1360, 760, 1050, 12)
     p = part("body_dark_tips", "egzoz ağızları")
-    p.lathe("tip", [(36, 0), (36, 4)], (170, 1990.5, 717.5), (0, 1, 0.05), 10, True)
+    p.box("tip", 252, 356, 1986, 1995, 564, 596, mir=True)
 
 def lights():
     p = part("body_lamp", "farlar")
     p.solid("headlight", "y", [(150, 690), (278, 690), (288, 762), (140, 762)], -2010, -1990, 6, "a", True, "Burun farları")
     for i in range(6): p.solid("bar_cell", "y", [(-330+i*111.5, 1600), (-330+i*111.5+102, 1600), (-330+i*111.5+102, 1642), (-330+i*111.5, 1642)], -380, -368, 4, "a")
-    p.lathe("round_lamp", [(66, 0), (56, 14)], (175, -2098, 868), (0, -1, 0), 14, True, "Yuvarlak arazi lambaları")
+    for i in range(5): p.solid("nose_cell", "y", [(-243+i*99, 838), (-243+i*99+90, 838), (-243+i*99+90, 894), (-243+i*99, 894)], -2112, -2098, 4, "a", note="Burnun üstünde tek parça uzun far" if i == 0 else "")
     p = part("body_dark_lamps", "lamba gövdeleri")
-    p.lathe("housing", [(40, 0), (78, 40), (80, 92), (70, 98)], (175, -2002, 868), (0, -1, 0), 14, True)
+    p.box("housing", -262, 262, -2100, -2020, 824, 908, 12, note="Uzun farın kasası")
     p.box("housing_foot", 160, 190, -2070, -2040, 795, 830, mir=True)
     p = part("body_tail", "stoplar")
     p.solid("tail_strip", "y", [(200, 925), (405, 915), (405, 965), (210, 975)], 1786, 1802, 5, "b", True)
@@ -316,7 +321,7 @@ def far():
     p = part("l2_body_frame", "uzak kafes")
     p.tube("pillar", [(548, -690, 930), (468, -235, 1540)], 56, 4, True); p.tube("hoop", [(548, 436, 850), (468, 430, 1550)], 56, 4, True); p.tube("nerf", [(690, -600, 430), (690, 600, 430)], 50, 4, True); p.tube("bumper", [(-400, 1965, 700), (400, 1965, 700)], 56, 4)
     p = part("l2_body_cream", "uzak numara zemini"); p.solid("plate", "x", [(-280, 550), (240, 550), (240, 870), (-280, 870)], 676, 690, mir=True)
-    p = part("l2_body_lamp", "uzak farlar"); p.box("round_lamp", 115, 235, -2110, -2040, 808, 928, mir=True); p.box("bar", -330, 330, -382, -370, 1600, 1642)
+    p = part("l2_body_lamp", "uzak farlar"); p.box("nose_bar", -245, 245, -2110, -2030, 832, 900); p.box("bar", -330, 330, -382, -370, 1600, 1642)
     p = part("l2_body_tail", "uzak stoplar"); p.box("strip", 200, 405, 1788, 1802, 915, 975, mir=True)
     p = part("l2_body_suit", "uzak pilot"); p.box("torso", -200, 200, 130, 350, 850, 1090, 40, "b"); p.box("arms", -210, 210, -190, 140, 850, 940)
     p = part("l2_body_seat", "uzak koltuk"); p.box("seat", -210, 210, 350, 430, 850, 1290)

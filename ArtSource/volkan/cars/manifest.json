@@ -2,128 +2,188 @@
  "axes": "OBJ sağ elli: sağ -X, üst +Y, ön +Z, metre (Unity içe aktarımı X'i çevirir: sağ +X)",
  "cars": {
   "crusher": {
-   "title": "Kaya ezici",
-   "tris": 3186,
+   "title": "Ağır arazi kamyoneti",
+   "tris": 4488,
    "wheel_radius_m": 0.48,
    "moves": {
-    "flywheel": {
-     "kind": "spin",
-     "pivot": [
-      0.0,
-      1.23,
-      -0.3
-     ],
-     "axis": [
-      1.0,
-      0.0,
-      0.0
-     ],
-     "amount": 420,
-     "speed": 1.0,
-     "trigger": "always"
-    },
-    "load": {
-     "kind": "slide",
-     "pivot": [
-      0.0,
-      1.9,
-      -0.7
-     ],
-     "axis": [
-      0.0,
-      1.0,
-      0.0
-     ],
-     "amount": 28,
-     "speed": 5,
-     "trigger": "always"
-    },
     "driver_head": {
      "kind": "swing",
      "pivot": [
-      0.45,
-      1.66,
-      1.05
+      0.33,
+      1.45,
+      1.18
      ],
      "axis": [
       0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "rain_light": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.685,
+      -2.1275
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.2,
+     "speed": 2,
+     "trigger": "always"
+    },
+    "antenna": {
+     "kind": "swing",
+     "pivot": [
+      0.6,
+      2.1,
+      0.64
+     ],
+     "axis": [
       1.0,
+      0.0,
       0.0
      ],
-     "amount": 16,
-     "speed": 0.35,
+     "amount": 9,
+     "speed": 1.4,
      "trigger": "always"
     }
    },
    "parts": {
     "body/paint": {
-     "tris": 694,
-     "color": "#FFC23D",
-     "closed": true
-    },
-    "body/trim": {
-     "tris": 156,
-     "color": "#3A3F4A",
-     "closed": true
-    },
-    "body/stripes": {
-     "tris": 96,
-     "color": "#FFF1D2",
-     "closed": true
-    },
-    "body/suit": {
-     "tris": 68,
-     "color": "#FF5A1F",
+     "tris": 740,
+     "color": "#74B816",
      "closed": true
     },
     "body/screen": {
      "tris": 12,
-     "color": "#27405C",
+     "color": "#1E2638",
+     "closed": true
+    },
+    "body/carbon": {
+     "tris": 304,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/bed": {
+     "tris": 76,
+     "color": "#74B816",
+     "closed": true
+    },
+    "body/livery": {
+     "tris": 72,
+     "color": "#3B404B",
+     "closed": true
+    },
+    "body/plate": {
+     "tris": 48,
+     "color": "#F2F5FA",
+     "closed": true
+    },
+    "body/number": {
+     "tris": 368,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 84,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/springs": {
+     "tris": 112,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/spare": {
+     "tris": 240,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "body/spare_rim": {
+     "tris": 136,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/cage": {
+     "tris": 112,
+     "color": "#3B404B",
+     "closed": true
+    },
+    "body/pipes": {
+     "tris": 20,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/shield": {
+     "tris": 12,
+     "color": "#E0A52E",
+     "closed": true
+    },
+    "body/mirrors": {
+     "tris": 56,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/seat": {
+     "tris": 24,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/suit": {
+     "tris": 12,
+     "color": "#2B3040",
+     "closed": true
+    },
+    "body/stops": {
+     "tris": 24,
+     "color": "#FF2418",
+     "closed": true
+    },
+    "body/tow": {
+     "tris": 60,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mudflaps": {
+     "tris": 48,
+     "color": "#24262D",
      "closed": true
     },
     "body/lamps": {
-     "tris": 48,
+     "tris": 12,
      "color": "#FFF3C4",
      "closed": true
     },
-    "body/beacon": {
-     "tris": 20,
-     "color": "#FF5A1F",
-     "closed": true
-    },
-    "body/tails": {
-     "tris": 24,
-     "color": "#FF3B30",
-     "closed": true
-    },
-    "flywheel/flywheel": {
-     "tris": 164,
-     "color": "#FF5A1F",
-     "closed": true
-    },
-    "flywheel/flywheel_arms": {
-     "tris": 88,
-     "color": "#FFF1D2",
-     "closed": true
-    },
-    "load/rocks": {
-     "tris": 140,
-     "color": "#6A5656",
-     "closed": true
-    },
-    "load/embers": {
-     "tris": 84,
-     "color": "#FF5A1F",
+    "body/edges": {
+     "tris": 36,
+     "color": "#FFC928",
      "closed": true
     },
     "driver_head/helmet": {
-     "tris": 44,
-     "color": "#FFF1D2",
+     "tris": 60,
+     "color": "#F2F5FA",
      "closed": true
     },
     "driver_head/visor": {
+     "tris": 36,
+     "color": "#74B816",
+     "closed": true
+    },
+    "rain_light/rain": {
      "tris": 12,
-     "color": "#27405C",
+     "color": "#FF2418",
+     "closed": true
+    },
+    "antenna/antenna": {
+     "tris": 12,
+     "color": "#3B404B",
      "closed": true
     },
     "wheel_FL/tire": {
@@ -132,242 +192,528 @@
      "closed": true
     },
     "wheel_FL/rim": {
-     "tris": 156,
-     "color": "#FFC23D",
+     "tris": 212,
+     "color": "#DCE3EA",
      "closed": true
     }
    }
   },
   "heatshield": {
-   "title": "Isı kalkanlı kamyonet",
-   "tris": 2922,
-   "wheel_radius_m": 0.46,
+   "title": "Isı kalkanlı pikap",
+   "tris": 3996,
+   "wheel_radius_m": 0.465,
    "moves": {
-    "louver_1": {
+    "driver_head": {
      "kind": "swing",
      "pivot": [
-      0.0,
-      1.785,
-      -0.45
-     ],
-     "axis": [
-      1.0,
-      0.0,
-      0.0
-     ],
-     "amount": 12,
-     "speed": 0.45,
-     "trigger": "always"
-    },
-    "louver_2": {
-     "kind": "swing",
-     "pivot": [
-      0.0,
-      1.652,
-      -0.82
-     ],
-     "axis": [
-      1.0,
-      0.0,
-      0.0
-     ],
-     "amount": 12,
-     "speed": 0.45,
-     "trigger": "always"
-    },
-    "louver_3": {
-     "kind": "swing",
-     "pivot": [
-      0.0,
-      1.519,
-      -1.19
-     ],
-     "axis": [
-      1.0,
-      0.0,
-      0.0
-     ],
-     "amount": 12,
-     "speed": 0.45,
-     "trigger": "always"
-    },
-    "louver_4": {
-     "kind": "swing",
-     "pivot": [
-      0.0,
-      1.386,
-      -1.56
-     ],
-     "axis": [
-      1.0,
-      0.0,
-      0.0
-     ],
-     "amount": 12,
-     "speed": 0.45,
-     "trigger": "always"
-    },
-    "fan": {
-     "kind": "spin",
-     "pivot": [
-      0.0,
-      0.79,
-      -2.14
+      0.3,
+      1.13,
+      -0.04
      ],
      "axis": [
       0.0,
       0.0,
       -1.0
      ],
-     "amount": 540,
-     "speed": 1.0,
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "rain_light": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.65,
+      -2.13
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.2,
+     "speed": 2,
      "trigger": "always"
     }
    },
    "parts": {
     "body/paint": {
-     "tris": 610,
-     "color": "#1FA39A",
+     "tris": 520,
+     "color": "#DCE3EA",
      "closed": true
     },
-    "body/screens": {
-     "tris": 24,
-     "color": "#27405C",
+    "body/screen": {
+     "tris": 12,
+     "color": "#1E2638",
      "closed": true
     },
-    "body/windows": {
-     "tris": 24,
-     "color": "#27405C",
+    "body/carbon": {
+     "tris": 436,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/foil": {
+     "tris": 76,
+     "color": "#E0A52E",
      "closed": true
     },
     "body/shield": {
-     "tris": 60,
-     "color": "#DDE3E8",
+     "tris": 68,
+     "color": "#DCE3EA",
      "closed": true
     },
-    "body/trim": {
-     "tris": 188,
-     "color": "#3A3F4A",
+    "body/posts": {
+     "tris": 96,
+     "color": "#3B404B",
      "closed": true
     },
-    "body/radiator": {
-     "tris": 184,
+    "body/louver": {
+     "tris": 48,
+     "color": "#7D8694",
+     "closed": true
+    },
+    "body/glow": {
+     "tris": 12,
      "color": "#FF5A1F",
      "closed": true
     },
+    "body/livery": {
+     "tris": 72,
+     "color": "#3B404B",
+     "closed": true
+    },
+    "body/plate": {
+     "tris": 60,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/number": {
+     "tris": 224,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/mirrors": {
+     "tris": 56,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/cage": {
+     "tris": 88,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/seat": {
+     "tris": 24,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/suit": {
+     "tris": 12,
+     "color": "#E9EDF4",
+     "closed": true
+    },
+    "body/stops": {
+     "tris": 36,
+     "color": "#FF2418",
+     "closed": true
+    },
+    "body/pipes": {
+     "tris": 24,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/bores": {
+     "tris": 24,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/tow": {
+     "tris": 60,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mudflaps": {
+     "tris": 48,
+     "color": "#24262D",
+     "closed": true
+    },
     "body/lamps": {
-     "tris": 136,
+     "tris": 36,
      "color": "#FFF3C4",
      "closed": true
     },
-    "body/tails": {
-     "tris": 24,
-     "color": "#FF3B30",
+    "driver_head/helmet": {
+     "tris": 60,
+     "color": "#E0A52E",
      "closed": true
     },
-    "louver_1/louver_1": {
+    "driver_head/visor": {
+     "tris": 36,
+     "color": "#24262D",
+     "closed": true
+    },
+    "rain_light/rain": {
      "tris": 12,
-     "color": "#DDE3E8",
-     "closed": true
-    },
-    "louver_2/louver_2": {
-     "tris": 12,
-     "color": "#FF8A3D",
-     "closed": true
-    },
-    "louver_3/louver_3": {
-     "tris": 12,
-     "color": "#DDE3E8",
-     "closed": true
-    },
-    "louver_4/louver_4": {
-     "tris": 12,
-     "color": "#FF8A3D",
-     "closed": true
-    },
-    "fan/fan": {
-     "tris": 56,
-     "color": "#FFC23D",
+     "color": "#FF2418",
      "closed": true
     },
     "wheel_FL/tire": {
-     "tris": 212,
+     "tris": 204,
      "color": "#2B2D33",
      "closed": true
     },
     "wheel_FL/rim": {
-     "tris": 180,
-     "color": "#DDE3E8",
+     "tris": 260,
+     "color": "#3B404B",
      "closed": true
     }
    }
   },
   "obsidian": {
-   "title": "Obsidyen spor",
-   "tris": 2562,
+   "title": "Obsidyen prototip",
+   "tris": 3844,
    "wheel_radius_m": 0.45,
    "moves": {
-    "wing": {
+    "wing_flap": {
      "kind": "swing",
      "pivot": [
       0.0,
-      1.34,
-      -1.91
+      1.506,
+      -2.154
      ],
      "axis": [
       1.0,
       0.0,
       0.0
      ],
-     "amount": 12,
+     "amount": 8,
      "speed": 0.5,
+     "trigger": "always"
+    },
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.0,
+      0.94,
+      0.02
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "rain_light": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.45,
+      -2.2225
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.2,
+     "speed": 2,
      "trigger": "always"
     }
    },
    "parts": {
     "body/paint": {
-     "tris": 670,
-     "color": "#6B4FA0",
+     "tris": 540,
+     "color": "#6A2BD9",
      "closed": true
     },
-    "body/screens": {
+    "body/screen": {
+     "tris": 12,
+     "color": "#1E2638",
+     "closed": true
+    },
+    "body/carbon": {
+     "tris": 532,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/fin": {
+     "tris": 20,
+     "color": "#6A2BD9",
+     "closed": true
+    },
+    "body/wing_ends": {
      "tris": 24,
-     "color": "#332A4D",
+     "color": "#6A2BD9",
      "closed": true
     },
-    "body/windows": {
+    "body/livery": {
+     "tris": 148,
+     "color": "#F2F5FA",
+     "closed": true
+    },
+    "body/number": {
+     "tris": 240,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/metal": {
+     "tris": 64,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/springs": {
+     "tris": 112,
+     "color": "#74B816",
+     "closed": true
+    },
+    "body/accent": {
+     "tris": 48,
+     "color": "#74B816",
+     "closed": true
+    },
+    "body/mirrors": {
+     "tris": 56,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/cage": {
+     "tris": 88,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/seat": {
      "tris": 24,
-     "color": "#332A4D",
+     "color": "#24262D",
      "closed": true
     },
-    "body/shards": {
-     "tris": 96,
-     "color": "#8E76C9",
+    "body/suit": {
+     "tris": 12,
+     "color": "#E9EDF4",
      "closed": true
     },
-    "body/trim": {
-     "tris": 80,
-     "color": "#3A3F4A",
+    "body/stops": {
+     "tris": 12,
+     "color": "#FF2418",
      "closed": true
     },
-    "body/glow": {
-     "tris": 144,
-     "color": "#FF5A1F",
+    "body/pipes": {
+     "tris": 24,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/bores": {
+     "tris": 24,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/tow": {
+     "tris": 60,
+     "color": "#74B816",
+     "closed": true
+    },
+    "body/mudflaps": {
+     "tris": 48,
+     "color": "#24262D",
      "closed": true
     },
     "body/lamps": {
-     "tris": 24,
+     "tris": 36,
      "color": "#FFF3C4",
      "closed": true
     },
-    "wing/wing": {
-     "tris": 20,
-     "color": "#8E76C9",
+    "wing_flap/flap": {
+     "tris": 12,
+     "color": "#F2F5FA",
      "closed": true
     },
-    "wing/wing_tips": {
+    "driver_head/helmet": {
+     "tris": 60,
+     "color": "#6A2BD9",
+     "closed": true
+    },
+    "driver_head/visor": {
+     "tris": 36,
+     "color": "#F2F5FA",
+     "closed": true
+    },
+    "rain_light/rain": {
+     "tris": 12,
+     "color": "#FF2418",
+     "closed": true
+    },
+    "wheel_FL/tire": {
+     "tris": 188,
+     "color": "#2B2D33",
+     "closed": true
+    },
+    "wheel_FL/rim": {
+     "tris": 212,
+     "color": "#F2F5FA",
+     "closed": true
+    }
+   }
+  },
+  "ashrally": {
+   "title": "Kül rallisi",
+   "tris": 4476,
+   "wheel_radius_m": 0.455,
+   "moves": {
+    "driver_head": {
+     "kind": "swing",
+     "pivot": [
+      0.3,
+      1.11,
+      -0.03
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 6,
+     "speed": 0.5,
+     "trigger": "always"
+    },
+    "rain_light": {
+     "kind": "pulse",
+     "pivot": [
+      0.0,
+      0.68,
+      -2.155
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "amount": 0.2,
+     "speed": 2,
+     "trigger": "always"
+    },
+    "antenna": {
+     "kind": "swing",
+     "pivot": [
+      -0.4,
+      1.57,
+      -0.62
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "amount": 9,
+     "speed": 2,
+     "trigger": "always"
+    }
+   },
+   "parts": {
+    "body/paint": {
+     "tris": 668,
+     "color": "#1AA3EC",
+     "closed": true
+    },
+    "body/screen": {
+     "tris": 12,
+     "color": "#1E2638",
+     "closed": true
+    },
+    "body/carbon": {
+     "tris": 600,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/wing": {
+     "tris": 12,
+     "color": "#1AA3EC",
+     "closed": true
+    },
+    "body/livery": {
+     "tris": 196,
+     "color": "#F2F5FA",
+     "closed": true
+    },
+    "body/number": {
+     "tris": 432,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/accent": {
+     "tris": 72,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mirrors": {
+     "tris": 56,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/cage": {
+     "tris": 136,
+     "color": "#F2F5FA",
+     "closed": true
+    },
+    "body/seat": {
      "tris": 24,
-     "color": "#FF5A1F",
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/suit": {
+     "tris": 12,
+     "color": "#2B3040",
+     "closed": true
+    },
+    "body/stops": {
+     "tris": 52,
+     "color": "#FF2418",
+     "closed": true
+    },
+    "body/pipes": {
+     "tris": 24,
+     "color": "#AEB6C4",
+     "closed": true
+    },
+    "body/bores": {
+     "tris": 24,
+     "color": "#24262D",
+     "closed": true
+    },
+    "body/tow": {
+     "tris": 60,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/mudflaps": {
+     "tris": 48,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "body/lamps": {
+     "tris": 72,
+     "color": "#FFF3C4",
+     "closed": true
+    },
+    "driver_head/helmet": {
+     "tris": 60,
+     "color": "#1AA3EC",
+     "closed": true
+    },
+    "driver_head/visor": {
+     "tris": 36,
+     "color": "#FFC928",
+     "closed": true
+    },
+    "rain_light/rain": {
+     "tris": 12,
+     "color": "#FF2418",
+     "closed": true
+    },
+    "antenna/antenna": {
+     "tris": 12,
+     "color": "#3B404B",
      "closed": true
     },
     "wheel_FL/tire": {
@@ -376,124 +722,8 @@
      "closed": true
     },
     "wheel_FL/rim": {
-     "tris": 144,
-     "color": "#FF5A1F",
-     "closed": true
-    }
-   }
-  },
-  "ashrally": {
-   "title": "Kül rallisi",
-   "tris": 3006,
-   "wheel_radius_m": 0.46,
-   "moves": {
-    "cyclone": {
-     "kind": "spin",
-     "pivot": [
-      0.0,
-      1.85,
-      -0.09
-     ],
-     "axis": [
-      0.0,
-      1.0,
-      0.0
-     ],
-     "amount": 420,
-     "speed": 1.0,
-     "trigger": "always"
-    },
-    "wipers": {
-     "kind": "swing",
-     "pivot": [
-      0.0,
-      1.08,
-      0.78
-     ],
-     "axis": [
-      0.0,
-      0.63059,
-      0.77611
-     ],
-     "amount": 9,
-     "speed": 1.1,
-     "trigger": "always"
-    }
-   },
-   "parts": {
-    "body/paint": {
-     "tris": 562,
-     "color": "#DCD3C4",
-     "closed": true
-    },
-    "body/screens": {
-     "tris": 24,
-     "color": "#27405C",
-     "closed": true
-    },
-    "body/windows": {
-     "tris": 48,
-     "color": "#27405C",
-     "closed": true
-    },
-    "body/orange": {
-     "tris": 84,
-     "color": "#FF5A1F",
-     "closed": true
-    },
-    "body/trim": {
-     "tris": 168,
-     "color": "#3A3F4A",
-     "closed": true
-    },
-    "body/spare": {
-     "tris": 68,
-     "color": "#2B2D33",
-     "closed": true
-    },
-    "body/spare_rim": {
-     "tris": 56,
-     "color": "#FFC23D",
-     "closed": true
-    },
-    "body/ash": {
-     "tris": 12,
-     "color": "#A3978F",
-     "closed": true
-    },
-    "body/lamps": {
-     "tris": 136,
-     "color": "#FFF3C4",
-     "closed": true
-    },
-    "body/tails": {
-     "tris": 24,
-     "color": "#FF3B30",
-     "closed": true
-    },
-    "cyclone/cyclone": {
-     "tris": 92,
-     "color": "#FFC23D",
-     "closed": true
-    },
-    "cyclone/cyclone_cap": {
-     "tris": 28,
-     "color": "#FF5A1F",
-     "closed": true
-    },
-    "wipers/wipers": {
-     "tris": 24,
-     "color": "#3A3F4A",
-     "closed": true
-    },
-    "wheel_FL/tire": {
-     "tris": 252,
-     "color": "#2B2D33",
-     "closed": true
-    },
-    "wheel_FL/rim": {
-     "tris": 168,
-     "color": "#FFC23D",
+     "tris": 244,
+     "color": "#F2F5FA",
      "closed": true
     }
    }

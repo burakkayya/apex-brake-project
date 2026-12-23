@@ -1,51 +1,75 @@
-newmtl c_27405C
-Kd 0.1529 0.2510 0.3608
+newmtl c_22384F
+Kd 0.1333 0.2196 0.3098
 d 1
-newmtl c_3B3236
-Kd 0.2314 0.1961 0.2118
+newmtl c_245A8C
+Kd 0.1412 0.3529 0.5490
 d 1
-newmtl c_4A3B3B
-Kd 0.2902 0.2314 0.2314
+newmtl c_2B2A3A
+Kd 0.1686 0.1647 0.2275
 d 1
-newmtl c_57494A
-Kd 0.3412 0.2863 0.2902
+newmtl c_2F6FA8
+Kd 0.1843 0.4353 0.6588
 d 1
-newmtl c_6A5656
-Kd 0.4157 0.3373 0.3373
+newmtl c_35333A
+Kd 0.2078 0.2000 0.2275
 d 1
-newmtl c_6B4FA0
-Kd 0.4196 0.3098 0.6275
+newmtl c_383D48
+Kd 0.2196 0.2392 0.2824
 d 1
-newmtl c_8A3B33
-Kd 0.5412 0.2314 0.2000
+newmtl c_4A4549
+Kd 0.2902 0.2706 0.2863
 d 1
-newmtl c_8A5636
-Kd 0.5412 0.3373 0.2118
+newmtl c_4B4C57
+Kd 0.2941 0.2980 0.3412
 d 1
-newmtl c_8D99A3
-Kd 0.5529 0.6000 0.6392
+newmtl c_55536E
+Kd 0.3333 0.3255 0.4314
 d 1
-newmtl c_9C86D6
-Kd 0.6118 0.5255 0.8392
+newmtl c_5E3A35
+Kd 0.3686 0.2275 0.2078
 d 1
-newmtl c_A3918A
-Kd 0.6392 0.5686 0.5412
+newmtl c_62636E
+Kd 0.3843 0.3882 0.4314
 d 1
-newmtl c_B5482A
-Kd 0.7098 0.2824 0.1647
+newmtl c_667282
+Kd 0.4000 0.4471 0.5098
 d 1
-newmtl c_D9653A
-Kd 0.8510 0.3961 0.2275
+newmtl c_7A4438
+Kd 0.4784 0.2667 0.2196
 d 1
-newmtl c_E8C948
-Kd 0.9098 0.7882 0.2824
+newmtl c_7B7C86
+Kd 0.4824 0.4863 0.5255
 d 1
-newmtl c_EADFD6
-Kd 0.9176 0.8745 0.8392
+newmtl c_83838A
+Kd 0.5137 0.5137 0.5412
+d 1
+newmtl c_989AA2
+Kd 0.5961 0.6039 0.6353
+d 1
+newmtl c_9AA5B2
+Kd 0.6039 0.6471 0.6980
+d 1
+newmtl c_A4492C
+Kd 0.6431 0.2863 0.1725
+d 1
+newmtl c_A9A8A6
+Kd 0.6627 0.6588 0.6510
+d 1
+newmtl c_B99F45
+Kd 0.7255 0.6235 0.2706
+d 1
+newmtl c_C42E26
+Kd 0.7686 0.1804 0.1490
+d 1
+newmtl c_EEF1F5
+Kd 0.9333 0.9451 0.9608
+d 1
+newmtl c_F0641E
+Kd 0.9412 0.3922 0.1176
+d 1
+newmtl c_F2B824
+Kd 0.9490 0.7216 0.1412
 d 1
 newmtl c_FF5A1F
 Kd 1.0000 0.3529 0.1216
-d 1
-newmtl c_FFC23D
-Kd 1.0000 0.7608 0.2392
 d 1
