@@ -69,7 +69,7 @@
   "sc": 30.5,
   "bolum": 10,
   "start": 388,
-  "ev": "burst@190@@.6,topple@268@@1,geyser@329"
+  "ev": "burst@190@@.6,topple@268@@1@chimney,geyser@329"
  },
  "metropol": {
   "sc": 30.22,
