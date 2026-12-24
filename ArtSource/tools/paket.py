@@ -8,12 +8,13 @@ import numpy as np
 from PIL import Image
 sys.dont_write_bytecode = True
 T = Path(__file__).resolve().parent; SRC = T.parent; CELL, GRID, MOST = 8, 16, 250
+FAR = {"#FFF6DA": "lamp_head", "#D81E1E": "lamp_tail"}      # araçta bu renkteki yüzeyler ayrı parçadır: oyunda ışır, frende arka lamba parlar
 WHEELS = {"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"}; ORDER = ["arabalar", "binalar", "gokdelen", "sokak", "tasitlar", "doga"]
 def load(p):
     sys.path[:0] = [str(T), str(p.parent)]; s = importlib.util.spec_from_file_location(f"{p.parent.parent.name}_{p.stem}", p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 def build(a):
     p, i = a; m = load(Path(p)).ALL[i](); from poly import normal
-    A = np.array([t[2] for t in m.T]); N = np.array([normal(t[2], t[3:]) for t in m.T]); return dict(key=m.key, title=m.title, cat=m.cat, tough=m.tough, limit=m.limit, moves=m.moves, paint=getattr(m, "paint", None) if m.cat == "araç" else None, fix=getattr(m, "paint", None), o=[t[0] for t in m.T], c=[t[1] for t in m.T], A=A, N=N)
+    A = np.array([t[2] for t in m.T]); N = np.array([normal(t[2], t[3:]) for t in m.T]); return dict(key=m.key, title=m.title, cat=m.cat, tough=m.tough, limit=m.limit, moves=m.moves, sari=m.cat == "araç" and getattr(m, "S", {}).get("far") == "sari", paint=getattr(m, "paint", None) if m.cat == "araç" else None, fix=getattr(m, "paint", None), o=[t[0] for t in m.T], c=[t[1] for t in m.T], A=A, N=N)
 def opened(A):
     """Kapalı olmayan kenar sayısı (kir.py kapalı katı ister)."""
     k = np.round(A.reshape(-1, 3), 4); _, i = np.unique(k, axis=0, return_inverse=True); i = i.reshape(-1, 3); e = np.concatenate([i[:, [0, 1]], i[:, [1, 2]], i[:, [2, 0]]]); e = e[e[:, 0] != e[:, 1]]; n = i.max()+1
@@ -35,6 +36,7 @@ def world(w, out):
     with ProcessPoolExecutor(5) as ex: ML = list(ex.map(build, J, chunksize=3))
     assert len({m["key"] for m in ML}) == len(ML), "yinelenen anahtar"; cnt = {}
     for m in ML:
+        if m["cat"] == "araç": m["o"] = [FAR.get(c.upper(), o) if o == "body" else o for o, c in zip(m["o"], m["c"])]; m["c"] = ["#FFC94A" if m["sari"] and o == "lamp_head" else c for o, c in zip(m["o"], m["c"])]
         m["c"] = [c if c != "paint" or m["paint"] else m["fix"] for c in m["c"]]
         for c in m["c"]:
             if c != "paint": cnt[c.upper()] = cnt.get(c.upper(), 0)+1
@@ -47,7 +49,7 @@ def world(w, out):
     for m in ML:
         car = m["cat"] == "araç"; A, N = m["A"], m["N"]; lo, hi = A.reshape(-1, 3).min(0), A.reshape(-1, 3).max(0); n = len(A); objs = list(dict.fromkeys(m["o"]))
         assert n <= max(m["limit"], 1)*1.6, (m["key"], n, m["limit"]); assert np.isfinite(A).all() and np.isfinite(N).all(), m["key"]
-        if car: assert set(objs) == WHEELS | {"body"} | set(m["moves"]), (m["key"], objs)
+        if car: assert set(objs) == WHEELS | {"body", "lamp_head", "lamp_tail"} | set(m["moves"]), (m["key"], objs)
         assert set(m["moves"]) <= set(objs), m["key"]
         if not m["key"].startswith("cloud") and m["cat"] != "sahil":      # tabanı tam yere oturt (kıyıda y = 0 su çizgisidir, ayaklar altına iner)
             assert abs(lo[1]) < .1, (m["key"], "taban", lo[1]); A[:, :, 1] -= lo[1]
@@ -62,7 +64,7 @@ def world(w, out):
         f.write_text("\n".join([f"mtllib ../{w}.mtl"]+["v %g %g %g" % p for p in v]+["vt %g %g" % p for p in vt]+["vn %g %g %g" % p for p in vn]+body)+"\n", encoding="utf8", newline="\n")
         e = {"key": m["key"], "title": m["title"], "tris": n, "size": [round(float(x), 2) for x in hi-lo]}
         if m["moves"]: e["moves"] = m["moves"]
-        if car: r = max(float(A[i][:, 1].max()) for i in range(n) if m["o"][i] == "wheel_FL")/2; e |= {"paint": m["paint"], "paintSeedUv": uv(cells[("paint", m["key"])]), "wheelRadius": round(r, 3)}
+        if car: r = max(float(A[i][:, 1].max()) for i in range(n) if m["o"][i] == "wheel_FL")/2; e |= {"paint": m["paint"], "paintSeedUv": uv(cells[("paint", m["key"])]), "wheelRadius": round(r, 3), "far": "sari" if m["sari"] else "beyaz"}
         else: e |= {"cat": m["cat"], "tough": m["tough"], "limit": m["limit"]}
         cat["cars" if car else "props"].append(e)
     assert len(colors) <= GRID*GRID; im = Image.new("RGB", (CELL*GRID,)*2)

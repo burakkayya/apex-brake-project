@@ -1,34 +1,7 @@
 """Yol kenarında park etmiş, hareket etmeyen taşıtlar (yeni tarz). Trafik yok; gerçek marka, polis ya da taksi kimliği yok."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
-from cevre import *
-import araba as A
-from araba import HEAD, TAIL, AMBER, TIRE, CHROME, TRIM
-V = lambda k, t, lim=3500, tough="topple": M(k, t, "taşıt", tough, lim)
-def wh(m, x, z, r=.42, w=.28, rim="#C9CED4", dual=False):
-    for s in (-1, 1):
-        with m.at(k=(s, 1, 1)): m.lathe([(x-w/2-(w if dual else 0), r*.9), (x-w/2-(w if dual else 0)+.03, r), (x+w/2-.03, r), (x+w/2, r*.92), (x+w/2, r*.66), (x+w/2-.05, r*.56)], [TIRE, TIRE, TIRE, '#33363B', shade(rim, .6)], 0, r, z, 14, "x", capcol=rim); m.lathe([(x+w/2-.06, r*.26), (x+w/2+.0, r*.2)], rim, 0, r, z, 8, "x"); [m.box(.02, .05, .05, "#6E757C", x+w/2-.045, r+r*.40*math.sin(a)-.025, z+r*.40*math.cos(a)) for a in [2*math.pi*i/5 for i in range(5)]]
-def side_(P, wheels, r, y0, n=7):
-    """Yan profil: P üst noktalar (arkadan öne), alt kenara teker yuvaları açılır. P[0] arka alt, P[-1] ön alt."""
-    Q = list(P)
-    for zc, yc in sorted(wheels, reverse=True):
-        a0 = math.asin(min(1, max(-1, (y0-yc)/r))); [Q.append((zc+r*math.cos(a), yc+r*math.sin(a))) for a in [a0+(math.pi-2*a0)*i/n for i in range(n+1)]]
-    return Q
-def shell(m, P, w, col, b=.05): m.prism(P, w, col, "x", -w/2, b)
-def sidebox(m, w, h, col, z, y, x, t=.02):
-    for s in (-1, 1): m.box(t, h, w, col, s*x, y, z)
-def lights(m, zf, zr, x, y, yr=None, w=.26, h=.16):
-    for s in (-1, 1): m.box(w, h, .04, HEAD, s*x, y, zf, .01); m.box(w*.4, h, .05, AMBER, s*(x+w*.68), y, zf-.01); m.box(w*.7, h*1.2, .04, TAIL, s*x, yr or y, zr, .01)
-def mirrors(m, x, y, z, col=DARK, h=.34):
-    for s in (-1, 1): m.tube([(s*(x-.12), y+.1, z), (s*(x+.12), y+.12, z+.03)], .02, DARK, 4); m.box(.10, h, .18, col, s*(x+.18), y-.05, z+.04, .02)
-def screen_(m, a, b, w, col=GLASS, t=.012, bar=False):
-    """Eğik ön/arka cam: a, b = (z, y) alt ve üst nokta."""
-    d = np.array([b[1]-a[1], -(b[0]-a[0])]); d = d/np.linalg.norm(d)*(1 if a[0] > 0 else -1); P = [a, b, (b[0]+d[0]*t, b[1]+d[1]*t), (a[0]+d[0]*t, a[1]+d[1]*t)]; m.prism(P, w, col, "x", -w/2)
-def grill(m, z, y, w, h, n=4): m.box(w, h, .03, "#1B1E22", 0, y, z); [m.box(w*.94, .02, .02, "#646B72", 0, y+h*(i+1)/(n+1)-.01, z+.02) for i in range(n)]
-def civ(key, title, S, extra=lambda m: None, grl=(.55, .5, .1)):
-    S = {"stations": (-2.05, -1.9, -.55, 0, .45, 1.8, 1.95), "wheel": dict(rim="#C3C8CE", spokes=5, style="single"), **S}; m = A.car(key, title, S); m.cat, m.tough = "taşıt", "topple"; f = m.f; F, Rr = S["front"], S["rear"]
-    A.mirror_(m, .72); A.doors(m, .70, -1.02 if S.get("four", True) else -.45, -.20 if S.get("four", True) else None); A.hoodlines(m, 1.10, F-.22); A.bumper(m, F-.07, .22, 1.50, .24); A.grille(m, F+.02, f["sh"](F)-.10, grl[1]*1.8, grl[2], bars=2); A.grille(m, F+.02, .33, .9, .12, bars=1)
-    A.patch(m, [(F-.10, 2.45), (F-.46, 2.55), (F-.48, 3.35), (F-.14, 3.25)], HEAD, .010, 3); A.bumper(m, Rr+.06, .30, 1.62, .27); A.both(m, lambda m: m.box(.36, .15, .03, TAIL, .54, f["sh"](Rr)-.16, Rr-.005, .015)); A.plateno(m, Rr-.03, .42); A.plateno(m, F+.03, .24); extra(m); m.T = [("body",)+t[1:] for t in m.T if not t[0].startswith("wheel")]; r = S["wheel"].get("r", .345); wh(m, .80, 1.3, r, .24); wh(m, .80, -1.3, r, .24); return m
+from tasit import *
 def car_sedan(): return civ("car_sedan", "Aile sedanı", dict(paint="#5E7F9B", rear=-2.24, front=2.2, limit=5500, width=[(-2.24, .77), (-2.05, .845), (0, .86), (1.7, .85), (2.05, .77), (2.2, .68)], shoulder=[(-2.24, .90), (-1.3, .95), (.6, .90), (1.3, .87), (2.2, .68)], top=[(-2.24, .93), (-1.3, .985), (.8, .94), (1.3, .91), (2.2, .705)], crown=[(-2.24, .94), (-1.3, 1.0), (.8, .97), (1.3, .935), (2.2, .72)], sill=[(-2.24, .30), (-1.9, .21), (1.8, .21), (2.2, .24)], cabin=dict(roof=1.42, z=(1.06, .74, -.20, -1.06, -1.66), zt=(.24, .12, -.30, -.90, -1.12), xb=(.80, .80, .81, .79, .76), xt=(.65, .63, .635, .61, .60)), flare=.02))
 def car_hatch(): return civ("car_hatch", "Küçük hatchback", dict(paint="#E0B23A", rear=-1.92, front=1.98, limit=5500, stations=(-1.85, -1.75, -.55, 0, .45, 1.8, 1.9), width=[(-1.92, .77), (-1.8, .835), (0, .845), (1.7, .83), (1.98, .68)], shoulder=[(-1.92, .94), (-1.3, .97), (.5, .92), (1.3, .90), (1.98, .72)], top=[(-1.92, .97), (-1.3, 1.0), (.7, .97), (1.3, .94), (1.98, .75)], crown=[(-1.92, .98), (-1.3, 1.01), (.7, 1.0), (1.3, .965), (1.98, .77)], sill=[(-1.92, .30), (-1.7, .21), (1.7, .21), (1.98, .24)], cabin=dict(roof=1.50, z=(1.10, .78, -.18, -1.08, -1.82), zt=(.42, .26, -.28, -1.0, -1.46), xb=(.79, .80, .81, .80, .80), xt=(.66, .64, .645, .63, .66), drop=(0, 0, 0, .01, .03)), flare=.02))
 def car_suv(): return civ("car_suv", "Arazi tipi SUV", dict(paint="#3E5A48", rear=-2.2, front=2.16, limit=5500, width=[(-2.2, .84), (-2.05, .89), (0, .90), (1.7, .89), (2.02, .84), (2.16, .78)], shoulder=[(-2.2, 1.07), (-1.3, 1.10), (.6, 1.07), (1.3, 1.05), (2.16, .93)], top=[(-2.2, 1.10), (-1.3, 1.13), (.8, 1.11), (1.3, 1.09), (2.16, .97)], crown=[(-2.2, 1.11), (-1.3, 1.14), (.8, 1.14), (1.3, 1.12), (2.16, .99)], sill=[(-2.2, .40), (-1.9, .30), (1.8, .30), (2.16, .36)], skirt=.17, arch=.45, cabin=dict(roof=1.74, z=(1.08, .82, -.18, -1.20, -2.08), zt=(.52, .36, -.26, -1.14, -1.86), xb=(.84, .85, .86, .85, .84), xt=(.72, .70, .705, .70, .72), drop=(0, 0, 0, 0, .02)), flare=.05, wheel=dict(rim="#AEB4BB", spokes=5, style="single", r=.38)), lambda m: [m.box(.05, .05, 2.0, DARK, x, 1.80, -.7) for x in (-.56, .56)] and [m.box(1.1, .04, .06, DARK, 0, 1.83, z) for z in (-1.3, -.1)])
@@ -37,14 +10,9 @@ def pickup():
     C = [(-.62, 1.0), (.98, 1.0), (.30, 1.68), (-.50, 1.70)]; shell(m, C, 1.56, c, .06); screen_(m, (.92, 1.08), (.36, 1.62), 1.36); m.box(1.30, .44, .02, GLASS, 0, 1.14, -.60); [m.prism([(-.44, 1.10), (.72, 1.10), (.26, 1.58), (-.40, 1.60)], .012, GLASS, "x", x) for x in (.782, -.794)]; sidebox(m, .06, .5, c, .02, 1.09, .79, .03)
     m.box(1.56, .03, 1.8, "#22262A", 0, 1.01, -1.55); [m.box(.13, .10, 1.95, shade(c, .92), x, 1.0, -1.55, .02) for x in (-.85, .85)]; m.box(1.8, .1, .1, shade(c, .92), 0, 1.0, -2.5); crate(m, -.3, -1.9); [m.box(.55, .4, .5, "#B98A4E", .35, 1.04, -1.1)]
     sidebox(m, .02, .55, DARK, .86, .5, .925, .006); sidebox(m, .02, .55, DARK, -.50, .5, .925, .006); sidebox(m, .16, .05, CHROME, -.30, .92, .93, .02); grill(m, 2.46, .58, 1.1, .26); lights(m, 2.46, -2.56, .73, .66, .72); m.box(1.9, .2, .16, CHROME, 0, .36, 2.47, .03); m.box(1.86, .18, .14, CHROME, 0, .38, -2.6, .03); mirrors(m, .82, 1.12, .72, c, .2); wh(m, .80, 1.55, .40); wh(m, .80, -1.45, .40); return m
-def crate(m, x, z): m.box(.6, .5, .6, "#C29A5E", x, 1.04, z, .02); m.box(.62, .06, .62, "#8E6A3A", x, 1.26, z)
 def van():
     m = V("van", "Panelvan", 2600); c = "#EEF0F1"; P = side_([(-2.6, .38), (-2.62, 2.15), (-2.5, 2.35), (1.0, 2.38), (1.35, 2.25), (2.0, 1.28), (2.55, 1.05), (2.62, .38)], [(1.65, .38), (-1.6, .38)], .48, .38); shell(m, P, 1.96, c, .08); m.box(1.6, .3, 4.8, DARK, 0, .22, 0); screen_(m, (1.95, 1.36), (1.42, 2.15), 1.66); [m.prism([(.72, 1.35), (1.62, 1.35), (1.22, 2.02), (.72, 2.05)], .012, GLASS, "x", x) for x in (.982, -.994)]
     sidebox(m, 3.0, .28, ORANGE, -1.0, 1.0, .985, .01); sidebox(m, 2.2, .1, BLUE, -.6, 1.34, .985, .01); [sidebox(m, .02, 1.7, "#8E969C", z, .5, .985, .008) for z in (.62, -.62)]; sidebox(m, 1.2, .03, "#8E969C", -.0, 2.2, .97, .02); m.box(.02, 1.7, .01, "#6E757C", 0, .5, -2.63); [m.box(.62, .6, .02, GLASS, x, 1.4, -2.62) for x in (-.42, .42)]; grill(m, 2.62, .72, 1.0, .22, 3); lights(m, 2.61, -2.63, .76, .74, .9, .26, .2); m.box(1.98, .22, .16, "#5A6067", 0, .36, 2.62, .03); m.box(1.96, .2, .14, "#5A6067", 0, .36, -2.64, .03); mirrors(m, .95, 1.4, 1.75); wh(m, .86, 1.65, .38); wh(m, .86, -1.6, .38); return m
-def cab(m, z, c, w=2.2, y=.55, h=1.9, d=1.7):
-    """Kabin üstü motorlu kamyon kabini; z arka duvar."""
-    P = [(z, y), (z+d, y), (z+d+.05, y+h*.45), (z+d-.22, y+h-.1), (z+d-.4, y+h), (z, y+h)]; shell(m, P, w, c, .08); screen_(m, (z+d+.035, y+h*.49), (z+d-.18, y+h*.90), w-.3); [m.prism([(z+.45, y+h*.48), (z+d-.12, y+h*.48), (z+d-.32, y+h*.88), (z+.45, y+h*.88)], .012, GLASS, "x", x) for x in (w/2+.002, -w/2-.014)]; sidebox(m, .02, h*.8, "#22262A", z+.38, y+.1, w/2, .012); sidebox(m, .02, h*.8, "#22262A", z+d-.05, y+.1, w/2-.01, .012); sidebox(m, .18, .05, DARK, z+.52, y+h*.4, w/2+.01, .03)
-    grill(m, z+d+.03, y+.12, w*.62, h*.26, 4); [m.box(.28, .2, .04, HEAD, s*w*.40, y+.12, z+d+.02, .02) for s in (-1, 1)]; m.box(w+.06, .3, .22, "#3A4047", 0, y-.24, z+d-.02, .04); mirrors(m, w/2, y+h*.55, z+d-.15); [m.box(.14, .05, .08, AMBER, x, y+h, z+d-.5) for x in (-.6, 0, .6)]
 def box_truck():
     m = V("box_truck", "Kutu kasalı kamyon", 3000); m.box(.9, .22, 6.2, DARK, 0, .55, 0); cab(m, 1.5, "#2C64B8"); m.box(2.35, 2.3, 4.6, "#F1F2F0", 0, .85, -.95, .04); [m.box(2.39, .09, 4.64, "#B9BFC4", 0, y, -.95) for y in (.85, 3.06)]; [m.box(2.39, 2.3, .08, "#B9BFC4", 0, .85, z) for z in (-3.2, 1.3)]
     sidebox(m, 4.0, .5, ORANGE, -.95, 1.35, 1.18, .012); [m.prism([(-2.3+.9*i, 1.95), (-1.8+.9*i, 1.95), (-1.4+.9*i, 2.65), (-1.9+.9*i, 2.65)], .012, BLUE, "x", x) for i in range(3) for x in (1.178, -1.19)]; m.box(.03, 2.0, .02, "#8E969C", 0, .95, -3.26); [m.box(.05, 1.9, .04, "#8E969C", x, 1.0, -3.27) for x in (-.4, .4)]; m.box(2.2, .16, .12, "#3A4047", 0, .4, -3.2); [m.box(.22, .14, .05, TAIL, x, .58, -3.27) for x in (-.9, .9)]; sidebox(m, 1.6, .3, "#8E969C", 0, .4, .95, .06); wh(m, .95, 2.35, .46, .28); wh(m, .95, -2.0, .46, .26, dual=True); return m

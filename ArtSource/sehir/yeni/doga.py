@@ -1,4 +1,4 @@
-"""Şehir doğası (yeni tarz): park ve cadde bitkileri, kaya, bulut."""
+"""Şehir doğası (yeni tarz): park ve cadde bitkileri, kaya."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from cevre import *
@@ -28,6 +28,4 @@ def grass_tuft(): m = D("grass_tuft", "Ot öbeği", 300); grass(m, 14, .45, .35)
 def rock_big(): m = D("rock_big", "Büyük kaya", 400, "break"); rock(m, 1.3); rock(m, .6, x=1.3, z=.5); return m
 def rock_group(): m = D("rock_group", "Kaya öbeği", 500, "break"); [rock(m, r, x=x, z=z, sq=(1.1, q, 1)) for r, x, z, q in ((.7, -.6, 0, 1.1), (.5, .5, .2, .8), (.35, .1, .8, .7), (.28, 1.1, -.4, .7))]; grass(m, 6, .4, .3, x=-.1, z=.5); return m
 def park_island(): m = D("park_island", "Çimli ada", 2600, "break"); m.prism([(x, z) for x, z in rrect(6, 3, 1.2, 3)], .22, CONC, "y", 0, .03); m.prism([(x, z) for x, z in rrect(5.6, 2.6, 1.05, 3)], .08, "#66862F", "y", .2, .02); tree(m, 4.6, 1.4, n=5, x=-1.3, y=.25, tr=.11); bush(m, .45, n=2, x=1.2, z=.3, y=.27, flower="#F6C62C"); rock(m, .4, x=2.0, z=-.4, y=.25); grass(m, 8, .4, .3, x=.3, z=-.5, y=.27); return m
-def cloud_a(): m = D("cloud_a", "Bulut", 700, "solid"); cloud(m, 3, 5); return m
-def cloud_b(): m = D("cloud_b", "Uzun bulut", 900, "solid"); cloud(m, 2.6, 8); return m
-ALL = [tree_round, tree_tall, tree_wide, tree_leaning, tree_autumn, tree_red, tree_blossom, tree_young, tree_pine, tree_cypress, palm_tall, palm_pair, bush_round, bush_flower, hedge_box, topiary, flowerbed, grass_tuft, rock_big, rock_group, park_island, cloud_a, cloud_b]
+ALL = [tree_round, tree_tall, tree_wide, tree_leaning, tree_autumn, tree_red, tree_blossom, tree_young, tree_pine, tree_cypress, palm_tall, palm_pair, bush_round, bush_flower, hedge_box, topiary, flowerbed, grass_tuft, rock_big, rock_group, park_island]

@@ -20,7 +20,7 @@ def smooth(P, n=40):
 
 ZF, ZR, RW = 1.3, -1.3, .345
 TIRE, RIM, DARK, TRIM, GLASS, CHROME = "#24262B", "#C9CED6", "#17191D", "#2A2D33", "#1B2530", "#D9DEE5"
-HEAD, TAIL, AMBER = "#FFF6DA", "#D81E1E", "#FF9A1F"
+HEAD, TAIL, AMBER = "#FFF6DA", "#D81E1E", "#FF9A1F"      # HEAD ve TAIL yüzeyleri paketlerken lamp_head / lamp_tail parçası olur; S["far"] = "sari" ise ön far sarı
 
 def wheel(m, sx, z, r=RW, w=.25, x=.80, rim=RIM, spokes=5, style="twin", lip=None, caliper="#D8322A"):
     n = 20; o = x+w/2; name = "wheel_"+("F" if z > 0 else "R")+("L" if sx > 0 else "R")
