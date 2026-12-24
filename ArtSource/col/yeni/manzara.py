@@ -14,10 +14,10 @@ def kumul_deniz():
 def dag_col(): return dag("dag_col", "Uzak kızıl sıradağ", 77, 720, 260, 170, [(.16, .5, .6, .26), (.36, .5, 1.0, .28), (.58, .5, .78, .28), (.80, .5, .92, .24)], 66, 30, .60, KZ)
 def masa_dag():
     """Düzlükte yükselen üç kaya masası."""
-    m = C("masa_dag", "Kaya masaları", 4200)
-    for x, z, rx, rz, h, s in ((-92, 0, 46, 34, 92, .86), (6, -30, 58, 40, 118, .88), (104, 6, 34, 28, 80, .84), (62, 26, 9, 8, 70, .7), (-30, 34, 12, 10, 46, .7)): katman(m, rx, rz, h, x, z, 0, 15, 9, KIZIL, s, etek=.55, jit=.10)
+    m = C("masa_dag", "Kaya masaları", 6500)
+    for x, z, rx, rz, h, s in ((-92, 0, 46, 34, 92, .86), (6, -30, 58, 40, 118, .88), (104, 6, 34, 28, 80, .84), (62, 26, 9, 8, 70, .7), (-30, 34, 12, 10, 46, .7)): katman(m, rx, rz, h, x, z, 0, 26 if rx > 20 else 12, 9, KIZIL, s, etek=.55, jit=.13)
     return m
-def kemer_dev(): m = C("kemer_dev", "Dev kaya kemeri", 2600); kemer(m, 120, 84, 20, 24, n=20, kalin=1.8); [katman(m, 24, 20, h, x, 2, 0, 12, 7, KIZIL, .80, etek=.4) for x, h in ((-82, 46), (88, 38))]; [m.blob(R_, KIZIL, x, 2, z, .2, 0, (1.3, .8, 1), flat=0) for R_, x, z in ((8, -34, 14), (6, 28, 18), (5, 4, -16))]; return m
+def kemer_dev(): m = C("kemer_dev", "Dev kaya kemeri", 2600); kemer(m, 120, 84, 20, 24, n=20, kalin=1.8); [katman(m, 24, 20, h, x, 2, 0, 18, 7, KIZIL, .80, etek=.4) for x, h in ((-82, 46), (88, 38))]; [m.blob(R_, KIZIL, x, 2, z, .2, 0, (1.3, .8, 1), flat=0) for R_, x, z in ((8, -34, 14), (6, 28, 18), (5, 4, -16))]; return m
 def vaha_dev():
     m = C("vaha_dev", "Vaha kasabası", 7500); R = m.rnd; m.prism([(96*math.cos(a)*(1+.07*math.sin(3*a)), 40*math.sin(a)*(1+.07*math.sin(2*a))) for a in [2*math.pi*i/24 for i in range(24)]], 1.0, "#E6B870", "y", 0); m.prism([(52*math.cos(a)*(1+.08*math.sin(3*a)), 15*math.sin(a)+16) for a in [2*math.pi*i/20 for i in range(20)]], .8, "#2FA9B0", "y", .6)
     for i in range(20):
@@ -46,8 +46,8 @@ def petrol_ufuk():
     m.lathe([(0, 1.6), (48, .9)], "#8A929B", 140, 0, -6, 8); m.lathe([(0, .8), (5, 3.0), (11, 1.6), (16, .2)], ["#FFB02E", "#FF7A1C", "#FFD060"], 140, 48, -6, 7); [m.lathe([(-150, .9), (150, .9)], c, 0, 3, z, 6, "x") for z, c in ((26, "#B9632F"), (29, "#C9CED4"))]; return m
 def kaya_tapinak():
     """Kızıl yamaca oyulmuş sütunlu cephe."""
-    m = C("kaya_tapinak", "Kayaya oyulmuş tapınak", 5200); c, d = "#D98A52", "#C0703E"
-    for x, rx, rz, h, z in ((-58, 40, 26, 74, -10), (58, 42, 27, 82, -12), (0, 46, 24, 96, -26)): katman(m, rx, rz, h, x, z, 0, 13, 8, KIZIL, .84, etek=.30, jit=.09)
+    m = C("kaya_tapinak", "Kayaya oyulmuş tapınak", 6500); c, d = "#D98A52", "#C0703E"
+    for x, rx, rz, h, z in ((-58, 40, 26, 74, -10), (58, 42, 27, 82, -12), (0, 46, 24, 96, -26)): katman(m, rx, rz, h, x, z, 0, 22, 8, KIZIL, .84, etek=.30, jit=.12)
     m.box(54, 62, 10, c, 0, 0, 2, .8); m.box(60, 3, 14, d, 0, 0, 3); m.box(48, 24, 1, "#4A2618", 0, 3, 6.9)
     for i in range(6): x = -20+8*i; m.lathe([(0, 2.2), (1.4, 2.2), (1.6, 1.7), (22, 1.5), (23, 2.3), (24.4, 2.3)], [d, d, c, c, d], x, 3, 9.4, 10)
     m.box(54, 4, 7, d, 0, 27.4, 8.4, .4); m.prism([(-25, 31.4), (25, 31.4), (0, 40)], 6, c, "z", 5.6, .4); m.box(9, 14, 1, "#2E170E", 0, 3, 7.6)
@@ -68,8 +68,8 @@ def deve_kervani():
     return m
 def firtina_duvari():
     """Ufukta yükselen kum bulutu (yalnızca manzara)."""
-    m = C("firtina_duvari", "Kum fırtınası duvarı", 7000); R = m.rnd; c = ["#E8BE84", "#D9A468", "#C48A50", "#A8703E"]
-    for i in range(46): x = -300+600*(i+.5)/46+R.uniform(-8, 8); t = R.random(); y = 14+118*t*(1-.35*abs(x/300)); r = R.uniform(24, 40)*(1.15-.35*t); m.blob(r, c, x, y, R.uniform(-22, 22)+16*(1-t), .10, 1, (1.15, .95, .9), flat=0)
+    m = C("firtina_duvari", "Kum fırtınası duvarı", 13000); R = m.rnd; c = ["#DDB07A", "#D3A36A", "#C2905A", "#A8774A"]
+    for i in range(34): x = -300+600*(i+.5)/34+R.uniform(-8, 8); t = R.random(); y = 14+118*t*(1-.35*abs(x/300)); r = R.uniform(30, 48)*(1.15-.35*t); m.blob(r, c, x, y, R.uniform(-22, 22)+16*(1-t), .045, 2, (1.15, .95, .9), flat=0)
     m.box(560, 40, 30, "#B07A46", 0, 0, -10); return m
 def balon_col():
     m = C("balon_col", "Sıcak hava balonu", 1200); n = 16; L = [(4, .9), (7, 3.0), (11, 5.4), (15, 6.6), (19, 6.4), (22, 4.6), (23.6, 2.0), (24, .2)]; m.rings([[(r*math.cos(2*math.pi*i/n), y, -r*math.sin(2*math.pi*i/n)) for i in range(n)] for y, r in L], [[(TURK if (i//2+j) % 2 else "#E8622A") if j != 3 else KIREC for i in range(n)] for j in range(len(L)-1)]); m.box(2.0, 1.5, 2.0, "#9A6A3C", 0, 0, 0, .1); m.box(2.2, .2, 2.2, "#5B3A2A", 0, 1.5, 0, .05); [m.tube([(sx*.95, 1.6, sz*.95), (sx*.7, 4.2, sz*.7)], .05, DARK, 4) for sx in (-1, 1) for sz in (-1, 1)]; m.lathe([(0, .2), (.8, .35), (1.4, .05)], "#FFB040", 0, 2.4, 0, 6); return m

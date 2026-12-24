@@ -9,7 +9,7 @@ function manzaraKur(){const R=[],ek=(k,x,y,z,r,s)=>{const q=by(k);if(!q)return n
  for(const d of DZ){if(d.n<44)continue;const k=GB.hero[(sr?sr.indexOf(d):n)%GB.hero.length],[D0,sc,rad,tn,yy=0]=T_[k];for(const m of[1,1.3,1.7,2.2,3]){const D=D0*m,o=(n%2?1:-1)*D*.05,x=d.x+Math.sin(d.h)*D+Math.cos(d.h)*o,z=d.z+Math.cos(d.h)*D-Math.sin(d.h)*o,s=sc*(1+(m-1)*.55);if(uzYol(x,z)<rad*s*.8+34||R.some(q=>Math.hypot(q[0]-x,q[1]-z)<(q[2]+rad*s)*.8))continue;R.push([x,z,rad*s]);n++;
    if(k==='balon')for(let i=0;i<4;i++){const e=ek(i%2?'balon_mavi':'balon_kirmizi',x+Math.cos(d.h)*[-26,14,40,-4][i],[34,52,26,78][i],z-Math.sin(d.h)*[-26,14,40,-4][i]+[0,30,60,95][i],i,[1.25,1.1,1,1.2][i]);if(e)MT.push([e.g,'balon',i])}
    else if(k==='fener'){ek('headland',x,Y,z,d.h,s);ek('lighthouse',x,Y+4.2*s*.62,z,d.h+Math.PI,s*.8)}
-   else ek(k,x,Y+yy,z,d.h+(k[0]==='d'&&k!=='deniz_kemeri'?Math.PI*(n%2):0)+tn,s);break}}
+   else ek(k,x,Y+yy,z,d.h+(k.startsWith('dag_')?Math.PI*(n%2):0)+tn,s);break}}
  // çevre dağları: güneşin önü ve birkaç aralık açık kalır, ufuk çizgisi görünür
  let cx=0,cz=0;for(const q of TR){cx+=q.x/TR.length;cz+=q.z/TR.length}let rm=0;for(const q of TR)rm=Math.max(rm,Math.hypot(q.x-cx,q.z-cz));const ga=Math.atan2(SUN.x,SUN.z),K=window.DN_?DN_.ufuk.dag:['dag_sirt','dag_masa','dag_zirve','dag_sirt','dag_masa'];
  for(let i=0;i<17;i++){const a=i/17*6.2832+rnd(-.08,.08),da=Math.abs(Math.atan2(Math.sin(a-ga),Math.cos(a-ga)));if(GB.el<12&&da<.42)continue;if(i%6===4)continue;const r=rm+rnd(850,1450),s=rnd(1.3,2.0),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(R.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]*.6+200*s*.4))continue;ek(K[i%5],x,Y-6,z,a+rnd(-.35,.35),s)}
