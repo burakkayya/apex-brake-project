@@ -46,7 +46,7 @@ chip = (f'<sc-for list="{{{{ worlds }}}}" as="w" hint-placeholder-count="17"><bu
         f'<img src="{{{{ w.icon }}}}" alt="" style="position: absolute; left: 3px; top: 3px; width: calc(100% - 6px); height: 56px; object-fit: cover; clip-path: {CUT_S}; opacity: {{{{ w.dim }}}}"><sc-if value="{{{{ w.locked }}}}" hint-placeholder-val="{{{{ false }}}}"><span style="position: absolute; right: 5px; bottom: 5px">{ico("lock", 22, Y3)}</span></sc-if></button></sc-for>')
 js = "state = { i: 0 };\nrenderVals() {\nconst L = " + json.dumps([{"name": n, "note": t, "icon": f"img/kart_{k}.jpg", "art": f"img/island_{k}.png", "locked": i > 0} for i, (k, n, t) in enumerate(WL)], ensure_ascii=False) + """;
 const c = L[this.state.i];
-return { worlds: L.map((w, i) => ({ ...w, ring: i === this.state.i ? '#FFC41F' : '#9FAEC8', anim: i === this.state.i ? 'beat 1.5s ease-in-out infinite' : 'none', dim: w.locked ? 0.55 : 1, pick: () => this.setState({ i }) })), name: c.name, note: c.note, art: c.art, open: !c.locked, shut: c.locked };
+return { worlds: L.map((w, i) => ({ ...w, ring: i === this.state.i ? '#FFC41F' : w.locked ? '#18203F' : '#9FAEC8', anim: i === this.state.i ? 'beat 1.5s ease-in-out infinite' : 'none', dim: w.locked ? 0.62 : 1, pick: () => this.setState({ i }) })), name: c.name, note: c.note, art: c.art, open: !c.locked, shut: c.locked };
 }"""
 add("Dunyalar", "Dünyalar", sky(390, 844, 5, True, 330)
     + top(row(ibtn("back", "Geri", "Main.dc.html") + txt("DÜNYALAR", 28, 800, WHITE, "font-style: italic", "h1"), 12), coin("2.450"))

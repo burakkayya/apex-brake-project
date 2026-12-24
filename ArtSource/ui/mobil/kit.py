@@ -138,16 +138,17 @@ def gem(n, s=76, tone="yellow", sub="", fs=None):
 
 
 def sky(w, h, seed=3, city=True, base=0):
-    """Gündüz göğü: düz renk kuşakları, ufukta soluk şehir silueti."""
-    import random; r = random.Random(seed); C = ["#3F86A6", "#5899B5", "#79AFC4", "#9CC5D1", "#C0D8D9", "#DEE5DA"]; q = ""
+    """Gündüz göğü: düz renk kuşakları, ufukta köşeli sıradağlar."""
+    import random; r = random.Random(seed); C = ["#1A5FB4", "#2475CC", "#3A8DE0", "#5FA8EC", "#8FC4F3", "#BFDDF8"]; q = ""
     for i, k in enumerate(C): q += P(f"0,{h * i / 6:.0f} {w},{h * i / 6:.0f} {w},{h} 0,{h}", k)
     for x, y, z in ((w * .9, h * .245, .8), (w * .04, h * .3, .7), (w * .78, h * .36, .45)):
         f = lambda t: " ".join(f"{x + float(a) * z:.0f},{y + float(b) * z:.0f}" for a, b in (p.split(",") for p in t.split()))
-        q += P(f("-62,20 -50,2 -30,-4 -16,-22 12,-24 28,-8 50,-6 64,20"), "#FBF2E1") + P(f("-62,20 64,20 54,30 -50,30"), "#DFCFB8") + P(f("12,-24 28,-8 50,-6 64,20 20,20"), "#F1E4CE")
+        q += P(f("-62,20 -50,2 -30,-4 -16,-22 12,-24 28,-8 50,-6 64,20"), "#FFFFFF") + P(f("-62,20 64,20 54,30 -50,30"), "#C4D6EA") + P(f("12,-24 28,-8 50,-6 64,20 20,20"), "#E6EFF9")
     if city:
-        for hh, k, k2 in ((.40, "#A9C1C8", "#9BB5BE"), (.28, "#7F9FAD", "#72929F")):
-            x = -10; q += P(f"0,{h - base - h * hh * .45:.0f} {w},{h - base - h * hh * .45:.0f} {w},{h} 0,{h}", k)
-            while x < w: a = r.randint(26, 58); t = h - base - h * hh * r.uniform(.45, 1); q += P(f"{x},{t:.0f} {x + a},{t:.0f} {x + a},{h} {x},{h}", k) + P(f"{x + a * .68:.0f},{t:.0f} {x + a},{t:.0f} {x + a},{h - base - h * hh * .45:.0f} {x + a * .68:.0f},{h - base - h * hh * .45:.0f}", k2); x += a + r.randint(0, 10)
+        # her dünyaya uyan köşeli sıradağlar: aydınlık ve gölgeli yüz
+        for hh, k, k2 in ((.34, "#5E93D6", "#4C80C6"), (.20, "#3568B4", "#28569E")):
+            x = -90; y0 = h - base; q += P(f"0,{y0 - h * hh * .30:.0f} {w},{y0 - h * hh * .30:.0f} {w},{h} 0,{h}", k2)
+            while x < w: a = r.randint(210, 340); t = y0 - h * hh * r.uniform(.42, .72); m = x + a * r.uniform(.4, .6); q += P(f"{x},{y0} {m:.0f},{t:.0f} {m + a * .10:.0f},{y0}", k) + P(f"{m:.0f},{t:.0f} {x + a},{y0} {m + a * .10:.0f},{y0}", k2); x += int(a * .55)
     return svg(w, h, q, None, "position: absolute; left: 0; top: 0;")
 
 
