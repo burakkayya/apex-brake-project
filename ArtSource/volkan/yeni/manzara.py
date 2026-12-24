@@ -16,9 +16,9 @@ def koni(cx, cz, r, h, rk, p=1.35):
     return f
 def ak(m, f, P, r, c=LAV[1], y=1.2):
     """Yamaçtan inen lav: f yüzeyi üstünde boru."""
-    Q = []
+    Q = []; P = list(P)+([(P[-1][0]*1.13, 116)] if P[-1][1] > 40 else [])
     for a, b in zip(P, P[1:]): n = max(2, int(math.dist(a, b)/9)); Q += [(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n) for i in range(n)]
-    Q.append(P[-1]); m.tube([(x, f(x, z)+y, z) for x, z in Q], [r*(.62+.5*i/len(Q)) for i in range(len(Q))], c, 6)
+    Q.append(P[-1]); m.tube([(x, max(f(x, z)+y, r*.3), z) for x, z in Q], [r*(.62+.5*i/len(Q)) for i in range(len(Q))], c, 6)
 def bulut_sutunu(m, x, y, z, k, n, c=KUL_, egim=.5, sub=1, dip=True):
     """Kül sütunu: yükseldikçe genişleyen topaklar."""
     R = m.rnd
