@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from ralli import *
-K = "#17191D"; SAR = "#F5B916"; OR = "#EE6A1E"; P = PAPER; CEL = "#D5D9DD"
+K = "#17191D"; SAR = "#DCA010"; OR = "#EE6A1E"; P = PAPER; CEL = "#D5D9DD"
 def pres():
     """Oyuncu: sarı siyah, geniş çamurluklu hatch."""
     S = gov("hatch", on=.05, arka=.04, y=.0, w=1.05, paint=SAR, arch=.43, wheel=dict(rim=K, spokes=6, style="twin", lip=CEL, caliper="#D0281E", w=.31), roofcol=K); m = car("pres", "Pres hatch", S); L1, L0 = m.f["L1"], m.f["L0"]

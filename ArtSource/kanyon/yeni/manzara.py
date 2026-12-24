@@ -10,9 +10,10 @@ def basamak(h, n=9): return math.floor(h/n)*n+min(n, (h % n)*2.2)
 def agac_(m, f, n, x0, x1, z0, z1, top=60, bos=None): koru(m, f, n, x0, x1, z0, z1, top, ("cam", "yap"), h=(9, 15), bos=bos, col=ARD)
 def dag_k(): return dag("dag_kanyon", "Kızıl kanyon sıradağı", 211, 720, 260, 160, [(.12, .5, .8, .24), (.34, .5, .7, .28), (.60, .5, .95, .26), (.86, .5, .8, .24)], 66, 30, .60, renk=(("#C9683C", "#D98A52", "#BF6238", "#9CAA48"), ("#A04A2C", "#B5552F", "#8E3F26"), ("#D98A52", "#E0A06A", "#CF7A46")))
 def kanyon_dev():
-    """Basamak basamak inen dev kanyon, dibinde turkuaz ırmak."""
-    m = C("kanyon_dev", "Dev kızıl kanyon", 12000); w = lambda z: 22+7*math.sin(z*.05)+max(0, z)*.34; f = lambda x, z: basamak(min(132, max(0, abs(x-10*math.sin(z*.04))-w(z))*1.75+(8*math.sin(x*.12+z*.06) if abs(x) > w(z)+6 else 0)))*kenar(x, z, 222, 112)*(1-.55*max(0, z/120)); arazi(m, f, 450, 228, 74, 30, kz(), .12)
-    akinti(m, [(10*math.sin(z*.04), z) for z in range(-100, 101, 14)], 34, .9, SU); [katman(m, r, r*.9, h, x, z, 0, 10, 9, KIZIL, .66, etek=.3, jit=.16) for x, z, r, h in ((-52, 58, 11, 74), (60, 50, 13, 88), (-86, 78, 8, 46), (96, 78, 9, 52))]; agac_(m, f, 90, -206, 206, 40, 106, 40, lambda x, z: abs(x) < 34); return m
+    """Basamak basamak inen dev kanyon, dibinde kıvrılan turkuaz ırmak."""
+    m = C("kanyon_dev", "Dev kızıl kanyon", 14000); m.box(440, 3, 196, "#B9A648", 0, 0, 0)
+    [katman(m, rx, rz, h, x, z, 0, n, k, KIZIL, u, etek=e, jit=.13, ust=YES) for x, z, rx, rz, h, n, k, u, e in ((-168, -44, 58, 50, 168, 18, 12, .88, .12), (164, -50, 62, 48, 154, 18, 12, .88, .12), (-104, -62, 40, 32, 132, 15, 10, .86, .14), (96, -66, 38, 30, 142, 15, 10, .86, .14), (-126, 4, 40, 30, 96, 14, 8, .84, .18), (124, 0, 44, 30, 88, 14, 8, .84, .18), (-88, 44, 28, 22, 56, 12, 6, .8, .24), (86, 46, 28, 22, 50, 12, 6, .8, .24), (4, -84, 26, 14, 184, 13, 14, .74, .3), (-46, -80, 15, 10, 116, 10, 9, .72, .3), (50, -82, 14, 10, 104, 10, 8, .72, .3))]
+    akinti(m, [(26*math.sin(z*.045+.6), z) for z in range(-66, 97, 12)], 34, 3.3, SU); agac_(m, None, 110, -205, 205, 60, 94, 40, lambda x, z: abs(x-26*math.sin(z*.045+.6)) < 28); [agac_(m, lambda x, z, h=h: h, 9, x-w, x+w, z-10, z+10, 999) for x, z, w, h in ((-168, -44, 34, 166), (164, -50, 36, 152), (-126, 4, 22, 94), (124, 0, 24, 86))]; return m
 def baraj():
     """Kanyonu kapatan beyaz kemer baraj, üç su jeti."""
     m = C("kemer_baraj", "Kemer baraj", 12000); R = m.rnd; H = 128; n = 22; A = [math.pi*(.20+.60*i/n) for i in range(n+1)]; P = lambda r, a, y: (r*math.cos(a), y, 62-r*math.sin(a)*.62-(H-y)*.0)

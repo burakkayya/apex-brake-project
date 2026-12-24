@@ -36,11 +36,16 @@ def saguaro(m, h=5, r=.32, x=0, z=0, y=0, kol=2, cols=KAKT, cic=True):
 def fici_kaktus(m, r=.5, x=0, z=0, y=0, cic="#E8622A"):
     n = 12; pr = [(0, .72), (.25, .95), (.62, 1.0), (.98, .80), (1.18, .42)]; m.lathe([(a*r, b*r*.93) for a, b in pr], [KAKT[2], KAKT[1], KAKT[1], KAKT[0]], x, y, z, n, capcol="#E6D9A0"); [m.tube([(x+math.cos(a)*b*r*.97, y+q*r, z+math.sin(a)*b*r*.97) for q, b in pr], r*.06, "#D9D08A", 3) for a in [2*math.pi*i/n for i in range(n)]]; [m.blob(r*.16, cic, x+math.cos(a)*r*.28, y+r*1.22, z+math.sin(a)*r*.28, .1, 0) for a in (0, 1.3, 2.5, 3.8, 5.0)]
 def frenk(m, x=0, z=0, y=0, k=1.0, n=9):
-    """Yassı kollu kaktüs."""
-    R = m.rnd
-    def pul(px, py, pz, r, ry, rz, s):
-        with m.at(px, py, pz, ry=ry, rz=rz): m.lathe([(-r*.13, r*.62), (0, r), (r*.13, r*.62)], KAKT[s % 2:s % 2+1]*2, 0, r*.9, 0, 9, "z", capcol=KAKT[s % 2]); s > 1 and m.blob(r*.17, "#D8305A" if s % 2 else "#F2B91E", 0, r*1.92, 0, .1, 0)
-    for i in range(n): a = 2.4*i; q = .16*i*k; s = 0 if i < 3 else 1 if i < 6 else 2+i % 2; pul(x+math.cos(a)*q*.55, y+(0 if i < 3 else .52*k if i < 6 else .98*k), z+math.sin(a)*q*.55, k*(.42-.02*i), R.uniform(-70, 70), R.uniform(-26, 26), s)
+    """Yassı kollu kaktüs: her kol bir öncekinin tepesinden çıkar."""
+    R = m.rnd; say = [0]
+    def pul(r, s):
+        m.lathe([(-r*.13, r*.62), (0, r), (r*.13, r*.62)], KAKT[s % 2:s % 2+1]*2, 0, r*.9, 0, 9, "z", capcol=KAKT[s % 2]); say[0] += 1
+        if s >= 2 or say[0] >= n: m.blob(r*.17, "#D8305A" if say[0] % 2 else "#F2B91E", 0, r*1.92, 0, .1, 0); return
+        for q in ((-1, 1) if s == 0 else (R.choice((-1, 1)),)):
+            with m.at(q*r*.42, r*1.5, 0, ry=R.uniform(-28, 28), rz=-q*R.uniform(14, 34)): pul(r*R.uniform(.74, .86), s+1)
+    for i in range(max(1, round(n/4))):
+        a = 2.4*i+.6; q = 0 if i == 0 else .62*k
+        with m.at(x+math.cos(a)*q, y, z+math.sin(a)*q*.7, ry=R.uniform(-55, 55), rz=R.uniform(-8, 8)): pul(k*(.42-.05*i), 0)
 def agave(m, r=.8, x=0, z=0, y=0, n=13, col=("#7FA08A", "#5F8470")):
     for i in range(n): a = 2.4*i; t = .35+.65*(1-i/n); m.prism([(-.10*r, 0), (.10*r, 0), (.07*r, .55*r), (0, r), (-.07*r, .55*r)], .05*r, col[i % 2], "z", 0) if 0 else m.tube([(x, y+.02, z), (x+math.cos(a)*r*t*.55, y+r*(.55-.25*t), z+math.sin(a)*r*t*.55), (x+math.cos(a)*r*t, y+r*(.95-.62*t), z+math.sin(a)*r*t)], [.10*r, .09*r, .008], col[i % 2], 4)
 def hurma(m, h=7, x=0, z=0, y=0, lean=.5, n=11, meyve=True):
