@@ -3,7 +3,7 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from cevre import *
 D = lambda k, t, lim=1800, tough="topple": M(k, t, "doğa", tough, lim)
-AUT, RUST, PINK, DEEP = ["#F2B63A", "#E59A2B", "#C97A22", "#9A5A1C"], ["#E8743A", "#CF5A2B", "#A84322", "#7E321C"], ["#F6B9CC", "#EE9AB5", "#D97C9B", "#B8617F"], ["#6FA23E", "#548A36", "#3F702E", "#2D5526"]
+AUT, RUST, PINK, DEEP = ["#F2B63A", "#E59A2B", "#C97A22", "#9A5A1C"], ["#E8743A", "#CF5A2B", "#A84322", "#7E321C"], ["#F6B9CC", "#EE9AB5", "#D97C9B", "#B8617F"], ["#5D8C38", "#447330", "#305A29", "#214120"]
 def tree_round(): m = D("tree_round", "Yuvarlak ağaç"); tree(m, 6, 2.0); return m
 def tree_tall(): m = D("tree_tall", "Uzun ağaç"); tree(m, 7.6, 1.8, DEEP, n=7, bare=.40, flat=1.05, tr=.2); m.blob(1.25, DEEP, 0, 7.4, 0, .14, 1); m.blob(.85, DEEP, .1, 8.4, 0, .14, 1); return m
 def tree_wide(): m = D("tree_wide", "Geniş çınar", 2400); tree(m, 7, 3.2, LEAF, n=9, bare=.42, tr=.28, flat=.8); return m
@@ -27,7 +27,7 @@ def flowerbed():
 def grass_tuft(): m = D("grass_tuft", "Ot öbeği", 300); grass(m, 14, .45, .35); return m
 def rock_big(): m = D("rock_big", "Büyük kaya", 400, "break"); rock(m, 1.3); rock(m, .6, x=1.3, z=.5); return m
 def rock_group(): m = D("rock_group", "Kaya öbeği", 500, "break"); [rock(m, r, x=x, z=z, sq=(1.1, q, 1)) for r, x, z, q in ((.7, -.6, 0, 1.1), (.5, .5, .2, .8), (.35, .1, .8, .7), (.28, 1.1, -.4, .7))]; grass(m, 6, .4, .3, x=-.1, z=.5); return m
-def park_island(): m = D("park_island", "Çimli ada", 2600, "break"); m.prism([(x, z) for x, z in rrect(6, 3, 1.2, 3)], .22, CONC, "y", 0, .03); m.prism([(x, z) for x, z in rrect(5.6, 2.6, 1.05, 3)], .08, "#86A93C", "y", .2, .02); tree(m, 4.6, 1.4, n=5, x=-1.3, y=.25, tr=.11); bush(m, .45, n=2, x=1.2, z=.3, y=.27, flower="#F6C62C"); rock(m, .4, x=2.0, z=-.4, y=.25); grass(m, 8, .4, .3, x=.3, z=-.5, y=.27); return m
+def park_island(): m = D("park_island", "Çimli ada", 2600, "break"); m.prism([(x, z) for x, z in rrect(6, 3, 1.2, 3)], .22, CONC, "y", 0, .03); m.prism([(x, z) for x, z in rrect(5.6, 2.6, 1.05, 3)], .08, "#66862F", "y", .2, .02); tree(m, 4.6, 1.4, n=5, x=-1.3, y=.25, tr=.11); bush(m, .45, n=2, x=1.2, z=.3, y=.27, flower="#F6C62C"); rock(m, .4, x=2.0, z=-.4, y=.25); grass(m, 8, .4, .3, x=.3, z=-.5, y=.27); return m
 def cloud_a(): m = D("cloud_a", "Bulut", 700, "solid"); cloud(m, 3, 5); return m
 def cloud_b(): m = D("cloud_b", "Uzun bulut", 900, "solid"); cloud(m, 2.6, 8); return m
 ALL = [tree_round, tree_tall, tree_wide, tree_leaning, tree_autumn, tree_red, tree_blossom, tree_young, tree_pine, tree_cypress, palm_tall, palm_pair, bush_round, bush_flower, hedge_box, topiary, flowerbed, grass_tuft, rock_big, rock_group, park_island, cloud_a, cloud_b]

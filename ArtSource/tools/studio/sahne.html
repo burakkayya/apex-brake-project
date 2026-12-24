@@ -1,0 +1,62 @@
+<!DOCTYPE html><meta charset="utf-8"><title>çalışıyor</title><body>
+<script>const done=m=>fetch('/done/'+encodeURIComponent(String(m).slice(0,900)),{method:'POST'});addEventListener('error',e=>done(e.message+' '+e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>done(e.reason&&e.reason.stack||e.reason));window.HZ0=430;window.HZ1=900;{const q=new URLSearchParams(location.search);if(!q.get('sahne'))window.SIS={en:+q.get('en')||1600,boy:+q.get('boy')||1130,x:.56,y:.80}}</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="dunya.js"></script><script src="birikim.js"></script><script src="su.js"></script>
+<script>
+// Tanıtım sahnesi (kuş bakışı kıyı kenti). studio.py "sahne:sehir&yeni=1[&en=1600&boy=1130&n=96]" -> sahne_sehir.jpg. Su y=0, kent zemini y=4.
+const wd=+Q.get('en')||1600,ht=+Q.get('boy')||1130,GY=4,H2=PI/2;
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});R.setPixelRatio(1);R.setSize(wd,ht);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(+Q.get('fov')||37,wd/ht,30,4000),GUN=V(.80,.74,.12).normalize();
+S.fog=new T.FogExp2(0xffffff,.00215);S.fog.color.setRGB(.47,.68,.82);S.environment=yansimaHaritasi(R,GUN,0x3a6d80);
+// --- kent koordinatı (u boyunca, v derinlik) -> yay üstünde dünya: sokaklar kıvrılır
+const R0=460,bk=(u,v)=>{const a=u/R0;return[(R0+v)*Math.sin(a),(R0+v)*Math.cos(a)-R0,a]};
+const kapali=(P,n=8)=>{const c=new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true,'centripetal');return c.getSpacedPoints(P.length*n).slice(0,-1).map(p=>[p.x,p.z])};
+const icte=(x,z,P)=>{let c=0;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>z)!==(P[j][1]>z)&&x<(P[j][0]-P[i][0])*(z-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c};
+const uz=(x,z,P)=>{let d=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0]-ax,bz=P[i][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz)),q=(x-ax-bx*t)**2+(z-az-bz*t)**2;if(q<d)d=q}return Math.sqrt(d)*(icte(x,z,P)?1:-1)};
+const h2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5;return s-Math.floor(s)},n2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,a=f*f*(3-2*f),b=g*g*(3-2*g);return mix(mix(h2(i,j),h2(i+1,j),a),mix(h2(i,j+1),h2(i+1,j+1),a),b)},fb2=(x,z)=>.6*n2(x,z)+.3*n2(x*2.3+5,z*2.3)+.1*n2(x*5.1,z*5.1+9);
+// kıyı çizgisi (dünya) ve kent sınırı
+const KIYI=kapali([[-250,-40],[-236,-108],[-168,-160],[-60,-186],[60,-188],[168,-168],[236,-116],[252,-46],[232,2],[206,34],[196,62],[214,92],[206,124],[176,140],[142,134],[124,112],[104,104],[78,116],[52,140],[14,158],[-26,152],[-52,130],[-84,112],[-124,104],[-150,84],[-190,62],[-226,16]]);
+const BURUN=[[172,98,36],[196,108,20],[150,118,18]],KENT=kapali([[-214,-40],[-200,-100],[-140,-138],[-30,-160],[70,-162],[160,-142],[212,-100],[224,-40],[206,0],[172,40],[120,58],[60,66],[0,68],[-60,64],[-120,50],[-176,22]]);
+const yuk=(x,z)=>{const d=uz(x,z,KIYI);if(d<-26)return[-9,d,0];let k=0;for(const[a,b,r]of BURUN)k=Math.max(k,1-Math.hypot(x-a,z-b)/r);const e=uz(x,z,KENT);
+ let h=d<0?d*.28:d<16?.05+d*.13:2.13+(d-16)*.05;h+=(fb2(x*.05,z*.05)-.5)*.7*ss(4,20,d);h=Math.min(h,3.7);if(e>-7)h=mix(h,GY-.05,ss(-7,0,e));
+ let t=0;if(k>0&&e<4){const s=k*(.72+.5*fb2(x*.07,z*.07)),q=ss(.05,.30,s)*5.2+ss(.42,.62,s)*3.0;if(q>1){t=1;h=Math.max(h,q+(fb2(x*.07,z*.07)-.5)*4.2*(1-ss(.62,.8,s)))}}
+ if((x>214||z<-150||x<-215)&&d>0&&e<1){t=1;h=Math.max(h,ss(0,9,d)*GY*.98+(fb2(x*.13,z*.13)-.3)*1.6)}return[h,d,t,e]};
+const yer=v=>v>20?[-150,176]:v>-30?[-186,196]:v>-70?[-196,206]:[-176,200],IZG=(x,z)=>{const a=Math.atan2(x,z+R0),u=a*R0,v=Math.hypot(x,z+R0)-R0,[p,q]=yer(v);return v<66&&v>-99&&u>p-4&&u<q+4||v>-137&&v<-95&&u>-112&&u<176};
+const vm=o=>new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,envMapIntensity:.35,side:T.DoubleSide,...o});
+const renkli=(P,C,o)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();const m=new T.Mesh(g,vm(o));m.castShadow=m.receiveShadow=true;S.add(m);return m};
+const YER=[];
+function arazi(){const x0=-290,x1=290,z0=-225,z1=190,s=3.2,nx=Math.round((x1-x0)/s),nz=Math.round((z1-z0)/s),X=[],P=[],C=[];
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*s+(rnd()-.5)*s*.62,z=z0+j*s+(rnd()-.5)*s*.62,[h,d,t,e]=yuk(x,z);X.push([x,h,z,d,t,e])}
+ const K={su:lin(0x9c8a66),is:lin(0xbfa274),kum:[0xe6d3ac,0xe2cea6,0xe9d8b4].map(lin),kaya:[0x9a9b9c,0x8a8b8d,0xa6a6a4,0x7c7d80].map(lin),ot:[0x5d7a34,0x6b8739,0x4f6b2f].map(lin),kal:[0xb7b1a4,0xb0aa9e].map(lin)};
+ const ks=d=>K.su.clone().lerp(K.is,ss(-1,1.6,d)).lerp(K.kum[0],ss(2.2,7,d));
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;for(const t of h2(i,j)<.5?[[a,c,b],[b,c,d]]:[[a,c,d],[a,d,b]]){const q=t.map(k=>X[k]);if(q.every(p=>p[3]<-24))continue;const D=(q[0][3]+q[1][3]+q[2][3])/3,r=q.filter(p=>p[4]).length,e=(q[0][5]+q[1][5]+q[2][5])/3,y=Math.min(q[0][1],q[1][1],q[2][1]),Y=Math.max(q[0][1],q[1][1],q[2][1]);
+  let k;const f=h2(i*3.1,j*1.7);if(e>1.5)k=IZG(q[0][0],q[0][2])?K.kal[f*2|0]:K.ot[f*3|0];else if(r>1)k=y>6.2&&Y-y<1.3?K.kal[f*2|0]:(Y-y<.8&&y>3.6&&f<.45?K.ot[f*4%3|0]:K.kaya[f*4|0]);else if(D<9)k=null;else k=e>-8&&fb2(q[0][0]*.06,q[0][2]*.06)>.56?K.ot[f*3|0]:K.kum[f*3|0];
+  for(const p of q){const c=k||ks(p[3]);P.push(p[0],p[1],p[2]);C.push(c.r,c.g,c.b)}}}
+ const m=renkli(P,C);YER.push(m)}
+// --- su: kıyıya uzaklık dokusu -> derinlik rengi, köpük; aynadan yansıma
+const SU=suUni();
+function deniz(){const n=512,D=new Float32Array(n*n),ex=300;for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[j*n+i]=uz(-ex+2*ex*(i+.5)/n,-ex+2*ex*(j+.5)/n,KIYI);const t=new T.DataTexture(D,n,n,T.RedFormat,T.FloatType);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;SU.kd.value=t;
+ const N=150,g=[],f=[],q=t=>Math.sign(t)*(Math.abs(t)*520+Math.pow(Math.abs(t),4)*2600);for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=q(i/N*2-1),b=q(j/N*2-1),r=Math.max(7,(q(i/N*2-1+2/N)-a),(q(j/N*2-1+2/N)-b)),x=a+(rnd()-.5)*r*.7,z=b+(rnd()-.5)*r*.7;g.push(x,(rnd()-.5)*.75*ss(2,30,-uz(x,z,KIYI)),z)}
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;rnd()<.5?f.push(a,c,b,b,c,d):f.push(a,c,d,a,d,b)}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(g,3));G.setIndex(f);G.computeVertexNormals();
+ const M=suMalz(SU,[0,0,600]);
+ const m=new T.Mesh(G,M);m.receiveShadow=true;S.add(m);return m}
+// --- şerit (yol, köprü) ve düz yapı
+const DP=[],DC=[];const tri=(a,b,c,k)=>{DP.push(...a,...b,...c);for(let i=0;i<3;i++)DC.push(k.r,k.g,k.b)},rk={};const RK=h=>rk[h]=rk[h]||lin(h);
+const quad=(a,b,c,d,k)=>{tri(a,b,c,k);tri(a,c,d,k)};
+const serit=(P,w,h,col,o=0,al=null)=>{const k=RK(col),n=P.length,E=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,nx=(b[2]-a[2])/l,nz=-(b[0]-a[0])/l;return[[p[0]+nx*(o-w/2),p[1],p[2]+nz*(o-w/2)],[p[0]+nx*(o+w/2),p[1],p[2]+nz*(o+w/2)]]}),up=(p,q)=>[p[0],p[1]+q,p[2]];
+ for(let i=0;i<n-1;i++){const[a,b]=E[i],[c,d]=E[i+1];quad(up(a,h),up(b,h),up(d,h),up(c,h),k);if(al!==null){quad(up(a,al),up(c,al),up(c,h),up(a,h),k);quad(up(b,al),up(d,al),up(d,h),up(b,h),k);quad(up(a,al),up(b,al),up(d,al),up(c,al),k)}}};
+const kutu=(x,z,w,d,y,h,col,r=0)=>{const k=RK(col),c=Math.cos(r),s=Math.sin(r),p=(a,b,q)=>[x+a*c+b*s,q,z-a*s+b*c],A=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],B=A.map(q=>p(...q,y)),U=A.map(q=>p(...q,y+h));quad(U[0],U[1],U[2],U[3],k);for(let i=0;i<4;i++){const j=(i+1)%4;quad(B[i],B[j],U[j],U[i],k)}};
+const cizgi=(P,ad,bo,w,y,col)=>{let t=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[2]-a[2]);t+=l;if(t>ad){t=0;const h=Math.atan2(b[0]-a[0],b[2]-a[2]);kutu(a[0],a[2],w,bo,a[1]+y,.03,col,h)}}};
+const yoluv=(L,st=3)=>{const P=[];for(let i=0;i<L.length-1;i++){const[a,b]=[L[i],L[i+1]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/st));for(let k=0;k<n;k++){const[x,z]=bk(mix(a[0],b[0],k/n),mix(a[1],b[1],k/n));P.push([x,GY,z])}}const[x,z]=bk(...L[L.length-1]);P.push([x,GY,z]);return P};
+const sokak=(L,w,ser=1)=>{const P=yoluv(L);serit(P,w+4.4,.16,0xc9c3b6);serit(P,w,.24,0x4a4d54);for(const e of[-1,1])serit(P,.22,.27,0xe9e6dc,e*(w/2-.35));if(ser)cizgi(P,5.5,2.4,.24,.26,0xf4f2ea);else serit(P,.3,.27,0xf0c24a);return P};
+// --- modeller: hepsi tek ağda birleşir
+const BIR=[],M={},CC={};let KAT;
+const ver=async k=>CC[k]=CC[k]||(M[k]?await prop(W,M[k]):null);
+const put=async(k,x,z,r=0,y=GY,q=1,rx=0,rz=0)=>{const b=await ver(k);if(!b){eksik.add(k);return}const m=new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,r,rz,'YXZ')),Array.isArray(q)?V(...q):V(q,q,q));BIR.push([b,m])},eksik=new Set();
+const pu=(k,u,v,r=0,y=GY,q=1)=>{const[x,z,a]=bk(u,v);return put(k,x,z,r+a,y,q)};
+async function birlestir(){let n=0;for(const[b]of BIR)b.traverse(m=>{if(m.isMesh)n+=m.geometry.attributes.position.count});const P=new Float32Array(n*3),N=new Int8Array(n*3),U=new Float32Array(n*2);let o=0;const v=V(),mt=new T.Matrix4(),nm=new T.Matrix3();
+ for(const[b,m]of BIR){b.updateMatrixWorld(true);b.traverse(q=>{if(!q.isMesh)return;mt.multiplyMatrices(m,q.matrixWorld);nm.getNormalMatrix(mt);const g=q.geometry,p=g.attributes.position,k=g.attributes.normal,t=g.attributes.uv;for(let i=0;i<p.count;i++,o++){v.fromBufferAttribute(p,i).applyMatrix4(mt);P[o*3]=v.x;P[o*3+1]=v.y;P[o*3+2]=v.z;v.fromBufferAttribute(k,i).applyMatrix3(nm).normalize();N[o*3]=v.x*127;N[o*3+1]=v.y*127;N[o*3+2]=v.z*127;U[o*2]=t.getX(i);U[o*2+1]=t.getY(i)}})}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3,true));g.setAttribute('uv',new T.BufferAttribute(U,2));const q=new T.MeshStandardMaterial({map:await tex(A+W+'/palette.png',1),roughness:.8,metalness:0,envMapIntensity:.8,side:T.DoubleSide});
+ camParlak(q);
+ const m=new T.Mesh(g,q);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;S.add(m);return n/3|0}
+</script><script>document.write(`<script src="sahne_${Q.get("sahne")||W}.js"><\/script>`)</script></body>

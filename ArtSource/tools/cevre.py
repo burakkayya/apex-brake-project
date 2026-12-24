@@ -4,7 +4,7 @@ import numpy as np
 from poly import M, ngon, rrect, shade, mix, inset
 GLASS, GLASSB, FRAME, CONC, CONCD, STEEL, DARK, WOOD = "#33485A", "#4E7FA8", "#EDE7DA", "#B9B6AE", "#8F8D88", "#8A929B", "#2B2F35", "#9A6A3C"
 BRICK, BROWN, SAND, CREAM, SLATE, BRONZE = "#B8593A", "#8A4A34", "#D9A95A", "#E6DCC6", "#5A6069", "#5B4A3A"
-LEAF = ["#A9C23F", "#8DAE33", "#6E9429", "#4F7422"]; PINE = ["#5F8F4E", "#4A7A42", "#386437", "#2A4F2C"]; TRUNK = "#6F4E37"; GRASS = "#7FA03A"
+LEAF = ["#728F2F", "#557728", "#3C5F22", "#28451C"]; PINE = ["#4F7D42", "#3B6838", "#2B5230", "#1F3E26"]; TRUNK = "#6F4E37"; GRASS = "#66862F"
 RED, YEL, BLUE, WHITE, GREEN, ORANGE = "#C8332B", "#F2B91E", "#2C64B8", "#F3F1EC", "#3E7F4A", "#E2702A"
 
 def world(m, p, d=False):
@@ -142,7 +142,7 @@ def pine(m, h=7, r=1.9, leaf=PINE, tiers=4, x=0, z=0, snow=None, y=0):
         P = [(x+q*(1 if j % 2 else .80)*math.cos(2*math.pi*(j+ph)/(k*2)), a-(.0 if j % 2 == 0 else H*.10), z-q*(1 if j % 2 else .80)*math.sin(2*math.pi*(j+ph)/(k*2))) for j in range(k*2)]
         T = [(x+(p[0]-x)*.12, a+H, z+(p[2]-z)*.12) for p in P]; mid = [(x+(p[0]-x)*.55, a+H*.42, z+(p[2]-z)*.55) for p in P]
         m.rings([P, mid, T], [snow or leaf[min(3, 2-(i % 2))], snow or leaf[1 if i % 2 else 0]], capcol=leaf[3])
-def palm(m, h=6.5, leaf=("#8FB53A", "#6F9A2E"), x=0, z=0, y=0, lean=.5, n=9):
+def palm(m, h=6.5, leaf=("#6F9A34", "#4F7A2A"), x=0, z=0, y=0, lean=.5, n=9):
     P = [(x+lean*(t*t), y+h*t, z) for t in (0, .2, .4, .6, .8, 1)]; m.tube(P, [.30, .24, .21, .19, .17, .15], "#A9794A", 8)
     for i in range(1, 9): t = i/9; m.lathe([(0, .20), (.09, .25-.08*t), (.13, .18)], "#8E6239", x+lean*t*t, y+h*t, z, 8)
     c = (x+lean, y+h, z); m.blob(.28, "#7E5A2E", *c, .1, 0)
@@ -162,8 +162,8 @@ def bush(m, r=.7, leaf=LEAF, n=4, x=0, z=0, y=0, flower=None):
 def hedge(m, w, h=.9, d=.7, leaf=LEAF, x=0, y=0, z=0):
     n = max(2, int(w/.75)); R = m.rnd
     for i in range(n): m.blob(1, leaf, x-w/2+w*(i+.5)/n, y+h*.5, z, .07, 1, (w/n*.72, h*.56*R.uniform(.94, 1.06), d*.58), flat=y)
-def rock(m, r=1.0, col=("#A9A59C", "#8F8B83", "#75726C"), x=0, y=0, z=0, sq=(1.2, .75, 1), sub=1): m.blob(r, col, x, y+r*sq[1]*.55, z, .20, sub, sq, flat=y)
-def grass(m, n=9, h=.45, r=.4, col=("#8FB03C", "#6F9230"), x=0, y=0, z=0):
+def rock(m, r=1.0, col=("#A5A29B", "#85837E", "#63625F"), x=0, y=0, z=0, sq=(1.2, .75, 1), sub=1): m.blob(r, col, x, y+r*sq[1]*.55, z, .20, sub, sq, flat=y)
+def grass(m, n=9, h=.45, r=.4, col=("#789A34", "#587A2A"), x=0, y=0, z=0):
     R = m.rnd
     for i in range(n):
         a, q = R.uniform(0, 6.28), R.uniform(0, r); px, pz = x+math.cos(a)*q, z+math.sin(a)*q; k = R.uniform(.7, 1.2)*h; b = R.uniform(0, 6.28); w = .045; dx, dz = math.cos(b)*w, math.sin(b)*w; lx, lz = math.cos(a)*k*.35, math.sin(a)*k*.35

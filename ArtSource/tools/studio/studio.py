@@ -34,10 +34,11 @@ def run(job):
             else: res["msg"] = p[6:]; done.set()
             s.send_response(200); s.send_header("Content-Length", "0"); s.end_headers()
 
+    ThreadingHTTPServer.request_queue_size = 128
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin', 'ada', 'bak', 'harita', 'kule') else 'index'}.html?job={kind}&w={rest}"
-        b = subprocess.Popen([BROWSER, "--headless=new", "--use-angle=d3d11", "--no-first-run", "--disable-background-timer-throttling", f"--user-data-dir={prof}", "--window-size=1600,1280", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin', 'ada', 'bak', 'harita', 'sahne') else 'index'}.html?job={kind}&w={rest}"
+        b = subprocess.Popen([BROWSER, "--headless=new", "--use-angle=d3d11", "--force_high_performance_gpu", "--no-first-run", "--disable-background-timer-throttling", f"--user-data-dir={prof}", "--window-size=1600,1280", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ok = done.wait(LIMIT); subprocess.run(["taskkill", "/PID", str(b.pid), "/T", "/F"], capture_output=True); srv.shutdown()
     if kind == "oyun" and res.get("msg") == "ok" and "from=" not in rest:
         w = rest.split("&")[0]; v = (re.search(r"ad=(\w+)", rest) or [0, "oyun"])[1]; birlestir(w, v)

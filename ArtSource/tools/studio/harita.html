@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><title>çalışıyor</title><body>
 <script>const done=m=>fetch('/done/'+encodeURIComponent(String(m).slice(0,900)),{method:'POST'});addEventListener('error',e=>done(e.message+' '+e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>done(e.reason&&e.reason.stack||e.reason))</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="dunya.js"></script><script src="isik.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="dunya.js"></script><script>if(NEW)document.write('<script src="birikim.js"><\/script>')</script><script src="isik.js"></script>
 <script>
 // Bölüm haritası zemini: kıvrılan yol, iki yanında dünyanın kendi modelleri. studio.py "harita:<dünya>&yeni=1" -> harita_<dünya>.jpg (390x844 ekranın iki katı; düğüm yerleri build.py XY ile aynı)
 const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(780,1688);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.74;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -9,11 +9,11 @@ const hemi=new T.HemisphereLight(lin(L.sky),lin(L.gnd),L.amb),sun=new T.Directio
 cam.position.set(0,Math.sin(el)*300,Math.cos(el)*300);cam.lookAt(0,0,0);
 const slab=(x,z,w,d,y,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,.4,d),new T.MeshStandardMaterial({color:lin(c),roughness:1}));m.position.set(x,y-.2,z);m.receiveShadow=true;S.add(m)};
 (async()=>{const C=await cat(W),XY=[];for(let i=0;i<10;i++){const r=i>>1,k=i%2;XY.push([98+(r%2?1-k:k)*194,640-r*116])}
- slab(0,0,400,700,0,0xaaa088);const run=(w,y,c)=>{for(let i=0;i<9;i++){const[a,b]=[XY[i],XY[i+1]],x0=X(Math.min(a[0],b[0])),x1=X(Math.max(a[0],b[0])),z0=Z(Math.min(a[1],b[1])),z1=Z(Math.max(a[1],b[1]));slab((x0+x1)/2,(z0+z1)/2,x1-x0+w,z1-z0+w,y,c)}};
+ slab(0,0,400,700,0,NEW?0x55703a:0xaaa088);const DL=[];const run=(w,y,c)=>{for(let i=0;i<9;i++){const[a,b]=[XY[i],XY[i+1]],x0=X(Math.min(a[0],b[0])),x1=X(Math.max(a[0],b[0])),z0=Z(Math.min(a[1],b[1])),z1=Z(Math.max(a[1],b[1]));slab((x0+x1)/2,(z0+z1)/2,x1-x0+w,z1-z0+w,y,c)}};
  run(14.5,.12,0xcfc7b6);run(9.6,.16,0xf2f3f2);run(8.6,.2,L.road);
  for(let i=0;i<9;i++){const[a,b]=[XY[i],XY[i+1]],n=Math.round(Math.hypot(X(b[0])-X(a[0]),Z(b[1])-Z(a[1]))/4.2);for(let j=1;j<n;j++){const t=j/n,h=a[1]===b[1];slab(X(a[0]+(b[0]-a[0])*t),Z(a[1]+(b[1]-a[1])*t),h?2.1:.3,h?.3:2.1,.24,0xffffff)}}
- const F=async(k,x,z,r=0,q=1)=>{const p=C.props.find(p=>p.key===k);if(!p)return;const g=await prop(W,p);g.position.set(x,.1,z);g.rotation.y=r;g.scale.setScalar(q);S.add(g)};
- const lawn=(x,z,w,d)=>slab(x,z,w,d,.1,0x7d9c45),H=Math.PI/2;
+ const F=async(k,x,z,r=0,q=1)=>{const p=C.props.find(p=>p.key===k);if(!p)return;const g=await prop(W,p);{const s=p.size,c=Math.abs(Math.cos(r)),n=Math.abs(Math.sin(r)),a=(s[0]*c+s[2]*n)*q/2,b=(s[0]*n+s[2]*c)*q/2;DL.push([x,z,a,b]);if(p.cat==='bina')slab(x,z,a*2+3,b*2+3,.14,0xb9b2a4)}g.position.set(x,.1,z);g.rotation.y=r;g.scale.setScalar(q);S.add(g)};
+ const lawn=(x,z,w,d)=>slab(x,z,w,d,.1,0x66862f),H=Math.PI/2;
  // aralar: her iki yol sırası arasında alçak yapılar ve park
  const MID=[['shops_a','cafe'],['lawn','rowhouse_blue','rowhouse_cream'],['firestation','lawn'],['diner','shops_b']];
  for(let r=0;r<4;r++){const z=(Z(640-r*116)+Z(524-r*116))/2-1.5,sd=r%2?1:-1,W0=C.props.reduce((o,p)=>(o[p.key]=p.size,o),{});let x=X(98)+11+(sd>0?0:-4);if(r%2)x+=2;for(const k of MID[r]){if(k==='lawn'){lawn(x+6,z,12,12);await F('tree_round',x+3.4,z-2,1);await F('tree_blossom',x+8.6,z-2.5,2);await F('bench',x+6,z+4);await F('fountain',x+6,z+1,0,.5);x+=14}else{await F(k,x+W0[k][0]/2,z-1);x+=W0[k][0]+1.6}}}
@@ -22,12 +22,15 @@ const slab=(x,z,w,d,y,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,.4,d),new T.Me
  for(const[l,sd]of[...(L.liq&&L.liq.sea?[]:[[LFT,-1]]),[RGT,1]]){let z=Z(770);for(const k of l){const p=C.props.find(p=>p.key===k).size;z-=p[0]/2;await F(k,sd*(X(292)+8.2+p[2]/2),z,-sd*H);z-=p[0]/2+.8}}
  // sol kenar: kordon, kumsal, deniz
  if(L.liq&&L.liq.sea){const zz=Z(-40),z1=Z(884),kx=z=>-36.6+1.5*Math.sin(z*.09)+.8*Math.sin(z*.23+1),ser=(o,y,c)=>{const s=new T.Shape(),n=60;s.moveTo(-30,-zz);for(let i=0;i<=n;i++){const z=zz+(z1-zz)*i/n;s.lineTo(kx(z)+o,-z)}s.lineTo(-30,-z1);const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshStandardMaterial({color:lin(c),roughness:1}));m.position.y=y;m.receiveShadow=true;S.add(m)};
-  S.add(denizYuzu(-60,-32,zz,z1,3.4,.12));ser(-1.7,.34,0x8fd0c8);ser(-.7,.4,0xf4f1e6);ser(0,.46,0xd8bd8c);ser(1.6,.52,0xe0c999);slab(-29.6,(zz+z1)/2,1.7,z1-zz,.6,0xcfc7b6);
+  S.add(denizYuzu(-60,-32,zz,z1,3.4,.24));ser(-1.7,.34,0x8fd0c8);ser(-.7,.4,0xf4f1e6);ser(0,.46,0xd8bd8c);ser(1.6,.52,0xe0c999);slab(-29.6,(zz+z1)/2,1.7,z1-zz,.6,0xcfc7b6);
   for(let z=zz+3;z<z1;z+=8.1)await F('promenade',-30.4,z,-H);for(let z=zz+6,i=0;z<z1;z+=6.4,i++){await F(['beach_set','palm_tall','beach_towels','beach_row','beach_set','lifeguard'][i%6],-33.2+rnd(-.5,.5),z,-H,i%6===1?.9:.95)}
   await F('headland',-43,Z(300),.4,.62);await F('lighthouse',-42.4,Z(300),.3,.74).then(()=>{const g=S.children[S.children.length-1];g.position.y=2.6});for(const[k,y,r,q]of[['sailboat',150,1.2,.8],['yacht',455,1.45,.55],['sailboat',560,1.9,.8],['speedboat',400,1.3,.9],['sailboat',742,1.4,.85],['buoy',640,0,1],['buoy',240,0,1]])await F(k,-41.6,Z(y),r,q)}
  // üst ve alt boşluklar
  for(const[k,x,z]of[['townhall',-12,Z(118)],['hotel',9,Z(116)],['parking',-10,Z(748)],['walkup_bay',8,Z(752)],['bank',-10,Z(836)],['loft',9,Z(840)]])await F(k,x,z);
  for(let i=0;i<9;i++){const[a,b]=[XY[i],XY[i+1]];if(a[1]===b[1])for(let j=0;j<4;j++){const x=X(120+j*50);await F(['tree_round','tree_autumn','lamp_modern','tree_blossom'][(j+i)%4],x,Z(a[1])-6.3,rnd(0,6),.9)}}
  for(const[k,i,t,o]of[['car_suv',0,.3,2],['van',2,.55,-2],['bus',4,.5,2],['car_hatch',6,.35,-2]]){const a=XY[i],b=XY[i+1];await F(k,X(a[0]+(b[0]-a[0])*t),Z(a[1])+o,H)}
- ISIK.r1=2;ISIK.r2=7;R.render(S,cam);await new Promise(r=>R.domElement.toBlob(b=>post('harita_'+W+'.jpg',b).then(r),'image/jpeg',.88));done('ok')})();
+ {const yolda=(x,z)=>{let m=1e9;for(let i=0;i<9;i++){const ax=X(XY[i][0]),az=Z(XY[i][1]),bx=X(XY[i+1][0])-ax,bz=Z(XY[i+1][1])-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz));m=Math.min(m,Math.max(Math.abs(x-ax-bx*t),Math.abs(z-az-bz*t)))}return m},AG=['tree_round','tree_wide','tree_tall','tree_cypress','tree_round','bush_round','tree_pine','tree_blossom','bush_flower','rock_group'];
+  for(let i=0,n=0;i<6000&&n<430;i++){const x=rnd(-26.5,46),z=rnd(Z(-30),Z(874)),k=AG[n%10],r=k[0]==='b'||k[0]==='r'?1.1:1.9;if(yolda(x,z)<8.1+r*.5||DL.some(d=>Math.abs(d[0]-x)<d[2]+r&&Math.abs(d[1]-z)<d[3]+r))continue;n++;await F(k,x,z,rnd(0,6),rnd(.8,1.15))}
+  for(const[k,x,z]of[['lamp_classic',0,0]]);}
+ Object.assign(BRK,{N:96,sabit:V(),yari:125,ges:V(-.70,.66,.30).normalize(),sm:4096,smg:8192,poz:.80});S.environment=yansimaHaritasi(R,BRK.ges,0x6b7f7c);await cizimB(R,S,cam);await new Promise(r=>R.domElement.toBlob(b=>post('harita_'+W+'.jpg',b).then(r),'image/jpeg',.88));done('ok')})();
 </script></body>

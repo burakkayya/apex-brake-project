@@ -1,0 +1,6 @@
+// Model bakışı: "sahne:sehir&yeni=1&sahne=liste&only=a,b,c[&ara=40&ad=liste]" gerçek ışıkla yan yana modeller
+(async()=>{const C=await cat(W);for(const p of C.props)M[p.key]=p;const K=Q.get('only').split(',');let x=0,mh=0;const ys=[];
+ for(const k of K){const car_=C.cars.find(c=>c.key===k);if(car_){const o=await car(W,car_);o.g.updateMatrixWorld(true);CC[k]=o.g;M[k]=car_}const s=M[k].size,w=Math.max(s[0],s[2]*.8);x+=w/2;ys.push([k,x]);x+=w/2+(+(Q.get('ara')||3));mh=Math.max(mh,s[1])}x-=+(Q.get('ara')||3);
+ for(const[k,q]of ys)await put(k,q-x/2,0,+(Q.get('don')||-.5),0,1);const e=Math.max(x,mh*1.35);const P=[],D=[];const c=lin(0xb9b4a8);for(const t of[[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]){P.push(t[0]*e*6,0,t[1]*e*6);D.push(c.r,c.g,c.b)}YER.push(renkli(P,D));await birlestir();S.fog.density=0;S.background=new T.Color(.62,.74,.84);
+ const d=e*1.55;cam.near=d*.05;cam.far=d*9;cam.fov=32;cam.updateProjectionMatrix();cam.position.set(d*.25,mh*.5+d*(+(Q.get('yuk')||.32)),d);cam.lookAt(0,mh*.46,0);
+ const B=new Birikim(R,S,{N:+Q.get('n')||48,ges:V(.62,.66,.5).normalize(),gs:3.1,gr:[1,.86,.66],mercek:0,odak:d,poz:.78,merkez:V(0,mh*.4,0),yari:e*.95,yer:YER});await B.ciz(cam);await new Promise(r=>R.domElement.toBlob(b=>post((Q.get('ad')||'liste')+'.jpg',b).then(r),'image/jpeg',.94));done('ok')})();

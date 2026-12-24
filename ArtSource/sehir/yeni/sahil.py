@@ -5,47 +5,6 @@ from cevre import *
 C = lambda k, t, lim=1800, tough="solid": M(k, t, "sahil", tough, lim)
 WOOD, WOOD2, SAND, NAVY, TEAL, CREAM2 = "#B98A58", "#94683F", "#E0C795", "#2C4A6B", "#2F8F92", "#EFE7D6"
 
-# --- gökdelen kümesi: koyu cam, ince açık kaburga, gerçek boy
-def kule(key, title, w, d, fl, glass, rib, crown, bay=1.25, band=4, fh=3.1, podium="#D8D3C6"):
-    m = M(key, title, "bina", "solid", 7000); H = 7+fl*fh; m.box(w+5, 6.2, d+5, podium, 0, 0, 0, .15); m.box(w+5.5, .5, d+5.5, WHITE, 0, 6.2, 0, .08)
-    for W, p in four(w+5, d+5):
-        with m.at(**p):
-            n = max(3, round(W/2.6))
-            for i in range(n): m.box(W/n-.55, 3.9, .12, "#33506A", -W/2+W*(i+.5)/n, .5, .02)
-            m.box(W-.4, .22, 1.2, WHITE, 0, 4.7, .6, .04)
-    m.box(w-.3, fl*fh+.3, d-.3, glass, 0, 6.7, 0)
-    for W, p in four(w, d):
-        with m.at(**p):
-            n = max(4, round(W/bay)); [m.box(.16, fl*fh+.3, .28, rib, -W/2+W*i/n, 6.7, -.02) for i in range(n+1)]
-            for i in range(1, fl): m.box(W-.05, .5 if i % band else 1.1, .16, rib if i % band == 0 else shade(glass, 1.22), 0, 6.7+i*fh, -.06)
-            for i, j in [(m.rnd.randrange(n), m.rnd.randrange(1, fl)) for _ in range(fl//2)]: m.box(W/n-.2, fh-.75, .05, "#8FB4CC", -W/2+W*(i+.5)/n, 6.7+j*fh+.55, -.11)
-    [m.box(.9, fl*fh+.8, .9, rib, sx*(w/2-.2), 6.7, sz*(d/2-.2), .1) for sx in (-1, 1) for sz in (-1, 1)]; crown(m, H, w, d); return m
-def tower_marina():
-    def cr(m, t, w, d): m.box(w+.6, 1, d+.6, WHITE, 0, t-.2, 0, .08); m.box(w-3, 3.4, d-3, "#C9CED3", 0, t+.8, 0, .08); m.box(w-2.4, .5, d-2.4, WHITE, 0, t+4.2, 0, .05); acunit(m, -2, t+4.7, 0, 1.6); vent(m, 2.5, t+4.7, 1, 1.4); m.cyl(.12, 8, STEEL, 0, t+4.7, -2, 6)
-    return kule("tower_marina", "Marina kulesi", 14, 12, 22, "#23405E", "#E9E6DC", cr)
-def tower_navy():
-    def cr(m, t, w, d):
-        for i, k in enumerate((.82, .6, .38)): m.box(w*k, 4, d*k, "#2B4C6E", 0, t+i*4, 0, .06); m.box(w*k+.5, .5, d*k+.5, "#E9E6DC", 0, t+i*4+4, 0, .05)
-        m.cyl(.16, 14, STEEL, 0, t+12, 0, 6, r2=.05); m.cyl(.22, .4, RED, 0, t+26, 0, 6)
-    return kule("tower_navy", "Lacivert kule", 13, 13, 28, "#1E3852", "#CFD6DB", cr, 1.6, 7)
-def tower_bronze():
-    def cr(m, t, w, d): parapet(m, w, d, t-.2, "#C9A97E", 2.2, .4); m.box(6, 3, 5, "#B08E63", -1, t+.4, 0, .06); solar(m, 3.4, t+.3, 2, 2); watertank(m, -3.6, t+3.2, 0, 1.2, 2, .8)
-    return kule("tower_bronze", "Bronz cepheli kule", 12, 12, 17, "#3A4E5C", "#D8B98C", cr, 1.9, 3)
-def tower_slab():
-    def cr(m, t, w, d): m.prism([(-w/2-.3, t-.2), (w/2+.3, t-.2), (w/2+.3, t+6.5), (-w/2-.3, t+2)], d+.6, "#E9E6DC", "z", -(d+.6)/2, .1); m.box(5, .2, 5, "#4B5157", 3, t+5, 0)
-    return kule("tower_slab", "Eğik tepeli kule", 17, 9, 19, "#2E6076", "#EDEAE0", cr, 1.4, 5)
-def tower_twin():
-    m = M("tower_twin", "Köprülü ikiz kule", "bina", "solid", 9000); m.box(28, 6, 13, "#D8D3C6", 0, 0, 0, .15); m.box(28.5, .5, 13.5, WHITE, 0, 6, 0, .08); g = "#274868"
-    for W, p in four(28, 13):
-        with m.at(**p): n = round(W/3); [m.box(W/n-.6, 3.8, .12, "#33506A", -W/2+W*(i+.5)/n, .5, .02) for i in range(n)]
-    for x, fl in ((-8, 24), (8, 20)):
-        m.box(9.8, fl*3.1, 9.8, g, x, 6.5, 0)
-        with m.at(x, 0, 0):
-            for W, p in four(10, 10):
-                with m.at(**p): [m.box(.16, fl*3.1, .26, "#E9E6DC", -5+10*i/7, 6.5, -.02) for i in range(8)]; [m.box(9.95, .5, .15, shade(g, 1.25) if i % 6 else "#E9E6DC", 0, 6.5+i*3.1, -.06) for i in range(1, fl)]
-            t = 6.5+fl*3.1; m.box(10.6, .9, 10.6, "#E9E6DC", 0, t, 0, .08); m.box(6, 3, 6, "#C9CED3", 0, t+.9, 0, .06); acunit(m, 0, t+3.9, 0, 1.4)
-    for y in (32, 47): m.box(6.4, 3.4, 4, "#33506A", 0, y, 0); m.box(6.4, .5, 4.6, "#E9E6DC", 0, y-.5, 0, .05); m.box(6.4, .5, 4.6, "#E9E6DC", 0, y+3.4, 0, .05)
-    return m
 def villa_white():
     m = M("villa_white", "Teraslı kıyı apartmanı", "bina", "solid", 5000); y = 0
     for i, (w, d) in enumerate(((14, 11), (14, 10), (11, 9), (8, 7))):
@@ -85,8 +44,8 @@ def pier_pavilion():
     for W, p in four(11, 8):
         with m.at(**{**p, "y": 2.15}): n = round(W/2.2); [window(m, -W/2+W*(i+.5)/n, 1.0, 1.3, 2.0) for i in range(n)]; awning(m, 0, 3.55, W*.8, 1.1, .5, RED, WHITE)
     railing(m, -8, 8, 2.16, 6.8, 1, WHITE, 10); railing(m, -8, 8, 2.16, -6.8, 1, WHITE, 10); m.cyl(.06, 2.4, STEEL, 0, 11.7, 0, 5); return m
-def sea_rocks(): m = C("sea_rocks", "Kıyı kayaları", 900); [m.blob(r, ("#B4A993", "#988D7A", "#776E60"), x, y, z, .2, 1, (1.2, q, 1), flat=-1.4) for r, x, y, z, q in ((2.6, 0, .4, 0, .9), (1.7, 2.9, .1, .8, .8), (1.3, -2.6, 0, 1.2, .8), (1.0, 1.2, 0, 2.4, .6), (.7, -1.0, 0, 2.7, .6))]; return m
-def headland(): m = C("headland", "Kayalık burun", 1800); [m.blob(r, ("#C9BCA2", "#A79B86", "#857B6B"), x, y, z, .15, 2, (1.25, q, 1), flat=-3) for r, x, y, z, q in ((8, 0, -1.6, 0, .55), (5, 8, -1.8, 2, .5), (4.4, -7.5, -1.8, 2.4, .5))]; m.lathe([(2.2, 5.6), (2.75, 5.2)], "#9FAE5E", 0, 0, 0, 11); return m
+def sea_rocks(): m = C("sea_rocks", "Kıyı kayaları", 900); [m.blob(r, ("#A5A29B", "#85837E", "#63625F"), x, y, z, .2, 1, (1.2, q, 1), flat=-1.4) for r, x, y, z, q in ((2.6, 0, .4, 0, .9), (1.7, 2.9, .1, .8, .8), (1.3, -2.6, 0, 1.2, .8), (1.0, 1.2, 0, 2.4, .6), (.7, -1.0, 0, 2.7, .6))]; return m
+def headland(): m = C("headland", "Kayalık burun", 1800); [m.blob(r, ("#A5A29B", "#85837E", "#63625F"), x, y, z, .15, 2, (1.25, q, 1), flat=-3) for r, x, y, z, q in ((8, 0, -1.6, 0, .55), (5, 8, -1.8, 2, .5), (4.4, -7.5, -1.8, 2.4, .5))]; m.lathe([(2.2, 5.6), (2.75, 5.2)], "#9FAE5E", 0, 0, 0, 11); return m
 
 # --- plaj
 def _umb(m, x, z, a, b, k=1.0, tilt=8):
@@ -132,13 +91,31 @@ def speedboat(): m = C("speedboat", "Sürat teknesi", 700); _hull(m, 6.4, 2.2, 1
 def buoy(): m = C("buoy", "Şamandıra", 300); m.lathe([(-.5, .5), (0, .8), (.35, .8), (.6, .45)], RED, n=10); m.lathe([(.6, .4), (1.9, .12)], WHITE, n=6); m.cyl(.14, .25, "#FFE9A8", 0, 1.9, 0, 6); return m
 def dock(): m = C("dock", "Marina iskelesi", 1500); _dek(m, 14, 2.4, .8, 3); [m.cyl(.14, 1.0, WHITE, x, .9, z, 6) for x in (-6, -2, 2, 6) for z in (-1, 1)]; [m.box(.35, .9, .3, "#3E9EA8", x, .95, 0, .03) for x in (-4, 4)]; return m
 def bannerplane():
-    m = C("bannerplane", "Afişli gösteri uçağı", 1800); Y = "#F2B53A"; r = "#D8372B"; m.lathe([(-4.2, .12), (-2.4, .42), (-.4, .62), (1.6, .62), (2.6, .48)], [r, Y, Y, r], 0, 0, 0, 10, "x"); m.lathe([(2.6, .3), (3.1, .04)], WHITE, 0, 0, 0, 8, "x"); m.lathe([(-.9, .1), (-.4, .42), (.5, .42), (1.0, .1)], "#33506A", 0, .55, 0, 8, "x")
-    for s in (-1, 1): m.prism([(1.3, s*.4), (1.1, s*5.4), (.2, s*5.6), (-.5, s*.4)], .16, Y, "y", -.2, .04); m.prism([(1.12, s*4.0), (1.1, s*5.4), (.2, s*5.6), (.0, s*4.0)], .2, r, "y", -.22); m.prism([(-3.2, s*.1), (-3.6, s*1.7), (-4.2, s*1.8), (-4.2, s*.1)], .1, Y, "y", .1); m.tube([(.9, -.5, s*.3), (1.0, -1.2, s*.9)], .06, DARK, 5); m.cyl(.28, .16, DARK, 1.0, -1.25, s*.9-.08, 9, axis="z")
-    m.prism([(-3.0, .3), (-3.9, 1.8), (-4.4, 1.8), (-4.2, .2)], .12, r, "z", -.06); spin(m, "pervane", (2.9, 0, 0), (1, 0, 0), 3, lambda _: m.box(.08, 2.6, .2, DARK, 2.9, -1.3, 0))
-    m.tube([(-4.2, .1, 0), (-8, -.2, 0)], .03, DARK, 4); [m.box(1.0, 1.7, .06, r if i % 2 else WHITE, -8.6-i, -1.05+.12*math.sin(i*.9), .16*math.sin(i*.9)) for i in range(9)]; return m
+    """Afiş çeken gösteri uçağı: ince uçlu kanat, ışınsal boya, balon kanopi, paçalı tekerlek."""
+    m = C("bannerplane", "Afişli gösteri uçağı", 3400); Y, r, k = "#F2B01F", "#C8281E", "#23282E"; n = 12
+    O = lambda x, y, w, h: [(x, y+h*math.sin(a), w*math.cos(a)) for a in [2*math.pi*(i+.5)/n for i in range(n)]]
+    G = [O(-4.3, .22, .07, .16), O(-3.2, .16, .20, .30), O(-1.9, .08, .36, .46), O(-.6, .02, .48, .58), (O(.7, 0, .52, .60)), O(1.9, -.02, .52, .56), O(2.5, -.03, .48, .50), O(2.7, -.03, .36, .38)]
+    KC = [[r if 3 <= i <= 8 else Y for i in range(n)] for _ in range(3)]+[[Y if i not in (0, 5, 6, 11) else r for i in range(n)] for _ in range(2)]+[[r]*n, [k]*n]; m.rings(G, KC, capcol=k)
+    m.lathe([(0, .26), (.3, .2), (.55, .03)], WHITE, 2.72, -.03, 0, 10, "x")
+    m.rings([[(x, .42+h*math.sin(a), w*math.cos(a)) for a in [math.pi*i/6 for i in range(7)]] for x, w, h in ((-1.7, .06, .05), (-1.2, .30, .42), (-.4, .38, .60), (.4, .34, .50), (1.0, .10, .08))], "#2B4A66"); [m.tube([(x, .42+h*math.sin(a), w*math.cos(a)) for a in [math.pi*i/6 for i in range(7)]], .035, WHITE, 4) for x, w, h in ((-1.2, .32, .44), (.4, .36, .52))]
+    def kanat(s, x0, c0, x1, c1, z0, z1, y, t, renk):
+        L = lambda x, c, z, q: [(x, y, z), (x-c*.3, y+q, z), (x-c, y+.01, z), (x-c*.3, y-q*.6, z)]; R = [L(mix_(x0, x1, u), mix_(c0, c1, u), s*mix_(z0, z1, u), t*(1-.6*u)) for u in [i/len(renk) for i in range(len(renk)+1)]]
+        m.rings(R if s < 0 else [q[::-1] for q in R], renk)
+    mix_ = lambda a, b, u: a+(b-a)*u
+    for s in (-1, 1):
+        kanat(s, 1.35, 1.95, .95, .95, .35, 5.4, -.12, .17, [Y, Y, r, Y, r, Y, r, r]); kanat(s, -3.1, .95, -3.5, .55, .06, 1.75, .26, .07, [Y, Y, r]); m.box(.9, .05, 1.7, WHITE, -.05, -.16, s*3.9)
+        m.tube([(5.5*0+.55, -.12, s*5.4), (.55, -.02, s*5.75)], .05, r, 4); m.tube([(.9, -.45, s*.35), (.95, -1.05, s*.95)], .055, k, 5)
+        m.lathe([(-.62, .03), (-.2, .15), (.2, .24), (.45, .16), (.55, .03)], r, .9, -1.10, s*.95, 8, "x"); m.cyl(.22, .13, k, .95, -1.22, s*.95-.065, 9, axis="z")
+    m.prism([(-2.7, .38), (-3.6, 1.75), (-4.25, 1.8), (-4.45, .1), (-4.2, .1)], .09, Y, "z", -.045); m.prism([(-3.72, 1.2), (-3.6, 1.75), (-4.25, 1.8), (-4.32, 1.2)], .11, r, "z", -.055); m.tube([(-4.0, .1, 0), (-4.4, -.2, 0)], .04, k, 4)
+    spin(m, "pervane", (3.05, -.03, 0), (1, 0, 0), 3, lambda _: [m.prism([(-.09, 0), (.09, 0), (.13, .7), (.03, 1.28), (-.07, 1.25), (-.13, .6)], .05, k, "z", -.02) for _ in ()] or [m.tube([(3.05, -.03, 0), (3.05, -.03+1.3*math.sin(a), 1.3*math.cos(a))], [.1, .05], k, 4) for a in (.5, 2.6, 4.7)])
+    m.tube([(-4.4, .1, 0), (-7.4, -.1, 0), (-10.6, -.1, 0)], .025, k, 4); f = lambda i: (.14*math.sin(i*.8), .30*math.sin(i*.8+.6)); m.tube([(-10.6, .95, 0), (-10.6, -1.15, 0)], .05, k, 5)
+    for i in range(10):
+        (y0, z0), (y1, z1) = f(i), f(i+1); x = -10.6-i*1.05; q = lambda x, y, z, h: [(x, y-1.05+h[0], z), (x, y-1.05+h[1], z)]
+        for h, c in (((0, .22), WHITE), ((.22, 1.78), r if i % 3 else "#F2EFE6"), ((1.78, 2.0), WHITE)): m.rings([[(x, y0-1.05+h[0], z0+.03), (x-1.05, y1-1.05+h[0], z1+.03), (x-1.05, y1-1.05+h[0], z1-.03), (x, y0-1.05+h[0], z0-.03)][::-1], [(x, y0-1.05+h[1], z0+.03), (x-1.05, y1-1.05+h[1], z1+.03), (x-1.05, y1-1.05+h[1], z1-.03), (x, y0-1.05+h[1], z0-.03)][::-1]], c)
+    return m
 def bridge_span():
     m = C("bridge_span", "Kıyı köprüsü parçası", 1500); L = 20; m.box(L, .5, 11, "#D9CFBA", 0, 5.2, 0, .05); m.box(L, .08, 9.6, "#50545C", 0, 5.7, 0); [m.box(L, 1, .35, "#EFE7D6", 0, 5.5, z, .05) for z in (-5.3, 5.3)]; [m.box(2, .03, .16, WHITE, -8+4*i, 5.78, 0) for i in range(5)]
     for x in (-6.5, 6.5): m.prism([(-4.6, 4.2), (4.6, 4.2), (5.2, 5.25), (-5.2, 5.25)], 1.6, "#CFC4AE", "x", x-.8, .05); [m.box(1.3, 8.4, 1.4, "#CFC4AE", x, -4.2, z, .12) for z in (-3, 3)]
     return m
 def palm_boulevard(): m = C("palm_boulevard", "Palmiyeli orta refüj", 4600, "break"); m.prism([(x, z) for x, z in rrect(11, 2.4, 1.1, 3)], .24, "#E3DACA", "y", 0, .04); m.prism([(x, z) for x, z in rrect(10.6, 2.0, .95, 3)], .06, "#8FA84A", "y", .22); [palm(m, h, x=x, y=.24, lean=.35) for h, x in ((7.2, -3.8), (8.0, 0), (6.8, 3.8))]; [bush(m, .42, n=2, x=x, y=.26, flower=c) for x, c in ((-1.9, "#E8574A"), (1.9, "#F2B53A"))]; return m
-ALL = [tower_marina, tower_navy, tower_bronze, tower_slab, tower_twin, villa_white, lighthouse, ferris, pier_deck, pier_pavilion, sea_rocks, headland, beach_set, beach_row, beach_towels, lifeguard, beach_bar, beach_hut, surf_rack, volley, kayaks, shower, promenade, sailboat, yacht, speedboat, buoy, dock, bannerplane, bridge_span, palm_boulevard]
+ALL = [villa_white, lighthouse, ferris, pier_deck, pier_pavilion, sea_rocks, headland, beach_set, beach_row, beach_towels, lifeguard, beach_bar, beach_hut, surf_rack, volley, kayaks, shower, promenade, sailboat, yacht, speedboat, buoy, dock, bannerplane, bridge_span, palm_boulevard]

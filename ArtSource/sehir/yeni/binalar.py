@@ -216,4 +216,4 @@ def bank():
     m.box(w+.5, 1.1, d+.4, c, 0, 7.3, .1, .05); m.prism([(-w/2-.5, 8.4), (w/2+.5, 8.4), (0, 11.2)], d+.6, "#D5CDB8", "z", -d/2-.1, .05); m.prism([(-w/2+1.0, 8.7), (w/2-1.0, 8.7), (0, 10.7)], .06, "#B9AF97", "z", d/2+.49); m.cyl(.62, .1, "#C59A3C", 0, 9.4, d/2+.5, 12, axis="z")
     with m.at(z=d/2-1.6): door(m, 0, 2.2, 3.8, "#4F3A28", y=.72); [window(m, x, 2.2, 1.2, 2.8, sill=True) for x in (-4.3, 4.3)]
     around(m, w, d-1.6, (3, 3), [2.2, ], z=-.8, sides=(1, 2, 3), w=1.2, h=2.8); m.box(6, .5, .08, "#8A7A58", 0, 7.6, d/2+.32); return m
-ALL = [walkup_corner, walkup_escape, walkup_bay, rowhouse_red, rowhouse_cream, rowhouse_blue, loft, shops_a, shops_b, cafe, diner, tower_glass, tower_blue, tower_dark, tower_stone, residence, hotel, townhall, firestation, parking, gasstation, cinema, warehouse, site, bank]
+ALL = [walkup_corner, walkup_escape, walkup_bay, rowhouse_red, rowhouse_cream, rowhouse_blue, loft, shops_a, shops_b, cafe, diner, tower_glass, tower_stone, residence, hotel, townhall, firestation, parking, gasstation, cinema, warehouse, site, bank]

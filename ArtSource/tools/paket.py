@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 sys.dont_write_bytecode = True
 T = Path(__file__).resolve().parent; SRC = T.parent; CELL, GRID, MOST = 8, 16, 250
-WHEELS = {"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"}; ORDER = ["arabalar", "binalar", "sokak", "tasitlar", "doga"]
+WHEELS = {"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"}; ORDER = ["arabalar", "binalar", "gokdelen", "sokak", "tasitlar", "doga"]
 def load(p):
     sys.path[:0] = [str(T), str(p.parent)]; s = importlib.util.spec_from_file_location(f"{p.parent.parent.name}_{p.stem}", p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 def build(a):
