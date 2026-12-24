@@ -1,0 +1,27 @@
+"""Otoyol: beş hız arabası (yeni tarz). Gerçek marka, takım ya da sponsor yok."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+from ralli import *
+K = "#17191D"
+def serit_avcisi():
+    """Oyuncu: alçak, uzun kuyruklu hız coupe'si."""
+    S = gov("coupe", on=.06, arka=.06, y=-.02, w=1.03, cam=-.02, paint="#1D6FD1", arch=.42, wheel=dict(rim="#E9ECF0", spokes=10, style="single", lip="#E9ECF0", caliper="#F2B91E", w=.29), roofcol=K); m = car("serit_avcisi", "Şerit avcısı", S); L1, L0 = m.f["L1"], m.f["L0"]
+    splitter(m, L1-.06, .90, .16, .10); mirror_(m, .60, K); wing(m, L0+.12, 1.16, .86, .28, foot=.92, col=K, end="#F4F5F7", stand=.50, tilt=8); doors(m, .56, -.58); hoodlines(m, .98, 1.9); hoodvent(m, 1.1, 1.55, 4.4, 5.2, 4); grille(m, L1+.005, .32, 1.10, .20, bars=2); patch(m, [(L1-.14, 2.45), (L1-.48, 2.55), (L1-.50, 3.35), (L1-.20, 3.3)], HEAD, .010, 3)
+    serit(m, PAPER, 5.35, 5.97, 1.0, L1-.12); patch(m, [(.60, 1.20), (-.84, 1.20), (-.84, 1.50), (.60, 1.34)], PAPER, .005, 8); patch(m, [(.60, 1.40), (-.84, 1.58), (-.84, 1.70), (.60, 1.48)], "#F2B91E", .005, 8); tailbar(m, L0-.005, .74, 1.44, .08); diffuser(m, L0+.02, 1.3, .14, 7); plateno(m, L0-.03, .52); exhaust(m, L0+.02, .52, .27, .055, 2, .13); nums(m, "3", -.02, .60, .27); return m
+def gece_kurdu():
+    """Siyah altın büyük sedan."""
+    G = "#D9A21E"; S = gov("sedan", on=.06, arka=.04, y=0, w=1.04, paint="#2A2D36", arch=.42, wheel=dict(rim=G, spokes=8, style="twin", lip=G, caliper="#C8281E")); m = car("gece_kurdu", "Gece kurdu sedan", S); L1, L0 = m.f["L1"], m.f["L0"]; splitter(m, L1-.08, .90, .16, .11); mirror_(m, .66, G); doors(m, .64, -.98, -.18); hoodlines(m, 1.0, 1.9); scoop(m, 1.45, .50, .42, .07, K); grille(m, L1+.005, .50, .96, .20, bars=5, barcol=G); grille(m, L1+.005, .26, 1.1, .12, bars=1); patch(m, [(L1-.14, 2.45), (L1-.38, 2.5), (L1-.40, 3.2), (L1-.18, 3.2)], HEAD, .010, 3)
+    ducktail(m, L0+.16, .84, .11, K); patch(m, [(.62, 1.20), (-.84, 1.20), (-.84, 1.34), (.62, 1.34)], G, .005, 8); serit(m, G, 5.55, 5.72, 1.0, L1-.12); serit(m, G, 5.85, 5.97, 1.0, L1-.12); tailbar(m, L0-.005, .72, 1.40, .07); diffuser(m, L0+.02, 1.2, .15, 6); plateno(m, L0-.03, .50); exhaust(m, L0+.02, .48, .27, .05, 2, .12); nums(m, "88", .10, .60, .27, 4); return m
+def rampa():
+    """Kırmızı kama; geniş arka, orta egzoz."""
+    S = gov("wedge", on=0, y=-.01, w=1.04, paint="#D9251C", wheel=dict(rim=K, spokes=5, style="twin", lip="#D5D9DD", caliper="#F2B91E", w=.31), roofcol=K); m = car("rampa", "Rampa kaması", S); L1, L0 = m.f["L1"], m.f["L0"]; splitter(m, L1-.10, .90, .16, .09); mirror_(m, .72, PAPER); wing(m, L0+.14, 1.12, .90, .30, foot=.96, col=K, end=PAPER, stand=.44, tilt=10); doors(m, .56, -.48); patch(m, [(L1-.12, 2.4), (L1-.46, 2.5), (L1-.48, 3.1), (L1-.2, 3.1)], HEAD, .010, 3); louvers(m, (-1.12, -1.28, -1.44, -1.60), 3.2, 4.2, .035)
+    serit(m, PAPER, 4.8, 5.15, 1.2, L1-.12, False); patch(m, [(.60, 1.18), (-.80, 1.18), (-.80, 1.7), (.60, 1.30)], PAPER, .005, 8); patch(m, [(-1.74, 1.4), (L0+.12, 1.4), (L0+.12, 2.4), (-1.78, 2.4)], K, .005, 3, 2); tailbar(m, L0-.005, .72, 1.5, .08); grille(m, L0-.01, .52, 1.0, .12, bars=2); diffuser(m, L0+.08, 1.4, .13, 8); exhaust(m, L0+.01, .0, .40, .06, 2, .16); nums(m, "17", -.02, .56, .25, 5); return m
+def uzun_yol():
+    """Yeşil hızlı steyşın; tavan kutulu."""
+    S = gov("vagon", on=.04, y=-.02, w=1.02, paint="#128A5B", arch=.42, wheel=dict(rim="#2A2D33", spokes=6, style="twin", lip="#E9ECF0", caliper="#E8622A")); m = car("uzun_yol", "Uzun yol steyşını", S); L1, L0 = m.f["L1"], m.f["L0"]; splitter(m, L1-.08, .86, .15, .11); mirror_(m, .64, PAPER); doors(m, .62, -1.06, -.22); hoodlines(m, 1.0, 1.9); scoop(m, 1.40, .5, .4, .07, K); grille(m, L1+.005, .50, 1.0, .20, bars=3); patch(m, [(L1-.14, 2.45), (L1-.38, 2.5), (L1-.40, 3.2), (L1-.18, 3.2)], HEAD, .010, 3); patch(m, [(.62, 1.20), (-1.70, 1.20), (-1.70, 1.62), (.62, 1.40)], PAPER, .005, 12); patch(m, [(.62, 1.48), (-1.70, 1.72), (-1.70, 1.84), (.62, 1.56)], "#E8622A", .005, 12)
+    y = m.f["roof"]; m.prism([(-1.35, y+.06), (-.1, y+.06), (.05, y+.16), (-.2, y+.30), (-1.3, y+.30)], .72, K, "x", -.36, .03); [m.box(1.1, .04, .06, CHROME, 0, y+.02, z) for z in (-.3, -1.1)]; serit(m, PAPER, 5.5, 5.97, 1.0, L1-.10, False); both(m, lambda m: m.box(.12, .30, .03, TAIL, .74, .66, L0-.005, .015)); diffuser(m, L0+.04, 1.2, .14, 5); plateno(m, L0-.03, .56); exhaust(m, L0+.02, .48, .27, .05, 2, .12); nums(m, "24", .1, .62, .25, 2); return m
+def tam_gaz():
+    """Mor gümüş rekor prototipi."""
+    P, G = "#6A2FA0", "#D5D9DD"; S = gov("prototip", on=.04, arka=.08, y=-.01, w=1.0, paint=G, arch=.42, wheel=dict(rim=P, spokes=5, style="twin", lip="#F4F5F7", caliper="#F2B91E", w=.30), roofcol=K); m = car("tam_gaz", "Tam gaz prototipi", S); L1, L0 = m.f["L1"], m.f["L0"]; splitter(m, L1-.05, .96, .22, .09); mirror_(m, .72, P); wing(m, L0+.06, 1.14, .96, .34, foot=.92, col=P, end=K, stand=.36, tilt=7); doors(m, .58, -.44); patch(m, [(L1-.14, 2.45), (L1-.52, 2.5), (L1-.55, 3.05), (L1-.22, 3.1)], HEAD, .010, 3); louvers(m, (-1.1, -1.28, -1.46), 3.3, 4.2, .04)
+    patch(m, [(.56, 1.20), (-.84, 1.20), (-.84, 2.1), (-.20, 1.36)], P, .005, 8); serit(m, P, 5.0, 5.97, 1.2, L1-.12, False); serit(m, "#F2B91E", 4.78, 4.9, 1.2, L1-.12, False); tailbar(m, L0-.005, .72, 1.46, .07); diffuser(m, L0+.02, 1.3, .13, 7); exhaust(m, L0+.02, .0, .46, .06, 2, .16); nums(m, "99", -.02, .56, .25, 6); return m
+ALL = [serit_avcisi, gece_kurdu, rampa, uzun_yol, tam_gaz]
