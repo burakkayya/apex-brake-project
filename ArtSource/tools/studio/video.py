@@ -1,5 +1,6 @@
 """Tanıtım videoları. python video.py <çıktı klasörü> oyun|vitrin|iz|ses|tablo <dünya>…   (sahneler.json'daki bölüm ve olaylarla)
 oyun: 14 sn oynanış -> <w>_oyun.mp4 | vitrin: her model tek tek -> <w>_vitrin.mp4 + <w>_kart/ | tablo: kartlardan <w>_modeller.jpg
+tur: birkaç bölümden kesit (sahneler.json "tur") -> <w>_tur.mp4, sesli; hazır kesitler yeniden çekilmez
 iz: kare kare hız, fren, kayma, olay -> iz/<w>.json | ses: iz + oyunun ses paketi -> <w>_sesli.mp4 (önce oyun ve iz)"""
 import json, os, shutil, subprocess, sys, wave
 from pathlib import Path
@@ -39,7 +40,7 @@ def tablo(w):
 
 
 import numpy as np
-SR=44100;N=14*SR;A=R/"Assets/_Game/Audio"
+SR=44100;A=R/"Assets/_Game/Audio"
 _c={}
 def L(n):
     if n not in _c:
@@ -50,8 +51,8 @@ def loop(x,rate):   # rate: örnek başına okuma hızı (dizi)
     p=np.cumsum(rate)%(len(x)-1);i=p.astype(int);return x[i]+(x[i+1]-x[i])*(p-i)
 ENG=dict(sehir="turbo4",pist="flat_high",kar="turbo4",col="v8_truck",orman="turbo4",sahil="flat_high",liman="turbo4",dag="flat_high",volkan="baja",otoyol="v8_muscle",kanyon="v8_truck",sanayi="v8_muscle",metropol="flat_high",maden="v8_truck",yeralti="boxer",neon="electric",uzay="electric")
 SUR=dict(kar="snow",col="sand",orman="gravel",volkan="ash",kanyon="gravel",maden="gravel",yeralti="wet",metropol="wet",neon="wet",uzay="ash")
-def ses(w):
-    d=json.load(open(V/f"iz/{w}.json"));t=np.arange(N)/SR;ft=np.arange(len(d))/30;c=lambda k:np.interp(t,ft,[x[k] for x in d])
+def ses(w,ad=None,sn=14):
+    ad=ad or w;N=int(sn*SR);d=json.load(open(V/f"iz/{ad}.json"));t=np.arange(N)/SR;ft=np.arange(len(d))/30;c=lambda k:np.interp(t,ft,[x[k] for x in d])
     v,b,sl,air,ts=(c(k) for k in range(5));o=np.zeros(N)
     def at(n,s,g=1,r=1,off=0):
         x=L(n)[int(off*SR):];x=np.interp(np.arange(0,len(x)-1,r),np.arange(len(x)),x);i=int(s*SR)
@@ -77,11 +78,22 @@ def ses(w):
             elif q=="meteor":
                 for j in range(5):at("whoosh",s+.6+j*.36,.5,.6);at("event_pist",s+1.5+j*.38,.4,.85+j*.06,1.2)
             else:at({"flood":"event_sahil","lava":"event_volkan","avalanche":"event_kar","icefall":"event_kar","storm":"event_col","logs":"event_orman","rockfall":"event_dag","geyser":"event_yeralti","blackout":"event_neon","eruption":"event_uzay" if w=="uzay" else "event_volkan"}[q],s,.75,1.25 if q=="icefall" else 1)
-    o*=np.clip(t/.25,0,1)*np.clip((14-t)/.4,0,1);o=np.tanh(o*1.15)*.86
-    r_=float(np.sqrt((o**2).mean()));pk=float(abs(o).max());print(w,f"rms {20*np.log10(r_):.1f} dB tepe {pk:.2f}")
-    with wave.open(str(V/f"{w}.wav"),"wb") as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((o*32767).astype("<i2").tobytes())
-    subprocess.run(["ffmpeg","-v","error","-y","-i",str(V/f"{w}_oyun.mp4"),"-i",str(V/f"{w}.wav"),"-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(V/f"{w}_sesli.mp4")],check=True)
+    o*=np.clip(t/.25,0,1)*np.clip((sn-t)/(.4 if sn==14 else .12),0,1);o=np.tanh(o*1.15)*.86
+    r_=float(np.sqrt((o**2).mean()));pk=float(abs(o).max());print(ad,f"rms {20*np.log10(r_):.1f} dB tepe {pk:.2f}")
+    with wave.open(str(V/f"{ad}.wav"),"wb") as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((o*32767).astype("<i2").tobytes())
+    subprocess.run(["ffmpeg","-v","error","-y","-i",str(V/f"{ad}_oyun.mp4"),"-i",str(V/f"{ad}.wav"),"-c:v","copy","-c:a","aac","-b:a","128k","-shortest",str(V/f"{ad}_sesli.mp4")],check=True)
+def tur(w):
+    C=V/"cek";T=SC[w]["tur"];ad=lambda q:f"{w}_t{q[0]}"
+    J=[f"oyun:{w}{YENI}&bolum={b}&start={s}&sec={n}&ev=&iz=1&izad={ad((b,))}&ad=t{b}" for b,s,n in T if not (V/f"{ad((b,))}_oyun.mp4").exists()]
+    if J:studio(C,J)
+    for q in T:
+        a=ad(q);m=C/f"{a}.mp4"
+        if m.exists():
+            shutil.move(m,V/f"{a}_oyun.mp4");(V/"iz").mkdir(exist_ok=True);shutil.move(C/f"iz/{a}.json",V/f"iz/{a}.json")
+        ses(w,a,q[2])
+    (V/f"{w}_tur.txt").write_text("".join(f"file '{(V/f'{ad(q)}_sesli.mp4').as_posix()}'\n" for q in T),"utf8")
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",str(V/f"{w}_tur.txt"),"-c:v","copy","-c:a","aac","-b:a","128k",str(V/f"{w}_tur.mp4")],check=True)
 
 if KIND == "iz": studio(V, [oyun_url(w) + "&every=60&from=0&iz=1&ad=iz" for w in WS])
 else:
-    for w in WS: {"oyun": cek, "vitrin": vitrin, "tablo": tablo, "ses": ses}[KIND](w)
+    for w in WS: {"oyun": cek, "vitrin": vitrin, "tablo": tablo, "ses": ses, "tur": tur}[KIND](w)

@@ -55,7 +55,7 @@ static class Uret
             {
                 var d = new LevelDef(w + 1, l, res[w][l - 1]); var v = TrackLayoutCheck.Violations(d); if (v.Count > 0) throw new Exception(v[0]); var nm = e.GetProperty("bolum")[l - 1].GetString().Split('|');
                 if (w > 0) sb.Append($"                /* {l} {nm[0]}, {d.LengthMeters:0} m */ new[] {{ {string.Join(", ", d.Pieces.Select(q => '"' + q + '"'))} }},\n");
-                var ev = nm[1].Split(','); L.Add(new { bolum = l, ad = nm[0], uzunluk = Math.Round(d.LengthMeters), engel = TrackLayoutCheck.ObstacleCount(d), olaylar = ev.Select((q, i) => new { tur = q, yer = Math.Round(ev.Length == 1 ? .55 : .38 + .4 * i, 2), yan = (l + i) % 2 == 0 ? 1 : -1 }), parcalar = d.Pieces });
+                var ev = nm[1].Split(',', StringSplitOptions.RemoveEmptyEntries); string ek(int i) => nm.Length > i ? nm[i] : ""; L.Add(new { bolum = l, ad = nm[0], uzunluk = Math.Round(d.LengthMeters), engel = TrackLayoutCheck.ObstacleCount(d), olaylar = ev.Select((q, i) => new { tur = q, yer = Math.Round(ev.Length == 1 ? .55 : .38 + .4 * i, 2), yan = (l + i) % 2 == 0 ? 1 : -1 }), gok = ek(2), manzara = ek(3).Split(',', StringSplitOptions.RemoveEmptyEntries), doga = ek(4), parcalar = d.Pieces });
             }
             if (w > 0) sb.Append("            },\n"); js.Add(new { key = e.GetProperty("key").GetString(), ad = e.GetProperty("ad").GetString(), karakter = e.GetProperty("karakter").GetString(), bolumler = L });
         }

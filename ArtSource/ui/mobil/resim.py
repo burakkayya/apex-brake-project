@@ -12,8 +12,8 @@ for w in D:
 YENI = {"sehir_a": "sehir_pa", "sehir_b": "sehir_pb", "sehir_c": "sehir_pc", "sehir_d": "sehir_pd"}   # yeni tarz şehir pozları
 for n, d in YENI.items():
     if (S / d).exists(): mid(d, .9).save(O / f"{n}.jpg", quality=86)
-for n, k in {"sehir_race": 4, "sehir_start": 2, "sehir_drift": 7}.items():
-    if (S / "sehir_te").exists(): Image.open(S / f"sehir_te/{k:04d}.jpg").save(O / f"{n}.jpg", quality=86)
+for n, k in {"sehir_race": "te/0004", "sehir_start": "te/0002", "sehir_drift": "td/0001"}.items():
+    if (S / f"sehir_{k}.jpg").exists(): Image.open(S / f"sehir_{k}.jpg").save(O / f"{n}.jpg", quality=86)
 if (S / "harita_sehir.jpg").exists(): Image.open(S / "harita_sehir.jpg").save(O / "harita_sehir.jpg", quality=86)
 if (S / "sehir_pa").exists(): mid("sehir_pa", .9).crop((60, 330, 660, 986)).resize((168, 184), Image.LANCZOS).save(O / "kart_sehir.jpg", quality=86)
 for w in ("otoyol", "liman"):   # açılış, ana ekran, yeni dünya (uz=1.35)

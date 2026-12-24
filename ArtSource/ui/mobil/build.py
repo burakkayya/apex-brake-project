@@ -74,51 +74,44 @@ add("Bolumler", "Bölümler", road + box("", f"{ABS} left: 0; right: 0; top: 0; 
 
 
 # 5-7 yarış göstergesi: bilgi üstte, alt üçte bir başparmağın
-def gauge(v, gear, on, brake=False):
-    import math; q = ""; N = 13
-    for i in range(N):
-        a0, a1 = [math.radians(200 - (i + t) * 220 / N) for t in (.07, .93)]; f = lambda a, r: f"{60 + math.cos(a) * r:.1f},{58 - math.sin(a) * r:.1f}"
-        q += P(f"{f(a0, 57)} {f(a1, 57)} {f(a1, 42 - i * .5)} {f(a0, 42 - i * .5)}", ("#E23A2A" if brake or i > 10 else "#FFC41F" if i % 2 else "#FFDC5C") if i < on else "#56638C")
-    return box(svg(120, 104, P("26,4 94,4 118,28 118,78 94,102 26,102 2,78 2,28", "#25305C") + P("26,4 94,4 118,28 114,28 92,8 28,8 6,28 2,28", "#46568C") + q, None, "", f"Hız {v}") + col(txt(v, 36, 800, WHITE, "font-style: italic; line-height: 1") + txt("km/sa", 13, 500, MUTED), 0, f"{ABS} left: 0; right: 0; top: 32px; align-items: center") + row(txt(f"{gear}. vites", 14, 700, "#FFDC5C"), 0, f"{ABS} left: 0; right: 0; bottom: 3px; justify-content: center"), "position: relative; width: 120px; height: 104px")
+GOLGE = "text-shadow: 0 1px 7px rgba(8,14,32,.6)"
+COLS = [c for _, c in CARS]
 
 
-def live_gauge():
-    import math; q = ""; N = 13
-    for i in range(N):
-        a0, a1 = [math.radians(200 - (i + t) * 220 / N) for t in (.07, .93)]; f = lambda a, r: f"{60 + math.cos(a) * r:.1f},{58 - math.sin(a) * r:.1f}"
-        q += P(f"{f(a0, 57)} {f(a1, 57)} {f(a1, 42 - i * .5)} {f(a0, 42 - i * .5)}", "{{ s%d }}" % i)
-    return box(svg(120, 104, P("26,4 94,4 118,28 118,78 94,102 26,102 2,78 2,28", "#25305C") + P("26,4 94,4 118,28 114,28 92,8 28,8 6,28 2,28", "#46568C") + q, None, "", "Hız") + col(txt("{{ v }}", 36, 800, WHITE, "font-style: italic; line-height: 1") + txt("km/sa", 13, 500, MUTED), 0, f"{ABS} left: 0; right: 0; top: 32px; align-items: center") + row(txt("{{ gear }}. vites", 14, 700, "#FFDC5C"), 0, f"{ABS} left: 0; right: 0; bottom: 3px; justify-content: center"), "position: relative; width: 120px; height: 104px")
+# Sade yarış göstergesi: solda sıra, ortada ince yarış çizgisi, sağda duraklat, altta küçük hız ve fren diski (studio/gosterge.js ile aynı ölçü)
+def prog(ps, st=f"{ABS} left: 122px; top: 58px"):
+    q = '<rect x="0" y="9" width="146" height="2.4" fill="rgba(255,255,255,.42)"></rect>' + f'<rect x="0" y="9" width="{ps[0] * 1.46:.0f}" height="2.4" fill="#FFC41F"></rect>'
+    q += "".join(f'<circle cx="{min(142, max(4, ps[0] * 1.46 + (p - ps[0]) * 3.5)):.0f}" cy="10.2" r="{4.6 if not i else 3}" fill="{WHITE if not i else COLS[i]}"></circle>' for i, p in reversed(list(enumerate(ps))))
+    return box(svg(146, 20, q, None, "display: block; overflow: visible; filter: drop-shadow(0 1px 4px rgba(8,14,32,.5))", "Yarıştaki yerin"), st)
 
 
-def prog(ps, left, pal=None):
-    marks = "".join(f'<g transform="translate({12 + p * 1.3:.0f},0)">' + P("-9,2 9,2 0,20", (pal or {}).get(c, c)) + P("0,2 9,2 0,20", "rgba(16,28,62,.25)") + (P("-12,0 12,0 9,2 -9,2", "#FFFFFF") if c == CARS[0][1] else "") + "</g>" for (n, c), p in reversed(list(zip(CARS, ps))))
-    return col(svg(168, 42, P("4,20 146,20 150,24 150,32 146,36 4,36 0,32 0,24", INK) + P("4,24 146,24 146,32 4,32", "#56638C") + marks + '<g transform="translate(145,10) scale(.95)">' + P("2,0 5,0 5,26 2,26", WHITE) + P("5,1 20,4 14,9 5,10", "#FFC41F") + "</g>") + chipt(f"Bitişe {left} m", WHITE, 15), 2, "align-items: center")
+def disk(on, r=18):
+    import math; c = "#FF6A4A" if on else "#FFFFFF"; o = .95 if on else .66; w = r * .33; a0, a1 = -1.35, -.25
+    q = f'<circle r="{r}" fill="none" stroke="{c}" stroke-opacity="{o}" stroke-width="2"></circle><circle r="{r * .42:.1f}" fill="none" stroke="{c}" stroke-opacity="{o}" stroke-width="1.4"></circle>'
+    q += "".join(f'<circle cx="{math.cos(i * .6283) * r * .71:.1f}" cy="{math.sin(i * .6283) * r * .71:.1f}" r="{r * .055:.1f}" fill="{c}" fill-opacity="{o}"></circle>' for i in range(10))
+    q += f'<path d="M{math.cos(a0) * r:.1f} {math.sin(a0) * r:.1f} A{r} {r} 0 0 1 {math.cos(a1) * r:.1f} {math.sin(a1) * r:.1f}" fill="none" stroke="{"#EC3A28" if on else "#FFC41F"}" stroke-width="{w:.1f}"></path>'
+    k = 2 * r + 12; return svg(k, k, q, f"{-k / 2} {-k / 2} {k} {k}", "display: block; overflow: visible; filter: drop-shadow(0 1px 4px rgba(8,14,32,.4))", "Fren")
 
 
-def hud(rank, gap, ps, left, v, gear, on, brake=False, pal=None):
-    return scrim(200, 0, .35) + row(gem(rank, 78, "yellow" if rank == 1 else "ice", "/5").replace('flex: none">', f'flex: none; {A("slam", .1)}">', 1) + prog(ps, left, pal) + ibtn("pause", "Duraklat", "Duraklat.dc.html", s=54), 4, f"{ABS} left: 14px; right: 14px; top: 48px; justify-content: space-between; align-items: flex-start") + row(txt(gap, 16, 700, INK), 0, f"{ABS} left: 14px; top: 134px; height: 32px; padding: 0 14px; background: {face('ice')}; clip-path: {CUT_S}") + box(live_gauge() if v == "live" else gauge(v, gear, on, brake), f"{ABS} right: 12px; top: 116px")
+def hud(rank, ps, v, on=False):
+    pause = f'<a href="Duraklat.dc.html" aria-label="Duraklat" style="{ABS} right: 12px; top: 44px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center">' + svg(16, 18, f'<rect x="0" y="0" width="4.6" height="18" fill="{WHITE}"></rect><rect x="9.4" y="0" width="4.6" height="18" fill="{WHITE}"></rect>', None, "filter: drop-shadow(0 1px 4px rgba(8,14,32,.5))") + "</a>"
+    return scrim(130, 0, .4) + row(txt(str(rank), 44, 800, "#FFD23C" if rank == 1 else WHITE, f"font-style: italic; line-height: 1; {GOLGE}; {A('slam', .1)}") + txt("/5", 17, 700, "rgba(255,255,255,.78)", f"font-style: italic; {GOLGE}"), 3, f"{ABS} left: 22px; top: 44px; align-items: baseline") + prog(ps) + pause \
+        + row(txt("{{ v }}" if v == "live" else str(v), 34, 800, WHITE, f"font-style: italic; line-height: 1; {GOLGE}") + txt("km/sa", 13, 500, "rgba(255,255,255,.8)", GOLGE), 4, f"{ABS} right: 18px; bottom: 58px; align-items: baseline") + box(disk(on), f"{ABS} left: 171px; bottom: 50px; pointer-events: none")
 
 
-def thumb(on): return box((svg(150, 150, P(HEX, "#E23A2A"), "0 0 100 100", f"{ABS} left: 0; top: 0; {A('ring')}") if on else "") + box(svg(150, 150, hexa("red") if on else P(HEX, "rgba(255,255,255,.55)") + P(HEX_IN, "rgba(255,255,255,.35)"), "0 0 100 100"), "" if on else A("beat")), "position: relative; width: 150px; height: 150px")
-
-
-add("Geri_sayim", "Geri sayım", photo("sehir_start.jpg", extra=A("zoom")) + hud(5, "Öndeki 6 m", [2, 14, 34, 24, 46], 1200, 0, 1, 1)
+add("Geri_sayim", "Geri sayım", photo("sehir_start.jpg", extra=A("zoom")) + hud(5, [1, 4, 9, 6, 12], 0)
     + row("".join(box(gem("", 62, "red" if i < 2 else "blue"), A("pop", .2 + i * 1.0)) for i in range(3)), 8, f"{ABS} left: 0; right: 0; top: 244px; justify-content: center")
     + "".join(txt(k, 150, 800, WHITE, f"{ABS} left: 0; right: 0; top: 300px; text-align: center; font-style: italic; text-shadow: 0 7px 0 {INK}; opacity: 0; animation: tick3 3s ease-out {d}s infinite") for k, d in (("3", 0), ("1", 2))) + txt("2", 150, 800, WHITE, f"{ABS} left: 0; right: 0; top: 300px; text-align: center; font-style: italic; text-shadow: 0 7px 0 {INK}; animation: tick3 3s ease-out 1s infinite backwards")
-    + panel(row(box(thumb(True) + txt("FREN", 25, 800, "#FFFFFE", f"{ABS} left: 0; right: 0; top: 60px; text-align: center; font-style: italic"), "position: relative; flex: none; width: 150px") + col(txt("Basılı tut: fren", 22, 800, WHITE) + txt("Bırak: gaz", 22, 800, "#FFDC5C") + txt("Ekranın her yeri çalışır", 15, 500, MUTED), 6), 14), "14px", f"{ABS} left: 14px; right: 14px; bottom: 118px; {A('up', .25)}") + btn("ANLADIM", "Yaris.dc.html", h=66, size=26, extra=f"{ABS} left: 14px; right: 14px; bottom: 34px"))
+    + panel(row(box(disk(True, 34), "flex: none") + col(txt("Basılı tut: fren", 22, 800, WHITE) + txt("Bırak: gaz", 22, 800, "#FFDC5C") + txt("Ekranın her yeri çalışır", 15, 500, MUTED), 6), 14), "14px", f"{ABS} left: 14px; right: 14px; bottom: 118px; {A('up', .25)}") + btn("ANLADIM", "Yaris.dc.html", h=66, size=26, extra=f"{ABS} left: 14px; right: 14px; bottom: 34px"))
 
 hold = """state = { on: false, v: 148 };
 run() { if (this.timer) return; this.timer = setInterval(() => { const { on, v } = this.state, n = Math.max(62, Math.min(156, v + (on ? -7 : 4))); if (n === v) { clearInterval(this.timer); this.timer = null; return; } this.setState({ v: n }); }, 60); }
 renderVals() {
-const { on: b, v } = this.state, lit = Math.round(v / 156 * 10), o = {};
-for (let i = 0; i < 13; i++) o['s' + i] = i < lit ? (b || i > 10 ? '#E23A2A' : i % 2 ? '#FFC41F' : '#FFDC5C') : '#56638C';
-return { ...o, v, gear: v > 128 ? 4 : v > 92 ? 3 : 2, on: b, off: !b, down: () => { this.setState({ on: true }); this.run(); }, up: () => { if (this.state.on) { this.setState({ on: false }); this.run(); } } };
+const { on: b, v } = this.state;
+return { v, on: b, off: !b, down: () => { this.setState({ on: true }); this.run(); }, up: () => { if (this.state.on) { this.setState({ on: false }); this.run(); } } };
 }"""
-pad = f'<button type="button" aria-label="Fren: basılı tut" onPointerDown="{{{{ down }}}}" onPointerUp="{{{{ up }}}}" onPointerLeave="{{{{ up }}}}" style="{ABS} left: 0; right: 0; top: 240px; bottom: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; font-family: inherit"></button>'
-edge = box(svg(390, 844, P("0,520 0,844 14,830 14,534", "#E23A2A") + P("390,520 390,844 376,830 376,534", "#C22C1F") + P("0,844 390,844 376,830 14,830", "#FF8F7D"), None, ""), f"{ABS} left: 0; top: 0; pointer-events: none; {A('rattle')}")
-
-
-def tp(on, label): return box(thumb(on) + txt(label, 25 if on else 18, 800, WHITE if on else INK, f"{ABS} left: 0; right: 0; top: {60 if on else 64}px; text-align: center; font-style: italic"), f"{ABS} left: 120px; bottom: 62px; width: 150px; pointer-events: none")
+pad = f'<button type="button" aria-label="Fren: basılı tut" onPointerDown="{{{{ down }}}}" onPointerUp="{{{{ up }}}}" onPointerLeave="{{{{ up }}}}" style="{ABS} left: 0; right: 0; top: 100px; bottom: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: none; font-family: inherit"></button>'
+edge = box("", f"{ABS} left: 0; right: 0; bottom: 0; height: 300px; pointer-events: none; background: radial-gradient(ellipse 75% 100% at 50% 100%, rgba(226,48,30,.42), rgba(226,48,30,0)); {A('fade')}")
 
 
 def call(t, tone): return box(row(txt(t, 30, 800, TONE[tone][4], "font-style: italic"), 0, f"height: 54px; padding: 0 26px; white-space: nowrap; background: {face(tone)}; clip-path: {CUT_S}; {A(('slam', .3), ('beat', .8))}"), f"{ABS} left: 0; right: 0; top: 262px; display: flex; justify-content: center; pointer-events: none")
@@ -127,9 +120,9 @@ def call(t, tone): return box(row(txt(t, 30, 800, TONE[tone][4], "font-style: it
 def when(n, inner, ph): return f'<sc-if value="{{{{ {n} }}}}" hint-placeholder-val="{{{{ {ph} }}}}">{inner}</sc-if>'
 
 
-add("Yaris", "Yarış: gaz", photo("sehir_race.jpg", extra=A("zoom")) + pad + when("off", hud(4, "Öndeki 14 m", [38, 44, 60, 26, 51], 740, "live", 4, 9) + tp(False, "Basılı tut"), "true")
-    + when("on", hud(4, "Öndeki 11 m", [40, 45, 61, 28, 52], 712, "live", 3, 6, True) + edge + tp(True, "FREN"), "false"), js=hold)
-add("Yaris_drift", "Yarış: fren ve drift", photo("sehir_drift.jpg", extra=A("zoom")) + hud(4, "Öndeki 5 m", [68, 73, 88, 81, 56], 330, 112, 3, 7, True) + edge + call("DRIFT!", "yellow") + tp(True, "FREN"))
+add("Yaris", "Yarış: gaz", photo("sehir_race.jpg", extra=A("zoom")) + when("off", hud(4, [38, 44, 60, 26, 51], "live"), "true")
+    + when("on", edge + hud(4, [40, 45, 61, 28, 52], "live", True), "false") + pad, js=hold)
+add("Yaris_drift", "Yarış: fren ve drift", photo("sehir_drift.jpg", extra=A("zoom")) + edge + hud(4, [68, 73, 88, 81, 56], 112, True) + call("DRIFT!", "yellow"))
 
 # 8 duraklat
 add("Duraklat", "Duraklat", photo("sehir_race.jpg") + box("", f"{ABS} inset: 0; background: rgba(16,28,62,.45); {A('fade')}")
@@ -196,9 +189,9 @@ left = col(txt("Arayüz parçaları", 40, 800, INK, "font-style: italic", "h1")
            + sec("Renk", row(sw("#2F86E4", "Gök") + sw("#F1F5FB", "Panel") + sw("#FFC41F", "Ana eylem") + sw("#1F74D6", "İkinci eylem") + sw("#E23A2A", "Fren") + sw("#3FC477", "Kazanç") + sw("#25305C", "Yarış içi"), 10))
            + sec("Düğme", col(btn("YARIŞ", h=76, size=32) + row(btn("GARAJ", None, "blue", 60, "flex: 1", 22) + btn("YÜKSELT", None, "green", 60, "flex: 1", 22) + btn("ÇIK", None, "red", 60, "flex: 1", 22), 10), 10))
            + sec("Yazı: Kanit", row(txt("KAZANDIN!", 44, 800, INK, "font-style: italic") + txt("Öndeki 14 m", 24, 700, INK) + txt("Geçmek için 1. ol", 18, 500, INK), 22, "align-items: baseline"))
-           + sec("Hız göstergesi: başlangıç, tam gaz, fren", row(gauge(38, 1, 3) + gauge(148, 4, 9) + gauge(96, 3, 6, True), 18)), 28, "width: 560px")
+           + sec("Yarış içi: fren işareti (boşta, basılı) ve hız", row(disk(False, 30) + disk(True, 30) + txt("148", 48, 800, WHITE, "font-style: italic; line-height: 1") + txt("km/sa", 17, 500, "rgba(255,255,255,.8)"), 26, f"padding: 14px 24px; background: #25305C; clip-path: {CUT_S}")), 28, "width: 560px")
 right = col(sec("Simgeler", grid) + sec("Sıra ve bölüm taşları", row(gem(1, 92, "yellow", "/5") + gem(3, 92, "ice", "/5") + gem(6, 70, "green") + gem(7, 84, "yellow") + gem(8, 70, "blue"), 14, f"padding: 12px 18px; background: #25305C; clip-path: {CUT_S}"))
-            + sec("Yarış çizgisi ve para", row(box(prog([38, 60, 30, 47, 22], 740), f"padding: 10px 18px 12px; background: #25305C; clip-path: {CUT_S}") + coin("2.450"), 18))
+            + sec("Yarış çizgisi ve para", row(box(prog([38, 60, 30, 47, 22], ""), f"padding: 10px 18px 12px; background: #25305C; clip-path: {CUT_S}") + coin("2.450"), 18))
             + sec("Uygulama simgesi", row(app(132) + app(84) + app(52), 18, "align-items: flex-end")), 28, "width: 536px")
 add("Parcalar", "Arayüz parçaları", svg(1240, 900, P("0,0 1240,0 1240,900 0,900", "#E4ECF6"), None, f"{ABS} left: 0; top: 0;") + box(left + right, f"{ABS} left: 48px; top: 40px; display: flex; gap: 48px"), live=False, w=1240, h=900)
 
