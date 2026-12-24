@@ -1,5 +1,5 @@
 """Yabancı gezegen doğası: mor, mercan ve turkuaz ağaçlar, sarmal bitkiler, balon mantarlar, kristaller, kraterler, kaya kuleleri, gayzer, göl."""
-import os, sys
+import os, sys, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from yorunge import *
 from orman import yaprakli, egrelti, KABUK
@@ -27,7 +27,13 @@ def k2(): return kr("kristal_pembe_u", "Pembe gezegen kristali", KPEM, KTUR)
 def k3(): return kr("kristal_mor_u", "Mor gezegen kristali", KMOR, KPEM)
 def krat(): m = D("mini_krater", "Küçük krater", 700, "solid"); krater(m, 2.6, 1.0, ic="#6E3420"); [m.blob(.4, KAYU, x, .2, z, .2, 0, flat=0) for x, z in ((3.7, .8), (-3.5, 1.2))]; return m
 def kaya(): m = D("kizil_kaya", "Kızıl kaya öbeği", 900, "solid"); [m.blob(r, KAYU, x, r*.38, z, .2, 1, (1.2, .85, 1), flat=0) for r, x, z in ((1.4, 0, 0), (.8, 1.8, .4), (.6, -1.6, .5))]; return m
-def kuleu(): m = D("kaya_kulesi_u", "Mor kaya kulesi", 600, "solid"); [m.lathe([(0, r*1.35), (h*.15, r*1.05), (h*.35, r*.72), (h*.5, r*.86), (h*.7, r*.62), (h*.86, r*1.05), (h, r*.5)], [KAYM[i % 4] for i in range(6)], x, 0, z, 8) for h, r, x, z in ((8.6, 1.4, 0, 0), (5.4, 1.0, 2.3, .4), (3.4, .8, -1.9, .5))]; return m
+def kuleu():
+    """Sivri, basamaklı kaya dişleri: her kat bir öncekinden dar, tepe eğik ve keskin."""
+    m = D("kaya_kulesi_u", "Mor sivri kayalar", 700, "solid")
+    for h, r, x, z, e in ((7.6, 1.9, 0, 0, .5), (5.0, 1.4, 2.4, .5, -.4), (3.6, 1.2, -2.2, .6, .3), (2.4, .9, 1.0, 1.9, .2)):
+        t = [(0, 1), (.26, .80), (.27, .64), (.52, .50), (.53, .36), (.80, .20), (1, .02)]
+        m.rings([[(x+e*a*1.6+r*b*math.cos(math.pi*(k/3+.12*j)), h*a, z-r*b*.8*math.sin(math.pi*(k/3+.12*j))) for k in range(6)] for j, (a, b) in enumerate(t)], [[KAYM[(j+k) % 4] for k in range(6)] for j in range(len(t)-1)])
+    return m
 def kemer(): m = D("kaya_kemeri_u", "Kızıl kaya kemeri", 900, "solid"); m.tube([(-3.0, -.3, 0), (-3.0, 2.4, .1), (-1.7, 4.6, 0), (.4, 5.4, -.1), (2.4, 4.4, 0), (3.3, 2.2, .1), (3.4, -.3, 0)], [1.1, .85, .75, .7, .8, .95, 1.25], [KAYU[i % 4] for i in range(6)], 8); [m.blob(.6, KAYU, x, .25, .9, .2, 0, flat=0) for x in (-3.6, 4.0)]; return m
 def gol(): m = D("isikli_gol", "Işıklı gezegen gölü", 800, "solid"); m.lathe([(0, 3.8), (.32, 3.5), (.32, 3.1), (.14, 3.0)], [KAYM[0], KAYM[1], KAYM[3]], n=16); m.lathe([(.14, 3.05), (.2, 3.0)], "#18C8D8", n=16, capcol="#18C8D8"); m.lathe([(.2, 1.7), (.24, 1.6)], "#5FF0F0", .4, 0, .2, 12, capcol="#5FF0F0"); kristal(m, -2.6, -1.6, .2, 1.3, KPEM, 4, .4); [m.blob(.5, KAYM, x, .25, z, .2, 0, flat=0) for x, z in ((3.3, .9), (-2.9, 1.9), (1.2, 3.1))]; return m
 def gayz(): m = D("buz_gayzeri", "Buz gayzeri", 800, "solid"); m.lathe([(0, 1.9), (.5, 1.2), (1.1, .7), (1.0, .4)], [KAYM[0], KAYM[1], KAYM[2]], n=10, capcol="#5FF0F0"); m.lathe([(1.0, .3), (3.6, .5), (4.8, .9)], ["#C8F6FF", "#EAFBFF"], n=8); [m.blob(r, ["#EAFBFF", "#C8F0FA"], x, y, z, .12, 1) for r, x, y, z in ((.9, 0, 5.2, 0), (.6, .9, 4.7, .2), (.6, -.8, 4.9, -.1), (.5, .2, 6.1, .1))]; return m

@@ -13,7 +13,7 @@ def k2(): return sivil("kucuk_pembe_n", "Pembe küçük araba", "kucuk", "#C8287
 def k3(): return sivil("coupe_beyaz_n", "Beyaz gece coupe'si", "klasik", BEY)
 def k4(): return sivil("steysin_lacivert_n", "Lacivert steyşın", "steysin", LAC)
 def bus1(): return otobus_yeni("gece_otobusu", "Işık şeritli gece otobüsü", LAC, BEY, lambda m: [yan(m, -5.0, 4.6, 1.02, 1.30, CY), yan(m, -5.0, 4.6, 2.86, 1.30, PK)])
-def bus2(): return otobus("parti_otobusu", "Parti otobüsü", MOR, BEY, lambda m: [yan(m, -4.2, 4.0, 1.0, 1.32, YE), yan(m, -4.2, 4.0, 3.0, 1.32, PK)])
+def bus2(): return otobus("parti_otobusu", "Parti otobüsü", MOR, BEY, lambda m: [yan(m, -4.1, 3.6, .98, 1.11, YE), yan(m, -4.0, 1.9, 2.68, 1.10, PK), m.box(1.5, .10, 5.4, CY, 0, 2.84, -1.0, .03)])
 def mini1(): return minibus("erişte_minibusu".replace("ş", "s"), "Erişte dağıtım minibüsü", KIR, BEY, lambda m: tabela(m, 1.6, 1.0, 0, 2.3, -.6, "kase", YE, ORN))
 def mini2(): return minibus("gece_kurye", "Turkuaz kurye minibüsü", TK, INK)
 def kam1(): return kamyon("ekranli_kamyon", "Ekranlı reklam kamyonu", INK, lambda m: [m.box(2.2, 2.9, 5.0, "#1A1240", 0, .95, -1.7, .03)]+[m.box(.05, 2.4, 4.6, "#241A5A", s*1.12, 1.2, -1.7) for s in (-1, 1)]+[m.lathe([(0, .7), (.03, .7)] if s > 0 else [(-.03, .7), (0, .7)], PK, s*1.15, 2.6, -1.0, 14, "x", capcol=PK) for s in (-1, 1)]+[m.box(.04, .12, 4.4, c, s*1.17, y, -1.7) for s in (-1, 1) for y, c in ((1.35, CY), (1.6, CY), (3.4, YE))])
@@ -29,5 +29,10 @@ def kapsul():
     m = V("kapsul_arac", "Cam kapsül şehir aracı", 1500); m.prism([(-1.4, .5), (1.4, .5), (1.6, .9), (1.3, 1.1), (-1.3, 1.1), (-1.6, .9)], 1.6, BEY, "x", -.8, .05); m.prism([(-1.2, 1.1), (1.3, 1.1), (.7, 2.0), (-.7, 2.1)], 1.44, "#3A5A86", "x", -.72, .05); m.box(.12, .1, 1.5, INK, 0, 2.06, 0); [wh(m, .82, z, .34, .2, CEL) for z in (-1.05, 1.05)]; [m.box(.5, .08, .05, HEAD, s*.42, .82, 1.6) or m.box(.5, .08, .05, TAIL, s*.42, .82, -1.6) for s in (-1, 1)]; yan(m, -1.2, 1.2, .62, .81, CY); return m
 def tuk():
     m = V("tuk_tuk", "Işıklı üç tekerli taksi", 1700); m.box(1.3, .8, 1.9, SAR, 0, .4, -.5, .06); m.prism([(.4, .45), (1.35, .45), (1.45, .9), (1.0, 1.5), (.4, 1.5)], 1.0, SAR, "x", -.5, .05); m.prism([(1.02, 1.5), (.62, 2.1), (.5, 2.1), (.5, 1.5)], .94, "#3A5A86", "x", -.47); [m.box(.07, .95, .07, INK, s*.6, 1.2, z) for s in (-1, 1) for z in (-1.35, .3)]; m.box(1.5, .14, 2.3, MOR, 0, 2.1, -.4, .05); [m.box(.05, .07, 2.2, PK, s*.76, 2.1, -.4) for s in (-1, 1)]; m.box(1.1, .5, .3, "#8A2A1E", 0, 1.2, -1.2, .05); m.box(1.1, .2, .7, "#8A2A1E", 0, 1.15, -.9, .04); wh(m, .62, -.95, .32, .18, CEL); m.lathe([(-.09, .32), (.09, .32)], INK, 0, .32, 1.0, 11, "x", capcol=CEL); m.lathe([(0, .16), (.08, .14)], HEAD, 0, 1.05, 1.36, 9, "z", capcol=HEAD); [m.box(.16, .12, .05, TAIL, s*.5, .8, -1.47) for s in (-1, 1)]; return m
-def cek(): return cekme("neon_cekici", "Tepe lambalı çekici", "#D8621E", BEY)
+def _cek(m):
+    m.box(2.2, .16, 5.2, INK, 0, .86, -1.35, .03); [m.box(.12, .22, 5.2, "#D8621E", s*1.08, .92, -1.35, .02) for s in (-1, 1)]; m.box(2.0, 1.0, .5, "#D8621E", 0, .95, 1.0, .05)
+    [m.tube([(s*.5, 1.0, -.3), (s*.22, 2.7, -3.5)], .09, SAR, 6) for s in (-1, 1)]; [m.tube([(s*.6, 1.0, -2.0), (s*.3, 2.15, -2.45)], .07, CEL, 6) for s in (-1, 1)]; m.box(.62, .2, .24, SAR, 0, 2.62, -3.5, .03)
+    m.tube([(0, 2.62, -3.52), (0, 1.45, -3.62)], .03, CEL, 5); m.tube([(0, 1.45, -3.62), (.12, 1.32, -3.62), (.10, 1.18, -3.62), (-.06, 1.16, -3.62)], .045, KIR, 6)
+    m.cyl(.26, .9, CEL, 0, 1.02, .35, 10); yan(m, -3.9, 1.2, 1.0, 1.15, CY); m.box(1.5, .16, .26, "#FFB347", 0, 2.92, 1.9, .03)
+def cek(): return kamyon("neon_cekici", "Tepe lambalı çekici", "#D8621E", _cek, 4800)
 ALL = [tk1, tk2, k1, k2, k3, k4, bus1, bus2, mini1, mini2, kam1, kam2, kam3, tir, m1, m2, tek, kapsul, tuk, cek]
