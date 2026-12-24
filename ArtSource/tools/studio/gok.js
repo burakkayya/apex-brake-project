@@ -12,8 +12,9 @@ const GOKLER={sehir:[
  {ad:'Uzakta fırtına',az:-138,el:26,gs:5.2,gr:[1,.80,.52],gk:1.75,poz:0.79,tepe:[0.042,0.109,0.189],orta:[.09,.18,.32],ufuk:[.40,.50,.55],hale:[.4,.3,.18],fog:[.24,.33,.40],kap:.72,bl:[1.25,1.10,.92],bg:[.085,.12,.19],hero:['fener','deniz_kemeri','dag_zirve'],doga:'simsek',far:.8,bulut:[17,22,14]},
  {ad:'Altın saat',az:-150,el:17,gs:5.4,gr:[1,.68,.36],gk:1.96,poz:0.79,tepe:[0.030,0.174,0.389],orta:[.12,.34,.62],ufuk:[.86,.72,.58],hale:[1.0,.55,.22],fog:[.58,.56,.56],kap:.46,bl:[2.7,1.75,1.0],bg:[.36,.38,.56],hero:['kopru_askili','dag_sirt','balon'],doga:'balon'},
  {ad:'Alacakaranlık',az:-16,el:5,gs:2.6,gr:[1,.42,.26],gk:2.36,poz:0.88,tepe:[0.027,0.043,0.137],orta:[.16,.11,.30],ufuk:[.95,.34,.26],hale:[1.0,.30,.14],fog:[.44,.22,.29],kap:.44,bl:[1.35,.48,.38],bg:[.12,.10,.22],hero:['kopru_askili','gemi_yolcu','dag_sirt'],doga:'yildiz',cam:1.5}]};
+if(window.DN_=typeof DN!=='undefined'&&DN[W])GOKLER[W]=DN[W].gok(GOKLER.sehir);
 window.GB=GOKLER[W]&&GOKLER[W][(+Q.get('gok')||+Q.get('bolum')||10)-1]||null;
-if(GB){window.GOKB={tepe:(m=>{const g=m[0]*.25+m[1]*.6+m[2]*.15;return m.map(v=>v*.62+g*.38+.03)})(GB.tepe.map((v,i)=>v*.4+GB.orta[i]*.6)),ufuk:GB.ufuk,gunes:GB.hale,k:1};Object.assign(L,{road:0x474b55,far:.00105,edge:0xe9e4d6})}
+if(GB){window.GOKB={tepe:(m=>{const g=m[0]*.25+m[1]*.6+m[2]*.15;return m.map(v=>v*.62+g*.38+.03)})(GB.tepe.map((v,i)=>v*.4+GB.orta[i]*.6)),ufuk:GB.ufuk,gunes:GB.hale,k:1};Object.assign(L,{road:0x474b55,far:.00105,edge:0xe9e4d6,...(DN_?DN_.L:{}),...(GB.islak?{wet:1}:{})})}
 // gök dokusu: x yön, y = karekök(yükseklik). Bir kez hesaplanır. Bulutlar ayrı köşeli modellerdir (manzara.js bulutKur); hacim:1 verilirse eski yumuşak bulut çizilir.
 const gokUV=`vec2 gUV(vec3 d){return vec2(atan(d.x,d.z)*.15915494+.5,sqrt(max(0.,asin(clamp(d.y,-1.,1.)))*.63661977));}`;
 async function gokDokusu(R){const w=+Q.get('gokw')||3072,h=w/3|0,rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping}),v=a=>`vec3(${a.map(x=>x.toFixed(4))})`,g=GB;
@@ -26,7 +27,7 @@ async function gokDokusu(R){const w=+Q.get('gokw')||3072,h=w/3|0,rt=new T.WebGLR
  vec3 gok(vec3 d){float h=max(d.y,0.),mu=max(dot(d,s),0.);vec3 k=mix(${v(g.ufuk)},${v(g.orta)},1.-exp(-h*7.5));k=mix(k,${v(g.tepe)},1.-exp(-h*h*4.6-h*.9));
   vec3 ds=normalize(vec3(s.x,.02,s.z));float yn=max(dot(normalize(vec3(d.x,.0001,d.z)),ds),0.);k+=${v(g.hale)}*(.42*pow(mu,10.)+.9*pow(mu,70.)+.30*pow(yn,5.)*exp(-h*7.));k+=${v(g.gr)}*(smoothstep(.99972,.99990,mu)*26.+pow(mu,1800.)*5.);
   
-  ${g.doga==='yildiz'?`{vec3 q=d*210.,i=floor(q),f=fract(q)-.5;float r=h3(i+7.);k+=step(.988,r)*smoothstep(.30,.0,length(f))*smoothstep(.12,.5,h)*vec3(.9,.95,1.1)*(r-.985)*90.;}`:''}return k;}
+  ${g.kuzey?`{float a=atan(d.x,d.z);vec3 N=vec3(0.);for(int i=0;i<3;i++){float f=float(i),w=a*(2.1+f*.7)+f*2.3,y0=.15+f*.10+.055*sin(w)+.030*sin(w*2.7+1.),r=(d.y-y0)/(.20+.05*f),q=step(0.,r)*exp(-r*2.6)*smoothstep(0.,.05,r),is=.42+.58*n3(vec3(a*34.+f*9.,1.,f))*(.6+.8*n3(vec3(a*110.,3.,f)));q*=is*smoothstep(.12,.62,n3(vec3(a*2.2+f*4.,7.,f)));N+=q*mix(vec3(.10,1.15,.55),vec3(.55,.22,1.05),smoothstep(.05,1.1,r));}k+=N*${g.kuzey};}`:''}${g.doga==='yildiz'?`{vec3 q=d*210.,i=floor(q),f=fract(q)-.5;float r=h3(i+7.);k+=step(.988,r)*smoothstep(.30,.0,length(f))*smoothstep(.12,.5,h)*vec3(.9,.95,1.1)*(r-.985)*90.;}`:''}return k;}
  void main(){float a=(u.x-.5)*6.2831853,e=u.y*u.y*1.5707963;vec3 d=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)),k=gok(d);
   // yüksek tül bulut
   {vec2 q=d.xz/(d.y+.16);float c=n3(vec3(q*vec2(1.1,3.2)+n3(vec3(q*1.7,2.))*1.4,5.))*.6+n3(vec3(q*vec2(3.,9.),8.))*.4;k=mix(k,${v(g.bl)}*.62+k*.35,smoothstep(.60,.95,c)*.05*smoothstep(.05,.35,d.y));}
