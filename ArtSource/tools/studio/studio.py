@@ -4,7 +4,7 @@
     iş: "oyun:col&bolum=10&start=60&sec=13&ev=crash@60,topple@150"  cars:sehir  props:kar  cut:col  vitrin:orman  "drive:volkan&view=side&sec=4&ramp=70"
 
 Aynı anda iki iş çalışır. drive kareleri <dünya>_<görünüm>/ altına, yanına da .mp4 yazılır."""
-import os, re, subprocess, sys, tempfile, threading, time
+import os, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -36,10 +36,16 @@ def run(job):
 
     ThreadingHTTPServer.request_queue_size = 128
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+    prof = tempfile.mkdtemp(prefix="apexstudio_")
+    try:
         url = f"http://127.0.0.1:{srv.server_port}/ArtSource/tools/studio/{kind if kind in ('oyun', 'vitrin', 'ada', 'bak', 'harita', 'sahne') else 'index'}.html?job={kind}&w={rest}"
         b = subprocess.Popen([BROWSER, "--headless=new", "--use-angle=d3d11", "--force_high_performance_gpu", "--no-first-run", "--disable-background-timer-throttling", f"--user-data-dir={prof}", "--window-size=1600,1280", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ok = done.wait(LIMIT); subprocess.run(["taskkill", "/PID", str(b.pid), "/T", "/F"], capture_output=True); srv.shutdown()
+    finally:
+        for _ in range(4):   # Chrome dosyaları geç bırakır; silinmezse sistem temizler
+            shutil.rmtree(prof, ignore_errors=True)
+            if not os.path.exists(prof): break
+            time.sleep(.5)
     if kind == "oyun" and res.get("msg") == "ok" and "from=" not in rest:
         w = rest.split("&")[0]; v = (re.search(r"(?:^|&)ad=(\w+)", rest) or [0, "oyun"])[1]; birlestir(w, v)
     if kind == "vitrin" and res.get("msg") == "ok": birlestir(rest.split("&")[0], (re.search(r"(?:^|&)ad=(\w+)", rest) or [0, "vitrin"])[1])

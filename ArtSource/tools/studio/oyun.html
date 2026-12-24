@@ -17,6 +17,7 @@ const TR=[];let TOT=0;const buildTrack=ids=>{let x=0,z=0,h=0,s=0,left=0;const pu
  TOT=s;const w=TR.map(q=>q.hw);for(let i=0;i<TR.length;i++){let a=0,c=0;for(let j=-9;j<10;j++){const q=w[i+j];if(q){a+=q;c++}}TR[i].hw=a/c}for(let i=0;i<TR.length;i++){const a=TR[Math.max(0,i-4)],b=TR[Math.min(TR.length-1,i+4)];TR[i].c=(b.h-a.h)/(b.s-a.s)}};
 const at=s=>{s=clamp(s,0,TOT-1.01);const i=Math.floor(s),f=s-i,a=TR[i],b=TR[i+1]||a;return{x:mix(a.x,b.x,f),z:mix(a.z,b.z,f),h:mix(a.h,b.h,f),c:mix(a.c,b.c,f),hw:mix(a.hw,b.hw,f),k:a.k,u:a.u+f}};
 const rough=['sehir','neon','pist','liman','dag','otoyol','sanayi','metropol'].includes(W)?.2:W==='kar'||W==='orman'?1:.55;
+const elevT=s=>.9*Math.sin(s*.024)+.5*Math.sin(s*.061);   // zemin: rampa ve tümsek yalnız yolda yükselir, toprağa yansımaz
 const elev=(s,q)=>{q=q||at(s);let y=.9*Math.sin(s*.024)+.5*Math.sin(s*.061);if(q.k==='R'){if(q.u<16)y+=1.9*Math.pow(q.u/16,1.55);else if(q.u<16.7)y+=1.9*(1-(q.u-16)/.7)}else if(q.k==='B')y+=.55*Math.sin(Math.PI*q.u/12.13)**2;return y};
 const rb=(s,l)=>(.05*Math.sin(s*1.15+l)+.045*Math.sin(s*.61+l*1.7)+.025*Math.sin(s*2.3-l))*rough,H=(s,l=0)=>elev(s)+rb(s,l);
 const P3=(s,l=0,y)=>{const q=at(s);return V(q.x+Math.cos(q.h)*l,y===undefined?H(s,l):y,q.z-Math.sin(q.h)*l)};
@@ -41,7 +42,7 @@ function horizon(){const p=[],c=[],fg=new T.Color(L.fog),rc=new T.Color(L.ridge)
 const _hn=V(),_hd=V();
 function world(){
  const rd=lin(L.road),ed=lin(L.edge),kb=lin(L.kerb),la=lin(L.land),lb=lin(L.land2);
- {const p=[],c=[],st=1.5;for(let s=S0;s<S1-st;s+=st){const a=at(s),b=at(s+st),X=q=>[-q.hw-6.5,-q.hw-1.5,-q.hw-.55,-q.hw,-q.hw*.5,0,q.hw*.5,q.hw,q.hw+.55,q.hw+1.5,q.hw+6.5],xa=X(a),xb=X(b),v=(q,i,sq)=>{const l=(sq?xb:xa)[i],ss_=sq?s+st:s,o=Math.abs(i-5);return P3(ss_,l,o===5?elev(ss_)-.62:H(ss_,l)+(o===3||o===4?.04:0))};
+ {const p=[],c=[],st=1.5;for(let s=S0;s<S1-st;s+=st){const a=at(s),b=at(s+st),X=q=>[-q.hw-6.5,-q.hw-1.5,-q.hw-.55,-q.hw,-q.hw*.5,0,q.hw*.5,q.hw,q.hw+.55,q.hw+1.5,q.hw+6.5],xa=X(a),xb=X(b),v=(q,i,sq)=>{const l=(sq?xb:xa)[i],ss_=sq?s+st:s,o=Math.abs(i-5);return P3(ss_,l,o===5?elevT(ss_)-.62:H(ss_,l)+(o===3||o===4?.04:0))};
   const cv=Math.abs(a.c)>.012;for(let i=0;i<10;i++){const o=i<5?4-i:i-5,n=.93+.12*rnd();let k=o===4?la.clone().lerp(lb,.35):o===3?rd.clone().multiplyScalar(1.12):o===2?((cv?Math.floor(s/3)%2:1)?ed:kb).clone():rd.clone();k.multiplyScalar(n);const A=v(0,i,0),B=v(0,i+1,0),C=v(0,i,1),D=v(0,i+1,1);TRI(p,c,A,C,B,k);TRI(p,c,B,C,D,k)}}
   flat(p,c,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:L.wet?.32:.92,metalness:L.wet?.12:0,envMapIntensity:L.wet?1.8:1}));
   // lastik izi: yarış çizgisinde iki koyu bant; start çizgisi damalı
@@ -115,7 +116,7 @@ function hud(t){const c=cars[0],rk=1+cars.filter(o=>o.s>c.s).length;if(rk!==rank
 // ---- akış
 const EV=[];let LV,shake=0,TS=1;const NM={topple:'YIKILIYOR!',burst:'PATLAMA!',flood:W==='sahil'||W==='liman'?'DEV DALGA!':'SEL!',lava:'LAV SELİ!',avalanche:'ÇIĞ!',eruption:W==='uzay'?'FIRLATMA!':'YANARDAĞ!',meteor:W==='uzay'?'GÖKTAŞI!':'KOR YAĞMURU!',rockfall:'KAYA DÜŞÜYOR!',icefall:'BUZ DÜŞÜYOR!',storm:'FIRTINA!',geyser:W==='sanayi'||W==='metropol'?'BUHAR!':'GAYZER!',hydrant:'SU PATLADI!',blackout:'KARANLIK!',logs:'TOMRUKLAR!',ash:'KÜL YAĞIYOR!'};
 const EXT=/[?&]ev=([^&]*)/.test(location.search);
-const IZ=[];const main=async()=>{const all=await(await fetch('/ArtSource/bolumler/bolumler.json')).json();LV=all.find(q=>q.key===W).bolumler[BL-1];buildTrack(LV.parcalar);S0=Math.max(0,ST-70);S1=Math.min(TOT-2,ST+sec*31+260);for(let i=Math.floor(S0);i<S1;i++){const q=TR[i];q.y=elev(q.s);const k=HK(q.x,q.z);hash.has(k)||hash.set(k,[]);hash.get(k).push(q)}
+const IZ=[];const main=async()=>{const all=await(await fetch('/ArtSource/bolumler/bolumler.json')).json();LV=all.find(q=>q.key===W).bolumler[BL-1];buildTrack(LV.parcalar);S0=Math.max(0,ST-70);S1=Math.min(TOT-2,ST+sec*31+260);for(let i=Math.floor(S0);i<S1;i++){const q=TR[i];q.y=elevT(q.s);const k=HK(q.x,q.z);hash.has(k)||hash.set(k,[]);hash.get(k).push(q)}
  plan();await load();if(NEW)await hudFont();const l=EXT?Q.get('ev').split(',').filter(Boolean).map(e=>{const[k,d,sd,sl,key]=e.split('@');return{k,s:ST+ +d,side:+sd||0,slow:+sl||0,key}}):NEW?[]:LV.olaylar.map(o=>({k:o.tur,s:TOT*o.yer,side:o.yan}));l.forEach((e,i)=>{e.side=e.side||(i%2?-1:1);EV.push(e)});
  if(NEW&&POZ){const h=at(ST+75).h,F=V(Math.sin(h),0,Math.cos(h)),y=POZ*(+Q.get('gy')||.42);SUN.set(F.x*.62+F.z*y,window.GB?+Q.get('gh')||.44:.62,F.z*.62-F.x*y).normalize()} // poz çekiminde güneş kameranın yanından
  if(window.GB){duzlukler();if(!POZ)gunesKur()}
