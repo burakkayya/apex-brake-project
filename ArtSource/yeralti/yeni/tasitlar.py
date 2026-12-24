@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from filo import *
 from magara import dekovil, rayi, teker, TUR, MOR, PEM, KEH, SU, disk, fener, kristal, GLASSB, AHS
 from deniz import tekne
+from halk import lattice
 KIR, SAR, BEY, INK, CEL, OR, MAVI, YES, TK, PET = "#D0382B", "#F2B91E", "#F1F0EC", "#17191D", "#8A929B", "#E8761A", "#2C64B8", "#2E8B5A", "#18A89A", "#1E6E78"
 def isik(m, y, z, n=4, w=1.3): m.box(w, .10, .12, INK, 0, y, z-.04); [m.box(w/n*.72, .16, .05, HEAD, -w/2+w*(i+.5)/n, y-.02, z+.04) for i in range(n)]
 def cip1(): return cip("cip_kesif", "Turkuaz keşif cipi", TK, lambda m: [m.box(1.2, .12, 1.4, INK, 0, 1.98, -.4), isik(m, 2.1, .45)], BEY)
@@ -12,7 +13,7 @@ def k44(): return kutu4x4("arazi_4x4_y", "Mor arazi aracı", "#6E2FC0", BEY, lam
 def pk(): return pikap("pikap_kristal", "Kristal taşıyan pikap", BEY, lambda m: [kristal(m, 0, -1.4, .9, 1.1, TUR, 6, .5), kristal(m, .4, -1.9, .9, .7, MOR, 3), isik(m, 1.86, .1)])
 def pk2(): return pikap("pikap_fener", "Kırmızı bakım pikabı", KIR, lambda m: [m.box(1.3, .7, 1.5, "#8A5A34", 0, .85, -1.5, .03), fener(m, .3, 1.55, -1.4, 1.0), fener(m, -.3, 1.55, -1.6, 1.0)])
 def kam1(): return kamyon("kristal_kamyonu", "Kristal kamyonu", PET, lambda m: [m.prism([(-4.1, .95), (.5, .95), (.7, 2.1), (-4.3, 2.1)], 2.3, PET, "x", -1.15)]+[kristal(m, x, z, 1.7, k, c, 4, .3) for x, z, k, c in ((-.5, -3.4, 1.4, TUR), (.5, -2.6, 1.7, MOR), (-.4, -1.6, 1.5, TUR), (.4, -.6, 1.3, PEM))])
-def kam2(): return kamyon("sondaj_kamyonu", "Matkaplı sondaj kamyonu", OR, lambda m: [m.box(2.2, .3, 4.6, INK, 0, .9, -1.8), m.box(1.8, 1.2, 1.4, OR, 0, 1.2, -.4, .05), m.box(.5, .5, 5.2, SAR, 0, 2.9, -2.6, .03), m.box(.3, 1.8, .3, INK, 0, 1.2, -3.6), m.lathe([(0, .5), (.4, .42), (1.0, .26), (1.5, .03)][::1], [CEL, "#5B636B", CEL], 0, 3.15, 0, 9, "z")])
+def kam2(): return kamyon("sondaj_kamyonu", "Dik kuleli sondaj kamyonu", OR, lambda m: [m.box(2.2, .3, 4.8, INK, 0, .9, -1.8), m.box(1.8, 1.2, 1.3, OR, 0, 1.2, -.3, .05), m.box(1.4, .2, .1, SAR, 0, 1.7, .36), lattice(m, 0, -3.3, 6.4, 1.1, SAR, 1.2, .06, 6), m.box(1.3, .3, 1.3, INK, 0, 7.5, -3.3, .04), m.box(.8, .7, .8, "#C8281E", 0, 5.0, -3.3, .05), m.lathe([(.5, .11), (5.0, .11)], CEL, 0, 0, -3.3, 7)]+[m.lathe([(0, .34), (.07, .34)], CEL, 0, .7+.42*q, -3.3, 9) for q in range(10)]+[m.lathe([(-3.0, .09), (-1.1, .09)], CEL, x, 1.45, 0, 6, "z") for x in (-.75, .75)]+[m.box(.24, .9, .24, CEL, s*1.15, 0, -3.9) or m.box(.5, .1, .5, INK, s*1.15, 0, -3.9) for s in (-1, 1)])
 def kam3(): return kamyon("su_tankeri_y", "Temiz su tankeri", MAVI, lambda m: [m.lathe([(-4.0, .5), (-3.8, 1.1), (.4, 1.1), (.6, .5)], [BEY, "#BFE8F0", BEY], 0, 2.15, 0, 14, "z", capcol=CEL), m.box(1.7, .3, 4.6, INK, 0, .8, -1.6)])
 def tir(): return cekici("tir_cark", "Su çarkı taşıyan tır", KIR, lambda m: [m.box(2.4, .3, 9.4, "#2B2F35", 0, .85, -1.6), m.tube([(0, 2.7+1.5*math.sin(a), -2.6+1.5*math.cos(a)) for a in [2*math.pi*i/14 for i in range(14)]], .12, AHS[0], 5, closed=True)]+[m.tube([(0, 2.7, -2.6), (0, 2.7+1.5*math.sin(a), -2.6+1.5*math.cos(a))], .08, AHS[1], 4) for a in [math.pi*i/4 for i in range(8)]]+[m.box(1.6, 1.0, 1.6, AHS[1], 0, 1.15, z, .04) for z in (.8, -5.2)])
 def mini(): return minibus("kesif_minibusu", "Mağaracılar minibüsü", SAR, INK)
