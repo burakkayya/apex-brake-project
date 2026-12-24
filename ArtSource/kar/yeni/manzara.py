@@ -2,6 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from manzaralar import *
+from arazi import arazi
 from kis import KAR, BUZ, upine
 def _yere(m): m.T = [(o, c, np.c_[q[:, 0], np.maximum(q[:, 1], 0), q[:, 2]]) for o, c, q in m.T]; return m
 KARLI = (("#E6EFF5", "#D3E0EA", "#F2F7FA", "#BFD0DE"), ("#6B7888", "#7C8999", "#5B6777", "#8E9AA8"), ("#F6FAFD", "#E9F1F6", "#DCE8F0"))
@@ -18,15 +19,33 @@ def buzul():
         if i % 2: m.rings([P(0, .10, 4.4), P(h*.8, .02, -.6)], "#2F7FA8")
     [m.blob(R.uniform(3, 7), BUZ, R.uniform(-W/2, W/2), .2, R.uniform(10, 22), .16, 0, (1.2, .8, 1), flat=0) for _ in range(18)]; return m
 def teleferik_hat():
-    m = C("teleferik_hat", "Teleferik hattı", 3800); D = [(-120, 0, 30), (-40, 18, 40), (40, 52, 42), (120, 96, 34)]
-    m.rings([[(x, y*k, z) for x, y, z in ((-150, 0, 30), (150, 0, 30), (150, 0, -60), (-150, 0, -60))] for k in (1,)]+[[(-146, 1.5, 24), (146, 97, 16), (146, 97, -44), (-146, 1.5, -48)]], KAR[1], capcol=KAR[0]); R = m.rnd
+    m = C("teleferik_hat", "Teleferik hattı", 6500); D = [(-120, 0, 30), (-40, 18, 40), (40, 52, 42), (120, 96, 34)]
+    R = m.rnd; nx, nz = 30, 12; ss = lambda t: (lambda t: t*t*(3-2*t))(max(0, min(1, t))); hx = lambda x: 1+max(0, x+134)/292*98
+    yz = lambda x, z: hx(x)*(ss((92-z)/70) if z > 22 else 1 if z > -44 else ss((z+66)/22)); V, F, K = [], [], []
+    for j in range(nz+1):
+        for i in range(nx+1):
+            x, z = -152+304*i/nx, 92-158*j/nz; ic = 0 < i < nx and 0 < j < nz; x += R.uniform(-3, 3)*ic; z += R.uniform(-3.5, 3.5)*ic; V.append((x, max(0, yz(x, z)+(R.uniform(-2.6, 2.6)*min(1, hx(x)/20) if ic and z > 24 else 0))*(0 < j < nz and i > 0), z))
+    for j in range(nz):
+        for i in range(nx):
+            q = j*(nx+1)+i
+            for t in ((q, q+1, q+nx+2), (q, q+nx+2, q+nx+1)): zc = sum(V[k][2] for k in t)/3; xc = sum(V[k][0] for k in t)/3; run = abs(zc-46-10*math.sin(xc*.05)) < 13; F.append(t); K.append(KAR[0] if run else R.choice(["#D3E0EA", "#BFD0DE", "#C9D8E4", "#E1EBF2"] if zc > 0 else KAR[:2]))
+    W = nx+1; B = list(range(nx+1))+[j*W+nx for j in range(1, nz+1)]+[nz*W+i for i in range(nx-1, -1, -1)]+[j*W for j in range(nz-1, 0, -1)]; o = len(V); V.append((0, 0, 0)); V[nx:nx+1] = [V[nx]]
+    top = [j*W+nx for j in range(nz+1)]; lo = {k: k for k in B}
+    for k in top[1:-1]: lo[k] = len(V); V.append((V[k][0], 0, V[k][2]))
+    for a, b in zip(top, top[1:]):
+        for t in ((a, lo[a], lo[b]), (a, lo[b], b)):
+            if len(set(t)) == 3: F.append(t); K.append("#8E9AA8")
+    for a, b in zip(B, B[1:]+B[:1]): F.append((o, lo[b], lo[a])); K.append(KAR[1])
+    m.add(V, F, K)
+    for i in range(34): x = R.uniform(-90, 142); z = R.choice([R.uniform(20, 34), R.uniform(64, 78)])+10*math.sin(x*.05); upine(m, R.uniform(10, 16), R.uniform(2.8, 4), x, z, yz(x, z)-2.5)
+    for i in range(6): x = R.uniform(0, 140); z = R.uniform(66, 74); m.blob(R.uniform(3, 6), ["#7C8999", "#6B7888", "#E9F1F6"], x, yz(x, z)-1, z, .2, 0, (1.3, .9, 1))
+    for i in range(9): x = -110+27*i; z = 46+10*math.sin(x*.05)-13; m.box(.8, 4, .8, [RED, "#1C6FA6"][i % 2], x, yz(x, z)-.6, z)
     for x, y, h in D:
         m.cyl(1.5, h, "#8C979F", x, y, 0, 8, r2=.9); m.box(2.4, 1.6, 20, RED, x, y+h, 0, .2); [m.box(3.6, 1.2, 1.0, DARK, x, y+h+1.4, s*8.5) for s in (-1, 1)]
     T = [(x, y+h+2.2) for x, y, h in D]
     for s in (-1, 1):
         for (a, b), (c, d) in zip(T, T[1:]): m.tube([(a+(c-a)*t, b+(d-b)*t-5*math.sin(math.pi*t), s*8.5) for t in (0, .25, .5, .75, 1)], .22, DARK, 4)
         for i in range(8): u = (i+.3+.25*s)/8*3; k = min(2, int(u)); t = u-k; (a, b), (c, d) = T[k], T[k+1]; x, y = a+(c-a)*t, b+(d-b)*t-5*math.sin(math.pi*t); q = [RED, "#F2B91E", "#1C6FA6"][i % 3]; m.tube([(x, y, s*8.5), (x, y-4, s*8.5)], .2, STEEL, 4); m.box(4.6, 2.0, 4.0, q, x, y-8, s*8.5, .5); m.box(4.4, 2.4, 3.8, GLASSB, x, y-6, s*8.5, .2); m.box(4.6, .7, 4.0, q, x, y-3.8, s*8.5, .2)
-    for i in range(26): x = R.uniform(-140, 140); y = 1.5+(x+146)/292*95.5; z = R.choice([R.uniform(12, 22), R.uniform(-42, -14)]); upine(m, R.uniform(9, 15), R.uniform(2.6, 3.8), x, z, y-1)
     return m
 def kayak_kasabasi():
     m = C("kayak_kasabasi", "Yamaçtaki kayak kasabası", 5200); R = m.rnd; m.rings([[(k*a*100, y, k*b*48) for a, b in [(math.cos(2*math.pi*i/16), -math.sin(2*math.pi*i/16)) for i in range(16)]] for y, k in ((0, 1), (10, .82), (18, .56), (23, .2))], [KAR[1], KAR[0], KAR[1]], capcol=KAR[0])
@@ -49,9 +68,9 @@ def buz_kemeri_dev():
     for i in range(12): x = -20+40*i/11; k = R.uniform(5, 14); y = 44.5-abs(x)**1.9*.030; m.cyl(.15, k, BUZ[0], x, y-k, R.uniform(-4, 4), 5, r2=1.1)
     [m.blob(R.uniform(5, 10), KAR if i % 2 else BUZ, s*R.uniform(40, 66), .2, R.uniform(-12, 14), .12, 1, (1.2, .7, 1), flat=0) for i in range(5) for s in (-1, 1)]; return m
 def gozlemevi_tepe():
-    m = C("gozlemevi_tepe", "Zirvedeki gözlemevi", 2600); R = m.rnd; f = lambda k, y: [(84*k*math.cos(a)*q, y, -44*k*math.sin(a)*q) for a, q in [(2*math.pi*i/13, K[i]) for i in range(13)]]; K = [R.uniform(.88, 1.1) for _ in range(13)]
-    m.rings([f(1, 0), f(.78, 18), f(.52, 40), f(.30, 52)], [[R.choice(["#6B7888", "#DCE8F0", "#F2F7FA"]) for _ in range(13)] for _ in range(3)], capcol=KAR[0]); m.cyl(11, 12, "#DDE2E6", -4, 50, 0, 16); m.lathe([(0, 12), (5, 11.4), (9, 8.6), (11.6, 4.6), (12.4, .3)], [WHITE, "#E3E9EE", WHITE, KAR[0]], -4, 62, 0, 16); m.box(3.2, 13, 1.2, "#24303C", -4, 62, 10.2); m.box(20, 8, 10, "#C98F52", 14, 50, 2); m.prism([(8, 57.8), (14, 62), (20, 57.8), (20, 59.4), (14, 63.8), (8, 59.4)], 12, KAR[0], "z", -4); [m.box(2.2, 2.4, .2, "#F2C46A", x, 52.5, 7.1) for x in (8, 12, 16, 20)]; m.cyl(.5, 22, RED, -20, 48, 0, 6, r2=.2)
-    [upine(m, R.uniform(10, 16), R.uniform(3, 4.4), 70*math.cos(a), 36*math.sin(a), 3) for a in [R.uniform(0, 6.28) for _ in range(20)]]; return m
+    m = C("gozlemevi_tepe", "Zirvedeki gözlemevi", 4200); R = m.rnd; q = lambda x, z: math.hypot(x/92, z/62); f = lambda x, z: 51*min(1, max(0, 1-q(x, z))**.8*1.55)*(1+.10*math.sin(x*.16+z*.1)*math.cos(z*.2)); kr = lambda y, s, x, z, R: R.choice(KAR[:2]) if s < .30+R.uniform(-.08, .08) or y > 50 else R.choice(["#6B7888", "#7C8999", "#5B6777"]); arazi(m, f, 184, 124, 26, 18, kr)
+    m.cyl(11, 12, "#DDE2E6", -4, 50, 0, 16); m.lathe([(0, 12), (5, 11.4), (9, 8.6), (11.6, 4.6), (12.4, .3)], [WHITE, "#E3E9EE", WHITE, KAR[0]], -4, 62, 0, 16); m.box(3.2, 13, 1.2, "#24303C", -4, 62, 10.2); m.box(20, 8, 10, "#C98F52", 14, 50, 2); m.prism([(8, 57.8), (14, 62), (20, 57.8), (20, 59.4), (14, 63.8), (8, 59.4)], 12, KAR[0], "z", -4); [m.box(2.2, 2.4, .2, "#F2C46A", x, 52.5, 7.1) for x in (8, 12, 16, 20)]; m.cyl(.5, 22, RED, -20, 48, 0, 6, r2=.2)
+    [upine(m, R.uniform(10, 16), R.uniform(3, 4.4), 76*math.cos(a), 50*math.sin(a), f(76*math.cos(a), 50*math.sin(a))-2) for a in [R.uniform(0, 6.28) for _ in range(30)]]; return m
 def balon_kis():
     m = C("balon_kis", "Sıcak hava balonu", 1200); n = 16; L = [(4, .9), (7, 3.0), (11, 5.4), (15, 6.6), (19, 6.4), (22, 4.6), (23.6, 2.0), (24, .2)]; m.rings([[(r*math.cos(2*math.pi*i/n), y, -r*math.sin(2*math.pi*i/n)) for i in range(n)] for y, r in L], [[("#CE1620" if (i//2) % 2 else "#F4F5F7") if j not in (3,) else "#F2B91E" for i in range(n)] for j in range(len(L)-1)])
     m.box(2.0, 1.5, 2.0, "#9A6A3C", 0, 0, 0, .1); m.box(2.2, .2, 2.2, "#5B3A2A", 0, 1.5, 0, .05); [m.tube([(sx*.95, 1.6, sz*.95), (sx*.7, 4.2, sz*.7)], .05, DARK, 4) for sx in (-1, 1) for sz in (-1, 1)]; m.lathe([(0, .2), (.8, .35), (1.4, .05)], "#FFB040", 0, 2.4, 0, 6); return m
