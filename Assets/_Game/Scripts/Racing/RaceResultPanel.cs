@@ -98,15 +98,16 @@ namespace ApexBrake.Racing
             {
                 case OutReason.Flipped: return LanguageService.Get("st_flipped");
                 case OutReason.Fell: return LanguageService.Get("st_fell");
+                case OutReason.Stuck: return LanguageService.Get("st_stuck");
                 default: return LanguageService.Get("st_offroad");
             }
         }
 
         static readonly string[] NameKeys = { "name_you", "bot_master", "bot_balanced", "bot_reckless", "bot_slow" };
 
-        /// <summary>Yarışçının yerelleştirilmiş adı (dizin: 0 oyuncu, 1..4 botlar).</summary>
+        /// <summary>Yarışçının görünen adı: oyuncu "Sen", rakipler kendi adlarıyla (adı verilmemiş botlarda huyunun adı).</summary>
         public static string DisplayName(RacerEntry e) =>
-            e.Index >= 0 && e.Index < NameKeys.Length ? LanguageService.Get(NameKeys[e.Index]) : e.Name;
+            e.IsPlayer ? LanguageService.Get(NameKeys[0]) : e.Car >= 0 || e.Index >= NameKeys.Length ? e.Name : LanguageService.Get(NameKeys[e.Index]);
 
         static void SetRow(TMP_Text[] texts, int row, string value, Color color)
         {

@@ -29,7 +29,7 @@ namespace ApexBrake.UI
             var ada = U.Stretch("Ada", g); ada.offsetMin = new Vector2(0f, 690f); ada.offsetMax = new Vector2(0f, -350f); var i = U.Stretch("Resim", ada); var r = i.gameObject.AddComponent<RawImage>(); r.raycastTarget = false; r.texture = Resources.Load<Texture2D>("UI/Dunya/" + DunyaPaketi.Anahtarlar[dunya - 1] + "_ada");
             var f = i.gameObject.AddComponent<AspectRatioFitter>(); f.aspectMode = AspectRatioFitter.AspectMode.FitInParent; f.aspectRatio = 1f; var ig = U.Group(i.gameObject); Tw.Fade(ig, 0f, 1f, .15f, Ease.OutQuad, .15f); Tw.To(ada, .7f, x => { if (ada != null) ada.anchoredPosition = new Vector2(0f, 170f + 900f * (1f - x)); }, Ease.OutBounce, .15f);
 
-            var p = U.Rect("Panel", g, U.Bottom, U.Bottom, new Vector2(0f, 330f), new Vector2(992f, 300f)); Stil.Panel(p); Satir(p, 58f, "flag", "new_content"); Satir(p, -52f, "speed", "new_reset"); U.PopIn(p, .8f, 1f, -110f);
+            var p = U.Rect("Panel", g, U.Bottom, U.Bottom, new Vector2(0f, 330f), new Vector2(992f, 300f)); Stil.Panel(p); Satir(p, 58f, "flag", "new_content"); Satir(p, -52f, "car", "new_keep"); U.PopIn(p, .8f, 1f, -110f);
             var w = U.Rect("Git", g, U.Bottom, new Vector2(0f, 60f + 105f), new Vector2(992f, 210f)); U.PopIn(w, .95f, 1f, -110f);
             var v = U.Stretch("Vurus", w); v.gameObject.AddComponent<Vurus>(); Stil.Dugme("Dugme", v, U.Center, Vector2.zero, new Vector2(992f, 210f), Ton.Sari, LanguageService.Get("new_go"), null, 84f, Go);
         }

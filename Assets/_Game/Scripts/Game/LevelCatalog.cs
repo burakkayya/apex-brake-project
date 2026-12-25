@@ -42,6 +42,9 @@ namespace ApexBrake.Game
             new[] { S100, R90_25, S50, S25, RAMP, S50, R45_60, S50, R90_25, S25, N2, S50, BUMP, S100, RAMP, S25, L45_60, S50, N3, S50, BUMP, S25, BUMP, S50, S25, RAMP, S25, R180, S25, BUMP, S50 },
         };
 
+        /// <summary>Dünyanın son bölümü: patronla teke tek.</summary>
+        public static bool IsBoss(int level) => level == Progression.LevelsPerWorld;
+
         public static int WorldCount => 1 + MoreWorlds.Length;
 
         public static int LevelCount(int world)

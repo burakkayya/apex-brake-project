@@ -76,6 +76,9 @@ namespace ApexBrake.UI
             _resume.label.text = LanguageService.Get("pause_resume");
             _restart.label.text = LanguageService.Get("pause_restart");
             _garage.label.text = LanguageService.Get("pause_garage");
+            int hak = session != null && session.DailyTrack.HasValue && GameSession.Instance != null ? GameSession.Instance.DailyTries : -1;
+            if (hak >= 0) { _subtitle.text = LanguageService.Get("daily_title"); _restart.label.text = LanguageService.Format("daily_try_again", hak); }
+            _restart.Interactable = hak != 0;
             _garage.Interactable = SceneFlow.InBuild(SceneFlow.Main) && GameSession.Instance != null;
             Simgeler();
             _ekran.gameObject.SetActive(true); Tw.Kill(_grup); Tw.Kill(_panel);
@@ -93,10 +96,8 @@ namespace ApexBrake.UI
 
         void Restart()
         {
-            Unfreeze();
-            var s = GameSession.Instance;
-            if (s != null && session.RaceToken > 0) SceneFlow.StartRace(s, session.Level);
-            else { Kapat(); session.Load(session.Level); }
+            Unfreeze(); Kapat();
+            SceneFlow.Again(GameSession.Instance, session);
         }
 
         void Garage()

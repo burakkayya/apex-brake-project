@@ -5,17 +5,20 @@ namespace ApexBrake.Game
     /// <summary>Fizik motoruna verilen çarpanlar (VehicleUpgrades'e çevrilir). Sonucu fizik üretir.</summary>
     public readonly struct PhysicsFactors
     {
-        public readonly float Engine, TopSpeed, Tire;
-        public PhysicsFactors(float e, float s, float t) { Engine = e; TopSpeed = s; Tire = t; }
+        public readonly float Engine, TopSpeed, Tire, Energy;
+        public PhysicsFactors(float e, float s, float t, float energy = 1f) { Engine = e; TopSpeed = s; Tire = t; Energy = energy; }
         public static PhysicsFactors One => new PhysicsFactors(1f, 1f, 1f);
-        public override string ToString() => $"E{Engine:0.###} S{TopSpeed:0.###} T{Tire:0.###}";
+        public static PhysicsFactors operator *(PhysicsFactors a, PhysicsFactors b) => new PhysicsFactors(a.Engine * b.Engine, a.TopSpeed * b.TopSpeed, a.Tire * b.Tire, a.Energy * b.Energy);
+        public override string ToString() => $"E{Engine:0.###} S{TopSpeed:0.###} T{Tire:0.###} N{Energy:0.###}";
     }
 
     public readonly struct RaceResult
     {
         public readonly int Rank; public readonly bool Out; public readonly double DistanceFraction; public readonly float TimeSeconds;
-        public RaceResult(int rank, bool @out, double distanceFraction, float timeSeconds)
-        { Rank = rank; Out = @out; DistanceFraction = distanceFraction; TimeSeconds = timeSeconds; }
+        /// <summary>Bu yarışta tutturulan hedefler (<see cref="Goals"/> bitleri).</summary>
+        public readonly int Stars;
+        public RaceResult(int rank, bool @out, double distanceFraction, float timeSeconds, int stars = 0)
+        { Rank = rank; Out = @out; DistanceFraction = distanceFraction; TimeSeconds = timeSeconds; Stars = stars; }
     }
 
     public static class Economy
@@ -27,42 +30,42 @@ namespace ApexBrake.Game
             return (long)Math.Round(x, MidpointRounding.AwayFromZero);
         }
 
-        static double WorldReward(BalanceTable t, int world) => Math.Pow(t.WorldRewardGrowth, Math.Max(0, world - 1));
-        static double WorldCost(BalanceTable t, int world) => WorldReward(t, world) * (1.0 + t.WorldIncomeCarry * Math.Max(0, world - 1));
-
-        public static long UpgradeCost(BalanceTable t, UpgradeKind k, int level, int world = 1)
+        /// <summary>Oyunun başından beri kaçıncı bölüm (0 = ilk dünyanın ilk bölümü).</summary>
+        public static int Stage(int world, int level)
         {
-            if (level < 0) level = 0;
-            double v = t.BaseCost[(int)k] * Math.Pow(t.CostGrowth, level) * WorldCost(t, world);
-            return RoundToLong(v);
+            if (level < 1 || level > Progression.LevelsPerWorld) throw new ArgumentOutOfRangeException(nameof(level));
+            return (Math.Max(1, world) - 1) * Progression.LevelsPerWorld + level - 1;
         }
 
-        public static long LevelBaseReward(BalanceTable t, int level)
+        public static long UpgradeCost(BalanceTable t, int level) => RoundToLong(t.BaseCost * Math.Pow(t.CostGrowth, Math.Max(0, level)));
+
+        static double Base(BalanceTable t, int stage) => t.RewardBase * (1.0 + t.RewardPerStage * stage);
+        public static long LevelBaseReward(BalanceTable t, int world, int level) => RoundToLong(Base(t, Stage(world, level)));
+
+        /// <summary>Yarışın kazancı: gidilen yol × sıra × bölümün ödülü, artı ilk kez alınan her yıldız.</summary>
+        public static long Reward(BalanceTable t, int world, int level, RaceResult r, int newStars = 0)
         {
-            if (level < 1 || level > 10) throw new ArgumentOutOfRangeException(nameof(level));
-            return RoundToLong(t.LevelRewardBase * Math.Pow(t.LevelRewardGrowth, level - 1));
+            double dist = Math.Max(0.0, Math.Min(1.0, r.DistanceFraction)), b = Base(t, Stage(world, level));
+            int idx = r.Out ? t.RankMultiplier.Length - 1 : Math.Max(0, Math.Min(t.RankMultiplier.Length - 1, r.Rank - 1));
+            return Math.Max(1L, RoundToLong(b * dist * t.RankMultiplier[idx] + b * t.StarBonus * Math.Max(0, newStars)));
         }
 
-        static double LevelBaseRewardRaw(BalanceTable t, int level) => t.LevelRewardBase * Math.Pow(t.LevelRewardGrowth, level - 1);
+        public static PhysicsFactors Factors(BalanceTable t, double accel, double topSpeed, double tire, double energy) =>
+            new PhysicsFactors((float)Math.Pow(t.EngineStep, accel), (float)Math.Pow(t.TopSpeedStep, topSpeed), (float)Math.Pow(t.TireStep, tire), (float)Math.Pow(t.EnergyStep, energy));
 
-        public static long Reward(BalanceTable t, int level, RaceResult r, int incomeLevel, int world = 1)
+        public static PhysicsFactors FactorsForLevel(BalanceTable t, double statLevel) => Factors(t, statLevel, statLevel, statLevel, statLevel);
+
+        /// <summary>O bölüme gelen ortalama oyuncunun yükseltme seviyesi: buraya kadar kazandığı parayı dört yükseltmeye eşit harcadığı varsayılır.</summary>
+        public static double ExpectedLevel(BalanceTable t, int world, int level)
         {
-            if (level < 1 || level > 10) throw new ArgumentOutOfRangeException(nameof(level));
-            double dist = Math.Max(0.0, Math.Min(1.0, r.DistanceFraction));
-            int idx = r.Out ? 4 : Math.Max(0, Math.Min(4, r.Rank - 1));
-            double v = LevelBaseRewardRaw(t, level) * dist * t.RankMultiplier[idx] * (1.0 + t.IncomeStep * Math.Max(0, incomeLevel)) * WorldReward(t, world);
-            return Math.Max(1L, RoundToLong(v));
+            int n = Stage(world, level);
+            double sum = t.RewardBase * (n + t.RewardPerStage * n * (n - 1) / 2.0) * (t.RankMultiplier[0] + 1.5 * t.StarBonus) * t.ReplayFactor;
+            return Math.Min(BalanceTable.MaxUpgradeLevel, Math.Log(1.0 + sum * (t.CostGrowth - 1.0) / (4.0 * t.BaseCost)) / Math.Log(t.CostGrowth));
         }
 
-        public static PhysicsFactors PlayerFactors(BalanceTable t, int accel, int topSpeed, int tire) =>
-            new PhysicsFactors((float)Math.Pow(t.EngineStep, accel), (float)Math.Pow(t.TopSpeedStep, topSpeed), (float)Math.Pow(t.TireStep, tire));
+        /// <summary>Bölümün rakiplerinin yükseltme seviyesi (kesirli; ilk bölümlerde eksi olabilir).</summary>
+        public static double RivalLevel(BalanceTable t, int world, int level) => ExpectedLevel(t, world, level) - t.RivalMargin[level - 1];
 
-        public static PhysicsFactors FactorsForLevel(BalanceTable t, int statLevel) => PlayerFactors(t, statLevel, statLevel, statLevel);
-
-        public static PhysicsFactors RivalFactors(BalanceTable t, int level)
-        {
-            if (level < 1 || level > t.RivalLevel.Length) throw new ArgumentOutOfRangeException(nameof(level));
-            return FactorsForLevel(t, t.RivalLevel[level - 1]);
-        }
+        public static PhysicsFactors RivalFactors(BalanceTable t, int world, int level) => FactorsForLevel(t, RivalLevel(t, world, level));
     }
 }

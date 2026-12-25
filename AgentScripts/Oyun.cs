@@ -59,7 +59,7 @@ public static class Oyun
     {
         Application.runInBackground = true; var st = new ApexBrake.Game.GameState { Money = para, Language = dil, TutorialDone = !egitim };
         for (int w = 1; w <= dunya; w++) { var p = st.Worlds[w - 1]; int n = w < dunya ? 10 : bolum - 1; for (int k = 0; k < n; k++) p.BestRank[k] = 1; p.UnlockedLevel = w < dunya ? 10 : bolum; p.Completed = w < dunya; }
-        st.World = dunya; st.UpgradeLevels = new[] { a, b, c, d }; var m = new Bellek(); ApexBrake.Game.SaveCodec.Save(m, st);
+        for (int k = 0; k < bolum - 1 && k < 10; k++) { st.Worlds[dunya - 1].Stars[k] = k % 3 == 0 ? 7 : k % 3 == 1 ? 3 : 5; st.Worlds[dunya - 1].BestTime[k] = 41200 + k * 700; } st.World = dunya; st.UpgradeLevels = new[] { a, b, c, d }; var m = new Bellek(); ApexBrake.Game.SaveCodec.Save(m, st);
         typeof(ApexBrake.UI.GameSession).GetMethod("InitForTests", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { m });
         ApexBrake.UI.SceneFlow.ToMain(); return "kayit";
     }
@@ -76,6 +76,7 @@ public static class Oyun
         {
             case "harita": a.OpenMap(); break; case "haritakapa": a.Map.Close(); break; case "dunyalar": a.OpenWorlds(); break; case "sec": a.Worlds.Sec(int.Parse(q[1])); break; case "dunyakapa": a.Worlds.Close(); break; case "ac": a.Worlds.OpenLevels(); break;
             case "ayarlar": a.OpenSettings(); break; case "ayarkapa": a.Settings.Close(); break; case "bolum": a.Select(int.Parse(q[1])); break; case "al": a.cards[int.Parse(q[1])].button.onClick.Invoke(); break; case "yaris": a.PressRace(); break;
+            case "araba": a.StepCar(int.Parse(q[1])); break; case "gun": a.OpenDaily(); break; case "gunkapa": a.DailyPage.Close(); break; case "gunyaris": a.DailyPage.Race(); break; case "tekrar": Object.FindAnyObjectByType<ApexBrake.UI.RewardPanel>().Retry(); break;
             case "dil": ApexBrake.UI.GameSession.Instance.SetLanguage(q[1]); break;
             case "duraklat": Object.FindAnyObjectByType<ApexBrake.UI.PausePanel>().Pause(); break; case "devam": Object.FindAnyObjectByType<ApexBrake.UI.PausePanel>().Resume(); break;
             case "bitir": { var o = Object.FindAnyObjectByType<ApexBrake.UI.RewardPanel>(); typeof(ApexBrake.UI.RewardPanel).GetMethod("OnCompleted", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(o, new object[] { new ApexBrake.Game.RaceResult(int.Parse(q[1]), q[1] == "0", 1.0, 48.3f) }); break; }

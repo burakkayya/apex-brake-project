@@ -8,9 +8,9 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Bölüm 1 öğreticisi (ilk kez oynanırken; GameState.TutorialDone): geri sayımda kontrol ipucu; ilk viraj yaklaşırken ağır
-    /// çekim ve "FRENE BAS" (oyuncu frene basana dek, en çok 5 sn); frenden sonra "bırak, gaza bas"; ilk driftte ve ilk rüzgar
-    /// arkasında birer ipucu. Yarış bitince öğretici tamamlanmış sayılır. Otomatik pilotta (çekim) ağır çekim beklemesi yapılmaz.
+    /// Bölüm 1 öğreticisi (ilk kez oynanırken; GameState.TutorialDone): geri sayımda kontroller; yola çıkınca "yana kaydır" (parmak
+    /// kayana dek, en çok 5 sn); ilk viraj yaklaşırken ağır çekim ve "frenle, enerji topla" (basana dek, en çok 5 sn); basınca "virajın ortasında
+    /// bırak"; ilk atılımda, ilk driftte ve ilk rüzgâr arkasında birer ipucu. Yeniden başlatınca baştan anlatır. Yarış bitince öğretici tamamlanmış sayılır. Otomatik pilotta (çekim) ağır çekim beklemesi yapılmaz.
     /// </summary>
     public sealed class TutorialDirector : MonoBehaviour
     {
@@ -24,7 +24,7 @@ namespace ApexBrake.UI
         GameObject _panel;
         int _step;                 // 0 geri sayım, 1 viraja doğru, 2 ağır çekim, 3 serbest
         float _hideAt, _slowSince;
-        bool _driftShown, _draftShown;
+        bool _driftShown, _draftShown, _slideShown, _boostShown;
         float _cornerStart = -1f;
 
         public bool Active { get; private set; }
@@ -34,7 +34,7 @@ namespace ApexBrake.UI
         void Start()
         {
             var s = GameSession.Instance;
-            Active = s != null && !s.State.TutorialDone && session != null && session.Level == 1;
+            Active = s != null && !s.State.TutorialDone && session != null && session.world == 1 && session.Level == 1 && !session.DailyTrack.HasValue;
             if (!Active) { enabled = false; return; }
             Build();
             var hud = FindAnyObjectByType<RaceHud>(); if (hud != null) hud.Egitim = true;
@@ -43,12 +43,19 @@ namespace ApexBrake.UI
             if (layout != null)
                 for (int i = 0; i < layout.PieceCount; i++)
                     if (layout.SpanAt(i).Def.Kind == PieceKind.Corner) { _cornerStart = layout.SpanAt(i).Start; break; }
+            if (session.race != null) session.race.Restarted += Bastan;
             Show("tut_controls", 999f);
+        }
+
+        void Bastan()
+        {
+            if (!enabled) return; if (_step == 2) Time.timeScale = 1f;
+            _step = 0; _driftShown = _draftShown = _slideShown = _boostShown = false; Show("tut_controls", 999f);
         }
 
         void OnDestroy()
         {
-            if (session != null) session.Completed -= OnCompleted;
+            if (session != null) { session.Completed -= OnCompleted; if (session.race != null) session.race.Restarted -= Bastan; }
             if (_step == 2) Time.timeScale = 1f;
         }
 
@@ -68,6 +75,7 @@ namespace ApexBrake.UI
             var p = race.Player;
             if (_disk != null) _disk.Fren = input != null && input.IsBraking || _step == 2 ? 1f : 0f;
             if (_hideAt > 0f && Time.unscaledTime >= _hideAt) Hide();
+            if (_hand != null && _hand.gameObject.activeSelf) _hand.anchoredPosition = new Vector2(_kay ? Mathf.Sin(Time.unscaledTime * 3.4f) * 210f : 0f, 0f);   // el yana kayar
 
             switch (_step)
             {
@@ -75,6 +83,8 @@ namespace ApexBrake.UI
                     if (race.State == RaceState.Racing) { _step = 1; _hideAt = Time.unscaledTime + 2f; }
                     break;
                 case 1:
+                    if (!_slideShown && race.ElapsedTime > 1.6f) { _slideShown = true; Show("tut_slide", 5f); }
+                    else if (_slideShown && _hideAt > 0f && input != null && input.IsSliding) _hideAt = Mathf.Min(_hideAt, Time.unscaledTime + .8f);
                     if (_cornerStart > 0f && p.Distance >= _cornerStart - brakeLead && p.Distance < _cornerStart)
                     {
                         Show("tut_brake", 999f);
@@ -87,13 +97,14 @@ namespace ApexBrake.UI
                     {
                         Time.timeScale = 1f;
                         _step = 3;
-                        Show("tut_release", 2.5f);
+                        Show("tut_release", 6f);
                     }
                     break;
             }
             if (_step >= 1 && _step != 2)
             {
-                if (!_driftShown && p.Motor != null && p.Motor.Drifting) { _driftShown = true; Show("tut_drift", 3f); }
+                if (_step == 3 && !_boostShown && p.Motor != null && p.Motor.Releasing) { _boostShown = true; Show("tut_boost", 2.6f); }
+                else if (!_driftShown && p.Motor != null && p.Motor.Drifting) { _driftShown = true; Show("tut_drift", 3f); }
                 else if (!_draftShown && p.Motor != null && p.Motor.DraftFactor > 0.35f && (_hideAt <= 0f || Time.unscaledTime > _hideAt))
                 { _draftShown = true; Show("tut_draft", 3f); }
             }
@@ -111,9 +122,9 @@ namespace ApexBrake.UI
             Tw.Kill(g);
             if (wasHidden) { Tw.Fade(g, 0f, 1f, 0.2f); Tw.Scale(rt, 0.94f, 1f, 0.3f, Ease.OutCubic); }
             else { Tw.Scale(rt, 0.97f, 1f, 0.25f, Ease.OutCubic); }
-            bool hand = key == "tut_brake" || key == "tut_controls";
+            bool hand = key == "tut_brake" || key == "tut_slide"; _kay = key == "tut_slide";
             if (_hand != null) _hand.gameObject.SetActive(hand);
-            if (_ring != null) _ring.gameObject.SetActive(hand);
+            if (_ring != null) _ring.gameObject.SetActive(hand && !_kay);
         }
 
         void Hide()
@@ -124,7 +135,7 @@ namespace ApexBrake.UI
             _hideAt = -1f;
         }
 
-        RectTransform _hand, _ring; FrenDiski _disk;
+        bool _kay; RectTransform _hand, _ring; FrenDiski _disk;
 
         void Build()
         {

@@ -25,11 +25,11 @@ namespace ApexBrake.Tests.PlayMode
                         foreach (uint seed in new uint[] { 11, 23 })
                         {
                             var r = rig.Add(prof, seed, lane++ % 5);
-                            var cls = CarClasses.ForLevel(1, level);
+                            var cls = Cars.Class(1, 0);
                             r.Motor.SetGearbox(cls.Gearbox());
                             r.Motor.config.driftEnabled = drift;
-                            var f = Economy.RivalFactors(new BalanceTable(), level);
-                            r.Motor.Apply(new VehicleUpgrades { Engine = f.Engine * (float)cls.Engine, TopSpeed = f.TopSpeed * (float)cls.TopSpeed, Tire = f.Tire });
+                            var f = Economy.RivalFactors(new BalanceTable(), 1, level);
+                            r.Motor.Apply(VehicleUpgrades.From(f * cls.Factors));
                         }
                     int n = rig.Runners.Count;
                     var driftT = new float[n]; var maxA = new float[n];

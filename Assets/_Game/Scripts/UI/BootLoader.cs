@@ -17,12 +17,6 @@ namespace ApexBrake.UI
     {
         IEnumerator Start()
         {
-            if (!string.IsNullOrEmpty(BalanceMeasure.Requested))
-            {
-                RaceSetup.Clear();
-                SceneManager.LoadScene(SceneFlow.Race);   // denge ölçümü: doğrudan yarış sahnesi
-                yield break;
-            }
             bool capture = GameplayCapture.Requested;
             if (GameSession.Instance == null)
             {
@@ -37,11 +31,11 @@ namespace ApexBrake.UI
                 if (capture && money > 0) s.State.Money = money;
                 // Çekim: ileri bir bölümden başla (-captureUnlock N) ve istatistikleri o seviyeye getir (-captureUpgrades N).
                 int unlock = Mathf.Clamp(RaceSession.ArgInt("-captureUnlock", 1), 1, ApexBrake.Game.Progression.LevelsPerWorld);
-                int ups = Mathf.Max(0, RaceSession.ArgInt("-captureUpgrades", 0));
+                int ups = Mathf.Clamp(RaceSession.ArgInt("-captureUpgrades", 0), 0, ApexBrake.Game.BalanceTable.MaxUpgradeLevel);
                 if (capture)
                 {
                     s.State.UnlockedLevel = unlock;
-                    for (int i = 0; i < 3; i++) s.State.UpgradeLevels[i] = ups;
+                    for (int i = 0; i < 4; i++) s.State.UpgradeLevels[i] = ups;
                     s.SelectedLevel = unlock;
                 }
             }

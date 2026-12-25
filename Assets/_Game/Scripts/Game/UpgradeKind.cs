@@ -1,4 +1,5 @@
 namespace ApexBrake.Game
 {
-    public enum UpgradeKind { Acceleration, TopSpeed, Tire, Income }
+    /// <summary>Motor (ivme), azami hız, lastik tutunması ve frenden geri kazanılan enerji.</summary>
+    public enum UpgradeKind { Acceleration, TopSpeed, Tire, Energy }
 }

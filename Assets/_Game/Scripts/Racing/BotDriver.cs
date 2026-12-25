@@ -179,6 +179,7 @@ namespace ApexBrake.Racing
             why = "";
             var p = Profile;
             float lineLat = _line.TargetLateral;
+            float tire = _motor.Upgrades.Tire;      // sürücü arabasının lastiğini ve dünyanın zeminini tanır
             float horizon = Mathf.Max(60f, v0 * 3f + 30f);   // rampa + uçuş + iniş sonrası viraj görülebilsin
             float total = path.TotalLength;
             for (float s = d0; s <= d0 + horizon && s < total; s += 1.5f)
@@ -198,7 +199,7 @@ namespace ApexBrake.Racing
                     // Dış kenara az yer kaldıysa (dış şerit) daha temkinli: kayarsa gidecek yer yok.
                     float room = path.HalfWidthAt(s) + TrackPieceGeometry.ShoulderWidth + Mathf.Sign(c) * lineLat - 1f;
                     float caution = Mathf.Lerp(OutsideCaution, 1f, Mathf.Clamp01(room / 6f));
-                    allow = Mathf.Sqrt(_grip[k] * caution * Mathf.Max(r, 5f));
+                    allow = Mathf.Sqrt(_grip[k] * tire * caution * Mathf.Max(r, 5f));
                 }
                 else if (span.Def.Kind == PieceKind.Bump)
                 {
@@ -213,7 +214,7 @@ namespace ApexBrake.Racing
                 if (vv <= allow) continue;
                 CountFeature(k);
                 float dist = s - dd + _shift[k] - AirborneBetween(layout, dd, s, vv);
-                float needDist = (vv * vv - allow * allow) / (2f * _brakeGuess) + vv * 0.04f;
+                float needDist = (vv * vv - allow * allow) / (2f * _brakeGuess * tire) + vv * 0.04f;
                 if (needDist >= dist)
                 {
                     why = span.Def.Kind == PieceKind.Corner ? "corner" : "crest";

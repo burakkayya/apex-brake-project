@@ -22,27 +22,24 @@ namespace ApexBrake.Game
             b.Append("\"Version\":").Append(s.Version.ToString(Inv)).Append(',');
             b.Append("\"Money\":").Append(s.Money.ToString(Inv)).Append(',');
             b.Append("\"World\":").Append(s.World.ToString(Inv)).Append(',');
-            b.Append("\"UnlockedLevel\":").Append(s.UnlockedLevel.ToString(Inv)).Append(',');
-            b.Append("\"WorldCompleted\":").Append(s.WorldCompleted ? "true" : "false").Append(',');
-            b.Append("\"UpgradeLevels\":").Append(Arr(s.UpgradeLevels)).Append(',');
+            b.Append("\"Car\":").Append(s.Car.ToString(Inv)).Append(',');
+            b.Append("\"Upgrades\":").Append(Arr(s.UpgradeLevels)).Append(',');
             b.Append("\"Language\":\"").Append(Escape(s.Language ?? "")).Append("\",");
             b.Append("\"RacesPlayed\":").Append(s.RacesPlayed.ToString(Inv)).Append(',');
             b.Append("\"TutorialDone\":").Append(s.TutorialDone ? "true" : "false").Append(',');
-            b.Append("\"BestRank\":").Append(Arr(s.BestRank));
-            // öteki dünyalar (yalnız ilerleme olanlar): [dünya, açık bölüm, bitti, ivme, hız, lastik, en iyi sıralar…]
+            b.Append("\"Daily\":").Append(Arr(s.Daily.ToArray())).Append(',');
+            // ilerleme olan dünyalar: [dünya, açık bölüm, bitti, sıralar…, yıldızlar…, süreler…]
             var w = new List<string>();
             for (int i = 0; i < s.Worlds.Length; i++)
             {
-                var p = s.Worlds[i];
-                if (i + 1 == s.World || p.IsNew) continue;
-                var a = new int[6 + p.BestRank.Length];
+                var p = s.Worlds[i]; const int L = Progression.LevelsPerWorld;
+                if (p.IsNew) continue;
+                var a = new int[3 + 3 * L];
                 a[0] = i + 1; a[1] = p.UnlockedLevel; a[2] = p.Completed ? 1 : 0;
-                for (int k = 0; k < 3; k++) a[3 + k] = p.UpgradeLevels[k];
-                p.BestRank.CopyTo(a, 6);
+                p.BestRank.CopyTo(a, 3); p.Stars.CopyTo(a, 3 + L); p.BestTime.CopyTo(a, 3 + 2 * L);
                 w.Add(Arr(a));
             }
-            if (w.Count > 0) b.Append(",\"Worlds\":[").Append(string.Join(",", w)).Append(']');
-            b.Append('}');
+            b.Append("\"Worlds\":[").Append(string.Join(",", w)).Append("]}");
             return b.ToString();
         }
 
@@ -65,41 +62,82 @@ namespace ApexBrake.Game
             catch (OverflowException) { return false; }
 
             var s = new GameState();
-            if (!GetInt(obj, "Version", out s.Version) || s.Version < 1 || s.Version > GameState.CurrentVersion) return false;
+            if (!GetInt(obj, "Version", out int version) || version < 1 || version > GameState.CurrentVersion) return false;
             if (!GetLong(obj, "Money", out s.Money) || s.Money < 0) return false;
             if (!GetInt(obj, "World", out int world) || world < 1 || world > s.Worlds.Length) return false;
             s.World = world;
-            if (!GetInt(obj, "UnlockedLevel", out int unlocked) || unlocked < 1 || unlocked > Progression.LevelsPerWorld) return false;
-            s.UnlockedLevel = unlocked;
-            if (!obj.TryGetValue("WorldCompleted", out var wc) || !(wc is bool wcb)) return false;
-            s.WorldCompleted = wcb;
-            if (!GetArr(obj, "UpgradeLevels", 4, 0, BalanceTable.MaxUpgradeLevel, out var ups)) return false;
-            s.UpgradeLevels = ups;
             if (!obj.TryGetValue("Language", out var lang) || !(lang is string ls) || (ls != "" && ls != "tr" && ls != "en")) return false;
             s.Language = ls;
             if (!GetInt(obj, "RacesPlayed", out s.RacesPlayed) || s.RacesPlayed < 0) return false;
             if (obj.TryGetValue("TutorialDone", out var td)) { if (!(td is bool tdb)) return false; s.TutorialDone = tdb; }
-            if (!GetArr(obj, "BestRank", Progression.LevelsPerWorld, 0, 5, out var best)) return false;
-            s.BestRank = best;
-            if (obj.TryGetValue("Worlds", out var ws) && !ReadWorlds(ws, s)) return false;
+            if (version == 1) { if (!ReadV1(obj, s)) return false; state = s; return true; }
+
+            if (!GetArr(obj, "Upgrades", 4, 0, BalanceTable.MaxUpgradeLevel, out s.UpgradeLevels)) return false;
+            if (!GetArr(obj, "Daily", DailyState.Fields, 0, int.MaxValue, out var daily)) return false;
+            s.Daily = DailyState.From(daily);
+            if (!obj.TryGetValue("Worlds", out var ws) || !(ws is List<object> list) || !ReadWorlds(list, s)) return false;
+            if (!GetInt(obj, "Car", out s.Car)) return false;
+            if (!Cars.Owned(s, s.Car)) s.Car = 0;
             state = s;
             return true;
         }
 
-        static bool ReadWorlds(object o, GameState s)
+        static bool ReadWorlds(List<object> list, GameState s)
         {
-            if (!(o is List<object> list)) return false;
+            const int L = Progression.LevelsPerWorld; var seen = new HashSet<int>();
             foreach (var x in list)
             {
-                if (!(x is List<object> a) || a.Count != 6 + Progression.LevelsPerWorld) return false;
-                var v = new int[a.Count];
-                for (int i = 0; i < v.Length; i++) { if (!(a[i] is long l) || l < 0 || l > BalanceTable.MaxUpgradeLevel) return false; v[i] = (int)l; }
-                if (v[0] < 1 || v[0] > s.Worlds.Length || v[0] == s.World || v[1] < 1 || v[1] > Progression.LevelsPerWorld || v[2] > 1) return false;
-                var p = s.Worlds[v[0] - 1];
-                p.UnlockedLevel = v[1]; p.Completed = v[2] == 1;
-                for (int k = 0; k < 3; k++) p.UpgradeLevels[k] = v[3 + k];
-                for (int k = 0; k < p.BestRank.Length; k++) { if (v[6 + k] > 5) return false; p.BestRank[k] = v[6 + k]; }
+                if (!Ints(x, 3 + 3 * L, int.MaxValue, out var v)) return false;
+                if (v[0] < 1 || v[0] > s.Worlds.Length || !seen.Add(v[0]) || v[1] < 1 || v[1] > L || v[2] > 1) return false;
+                var p = s.Worlds[v[0] - 1]; p.UnlockedLevel = v[1]; p.Completed = v[2] == 1;
+                for (int k = 0; k < L; k++)
+                {
+                    if (v[3 + k] > 5 || v[3 + L + k] > Goals.All) return false;
+                    p.BestRank[k] = v[3 + k]; p.Stars[k] = v[3 + L + k]; p.BestTime[k] = v[3 + 2 * L + k];
+                }
             }
+            return true;
+        }
+
+        /// <summary>
+        /// İlk sürümün kaydı: açılan bölümler ve sıralar aynen, kazanılan bölümlere birinci yıldız. Eski yükseltmeler dünya başınaydı ve küçük
+        /// adımlıydı; yerine oyuncunun geldiği yerin ortalama seviyesi verilir. Para yeni ölçeğe sığdırılır.
+        /// </summary>
+        static bool ReadV1(Dictionary<string, object> obj, GameState s)
+        {
+            const int L = Progression.LevelsPerWorld, eskiAzami = 200;
+            if (!GetInt(obj, "UnlockedLevel", out int unlocked) || unlocked < 1 || unlocked > L) return false;
+            if (!obj.TryGetValue("WorldCompleted", out var wc) || !(wc is bool wcb)) return false;
+            if (!GetArr(obj, "UpgradeLevels", 4, 0, eskiAzami, out _)) return false;
+            if (!GetArr(obj, "BestRank", L, 0, 5, out var best)) return false;
+            s.UnlockedLevel = unlocked; s.WorldCompleted = wcb; s.BestRank = best;
+            if (obj.TryGetValue("Worlds", out var ws))
+            {
+                if (!(ws is List<object> list)) return false;
+                foreach (var x in list)
+                {
+                    if (!Ints(x, 6 + L, eskiAzami, out var v) || v[0] < 1 || v[0] > s.Worlds.Length || v[0] == s.World || v[1] < 1 || v[1] > L || v[2] > 1) return false;
+                    var p = s.Worlds[v[0] - 1]; p.UnlockedLevel = v[1]; p.Completed = v[2] == 1;
+                    for (int k = 0; k < L; k++) { if (v[6 + k] > 5) return false; p.BestRank[k] = v[6 + k]; }
+                }
+            }
+            int w = 1, l = 1;
+            for (int i = 0; i < s.Worlds.Length; i++)
+            {
+                var p = s.Worlds[i]; for (int k = 0; k < L; k++) if (p.BestRank[k] == 1) p.Stars[k] = Goals.Win;
+                if (Progression.WorldOpen(s, i + 1)) { w = i + 1; l = p.UnlockedLevel; }
+            }
+            var t = new BalanceTable(); int sv = (int)Math.Round(Economy.ExpectedLevel(t, w, l));
+            for (int k = 0; k < 4; k++) s.UpgradeLevels[k] = sv;
+            s.Money = Math.Min(s.Money, 10 * Economy.LevelBaseReward(t, w, l));
+            return true;
+        }
+
+        static bool Ints(object o, int len, int max, out int[] v)
+        {
+            v = null; if (!(o is List<object> a) || a.Count != len) return false;
+            v = new int[len];
+            for (int i = 0; i < len; i++) { if (!(a[i] is long l) || l < 0 || l > max) return false; v[i] = (int)l; }
             return true;
         }
 

@@ -75,7 +75,7 @@ namespace ApexBrake.UI
             var s = GameSession.Instance; if (s == null) return; var w = s.State.Worlds[_secili - 1]; bool acik = Progression.WorldOpen(s.State, _secili); int n = 0; foreach (int r in w.BestRank) if (r == 1) n++;
             var eski = _ada.texture; _ada.texture = Resources.Load<Texture2D>("UI/Dunya/" + DunyaPaketi.Anahtarlar[_secili - 1] + "_ada"); if (eski != null && eski != _ada.texture) Resources.UnloadAsset(eski);
             _baslik.text = LanguageService.Get("worlds_title"); _para.text = MoneyFormat.Short(s.State.Money);
-            _ad.text = WorldNames.World(_secili); _durum.text = acik ? LanguageService.Format("worlds_progress", n, Progression.LevelsPerWorld) : LanguageService.Format("worlds_need", WorldNames.World(_secili - 1));
+            _ad.text = WorldNames.World(_secili); _durum.text = acik ? LanguageService.Format("worlds_progress", n, Progression.LevelsPerWorld, w.StarCount) : LanguageService.Format("worlds_need", WorldNames.World(_secili - 1));
             _ac.label.text = LanguageService.Get(acik ? "worlds_open" : "worlds_locked"); Stil.Degistir(_ac.simge, acik ? "map" : "lock"); _ac.Interactable = acik;
             for (int i = 0; i < _kart.Length; i++)
             {

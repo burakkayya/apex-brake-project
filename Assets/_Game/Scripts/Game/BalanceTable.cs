@@ -1,39 +1,32 @@
 namespace ApexBrake.Game
 {
     /// <summary>
-    /// Ayarlanabilir denge değerleri (Faz 3 planı, Global Constraints tablosu). Yalnızca ayar aralığı içinde değiştirilir.
-    /// Varsayılanlar gerçek fizik ölçümü + kampanya modeliyle seçilen oyun değerleridir (docs/balance/campaign-report.md);
-    /// planın ilk değerleri <see cref="Initial"/>.
+    /// Ayarlanabilir denge değerleri. Yükseltmeler az sayıda ve hissedilir adımlıdır, bütün dünyalarda geçerlidir. Rakip gücü elle yazılmaz:
+    /// o yere kadar kazanılan parayla ortalama oyuncunun alabileceği yükseltme (<see cref="Economy.ExpectedLevel"/>) eksi bölümün payıdır.
     /// </summary>
     public sealed class BalanceTable
     {
-        public long[] BaseCost = { 74, 74, 74, 41 };
-        public double CostGrowth = 1.1279;
-        public double EngineStep = 1.03, TopSpeedStep = 1.02, TireStep = 1.02, IncomeStep = 0.0572;
-        public double LevelRewardBase = 29.80, LevelRewardGrowth = 1.0500;
-        public double[] RankMultiplier = { 2.0, 1.5, 1.2, 1.0, 0.8 };
-        // Bölüm başına kazanmak için gereken güç ≈ 3·RivalLevel + sabit; bölümler arası eşit zorluk için bölüm bölüm ayarlandı
-        // (ilk plan: −6, −3, 0, 3, … 21; ölçüm turları docs/balance/campaign-report.md).
-        public int[] RivalLevel = { -7, -5, -2, 0, 0, 0, 1, 1, 3, 3 };
+        public const int MaxUpgradeLevel = 12;
 
-        // Sonraki dünyalar: ödül ve fiyat tabanı dünya başına büyür (spec §5.4). Gelir seviyesi taşındığından fiyatlar biraz daha hızlı artar;
-        // böylece her dünya, ilk dünyanın ölçülmüş temposunda kalır. Rakip gücü her dünyada aynı sırayı izler (İvme, Hız, Lastik sıfırdan başlar).
-        public double WorldRewardGrowth = 1.6, WorldIncomeCarry = 0.28;
+        public double BaseCost = 90, CostGrowth = 1.55;
+        public double EngineStep = 1.045, TopSpeedStep = 1.028, TireStep = 1.028, EnergyStep = 1.06;
+        public double RewardBase = 40, RewardPerStage = 0.06;
+        public double[] RankMultiplier = { 1.5, 1.0, 0.8, 0.65, 0.5 };
+        /// <summary>İlk kez alınan her hedefin (yıldızın) ödülü, bölüm ödülünün payı.</summary>
+        public double StarBonus = 0.5;
+        /// <summary>Beklenen kazancın, her bölümü bir kez kazanıp hedeflerin yarısını almaya oranı (tekrar denemeler).</summary>
+        public double ReplayFactor = 1.2;
+        /// <summary>Rakibin, o yerdeki ortalama oyuncudan kaç yükseltme geride olduğu (bölüm sırasıyla; patron denk).</summary>
+        public double[] RivalMargin = { 2.2, 1.8, 1.4, 1.2, 1.2, 1.0, 0.8, 0.7, 0.5, 0.2 };
 
-        /// <summary>Planın ilk değerleri (ekonomi formüllerinin sabit sayılarla testi için).</summary>
-        public static BalanceTable Initial() => new BalanceTable
-        {
-            BaseCost = new long[] { 40, 40, 40, 60 }, CostGrowth = 1.12, EngineStep = 1.03, TopSpeedStep = 1.02, TireStep = 1.02,
-            IncomeStep = 0.10, LevelRewardBase = 60, LevelRewardGrowth = 1.18, RivalLevel = new[] { -6, -3, 0, 3, 6, 9, 12, 15, 18, 21 },
-        };
-        public const int MaxUpgradeLevel = 200;
+        /// <summary>Sürücü sırasıyla (ilki patron) rakip seviyesinden düşülen pay: arkadakiler zayıf, öndekiler güçlü.</summary>
+        public double[] RivalSpread = { 0.0, 0.5, 1.0, 1.5 };
 
         public BalanceTable Clone()
         {
             var c = (BalanceTable)MemberwiseClone();
-            c.BaseCost = (long[])BaseCost.Clone();
             c.RankMultiplier = (double[])RankMultiplier.Clone();
-            c.RivalLevel = (int[])RivalLevel.Clone();
+            c.RivalMargin = (double[])RivalMargin.Clone(); c.RivalSpread = (double[])RivalSpread.Clone();
             return c;
         }
     }

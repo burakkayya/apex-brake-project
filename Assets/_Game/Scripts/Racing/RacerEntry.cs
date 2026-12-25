@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ApexBrake.Racing
 {
-    public enum OutReason { None, OffRoad, Fell, Flipped }
+    public enum OutReason { None, OffRoad, Fell, Flipped, Stuck }
     public enum OutPolicy { Eliminate, Respawn, EndRun }
 
     /// <summary>Yarıştaki bir araç ve durumu. Durum alanlarını yalnızca RaceManager yazar.</summary>
@@ -11,6 +11,11 @@ namespace ApexBrake.Racing
         public string Name;
         public bool IsPlayer;
         public int HomeLane;
+        /// <summary>Sürdüğü araba (Game.Cars kimliği; −1 = belirtilmemiş) ve huyu.</summary>
+        public int Car { get; internal set; } = -1;
+        public Game.CarClass Class { get; internal set; }
+        /// <summary>Göstergede ve sonuçta kullanılan boya rengi (arabayı giydiren yazar).</summary>
+        public Color Paint = Color.white;
         public VehicleMotor Motor;
         public LineDriver Driver;
         public VehicleTelemetry Telemetry;
@@ -40,6 +45,7 @@ namespace ApexBrake.Racing
         public float CatchUp { get; internal set; }
         internal float LineTarget;          // kademeli izlenen çizgi (planlanan çizgiye doğru)
         internal readonly OutDetector Detector = new OutDetector();
+        internal float StuckFrom, StuckTime;   // son ilerleme noktası ve orada geçen süre
         internal float OutElapsed;          // oyun dışı kalalı geçen süre
         internal bool CollisionsDisabled;
         internal Collider[] Colliders;

@@ -4,10 +4,10 @@
 import re
 from pathlib import Path
 from PIL import Image, ImageDraw
-from kit import B3, Y3, ico, sky
+from kit import B3, W3, Y3, ico, sky
 H = Path(__file__).parent; O = H.parents[2] / "Assets/_Game/Resources/UI"
-AD = "coin accel speed tire income gear world map pause play back retry home lock check flag sound music buzz next bulb".split()
-IS = [(n, None) for n in AD] + [("lock", Y3), ("sound", B3), ("music", B3), ("buzz", B3)]   # son dördü renkli: Stil.Adlar ile aynı sıra
+AD = "coin accel speed tire energy gear world map pause play back retry home lock check flag sound music buzz next bulb".split()
+IS = [(n, None) for n in AD] + [("lock", Y3), ("sound", B3), ("music", B3), ("buzz", B3), ("star", Y3), ("star", ("#8E9BC2", "#7482AE", "#5C6995")), ("calendar", W3), ("flame", None), ("medal", W3), ("car", W3), ("eye", B3)]   # sonrakiler renkli: Stil.Adlar ile aynı sıra
 
 
 def ciz(s, w, h, k, zemin=(0, 0, 0, 0)):

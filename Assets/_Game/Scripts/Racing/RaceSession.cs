@@ -11,8 +11,9 @@ namespace ApexBrake.Racing
 {
     /// <summary>
     /// Yarış sahnesinin oturumu: <see cref="RaceSetup"/> varsa onu (bölüm, oyuncu gücü, yarış kimliği), yoksa komut satırındaki
-    /// -level N'yi ya da bölüm 1'i (yükseltmesiz, kimlik 0 = ödül işlenmez) kullanır. Pist LevelCatalog'dan kurulur; bölümün araç
-    /// sınıfı tüm yarışçılara atanır; oyuncu RaceSetup.Player, botlar RivalFactors(bölüm) × profil çarpanlarıyla yarışır.
+    /// -level N'yi ya da bölüm 1'i (yükseltmesiz, kimlik 0 = ödül işlenmez) kullanır. Pist LevelCatalog'dan kurulur; oyuncu kendi
+    /// arabasını, rakipler dünyanın arabalarını sürer (araba huyu ve zemin tutunması RaceManager'da çarpılır). 10. bölüm patronla teke tektir;
+    /// günün pistinde herkes aynı güçtedir.
     /// Oyuncu bitirince ya da oyun dışı kalınca <see cref="Completed"/> bir kez yayınlanır. autoAdvance (çekim) açıkken birkaç
     /// saniye sonra sahne yeniden yüklenmeden sonraki bölüme geçilir.
     /// </summary>
@@ -33,6 +34,13 @@ namespace ApexBrake.Racing
         public RaceResult? Result { get; private set; }
         public event Action<RaceResult> Completed;
         public event Action<int> LevelChanged;
+        public RaceGoals Goals { get; private set; }
+        /// <summary>Günün pisti yarışı (null = bölüm yarışı).</summary>
+        public DailyTrack? DailyTrack { get; private set; }
+        /// <summary>Patronla teke tek mi.</summary>
+        public bool Duel => !DailyTrack.HasValue && LevelCatalog.IsBoss(Level);
+        /// <summary>Oyuncunun arabası (Cars kimliği).</summary>
+        public int PlayerCar { get; private set; }
 
         bool _done;
         float _advanceAt = -1f;
@@ -49,6 +57,8 @@ namespace ApexBrake.Racing
                 Level = Mathf.Clamp(RaceSetup.Level, 1, LevelCatalog.LevelCount(world));
                 PlayerPower = RaceSetup.Player;
                 RaceToken = RaceSetup.RaceToken;
+                PlayerCar = RaceSetup.Car >= 0 ? RaceSetup.Car : Cars.Id(world, 0);
+                if (RaceSetup.Daily) DailyTrack = Daily.Track(Balance, Today());
             }
             else
             {
@@ -56,12 +66,11 @@ namespace ApexBrake.Racing
                 Level = Mathf.Clamp(ArgInt("-level", 1), 1, LevelCatalog.LevelCount(world));
                 PlayerPower = PhysicsFactors.One;
                 RaceToken = 0;
+                PlayerCar = Mathf.Clamp(ArgInt("-car", Cars.Id(world, 0)), 0, Cars.Count - 1);
             }
-            if (!string.IsNullOrEmpty(BalanceMeasure.Requested) && GetComponent<BalanceMeasure>() == null)
+            if (race != null)
             {
-                var m = gameObject.AddComponent<BalanceMeasure>();
-                m.session = this; m.csvPath = BalanceMeasure.Requested;
-                if (race != null) { race.playerAutopilot = true; race.playerAutopilotProfile = PlayerModel.Typical(); }
+                Goals = gameObject.AddComponent<RaceGoals>(); Goals.enabled = false; Goals.race = race; Goals.enabled = true;
             }
             GameplayCapture.EnsureFromArgs();
             if (race != null && GameplayCapture.Active)
@@ -102,23 +111,51 @@ namespace ApexBrake.Racing
             if (track != null) { track.world = world; track.level = Level; }
             if (race != null)
             {
-                race.SetCarClass(CarClasses.ForLevel(world, Level));
+                race.racerCount = Duel ? 2 : RaceManager.RacerCount;
+                race.grip = (float)WorldPhysics.Grip(world);
+                if (race.botProfiles == null || race.botProfiles.Length == 0 || _ownProfiles) { race.botProfiles = Profiles(world); _ownProfiles = true; }
+                var (cars, names) = Lineup(world, PlayerCar);
+                race.SetCars(cars, names);
                 race.racerUpgrades = BuildUpgrades();
             }
+            if (Goals != null) { if (DailyTrack.HasValue) Goals.Clear(); else Goals.Set(Game.Goals.For(Balance, world, Level)); }
             UpdateLabel();
         }
 
-        /// <summary>Oyuncu: RaceSetup gücü. Botlar: bölümün rakip gücü × profilin çarpanları (racerUpgrades profili ezdiği için çarpım burada).</summary>
+        bool _ownProfiles;
+        /// <summary>Bugünün tarihi (testler değiştirir).</summary>
+        public static Func<DateTime> Today = () => DateTime.Now;
+
+        /// <summary>Dizilim: oyuncu, sonra dünyanın dört sürücüsü (ilki patron). Oyuncunun arabasının aynısını süren rakip yedek arabaya geçer.</summary>
+        public static (int[] cars, string[] names) Lineup(int world, int playerCar)
+        {
+            var cars = new int[RaceManager.RacerCount]; var names = new string[cars.Length]; cars[0] = playerCar;
+            for (int i = 1; i < cars.Length; i++)
+            {
+                int slot = Rivals.Slot(i - 1), car = Cars.Id(world, slot); if (car == playerCar && slot != Cars.BossSlot) car = Cars.Id(world, 3);
+                cars[i] = car; names[i] = Rivals.Get(world, i - 1).Name;
+            }
+            return (cars, names);
+        }
+
+        /// <summary>Patron hep ustadır; öbür üç sürücünün huyu dünyadan dünyaya değişir, dünya içinde aynı kalır (tanınabilsinler).</summary>
+        static Simulation.BotProfile[] Profiles(int world)
+        {
+            var p = new Simulation.BotProfile[RaceManager.RacerCount]; p[1] = Simulation.BotProfile.Master();
+            for (int i = 0; i < 3; i++) { int k = (i + world - 1) % 3; p[2 + i] = k == 0 ? Simulation.BotProfile.Balanced() : k == 1 ? Simulation.BotProfile.Reckless() : Simulation.BotProfile.Slow(); }
+            return p;
+        }
+
+        /// <summary>Oyuncu: yükseltmeleri. Rakipler: bölümün rakip seviyesi eksi sıradaki payı (öndekiler güçlü; geçişler yarışa yayılsın) × sürücünün çarpanları.</summary>
         VehicleUpgrades[] BuildUpgrades()
         {
             var ups = new VehicleUpgrades[RaceManager.RacerCount];
-            ups[RaceManager.PlayerIndex] = new VehicleUpgrades { Engine = PlayerPower.Engine, TopSpeed = PlayerPower.TopSpeed, Tire = PlayerPower.Tire };
-            var rival = Economy.RivalFactors(Balance, Level);
-            for (int i = 0; i < ups.Length; i++)
+            ups[RaceManager.PlayerIndex] = VehicleUpgrades.From(PlayerPower);
+            double level = Economy.RivalLevel(Balance, world, Level);
+            for (int i = 1; i < ups.Length; i++)
             {
-                if (i == RaceManager.PlayerIndex) continue;
-                var p = BotDriver.UpgradesFor(race.BotProfileFor(i));
-                ups[i] = new VehicleUpgrades { Engine = rival.Engine * p.Engine, TopSpeed = rival.TopSpeed * p.TopSpeed, Tire = rival.Tire * p.Tire };
+                var f = DailyTrack.HasValue ? Daily.Factors(Balance) : Economy.FactorsForLevel(Balance, level - Balance.RivalSpread[i - 1]);
+                ups[i] = VehicleUpgrades.From(f) * BotDriver.UpgradesFor(race.BotProfileFor(i));
             }
             return ups;
         }
@@ -136,11 +173,16 @@ namespace ApexBrake.Racing
             _done = true;
             var p = race.Player;
             float total = track != null && track.Path != null ? track.Path.TotalLength : 1f;
-            var r = new RaceResult(p.Rank, p.IsOut, Mathf.Clamp01(p.Distance / Mathf.Max(total, 1f)), race.ElapsedTime);
+            int stars = Goals != null ? Goals.Evaluate(p.Rank, p.IsOut, race.ElapsedTime) : 0;
+            var r = new RaceResult(p.Rank, p.IsOut, Mathf.Clamp01(p.Distance / Mathf.Max(total, 1f)), race.ElapsedTime, stars);
+            NewTrace = !p.IsOut && Goals != null && !DailyTrack.HasValue && RaceToken > 0 && Goals.Iz.Kaydet(world, Level, race.ElapsedTime);
             Result = r;
             Completed?.Invoke(r);
             if (autoAdvance) _advanceAt = Time.time + advanceDelay;
         }
+
+        /// <summary>Son yarış, bölümün en iyi izini yeniledi.</summary>
+        public bool NewTrace { get; private set; }
 
         void OnRestarted() { _done = false; Result = null; }
 
@@ -153,18 +195,13 @@ namespace ApexBrake.Racing
             }
         }
 
-        /// <summary>Denge ölçümü: verilen bölüm, oyuncu gücü, tohum ve otomatik pilot profiliyle yeni yarış (sahne yeniden yüklenmez).</summary>
-        public void RunMeasured(int level, PhysicsFactors player, int seed, Simulation.BotProfile autopilot)
+        /// <summary>
+        /// Aynı pistte hemen yeni yarış: sahne yeniden yüklenmez, arabalar çizgiye döner. Yeni yarışın kimliği ve gücü <see cref="RaceSetup"/>'tadır.
+        /// </summary>
+        public void Again()
         {
-            Level = Mathf.Clamp(level, 1, LevelCatalog.LevelCount(world));
-            PlayerPower = player;
-            RaceToken = 0;
-            race.playerAutopilot = true;
-            race.playerAutopilotProfile = autopilot;
-            race.raceSeed = seed;
+            if (RaceSetup.HasValue) { PlayerPower = RaceSetup.Player; RaceToken = RaceSetup.RaceToken; if (RaceSetup.Car >= 0) PlayerCar = RaceSetup.Car; }
             Configure();
-            track.Build();
-            if (race.Player != null && race.Player.Bot != null) race.Player.Bot.Profile = autopilot;
             race.Restart();
         }
 
@@ -176,6 +213,15 @@ namespace ApexBrake.Racing
             track.Build();
             race.Restart();
             LevelChanged?.Invoke(Level);
+        }
+
+        /// <summary>Denge ölçümü (geliştirme): verilen yer, güç, araba ve tohumla ödülsüz yarış; sürücü null ise oyuncu gaza basılı gider, fren yapmaz.</summary>
+        public void Measure(int w, int level, PhysicsFactors player, int car, int seed, Simulation.BotProfile autopilot)
+        {
+            world = Mathf.Clamp(w, 1, LevelCatalog.WorldCount); PlayerPower = player; PlayerCar = car; RaceToken = 0; DailyTrack = null; race.raceSeed = seed;
+            race.playerAutopilotProfile = autopilot; race.SetPlayerAutopilot(autopilot != null); Level = Mathf.Clamp(level, 1, LevelCatalog.LevelCount(world)); Configure();
+            foreach (var e in race.Racers) if (e.Bot != null) e.Bot.Profile = race.BotProfileFor(e.Index);
+            track.Build(); race.Restart(); LevelChanged?.Invoke(Level);
         }
 
         void UpdateLabel()

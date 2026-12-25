@@ -7,7 +7,8 @@ namespace ApexBrake.Racing
 {
     /// <summary>
     /// Sade yarış göstergesi: solda sıra (3/5), üst ortada ince yarış çizgisi (oyuncu beyaz, rakipler kendi renginde), altta ortada küçük
-    /// fren diski, sağda hız. Başta bölümün adı kısa süre görünür; geri sayımda üç lamba ve sayı. Frende alttan hafif kızıllık yükselir.
+    /// fren diski, sağda hız. Başta bölümün adı ve hedefleri kısa süre görünür; geçilen, geçen ve yarış dışı kalan rakibin adı sıranın altında
+    /// bir an belirir; geri sayımda üç lamba ve sayı. Frende alttan hafif kızıllık yükselir.
     /// Duraklat düğmesi ayrı tuvaldedir. Görseller çalışma anında kurulur; yalnızca sunumdur: telemetriyi ve olayları okur.
     /// </summary>
     public sealed class RaceHud : MonoBehaviour
@@ -24,8 +25,10 @@ namespace ApexBrake.Racing
         public const float GoDuration = 0.9f;
         const float TrackW = 404f, IntroTime = 2.7f, HintTime = 6f;
 
-        /// <summary>Yarış başında görünen bölüm adı ve altındaki satır (dünya, bölüm).</summary>
-        public string IntroTitle = "", IntroSub = "";
+        /// <summary>Yarış başında görünen bölüm adı, altındaki satır (dünya, bölüm ya da patron) ve hedefler.</summary>
+        public string IntroTitle = "", IntroSub = "", IntroGoals = "";
+        /// <summary>Şu an görünen kısa haber (boşsa yok).</summary>
+        public string News => _newsT > 0f ? _news.text : "";
         /// <summary>Eğitim açıkken bölüm adı ve fren ipucu gizlenir (aynı yerde eğitim paneli durur).</summary>
         public bool Egitim;
 
@@ -37,11 +40,13 @@ namespace ApexBrake.Racing
         int _shownCount = -1, _shownRank = -1, _shownRacers = -1, _shownSpeed = -1;
 
         RectTransform _countRt, _lightsRt, _trackRt, _introRt;
-        TMP_Text _rankOf, _unitText, _introTitle, _introSub, _hint;
+        TMP_Text _rankOf, _unitText, _introTitle, _introSub, _introGoals, _hint, _news;
+        float _newsT, _speedGlow; readonly float[] _gap = new float[RaceManager.RacerCount], _gapSince = new float[RaceManager.RacerCount]; readonly bool[] _wasOut = new bool[RaceManager.RacerCount];
+        RaceSession _session; RaceGoals _goals;
         CanvasGroup _introGroup;
         UiShape _trackFill;
         readonly UiTas[] _lamps = new UiTas[3];
-        UiShape[] _markers;
+        UiShape[] _markers; readonly Color[] _markerPaint = new Color[RaceManager.RacerCount];
         CanvasGroup _hudGroup;
 
         /// <summary>Göstergeyi yumuşakça gizler ya da gösterir (yarış sonucu açılınca gizlenir).</summary>
@@ -62,6 +67,7 @@ namespace ApexBrake.Racing
         void Start()
         {
             Subscribe();
+            _session = FindAnyObjectByType<RaceSession>(); _goals = _session != null ? _session.Goals : null; if (_goals != null) _goals.TaskDone += OnTask;
             ResetView();
             // eski dikey mini harita yerine üstteki yarış çizgisi kullanılır
             var mm = FindAnyObjectByType<MiniMapView>();
@@ -85,7 +91,8 @@ namespace ApexBrake.Racing
 
         void ResetView()
         {
-            _goTimer = 0f; _fren = 0f; _introT = 0f;
+            _goTimer = 0f; _fren = 0f; _introT = 0f; _newsT = 0f; if (_news != null) _news.enabled = false; Intro();
+            for (int i = 0; i < _gap.Length; i++) { _gap[i] = 0f; _gapSince[i] = -9f; _wasOut[i] = false; }
             _shownCount = _shownRank = _shownRacers = _shownSpeed = -1;
             _lastState = race != null ? race.State : RaceState.Countdown;
             if (countdownText != null) countdownText.text = "";
@@ -147,6 +154,10 @@ namespace ApexBrake.Racing
             var tel = player.Telemetry;
             int speed = tel != null ? Mathf.RoundToInt(tel.SpeedKmh) : 0;
             if (speedText != null && speed != _shownSpeed) { _shownSpeed = speed; speedText.text = speed.ToString(); }
+            // rüzgâr arkasında buz mavisi, enerji boşalırken sarı
+            bool atilim = player.Motor != null && player.Motor.Releasing; float parla = atilim ? 1f : c.State == RaceState.Racing && player.Motor != null ? Mathf.Clamp01(player.Motor.DraftFactor * 1.4f) : 0f;
+            _speedGlow = Mathf.MoveTowards(_speedGlow, parla, dt * 5f); if (speedText != null) speedText.color = Color.Lerp(Color.white, atilim ? Theme.Accent : new Color(.55f, .90f, 1f), _speedGlow);
+            Haber(c, player, dt);
 
             // ---- fren: disk ve alttan yükselen kızıllık ----
             bool braking = c.State != RaceState.Ended && input != null && input.IsBraking;
@@ -160,7 +171,7 @@ namespace ApexBrake.Racing
             {
                 float a = Egitim ? 0f : Ss(.15f, .5f, _introT) * (1f - Ss(IntroTime - .5f, IntroTime, _introT));
                 _introGroup.alpha = a; _introRt.anchoredPosition = new Vector2(Theme.Gutter - (1f - Ss(.15f, .6f, _introT)) * 50f, 330f);
-                if (a > 0f && _introTitle.text != IntroTitle) { _introTitle.text = IntroTitle; _introSub.text = IntroSub; }
+                if (a > 0f && (_introTitle.text != IntroTitle || _introSub.text != IntroSub || _introGoals.text != IntroGoals)) { _introTitle.text = IntroTitle; _introSub.text = IntroSub; _introGoals.text = IntroGoals; }
             }
             if (_hint != null)
             {
@@ -169,6 +180,40 @@ namespace ApexBrake.Racing
                 if (_hint.enabled != a > 0f) _hint.enabled = a > 0f;
                 _hint.alpha = a;
             }
+        }
+
+        void OnDestroy() { if (_goals != null) _goals.TaskDone -= OnTask; }
+        void OnTask() => Say(LanguageService.Get("hud_task_done"), Theme.Gold, 1.8f);
+
+        /// <summary>Yarış başı yazıları: bölüm ve hedefleri; patron yarışında rakibin adı; günün pistinde altın süresi.</summary>
+        void Intro()
+        {
+            if (_session == null) return; int w = _session.world, l = _session.Level;
+            if (_session.DailyTrack is Game.DailyTrack g) { IntroTitle = LanguageService.Get("daily_title"); IntroSub = $"{WorldNames.World(w)}, {WorldNames.Level(w, l)}"; IntroGoals = LanguageService.Format("daily_gold", GoalText.Seconds(g.Gold)); return; }
+            if (_session.Duel) { var b = Game.Rivals.Get(w, 0); IntroTitle = b.Name; IntroSub = LanguageService.Format("boss_sub", WorldNames.World(w)); }
+            else { IntroTitle = WorldNames.Level(w, l); IntroSub = $"{WorldNames.World(w)}, {LanguageService.Format("main_level_sub", l)}"; }
+            IntroGoals = _session.Goals != null && _session.Goals.HasGoals ? GoalText.Time(_session.Goals.Goals) + "  ·  " + GoalText.Task(_session.Goals.Goals) : "";
+        }
+
+        /// <summary>Geçilen, geçen ve yarış dışı kalan rakibi adıyla söyler (aynı rakip için en çok 2 saniyede bir).</summary>
+        void Haber(RaceManager c, RacerEntry player, float dt)
+        {
+            if (_news == null) return;
+            if (_newsT > 0f) { _newsT -= dt; _news.alpha = Mathf.Clamp01(_newsT * 4f); if (_newsT <= 0f) _news.enabled = false; }
+            if (c.State != RaceState.Racing || player.IsOut || player.Finished) return;
+            for (int i = 1; i < c.Racers.Count && i < _gap.Length; i++)
+            {
+                var r = c.Racers[i]; float g = player.Distance - r.Distance, once = _gap[i]; _gap[i] = g;
+                if (r.IsOut) { if (!_wasOut[i]) { _wasOut[i] = true; if (Mathf.Abs(g) < 160f) Say(LanguageService.Format("hud_out_name", r.Name), Color.white); } continue; }
+                if (once == 0f || once * g > 0f || Mathf.Abs(g) > 12f || c.ElapsedTime - _gapSince[i] < 2f) continue;
+                _gapSince[i] = c.ElapsedTime; Say(LanguageService.Format(g > 0f ? "hud_passed_name" : "hud_passed_by", r.Name), g > 0f ? Theme.Green : Theme.Red);
+            }
+        }
+
+        void Say(string text, Color color, float seconds = 1.3f)
+        {
+            if (_news == null || Egitim) return; _news.text = text; _news.color = color; _news.enabled = true; _newsT = seconds;
+            Tw.Kill(_news.transform); Tw.Scale(_news.transform, 1.25f, 1f, .25f, Ease.OutCubic);
         }
 
         static float Ss(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
@@ -180,6 +225,7 @@ namespace ApexBrake.Racing
             if (_markers == null || c == null || c.track == null || c.track.Path == null) return;
             float total = Mathf.Max(1f, c.track.Path.TotalLength);
             int n = Mathf.Min(_markers.Length, c.Racers.Count);
+            for (int i = n; i < _markers.Length; i++) if (_markers[i].gameObject.activeSelf) _markers[i].gameObject.SetActive(false);
             for (int i = 0; i < n; i++)
             {
                 var r = c.Racers[i];
@@ -188,6 +234,8 @@ namespace ApexBrake.Racing
                 float ben = Mathf.Clamp01(c.Player.Distance / total);
                 float x = r.IsPlayer ? t : Mathf.Clamp01(ben + (t - ben) * 2.4f);   // yakındaki rakipler ayrılsın diye farkı açar
                 rt.anchoredPosition = new Vector2(-TrackW * 0.5f + TrackW * x, 0f);
+                if (!_markers[i].gameObject.activeSelf) _markers[i].gameObject.SetActive(true);
+                if (!r.IsPlayer && _markerPaint[i] != r.Paint) { _markerPaint[i] = r.Paint; _markers[i].SetSolid(Color.Lerp(r.Paint, Color.white, .12f)); }
                 float a = r.IsOut ? 0.3f : 1f;
                 if (!Mathf.Approximately(_markers[i].color.a, a)) _markers[i].color = new Color(1f, 1f, 1f, a);
                 if (r.IsPlayer) _trackFill.rectTransform.sizeDelta = new Vector2(TrackW * t, _trackFill.rectTransform.sizeDelta.y);
@@ -273,6 +321,9 @@ namespace ApexBrake.Racing
             rankText = U.Text("Rank", root, U.TopLeft, new Vector2(Theme.Gutter + 100f, -127f), new Vector2(200f, 130f), 116f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Left);
             _rankOf = U.Text("Of", root, U.TopLeft, new Vector2(Theme.Gutter + 140f, -141f), new Vector2(120f, 60f), 44f, Theme.Font.Heavy, Theme.Style.Shadow, TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .80f));
 
+            _news = U.Text("News", root, U.TopLeft, new Vector2(Theme.Gutter + 310f, -226f), new Vector2(600f, 60f), 42f, Theme.Font.Heavy, Theme.Style.Shadow, TextAlignmentOptions.Left);
+            _news.rectTransform.pivot = new Vector2(0f, .5f); _news.rectTransform.anchoredPosition = new Vector2(Theme.Gutter, -226f); _news.enabled = false;
+
             // ---- yarış çizgisi (üst orta) ----
             _trackRt = U.Rect("Track", root, U.Top, new Vector2(0f, -122f), new Vector2(TrackW + 60f, 60f));
             var sub = _trackRt.gameObject.AddComponent<Canvas>(); sub.overrideSorting = false;
@@ -313,11 +364,12 @@ namespace ApexBrake.Racing
             speedText = U.Text("Speed", root, U.BottomRight, new Vector2(-Theme.Gutter - 92f - 110f, 128f), new Vector2(220f, 100f), 84f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Right);
 
             // ---- bölüm adı (yarış başında) ----
-            _introRt = U.Rect("Intro", root, U.BottomLeft, U.BottomLeft, new Vector2(Theme.Gutter, 330f), new Vector2(940f, 130f));
+            _introRt = U.Rect("Intro", root, U.BottomLeft, U.BottomLeft, new Vector2(Theme.Gutter, 330f), new Vector2(940f, 180f));
             _introGroup = U.Group(_introRt.gameObject); _introGroup.alpha = 0f;
-            U.Shape("Bar", _introRt, U.Left, new Vector2(5f, 0f), new Vector2(10f, 124f), Theme.Accent, Theme.Accent, 2f);
-            _introTitle = U.Text("Title", _introRt, U.Left, new Vector2(40f + 440f, 22f), new Vector2(880f, 90f), 78f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Left);
-            _introSub = U.Text("Sub", _introRt, U.Left, new Vector2(42f + 440f, -40f), new Vector2(880f, 50f), 38f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .86f));
+            U.Shape("Bar", _introRt, U.Left, new Vector2(5f, 0f), new Vector2(10f, 176f), Theme.Accent, Theme.Accent, 2f);
+            _introTitle = U.Text("Title", _introRt, U.Left, new Vector2(40f + 440f, 48f), new Vector2(880f, 90f), 78f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Left);
+            _introSub = U.Text("Sub", _introRt, U.Left, new Vector2(42f + 440f, -14f), new Vector2(880f, 50f), 38f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .86f));
+            _introGoals = U.Text("Goals", _introRt, U.Left, new Vector2(42f + 440f, -66f), new Vector2(880f, 50f), 38f, Theme.Font.Bold, Theme.Style.Shadow, TextAlignmentOptions.Left, Theme.Gold);
         }
 
         UiShape Marker(int index, float size)

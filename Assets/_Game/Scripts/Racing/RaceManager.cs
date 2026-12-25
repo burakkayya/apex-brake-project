@@ -60,6 +60,8 @@ namespace ApexBrake.Racing
         public bool playerAutopilot;
         [Tooltip("Otomatik pilotun profili (boşsa Master); denge ölçümünde ortalama oyuncu modeli")]
         public BotProfile playerAutopilotProfile;
+        [Tooltip("Zeminin tutunma çarpanı (dünyaya göre; bütün araçlara aynı)")]
+        public float grip = 1f;
 
         public const int PlayerIndex = 0;
         public const int RacerCount = 5;
@@ -67,6 +69,8 @@ namespace ApexBrake.Racing
         public const float EndDelaySeconds = 1.5f;
         public const float OutActionDelay = 1.5f;     // oyun dışı kesinleştikten sonra yeniden doğma / çarpışmayı kapatma
         public const float RespawnBack = 30f;
+        /// <summary>Bu kadar süre bu kadar yol alamayan araç takılmıştır ve yarış dışı kalır (yarış kilitlenmesin). Kendi isteğiyle frende duran sayılmaz.</summary>
+        public const float StuckSeconds = 4.5f, StuckMeters = 3f;
 
         static readonly string[] Names = { "Sen", "Master", "Balanced", "Reckless", "Slow" };
         static readonly int[] Lanes = { 2, 0, 1, 3, 4 };
@@ -94,6 +98,23 @@ namespace ApexBrake.Racing
         public RacerEntry Player => _racers.Count > 0 ? _racers[PlayerIndex] : null;
         /// <summary>Bu yarışın araç sınıfı (null = sınıfsız: vitessiz, taban güç, carSkins görünümü).</summary>
         public CarClass CarClass { get; private set; }
+        int[] _cars; string[] _names;
+
+        /// <summary>Yarışçıların arabaları (Cars kimliği) ve adları; dizin = yarışçı, ad boşsa yerleşik ad kalır. Değişen araba hemen giydirilir.</summary>
+        public void SetCars(int[] cars, string[] names)
+        {
+            _cars = cars; _names = names;
+            foreach (var e in _racers) if (AssignCar(e)) ApplyClass(e);
+        }
+
+        bool AssignCar(RacerEntry e)
+        {
+            int car = _cars != null && e.Index < _cars.Length ? _cars[e.Index] : -1; bool changed = car != e.Car;
+            e.Name = _names != null && e.Index < _names.Length && !string.IsNullOrEmpty(_names[e.Index]) ? _names[e.Index] : Names[e.Index];
+            e.Car = car; e.Class = car >= 0 ? Cars.Class(car) : null; return changed;
+        }
+
+        CarClass ClassOf(RacerEntry e) => e.Class ?? CarClass;
         /// <summary>Yarışçının boya rengi (dizin = yarışçı).</summary>
         public static Color RacerColor(int i) => Colors[Mathf.Clamp(i, 0, Colors.Length - 1)];
 
@@ -115,17 +136,22 @@ namespace ApexBrake.Racing
 
         void ApplyClass(RacerEntry e)
         {
-            var entry = CarClass != null && carModels != null ? carModels.Find(CarClass.Id) : null;
+            var cls = ClassOf(e); e.Paint = Colors[e.Index];
+            var entry = cls != null && carModels != null ? carModels.Find(cls.Id) : null;
             if (SkinOverride != null && SkinOverride(e)) { }
             else if (entry != null) CarSkin.Apply(e.Motor, entry.prefab, entry.yaw, Colors[e.Index], entry.paintSeedUv);
             else if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(e.Motor, carSkins[e.Index % carSkins.Length], carSkinYaw);
-            e.Motor.SetGearbox(CarClass != null ? CarClass.Gearbox() : null);
+            e.Motor.SetGearbox(cls != null ? cls.Gearbox() : null);
             var vfx = e.Motor.GetComponent<VehicleFx>();
-            if (vfx != null) vfx.SetClassPitch(CarClass != null ? (float)CarClass.SoundPitch : 1f);
+            if (vfx != null) vfx.SetClassPitch(cls != null ? (float)cls.SoundPitch : 1f);
         }
 
-        VehicleUpgrades ClassPower => CarClass == null ? VehicleUpgrades.Base
-            : new VehicleUpgrades { Engine = (float)CarClass.Engine, TopSpeed = (float)CarClass.TopSpeed, Tire = 1f };
+        /// <summary>Arabanın huyu × zeminin tutunması.</summary>
+        VehicleUpgrades ClassPower(RacerEntry e)
+        {
+            var u = ClassOf(e) is CarClass c ? VehicleUpgrades.From(c.Factors) : VehicleUpgrades.Base;
+            u.Tire *= grip; return u;
+        }
 
         public event Action<int, OutReason> RacerOut;
         public event Action<int> RacerRespawned;
@@ -147,6 +173,8 @@ namespace ApexBrake.Racing
         {
             int count = Mathf.Clamp(racerCount, 1, RacerCount);
             if (_racers.Count == count) return;
+            foreach (var old in _racers) if (old.Motor != null) { old.Motor.gameObject.SetActive(false); Destroy(old.Motor.gameObject); }
+            _racers.Clear();   // yarışçı sayısı değişti (patron yarışı)
             var cfg = vehicleConfig != null ? vehicleConfig : ScriptableObject.CreateInstance<VehicleConfig>();
             for (int i = 0; i < count; i++)
             {
@@ -169,7 +197,7 @@ namespace ApexBrake.Racing
                     Colliders = motor.GetComponentsInChildren<Collider>(true),
                 };
                 e.Driver.Path = track.Path;
-                ApplyClass(e);
+                AssignCar(e); ApplyClass(e);
                 if (!e.IsPlayer || playerAutopilot)
                 {
                     var bot = motor.gameObject.AddComponent<BotDriver>();
@@ -250,11 +278,11 @@ namespace ApexBrake.Racing
             foreach (var e in _racers)
             {
                 e.Finished = false; e.FinishTime = 0f; e.IsOut = false; e.OutReason = OutReason.None; e.IsRespawning = false;
-                e.OutElapsed = 0f; e.CollisionsDisabled = false; e.Detector.Reset();
+                e.OutElapsed = 0f; e.CollisionsDisabled = false; e.Detector.Reset(); e.StuckTime = 0f; e.StuckFrom = 0f;
                 e.Policy = e.IsPlayer ? playerPolicy : botPolicy;
                 e.Driver.Path = track.Path;
-                var ups = Scale(racerUpgrades != null && e.Index < racerUpgrades.Length ? racerUpgrades[e.Index]
-                    : e.IsPlayer ? VehicleUpgrades.Base : Scale(BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null), botPower), ClassPower);
+                var ups = (racerUpgrades != null && e.Index < racerUpgrades.Length ? racerUpgrades[e.Index]
+                    : e.IsPlayer ? VehicleUpgrades.Base : BotDriver.UpgradesFor(e.Bot != null ? e.Bot.Profile : null) * botPower) * ClassPower(e);
                 e.BaseUpgrades = ups;
                 e.CatchUp = 0f;
                 e.Motor.Apply(ups);
@@ -385,6 +413,7 @@ namespace ApexBrake.Racing
                     var com = e.Motor.Body.worldCenterOfMass;
                     var pose = track.Path.Project(com, e.Distance);
                     var reason = e.Detector.Step(dt, e.Telemetry, pose.HeightAboveRoad, OutDetector.RoadBelow(com));
+                    if (reason == OutReason.None && Stuck(e, dt)) reason = OutReason.Stuck;
                     if (reason != OutReason.None)
                     {
                         GoOut(e, reason);
@@ -539,8 +568,12 @@ namespace ApexBrake.Racing
             e.Motor.EngineOn = State != RaceState.Countdown;
         }
 
-        static VehicleUpgrades Scale(VehicleUpgrades a, VehicleUpgrades b) =>
-            new VehicleUpgrades { Engine = a.Engine * b.Engine, TopSpeed = a.TopSpeed * b.TopSpeed, Tire = a.Tire * b.Tire };
+        static bool Stuck(RacerEntry e, float dt)
+        {
+            if (Mathf.Abs(e.Distance - e.StuckFrom) >= StuckMeters) { e.StuckFrom = e.Distance; e.StuckTime = 0f; return false; }
+            if (e.Motor.Brake && e.IsPlayer) return false;
+            e.StuckTime += dt; return e.StuckTime >= StuckSeconds;
+        }
 
         /// <summary>
         /// Geride kalan botlara yetişme desteği: oyuncunun <see cref="catchUpStart"/> m'den fazla gerisindeki botun motor ve
@@ -564,7 +597,7 @@ namespace ApexBrake.Racing
                 {
                     Engine = b.Engine * (1f + catchUpEngine * k),
                     TopSpeed = b.TopSpeed * (1f + catchUpTopSpeed * k),
-                    Tire = b.Tire,
+                    Tire = b.Tire, Energy = b.Energy,
                 });
             }
         }

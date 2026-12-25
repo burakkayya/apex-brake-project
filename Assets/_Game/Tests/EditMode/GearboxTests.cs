@@ -103,31 +103,10 @@ namespace ApexBrake.Tests.EditMode
 
     public class CarClassTests
     {
-        [Test] public void EveryLevel_HasClass()
-        {
-            for (int l = 1; l <= LevelCatalog.LevelCount(1); l++) Assert.IsNotNull(CarClasses.ForLevel(1, l));
-        }
-
         [Test] public void Ids_AreUnique_AndFindable()
         {
             Assert.AreEqual(CarClasses.All.Count, CarClasses.All.Select(c => c.Id).Distinct().Count());
             foreach (var c in CarClasses.All) Assert.AreSame(c, CarClasses.Find(c.Id));
-        }
-
-        [Test] public void FasterClasses_ShiftFaster()
-        {
-            // Güç (motor × hız tavanı) arttıkça vites geçişi kısalmaz değil: en güçlü sınıf en kısa geçişe sahip.
-            var byPower = CarClasses.All.OrderBy(c => c.Engine * c.TopSpeed).ToList();
-            Assert.LessOrEqual(byPower.Last().ShiftTime, byPower.First().ShiftTime);
-            Assert.AreEqual(CarClasses.All.Min(c => c.ShiftTime), CarClasses.Sport.ShiftTime);
-            Assert.AreEqual(CarClasses.All.Max(c => c.ShiftTime), CarClasses.Van.ShiftTime);
-        }
-
-        [Test] public void Level10_IsFasterThanLevel1()
-        {
-            var a = CarClasses.ForLevel(1, 1); var b = CarClasses.ForLevel(1, 10);
-            Assert.Greater(b.Engine * b.TopSpeed, a.Engine * a.TopSpeed);
-            Assert.Less(b.ShiftTime, a.ShiftTime);
         }
     }
 }

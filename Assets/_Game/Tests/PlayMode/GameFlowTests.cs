@@ -89,7 +89,7 @@ namespace ApexBrake.Tests.PlayMode
             S.State.Money = 500;
             yield return Load(SceneFlow.Main);
             var main = Object.FindAnyObjectByType<MainScreen>();
-            long cost = Economy.UpgradeCost(S.Balance, UpgradeKind.Acceleration, 0);
+            long cost = Economy.UpgradeCost(S.Balance, 0);
             main.cards[0].button.onClick.Invoke();
             yield return null;
             Assert.AreEqual(500 - cost, S.State.Money);
@@ -97,7 +97,7 @@ namespace ApexBrake.Tests.PlayMode
             float t = 0f;
             while (t < 1f) { t += Time.unscaledDeltaTime; yield return null; }   // para sayarak iner
             Assert.AreEqual(MoneyFormat.Short(500 - cost), main.moneyText.text);
-            StringAssert.Contains("Sv 1", main.cards[0].levelText.text);
+            Assert.AreEqual("1 / 12", main.cards[0].levelText.text);
             Assert.IsTrue(SaveCodec.TryFromJson(_st.Files[SaveCodec.FileName], out var saved));
             Assert.AreEqual(500 - cost, saved.Money);
         }
@@ -108,7 +108,7 @@ namespace ApexBrake.Tests.PlayMode
             S.State.Money = 500;
             yield return Load(SceneFlow.Main);
             var main = Object.FindAnyObjectByType<MainScreen>();
-            long cost = Economy.UpgradeCost(S.Balance, UpgradeKind.TopSpeed, 0);
+            long cost = Economy.UpgradeCost(S.Balance, 0);
             main.cards[1].button.onClick.Invoke();
             main.cards[1].button.onClick.Invoke();
             Assert.AreEqual(1, S.State.Level(UpgradeKind.TopSpeed));
@@ -161,18 +161,20 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreEqual(2, session.Level);
             Assert.Greater(session.RaceToken, 0);
             Assert.AreEqual(LevelCatalog.Get(1, 2).LengthMeters, session.track.Path.TotalLength, 1f);
-            var cls = CarClasses.ForLevel(1, 2);
-            Assert.AreSame(cls, session.race.CarClass);
+            var cls = Cars.Class(S.State.Car);
+            Assert.AreSame(cls, session.race.Player.Class);
+            Assert.AreEqual(S.State.Car, session.race.Player.Car);
             var pf = Progression.PlayerFactors(S.State, S.Balance);
             var player = session.race.Player.Motor.Upgrades;
             Assert.AreEqual(pf.Engine * (float)cls.Engine, player.Engine, 1e-4f);
             Assert.AreEqual(pf.TopSpeed * (float)cls.TopSpeed, player.TopSpeed, 1e-4f);
-            Assert.AreEqual(pf.Tire, player.Tire, 1e-4f);
-            var rival = Economy.RivalFactors(S.Balance, 2);
+            Assert.AreEqual(pf.Tire * (float)cls.Tire, player.Tire, 1e-4f);
+            Assert.AreEqual(pf.Energy * (float)cls.Energy, player.Energy, 1e-4f);
+            var rival = Economy.FactorsForLevel(S.Balance, Economy.RivalLevel(S.Balance, 1, 2) - S.Balance.RivalSpread[3]); var botCls = session.race.Racers[4].Class;
             var prof = BotDriver.UpgradesFor(session.race.BotProfileFor(4));
             var bot = session.race.Racers[4].BaseUpgrades;
-            Assert.AreEqual(rival.Engine * prof.Engine * (float)cls.Engine, bot.Engine, 1e-4f);
-            Assert.AreEqual(rival.Tire * prof.Tire, bot.Tire, 1e-4f);
+            Assert.AreEqual(rival.Engine * prof.Engine * (float)botCls.Engine, bot.Engine, 1e-4f);
+            Assert.AreEqual(rival.Tire * prof.Tire * (float)botCls.Tire, bot.Tire, 1e-4f);
         }
 
         [UnityTest]
@@ -328,20 +330,23 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Retry_ReloadsScene_NewToken_SecondRewardAlsoCommitted()
+        public IEnumerator Retry_SameScene_NewToken_SecondRewardAlsoCommitted()
         {
             SceneFlow.StartRace(S, 1);
             yield return WaitScene(SceneFlow.Race);
             yield return null;
             var panel = Object.FindAnyObjectByType<RewardPanel>();
-            long t1 = Object.FindAnyObjectByType<RaceSession>().RaceToken;
+            var ilk = Object.FindAnyObjectByType<RaceSession>(); long t1 = ilk.RaceToken;
             Complete(panel, new RaceResult(3, false, 1.0, 50f));
             long m1 = S.State.Money;
+            S.State.UpgradeLevels[0] = 5;
             panel.Retry();
-            yield return null; yield return null;
-            yield return WaitScene(SceneFlow.Race);
             yield return null;
             var session2 = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreSame(ilk, session2, "sahne yeniden yüklenmez");
+            Assert.IsFalse(panel.IsOpen);
+            Assert.AreEqual(RaceState.Countdown, session2.race.State);
+            Assert.AreEqual(Progression.PlayerFactors(S.State, S.Balance).Engine * (float)Cars.Class(S.State.Car).Engine, session2.race.Player.Motor.Upgrades.Engine, 1e-4f, "yeni yükseltme hemen geçerli");
             Assert.AreNotEqual(t1, session2.RaceToken, "yeni yarış kimliği");
             Complete(Object.FindAnyObjectByType<RewardPanel>(), new RaceResult(3, false, 1.0, 50f));
             Assert.Greater(S.State.Money, m1, "ikinci yarışın ödülü de işlendi");
@@ -360,13 +365,13 @@ namespace ApexBrake.Tests.PlayMode
             while (!tut.SlowMotion && t < 40f) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.IsTrue(tut.SlowMotion, "ilk viraj öncesi ağır çekim");
             Assert.AreEqual(0.3f, Time.timeScale, 1e-3f);
-            StringAssert.Contains("frene bas", tut.CurrentHint);
+            StringAssert.Contains("frenle", tut.CurrentHint);
             var input = Object.FindAnyObjectByType<TouchBrakeInput>();
             input.ForceBrake = true;
             yield return null; yield return null;
             input.ForceBrake = false;
             Assert.AreEqual(1f, Time.timeScale, 1e-3f, "frene basınca normal hız");
-            StringAssert.Contains("Güzel", tut.CurrentHint);
+            StringAssert.Contains("bırak", tut.CurrentHint);
             typeof(RaceSession).GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Object.FindAnyObjectByType<RaceSession>(), null);
             Assert.IsTrue(S.State.TutorialDone, "yarış bitince öğretici tamam");
         }
@@ -394,7 +399,76 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsTrue(panel.IsOpen);
             Assert.IsTrue(panel.CanGoNext);
             Assert.AreEqual("Yeni bölüm açıldı!", panel.unlockedText.text);
-            Assert.AreEqual(Economy.Reward(S.Balance, 1, new RaceResult(1, false, 1.0, 50f), 0), panel.LastReward);
+            Assert.AreEqual(Economy.Reward(S.Balance, 1, 1, new RaceResult(1, false, 1.0, 50f), 0), panel.LastReward);
+        }
+
+        [UnityTest]
+        public IEnumerator Cars_LockedShownButNotRaced_WonCarSelectable()
+        {
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            Assert.AreEqual(Cars.Id(1, 0), main.ViewCar);
+            main.StepCar(1);
+            Assert.AreEqual(Cars.Id(1, 1), main.ViewCar);
+            Assert.IsFalse(main.CanRace, "kazanılmamış arabayla yarışılmaz");
+            Assert.AreEqual(Cars.Id(1, 0), S.SelectedCar);
+            StringAssert.Contains("4. bölümü kazan", main.carInfo.text);
+            S.State.BestRank[Cars.SecondAt - 1] = 1;
+            main.ShowCar(Cars.Id(1, 1));
+            Assert.IsTrue(main.CanRace);
+            Assert.AreEqual(Cars.Id(1, 1), S.SelectedCar);
+            Assert.AreEqual(Cars.Id(1, 1), main.garage.ArabaNo);
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_IsDuel_WinGivesItsCar()
+        {
+            S.State.UnlockedLevel = Progression.LevelsPerWorld;
+            SceneFlow.StartRace(S, Progression.LevelsPerWorld);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var session = Object.FindAnyObjectByType<RaceSession>();
+            Assert.IsTrue(session.Duel);
+            Assert.AreEqual(2, session.race.Racers.Count);
+            Assert.AreEqual(Rivals.Get(1, 0).Name, session.race.Racers[1].Name);
+            Assert.AreEqual(Cars.Id(1, Cars.BossSlot), session.race.Racers[1].Car);
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            Complete(panel, new RaceResult(1, false, 1.0, 50f, Goals.Win));
+            Assert.AreEqual(Cars.Id(1, Cars.BossSlot), panel.NewCar);
+            Assert.IsTrue(Cars.Owned(S.State, panel.NewCar));
+        }
+
+        [UnityTest]
+        public IEnumerator Daily_SpendsTry_EqualPower_PaysMedal()
+        {
+            var g = S.DailyTrack; long para = S.State.Money;
+            Assert.AreEqual(Daily.TriesPerDay, S.DailyTries);
+            Assert.IsTrue(SceneFlow.StartDaily(S));
+            Assert.AreEqual(Daily.TriesPerDay - 1, S.DailyTries, "hak yarış başlarken harcanır");
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var session = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreEqual(g.World, session.world); Assert.AreEqual(g.Level, session.Level); Assert.AreEqual(g.Car, session.race.Player.Car);
+            var f = Daily.Factors(S.Balance); Assert.AreEqual(f.Engine, session.PlayerPower.Engine, 1e-4f);
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            Complete(panel, new RaceResult(2, false, 1.0, g.Gold - 1f));
+            Assert.AreEqual(3, S.DailyMedal); Assert.AreEqual(1, S.DailyStreak); Assert.Greater(S.State.Money, para);
+            Assert.IsFalse(panel.CanGoNext);
+            panel.Retry(); yield return null;
+            Assert.AreEqual(Daily.TriesPerDay - 2, S.DailyTries);
+        }
+
+        [UnityTest]
+        public IEnumerator StuckCar_IsOut_SoRaceNeverHangs()
+        {
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            var race = Object.FindAnyObjectByType<RaceManager>(); float t = 0f;
+            while (race.State != RaceState.Racing && t < 8f) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return new WaitForSeconds(1f);
+            var e = race.Racers[4]; e.Motor.Body.constraints = RigidbodyConstraints.FreezeAll; Time.timeScale = 3f;
+            yield return new WaitForSeconds(RaceManager.StuckSeconds + 1f);
+            Assert.IsTrue(e.IsOut); Assert.AreEqual(OutReason.Stuck, e.OutReason);
         }
     }
 }

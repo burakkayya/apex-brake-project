@@ -55,7 +55,7 @@ namespace ApexBrake.Tests.PlayMode
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(150f), r.Kit.Ramp(), r.Kit.Straight(150f));
             r.SpawnCar(5f, 0f);
-            r.Motor.SetGearbox(CarClasses.Hatchback.Gearbox());
+            r.Motor.SetGearbox(CarClasses.Dengeli.Gearbox());
             float rampStart = r.Track.Layout.SpanAt(1).Start;
             int takeoffGear = 0, minAirGear = 99;
             yield return r.Run(25f, () => r.Driver.Distance > r.Track.Path.TotalLength - 15f, () =>
@@ -77,7 +77,7 @@ namespace ApexBrake.Tests.PlayMode
             int shifts = 0;
             if (gearbox)
             {
-                r.Motor.SetGearbox(CarClasses.Hatchback.Gearbox());
+                r.Motor.SetGearbox(CarClasses.Dengeli.Gearbox());
                 r.Motor.GearChanged += (a, b) => { if (b > a) shifts++; };
             }
             float start = r.Driver.Distance;

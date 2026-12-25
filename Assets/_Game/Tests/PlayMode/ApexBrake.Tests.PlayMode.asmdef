@@ -6,6 +6,7 @@
     "ApexBrake.Simulation",
     "ApexBrake.Track",
     "ApexBrake.Racing",
+    "ApexBrake.Dunya",
     "Unity.Splines",
     "Unity.Mathematics",
     "UnityEngine.TestRunner",

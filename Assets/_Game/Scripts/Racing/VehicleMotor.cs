@@ -21,7 +21,8 @@ namespace ApexBrake.Racing
         public float BrakePressure { get; private set; }
         /// <summary>Frenle geri kazanılmış, henüz harcanmamış enerji (J) ve deponun doluluğu (0..1).</summary>
         public float Energy { get; private set; }
-        public float Charge => config != null && config.energyCapacity > 0f ? Mathf.Clamp01(Energy / config.energyCapacity) : 0f;
+        public float Charge => config != null && config.energyCapacity > 0f ? Mathf.Clamp01(Energy / Capacity) : 0f;
+        float Capacity => config.energyCapacity * Upgrades.EnergyFactor;
         /// <summary>Biriken enerji şu an itiş olarak harcanıyor.</summary>
         public bool Releasing { get; private set; }
         /// <summary>Son boşalmanın başındaki enerji payı (0..1); ses ve kamera şiddeti için.</summary>
@@ -275,7 +276,7 @@ namespace ApexBrake.Racing
                 float g = Physics.gravity.magnitude * config.gravityMultiplier;
                 float other = (config.dragCoefficient * v * v + config.rollingResistance * config.mass * g) * v * dt + config.mass * g * (y - _heightBefore);
                 float braked = Mathf.Clamp(_keBefore - ke - other, 0f, config.brakeForce * BrakePressure * v * dt);   // temasla kaybolan hız sayılmaz
-                Energy = Mathf.Min(config.energyCapacity, Energy + config.recoverShare * braked);
+                Energy = Mathf.Min(Capacity, Energy + Mathf.Min((float)LapModel.MaxRecover, config.recoverShare * Upgrades.EnergyFactor) * braked);
             }
             _keBefore = ke; _heightBefore = y; _keKnown = true;
         }

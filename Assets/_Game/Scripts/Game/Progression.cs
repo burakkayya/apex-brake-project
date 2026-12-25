@@ -22,7 +22,8 @@ namespace ApexBrake.Game
             return world < s.Worlds.Length && WorldOpen(s, world + 1) ? (world + 1, 1) : (0, 0);
         }
 
-        public static long Cost(GameState s, BalanceTable t, UpgradeKind k) => Economy.UpgradeCost(t, k, s.Level(k), s.World);
+        /// <summary>Sıradaki yükseltmenin fiyatı.</summary>
+        public static long Cost(GameState s, BalanceTable t, UpgradeKind k) => Economy.UpgradeCost(t, s.Level(k));
 
         public static bool IsMaxed(GameState s, UpgradeKind k) => s.Level(k) >= BalanceTable.MaxUpgradeLevel;
 
@@ -36,23 +37,27 @@ namespace ApexBrake.Game
             return true;
         }
 
-        /// <summary>Oyuncunun fizik çarpanları (İvme, Hız, Lastik seviyelerinden).</summary>
+        /// <summary>Yükseltmelerin fizik çarpanları (arabanın huyu ayrıca çarpılır).</summary>
         public static PhysicsFactors PlayerFactors(GameState s, BalanceTable t) =>
-            Economy.PlayerFactors(t, s.Level(UpgradeKind.Acceleration), s.Level(UpgradeKind.TopSpeed), s.Level(UpgradeKind.Tire));
+            Economy.Factors(t, s.Level(UpgradeKind.Acceleration), s.Level(UpgradeKind.TopSpeed), s.Level(UpgradeKind.Tire), s.Level(UpgradeKind.Energy));
+
+        public static void Pay(GameState s, long amount) => s.Money = s.Money > long.MaxValue - amount ? long.MaxValue : s.Money + amount;
 
         /// <summary>
-        /// Ödülü ekler ve döndürür; en iyi sırayı günceller. Açık en ileri bölümde (oyun dışı kalmadan) 1. olmak sonraki
+        /// Ödülü ekler ve döndürür; en iyi sırayı, süreyi ve yıldızları günceller. Açık en ileri bölümde (oyun dışı kalmadan) 1. olmak sonraki
         /// bölümü açar; 10. bölümde dünya tamamlanır. RacesPlayed burada artmaz (yarış başlarken artar).
         /// </summary>
         public static long ApplyRaceResult(GameState s, BalanceTable t, int level, RaceResult r)
         {
             if (level < 1 || level > LevelsPerWorld) throw new ArgumentOutOfRangeException(nameof(level));
-            long reward = Economy.Reward(t, level, r, s.Level(UpgradeKind.Income), s.World);
-            s.Money = s.Money > long.MaxValue - reward ? long.MaxValue : s.Money + reward;
+            int bits = r.Out ? 0 : r.Stars & Goals.All, yeni = bits & ~s.Stars[level - 1]; s.Stars[level - 1] |= bits;
+            long reward = Economy.Reward(t, s.World, level, r, Goals.Count(yeni));
+            Pay(s, reward);
             if (!r.Out && r.Rank >= 1)
             {
-                int best = s.BestRank[level - 1];
+                int best = s.BestRank[level - 1], ms = (int)Math.Round(r.TimeSeconds * 1000f), sure = s.BestTime[level - 1];
                 if (best == 0 || r.Rank < best) s.BestRank[level - 1] = r.Rank;
+                if (ms > 0 && (sure == 0 || ms < sure)) s.BestTime[level - 1] = ms;
             }
             if (!r.Out && r.Rank == 1 && level == s.UnlockedLevel)
             {

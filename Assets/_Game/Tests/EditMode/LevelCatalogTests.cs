@@ -58,7 +58,6 @@ namespace ApexBrake.Tests.EditMode
             for (int l = 1; l <= 10; l++)
             {
                 var d = LevelCatalog.Get(1, l);
-                TestContext.WriteLine($"Bölüm {l}: {d.LengthMeters:0} m, {TrackLayoutCheck.ObstacleCount(d)} engel");
                 foreach (var v in TrackLayoutCheck.Violations(d)) all.Add($"Bölüm {l}: {v}");
             }
             Assert.IsEmpty(all, string.Join("\n", all));

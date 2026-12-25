@@ -17,8 +17,8 @@ namespace ApexBrake.UI
         public TMP_Text nameText, levelText, priceText;
         public MainScreen owner;
 
-        static readonly string[] Keys = { "upg_accel", "upg_speed", "upg_tire", "upg_income" };
-        static readonly string[] Simgeler = { "accel", "speed", "tire", "income" };
+        static readonly string[] Keys = { "upg_accel", "upg_speed", "upg_tire", "upg_energy" };
+        static readonly string[] Simgeler = { "accel", "speed", "tire", "energy" };
         static readonly Color[] Renkler = { Theme.Hex(0xFFC928), Theme.Hex(0x4BA6F5), Color.white, Theme.Hex(0x3CCB8B) };
 
         public Color Accent => Renkler[(int)kind];
@@ -53,7 +53,7 @@ namespace ApexBrake.UI
         {
             var s = GameSession.Instance; if (s == null) return;
             bool dolu = Progression.IsMaxed(s.State, kind), can = Progression.CanBuy(s.State, s.Balance, kind);
-            nameText.text = LanguageService.Get(Keys[(int)kind]); levelText.text = LanguageService.Format("upg_level", s.State.Level(kind));
+            nameText.text = LanguageService.Get(Keys[(int)kind]); levelText.text = LanguageService.Format("upg_level", s.State.Level(kind), BalanceTable.MaxUpgradeLevel);
             priceText.text = dolu ? LanguageService.Get("upg_max") : MoneyFormat.Short(Progression.Cost(s.State, s.Balance, kind));
             para.gameObject.SetActive(!dolu); ((RectTransform)priceText.transform).anchoredPosition = new Vector2(dolu ? 0f : 26f, 1f);
             serit.Ton = can || dolu ? Ton.Sari : Ton.Pasif; priceText.color = can || dolu ? Stil.Murekkep : Stil.Gri; para.color = can ? Color.white : new Color(1f, 1f, 1f, .55f);

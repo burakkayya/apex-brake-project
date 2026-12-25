@@ -12,9 +12,9 @@ namespace ApexBrake.UI
 {
     /// <summary>
     /// Yarış sonucu: oyuncu bitirince ya da oyun dışı kalınca açılır. Üstte sıra taşı, başlık (KAZANDIN / İYİ YARIŞ / YENİLDİN / OYUN DIŞI) ve
-    /// süre; altta sıralama satırları (sıra, araba rengi, ad, süre ya da fark; henüz bitirmeyenler için kalan yoldan tahmini fark), sayarak artan
-    /// kazanç, yeni bölüm yazısı ya da kaybedince en ucuz yükseltmeyi hemen aldıran öneri paneli. Ana eylem: kazanınca SONRAKİ BÖLÜM, değilse
-    /// TEKRAR DENE. Son bölüm kazanılınca önce yeni dünya tanıtılır. Ödül panel açılırken bir kez işlenir (GameSession.CommitRace aynı yarış
+    /// süre; altta bölümün üç hedefi (alınan yıldızlar; günün pistinde madalyalar), sıralama satırları (sıra, araba rengi, ad, süre ya da fark; henüz bitirmeyenler için kalan yoldan tahmini fark), sayarak artan
+    /// kazanç, yeni bölüm yazısı; kaybedince en ucuz yükseltmeyi hemen aldıran öneri, araba kazanılınca o arabaya bindiren panel. Ana eylem: kazanınca SONRAKİ BÖLÜM, değilse
+    /// TEKRAR DENE (sahne yüklenmeden hemen başlar). Son bölüm kazanılınca önce yeni dünya tanıtılır. Ödül panel açılırken bir kez işlenir (GameSession.CommitRace aynı yarış
     /// kimliğini ikinci kez işlemez).
     /// </summary>
     public sealed class RewardPanel : MonoBehaviour
@@ -32,7 +32,10 @@ namespace ApexBrake.UI
         public bool CanGoNext => nextButton != null && nextButton.gameObject.activeSelf;
         public int CommitCount { get; private set; }
 
-        RaceResult _result;
+        RaceResult _result; RaceOutcome _getiri; bool _bindi; UcluSatir _uclu;
+        bool Gunluk => session.DailyTrack.HasValue;
+        /// <summary>Bu yarışla kazanılan araba (−1 = yok).</summary>
+        public int NewCar => _getiri.NewCar;
         bool _unlocked;
         RectTransform _root, _ust, _alt, _kazanc, _oneri, _butonlar;
         UiTas _tas; TMP_Text _tasYazi, _rewardCaption, _oneriAd;
@@ -80,15 +83,13 @@ namespace ApexBrake.UI
         {
             _result = r;
             var s = GameSession.Instance;
-            int before = s != null ? s.State.UnlockedLevel : 0;
-            bool wasDone = s != null && s.State.WorldCompleted;
-            LastReward = 0;
+            LastReward = 0; _getiri = new RaceOutcome { NewCar = -1 }; _bindi = false;
             if (s != null && session.RaceToken > 0)
             {
-                LastReward = s.CommitRace(session.RaceToken, r);
+                LastReward = s.CommitRace(session.RaceToken, r); _getiri = s.Outcome;
                 if (LastReward > 0) CommitCount++;
             }
-            _unlocked = s != null && (s.State.UnlockedLevel > before || (!wasDone && s.State.WorldCompleted));
+            _unlocked = _getiri.LevelUnlocked || _getiri.WorldUnlocked;
             Redraw();
             panel.SetActive(true);
             ShowHud(false);
@@ -103,6 +104,13 @@ namespace ApexBrake.UI
             Tw.Kill(rewardText); Tw.Fade(_dim, 0f, 1f, .3f);
             Belir(_tas.transform, .1f, 2.2f); Belir(titleText.transform, .35f, .6f); Belir(timeText.transform.parent, .5f, .6f);
             for (int i = 0; i < _rows.Length; i++) { float y = _rows[i].anchoredPosition.y; Kay(_rows[i], new Vector2(i % 2 == 0 ? 160f : -160f, y), new Vector2(0f, y), .5f + .09f * i); }
+            // yıldızlar ve madalyalar tek tek düşer; yeni alınan parlar
+            Kay(_uclu.Rt, _uclu.Rt.anchoredPosition + new Vector2(0f, -40f), _uclu.Rt.anchoredPosition, .55f); int alinan = Alinan(), eski = Eski();
+            for (int i = 0; i < 3; i++)
+            {
+                var t = _uclu.Simge(i); Tw.Kill(t); bool yeni = (alinan >> i & 1) != 0 && (eski >> i & 1) == 0; Tw.Scale(t, yeni ? 2f : .6f, 1f, .32f, Ease.OutBack, .8f + .22f * i);
+                if (yeni) Tw.Delay(t, 1f + .22f * i, () => { _burst.Sparkle(LocalOf((RectTransform)t), Stil.Sari, 12, 170f); UiSound.Play(SfxSynth.Purchase(), .45f); Haptics.Pulse(.45f); });
+            }
             Kay(_kazanc, new Vector2(0f, _kazanc.anchoredPosition.y - 60f), _kazanc.anchoredPosition, .9f);
             if (_oneri.gameObject.activeSelf) Kay(_oneri, new Vector2(0f, _oneri.anchoredPosition.y - 60f), _oneri.anchoredPosition, 1.1f);
             Kay(_butonlar, new Vector2(0f, -110f), Vector2.zero, 1f);
@@ -124,6 +132,10 @@ namespace ApexBrake.UI
             else if (_result.Out) { Tw.Shake(_ust, 24f, 0.45f); Haptics.Pulse(0.8f); }
         }
 
+        /// <summary>Bu yarışta alınan hedefler (günün pistinde madalya basamakları) ve önceden alınmış olanlar, bit olarak.</summary>
+        int Alinan() => Gunluk ? (_result.Out ? 0 : (1 << Daily.MedalFor(session.DailyTrack.Value, _result.TimeSeconds)) - 1) : _result.Out ? 0 : _result.Stars;
+        int Eski() => Gunluk ? (1 << _getiri.MedalBefore) - 1 : _getiri.StarsBefore;
+
         static void Belir(Transform t, float gecik, float bas) { var g = U.Group(t.gameObject); Tw.Kill(g); Tw.Kill(t); g.alpha = 0f; Tw.Fade(g, 0f, 1f, .14f, Ease.OutQuad, gecik); Tw.Scale(t, bas, 1f, .34f, Ease.OutBack, gecik); }
         static void Kay(RectTransform t, Vector2 bas, Vector2 son, float gecik) { var g = U.Group(t.gameObject); Tw.Kill(g); Tw.Kill(t); g.alpha = 0f; Tw.Fade(g, 0f, 1f, .2f, Ease.OutQuad, gecik); Tw.Move(t, bas, son, .36f, Ease.OutCubic, gecik); }
 
@@ -135,10 +147,12 @@ namespace ApexBrake.UI
             var r = _result; var inv = CultureInfo.InvariantCulture; bool won = !r.Out && r.Rank == 1; var s = GameSession.Instance; int level = session.Level;
             _tas.Ton = r.Out ? Ton.Kirmizi : won ? Ton.Sari : Ton.Buz; _tasYazi.text = r.Out ? "!" : r.Rank.ToString(); _tasYazi.color = UiKalip.Yazi(_tas.Ton);
             titleText.text = r.Out ? LanguageService.Get("res_out") : won ? LanguageService.Get("res_win") : r.Rank <= 3 ? LanguageService.Get("res_podium") : LanguageService.Get("res_lose");
-            timeText.text = LanguageService.Format("res_level_time", level, r.TimeSeconds.ToString("0.0", inv));
+            timeText.text = (Gunluk ? LanguageService.Get("daily_title") + ", " + LanguageService.Format("res_time", GoalText.Seconds(r.TimeSeconds)) : LanguageService.Format("res_level_time", level, GoalText.Seconds(r.TimeSeconds))) + (_getiri.Record ? "  <color=#FFC41F>" + LanguageService.Get("res_best") + "</color>" : "");
             unlockedText.text = _unlocked ? LanguageService.Get(level >= Progression.LevelsPerWorld ? "res_unlocked_world" : "res_unlocked") : ""; _rewardCaption.text = LanguageService.Get("res_reward");
+            if (Gunluk) { _uclu.Madalyalar(session.DailyTrack.Value, r.Out ? 0 : Daily.MedalFor(session.DailyTrack.Value, r.TimeSeconds)); if (s != null && !r.Out) unlockedText.text = LanguageService.Format("daily_streak", s.DailyStreak); }
+            else if (session.Goals != null) _uclu.Hedefler(session.Goals.Goals, (r.Out ? 0 : r.Stars) | _getiri.StarsBefore);
 
-            var standings = session.Standings; var player = session.race.Player; var paket = FindAnyObjectByType<Dunya.DunyaYonetici>()?.Paket;
+            var standings = session.Standings; var player = session.race.Player;
             float winnerTime = standings.Count > 0 && standings[0].Finished ? standings[0].FinishTime : -1f, lastGap = 0f;
             for (int row = 0; row < rowName.Length; row++)
             {
@@ -146,23 +160,29 @@ namespace ApexBrake.UI
                 rowRank[row].text = e != null ? (row + 1).ToString() : ""; rowName[row].text = e != null ? RaceResultPanel.DisplayName(e) : "";
                 Color sc = Stil.Murekkep; rowStatus[row].text = e != null ? RowTime(e, player, winnerTime, ref lastGap, out sc) : ""; rowStatus[row].color = sc;
                 Theme.Apply(rowName[row], me ? Theme.Font.Bold : Theme.Font.Body); _rowBg[row].Ton = me ? Ton.SariSatir : Ton.BuzSatir;
-                if (e != null) _rowRenk[row].SetSolid(paket != null ? paket.Arabalar[Dunya.DunyaYonetici.ArabaNo(e.Index, level)].Boya.gamma : RaceManager.RacerColor(e.Index));
+                if (e != null) _rowRenk[row].SetSolid(e.Paint);
                 _rows[row].gameObject.SetActive(e != null);
             }
 
-            // kaybedince: birinciye kalan süre ve en ucuz yükseltme
-            hintText.text = won ? "" : Fark(standings); _oneri.gameObject.SetActive(!won && !_unlocked);
-            if (s != null)
+            // araba kazanıldıysa: adı, huyu ve BİN; yoksa kaybedince birinciye kalan süre ve en ucuz yükseltme
+            bool araba = _getiri.NewCar >= 0 && s != null; hintText.text = won ? "" : Fark(standings); _oneri.gameObject.SetActive(araba || !won && !_unlocked && !Gunluk); var resim = _oneri.Find("Resim").GetComponentInChildren<RawImage>();
+            _al.simge.gameObject.SetActive(!araba);
+            if (araba)
+            {
+                int c = _getiri.NewCar; hintText.text = LanguageService.Format("car_new", WorldNames.Car(Cars.World(c), Cars.Slot(c))); _oneriAd.text = LanguageService.Get(Cars.Class(c).NameKey); Stil.Degistir(resim, "car");
+                _al.label.text = LanguageService.Get("car_use"); _al.Interactable = !_bindi;
+            }
+            else if (s != null)
             {
                 long ucuz = long.MaxValue; _oneriTur = UpgradeKind.Acceleration;
-                for (int k = 0; k < 3; k++) { var t = (UpgradeKind)k; if (Progression.IsMaxed(s.State, t)) continue; long c = Progression.Cost(s.State, s.Balance, t); if (c < ucuz) { ucuz = c; _oneriTur = t; } }
-                int sv = s.State.Level(_oneriTur); _oneriAd.text = LanguageService.Get(new[] { "upg_accel", "upg_speed", "upg_tire" }[(int)_oneriTur]) + "  <size=78%><color=#56638C>" + LanguageService.Format("res_next_level", sv, sv + 1) + "</color></size>";
-                Stil.Degistir(_oneri.Find("Resim").GetComponentInChildren<RawImage>(), new[] { "accel", "speed", "tire" }[(int)_oneriTur]); _al.label.text = ucuz == long.MaxValue ? LanguageService.Get("upg_max") : MoneyFormat.Short(ucuz); _al.Interactable = Progression.CanBuy(s.State, s.Balance, _oneriTur);
+                for (int k = 0; k < Yuk.Length; k++) { var t = (UpgradeKind)k; if (Progression.IsMaxed(s.State, t)) continue; long c = Progression.Cost(s.State, s.Balance, t); if (c < ucuz) { ucuz = c; _oneriTur = t; } }
+                int sv = s.State.Level(_oneriTur); _oneriAd.text = LanguageService.Get(Yuk[(int)_oneriTur]) + "  <size=78%><color=#56638C>" + LanguageService.Format("res_next_level", sv, sv + 1) + "</color></size>";
+                Stil.Degistir(resim, YukSimge[(int)_oneriTur]); _al.label.text = ucuz == long.MaxValue ? LanguageService.Get("upg_max") : MoneyFormat.Short(ucuz); _al.Interactable = Progression.CanBuy(s.State, s.Balance, _oneriTur);
             }
 
-            bool hasNext = won && s != null && Progression.Next(s.State, session.world, level).world > 0, garage = s != null && SceneFlow.InBuild(SceneFlow.Main);
+            bool hasNext = !Gunluk && won && s != null && Progression.Next(s.State, session.world, level).world > 0, garage = s != null && SceneFlow.InBuild(SceneFlow.Main);
             nextButton.gameObject.SetActive(hasNext); garageButton.gameObject.SetActive(garage);
-            _next.label.text = LanguageService.Get("res_next"); _retry.label.text = LanguageService.Get(hasNext ? "res_retry" : "res_retry_long"); _garage.label.text = LanguageService.Get("res_garage");
+            _next.label.text = LanguageService.Get("res_next"); _retry.label.text = Gunluk && s != null ? LanguageService.Format("daily_try_again", s.DailyTries) : LanguageService.Get(hasNext ? "res_retry" : "res_retry_long"); _retry.Interactable = !Gunluk || s != null && s.DailyTries > 0; _garage.label.text = LanguageService.Get("res_garage");
             Yerlestir(hasNext, garage);
         }
 
@@ -177,8 +197,9 @@ namespace ApexBrake.UI
             float y = anaY + 105f + 28f;
             if (_oneri.gameObject.activeSelf) { _oneri.anchoredPosition = new Vector2(0f, y + 115f); y += 230f + 28f; }
             _kazanc.anchoredPosition = new Vector2(0f, y + 62f); y += 124f + 24f;
-            for (int i = 4; i >= 0; i--) { _rows[i].anchoredPosition = new Vector2(0f, y + 53f); y += 106f + 11f; }
-            float bos = _root.rect.height; if (bos < 100f) bos = 1920f; const float ust = 690f; float o = Mathf.Clamp(bos / (y + ust), .72f, 1f); _alt.localScale = _ust.localScale = Vector3.one * o;
+            for (int i = 4; i >= 0; i--) if (_rows[i].gameObject.activeSelf) { _rows[i].anchoredPosition = new Vector2(0f, y + 53f); y += 106f + 11f; }
+            y += 14f; _uclu.Rt.anchoredPosition = new Vector2(0f, y + UcluBoy * .5f); y += UcluBoy + 10f;
+            float bos = _root.rect.height; if (bos < 100f) bos = 1920f; const float ust = UstBoy; float o = Mathf.Clamp(bos / (y + ust), .72f, 1f); _alt.localScale = _ust.localScale = Vector3.one * o;
         }
 
         /// <summary>Satırın süre sütunu: birinci için süre, bitirenler için farkı, yarıştakiler için kalan yoldan tahmini fark.</summary>
@@ -213,15 +234,15 @@ namespace ApexBrake.UI
 
         void Al()
         {
-            var s = GameSession.Instance; if (s == null || !s.TryBuy(_oneriTur)) return;
+            var s = GameSession.Instance; if (s == null) return;
+            if (_getiri.NewCar >= 0) { if (_bindi) return; _bindi = true; s.SelectedCar = _getiri.NewCar; }
+            else if (!s.TryBuy(_oneriTur)) return;
             UiSound.Play(SfxSynth.Upgrade(), 0.8f); Haptics.Pulse(0.5f); _burst.Sparkle(LocalOf((RectTransform)_al.transform), Stil.Yesil, 14, 200f); Redraw(); Tw.Scale(_oneri, 1.04f, 1f, .3f, Ease.OutBack);
         }
 
         public void Retry()
         {
-            var s = GameSession.Instance;
-            if (s != null && session.RaceToken > 0) SceneFlow.StartRace(s, session.Level);
-            else { Hide(); session.Load(session.Level); }
+            if (SceneFlow.Again(GameSession.Instance, session)) Hide();
         }
 
         public void Garage() => SceneFlow.ToMain();
@@ -236,6 +257,9 @@ namespace ApexBrake.UI
             if (_yeni == null) _yeni = NewWorldPanel.Show(transform, w, () => SceneFlow.StartRace(s, l, w));
         }
 
+        static readonly string[] Yuk = { "upg_accel", "upg_speed", "upg_tire", "upg_energy" }, YukSimge = { "accel", "speed", "tire", "energy" };
+        const float UstBoy = 545f, UcluBoy = 214f;
+
         // ---- kurulum ----
 
         void Build()
@@ -245,12 +269,12 @@ namespace ApexBrake.UI
             _root = U.SafeArea(canvas); _root.SetParent(p, true);
 
             // ---- üst: sıra taşı, başlık, süre ----
-            _ust = U.Rect("Ust", _root, U.Top, U.Top, Vector2.zero, new Vector2(1080f, 690f));
-            var tk = U.Rect("Tas", _ust, U.Top, new Vector2(0f, -220f), new Vector2(340f, 340f)); tk.gameObject.AddComponent<Floaty>().amp = 8f;
-            var golge = U.Rect("Golge", tk, U.Center, new Vector2(0f, -14f), new Vector2(340f, 340f)).gameObject.AddComponent<UiTas>(); golge.Duz = true; golge.Ton = Ton.Koyu; golge.color = new Color(.7f, .7f, .7f, .5f); golge.raycastTarget = false;
-            _tas = Stil.Tas("Yuz", tk, U.Center, Vector2.zero, 340f, Ton.Sari, out _tasYazi, 180f);
-            titleText = Stil.Sert(Stil.Yazi("Title", _ust, U.Top, new Vector2(0f, -468f), new Vector2(1000f, 150f), 138f, Color.white, Theme.Font.Title), .7f);
-            timeText = Stil.Etiket("Time", _ust, U.Top, U.Top, new Vector2(0f, -556f), 86f, 45f, Color.white);
+            _ust = U.Rect("Ust", _root, U.Top, U.Top, Vector2.zero, new Vector2(1080f, UstBoy));
+            var tk = U.Rect("Tas", _ust, U.Top, new Vector2(0f, -172f), new Vector2(262f, 262f)); tk.gameObject.AddComponent<Floaty>().amp = 8f;
+            var golge = U.Rect("Golge", tk, U.Center, new Vector2(0f, -12f), new Vector2(262f, 262f)).gameObject.AddComponent<UiTas>(); golge.Duz = true; golge.Ton = Ton.Koyu; golge.color = new Color(.7f, .7f, .7f, .5f); golge.raycastTarget = false;
+            _tas = Stil.Tas("Yuz", tk, U.Center, Vector2.zero, 262f, Ton.Sari, out _tasYazi, 140f);
+            titleText = Stil.Sert(Stil.Yazi("Title", _ust, U.Top, new Vector2(0f, -372f), new Vector2(1000f, 140f), 126f, Color.white, Theme.Font.Title), .7f);
+            timeText = Stil.Etiket("Time", _ust, U.Top, U.Top, new Vector2(0f, -450f), 80f, 44f, Color.white);
 
             // ---- alt ----
             _alt = U.Rect("Alt", _root, U.Bottom, U.Bottom, Vector2.zero, new Vector2(1080f, 1400f));
@@ -262,6 +286,7 @@ namespace ApexBrake.UI
                 rowName[r] = Stil.Yazi("Name", row, U.Left, new Vector2(196f + 230f, 1f), new Vector2(460f, 90f), 50f, Stil.Murekkep, Theme.Font.Body, TextAlignmentOptions.Left);
                 rowStatus[r] = Stil.Yazi("Status", row, U.Right, new Vector2(-44f - 150f, 1f), new Vector2(300f, 90f), 47f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Right);
             }
+            _uclu = UcluSatir.Kur(_alt, U.Bottom, Vector2.zero, new Vector2(992f, UcluBoy), 108f, 40f, Color.white, Stil.Soluk);
             _kazanc = U.Rect("Reward", _alt, U.Bottom, Vector2.zero, new Vector2(992f, 124f));
             Stil.Simge("coin", _kazanc, U.Left, new Vector2(68f, 0f), 112f).gameObject.AddComponent<Cevir>();
             _rewardCaption = Stil.Yazi("Caption", _kazanc, U.Left, new Vector2(145f + 150f, 34f), new Vector2(300f, 50f), 44f, Stil.Soluk, Theme.Font.Body, TextAlignmentOptions.Left);

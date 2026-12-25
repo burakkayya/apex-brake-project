@@ -77,7 +77,7 @@ namespace ApexBrake.UI
                 _pressed = true;
                 if (reward.CanGoNext) reward.Next(); else reward.Retry();
             }
-            else _t = 0f;
+            else { _t = 0f; _pressed = false; }   // tekrar denemede sahne yeniden yüklenmez
         }
 
         float _pauseAt;

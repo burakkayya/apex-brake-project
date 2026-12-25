@@ -1,12 +1,13 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using ApexBrake.Game;
 using ApexBrake.Racing;
 using ApexBrake.Track;
 
 namespace ApexBrake.Dunya
 {
     /// <summary>
-    /// Yarış sahnesini dünyanın paketiyle giydirir: pist her kurulduğunda o bölümün sahnesini kurar, beş yarışçıya dünyanın beş arabasını verir,
+    /// Yarış sahnesini dünyanın paketiyle giydirir: pist her kurulduğunda o bölümün sahnesini kurar, oyuncuya kendi arabasını, rakiplere dünyanın arabalarını giydirir,
     /// güneşi ve kamerayı bölüme göre ayarlar. Paket yoksa yarış eski görünümüyle sürer.
     /// </summary>
     [DefaultExecutionOrder(-60)]
@@ -16,9 +17,8 @@ namespace ApexBrake.Dunya
         public TrackBuilder track;
         public Light gunes;
         public Camera kamera;
-        public RaceHud gosterge;
 
-        DunyaPaketi _paket;
+        DunyaPaketi _paket, _misafir;
         public DunyaPaketi Paket => _paket;
         public DunyaSahnesi Sahne { get; private set; }
         /// <summary>Son kurulumun süresi (ms); ölçüm için.</summary>
@@ -46,7 +46,7 @@ namespace ApexBrake.Dunya
 
             foreach (var r in tb.GetComponentsInChildren<Renderer>(true)) r.enabled = false;   // fizik parçaları görünmez, çarpıştırıcıları kalır
             SesBankasi.Dunya = tb.world;
-            Sahne = DunyaSahnesi.Kur(null, _paket, tb.level, tb.Path, Game.LevelCatalog.Get(tb.world, tb.level).Pieces);
+            Sahne = DunyaSahnesi.Kur(null, _paket, tb.level, tb.Path, LevelCatalog.Get(tb.world, tb.level).Pieces);
             Shader.SetGlobalVector("_DnToz", Color.Lerp(Color.white * .8f, Sahne.Bolum.Toz, .45f).linear);
             RenderSettings.fog = false; RenderSettings.skybox = null; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.gray;
             if (gunes != null) gunes.transform.rotation = Quaternion.LookRotation(-Sahne.Bolum.Gunes);
@@ -54,23 +54,26 @@ namespace ApexBrake.Dunya
             if (k != null) Sahne.KamerayaBagla(k);
             if (k != null && race != null) { if (!TryGetComponent<HizIzi>(out var iz)) iz = gameObject.AddComponent<HizIzi>(); iz.race = race; iz.kamera = k; iz.sahne = Sahne; }
             if (race != null) race.RefreshSkins();
-            if (gosterge == null) gosterge = FindAnyObjectByType<RaceHud>();
-            if (gosterge != null) { gosterge.IntroTitle = Localization.WorldNames.Level(tb.world, tb.level); gosterge.IntroSub = $"{Localization.WorldNames.World(tb.world)}, {Localization.LanguageService.Format("main_level_sub", tb.level)}"; }
+            if (!TryGetComponent<KendiIz>(out var kendi)) kendi = gameObject.AddComponent<KendiIz>(); kendi.Bagla(race, track, FindAnyObjectByType<RaceSession>());
             KurulumMs = sure.ElapsedMilliseconds;
             Debug.Log($"[Dunya] {_paket.Ad} bölüm {tb.level}: {Sahne.NesneSayisi} nesne, {KurulumMs:0} ms");
         }
 
+        /// <summary>Yarışçının arabasını giydirir; oyuncu başka dünyanın arabasıyla geldiyse o dünyanın paketi de açılır.</summary>
         bool Giydir(RacerEntry e)
         {
             if (_paket == null || Sahne == null) return false;
-            int no = ArabaNo(e.Index, Sahne.BolumNo); DunyaAraba.Giydir(e, _paket, no, Sahne);
-            var fx = e.Motor.GetComponent<VehicleFx>(); if (fx != null && SesBankasi.I != null) fx.SetEngine(SesBankasi.I.MotorSec(SesBankasi.Dunya, no));
+            int araba = e.Car >= 0 ? e.Car : Cars.Id(track.world, e.Index % Cars.PerWorld), dunya = Cars.World(araba), yer = Cars.Slot(araba); var p = _paket;
+            if (dunya != track.world)
+            {
+                if (_misafir == null || _misafir.Anahtar != DunyaPaketi.Anahtarlar[dunya - 1]) { _misafir?.Dispose(); _misafir = DunyaPaketi.Yukle(dunya); }
+                if (_misafir != null) p = _misafir;
+            }
+            DunyaAraba.Giydir(e, p, yer, Sahne); e.Paint = p.Arabalar[yer].Boya.gamma;
+            var fx = e.Motor.GetComponent<VehicleFx>(); if (fx != null && SesBankasi.I != null) fx.SetEngine(SesBankasi.I.MotorSec(dunya, yer));
             return true;
         }
 
-        /// <summary>Oyuncunun arabası bölümle değişir (beş araba sırayla); rakipler kalan dördünü sürer.</summary>
-        public static int ArabaNo(int yarisci, int bolum) => (bolum - 1 + yarisci) % 5;
-
-        void OnDestroy() { _paket?.Dispose(); _paket = null; }
+        void OnDestroy() { _paket?.Dispose(); _paket = null; _misafir?.Dispose(); _misafir = null; }
     }
 }

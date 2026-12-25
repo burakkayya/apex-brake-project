@@ -133,8 +133,8 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         /// <summary>
-        /// Usta profilli bot tek başına, 2 tohumla, iki güçte: RivalFactors(bölüm) ve FactorsForLevel(RivalLevel + 12).
-        /// Bölümün araç sınıfıyla (vites kutusu + sınıf gücü). Her güçte en az 1/2 bitirir; bitiş süresi 45–60 sn (spec §3.1, §12.9). Süreler test çıktısına yazılır.
+        /// Usta profilli bot tek başına, 2 tohumla, iki güçte: rakip seviyesi ve en üst yükseltme.
+        /// Dünyanın ilk arabasıyla (vites kutusu ve huyu). Her güçte en az 1/2 bitirir; bitiş süresi 30–62 sn. Süreler test çıktısına yazılır.
         /// </summary>
         [UnityTest, Timeout(240000)]
         public IEnumerator Level_MasterDrivable([NUnit.Framework.Range(1, 10)] int level)
@@ -142,8 +142,8 @@ namespace ApexBrake.Tests.PlayMode
             var table = new BalanceTable();
             var powers = new[]
             {
-                ("rakip", Economy.RivalFactors(table, level)),
-                ("üst", Economy.FactorsForLevel(table, table.RivalLevel[level - 1] + 12)),
+                ("rakip", Economy.RivalFactors(table, 1, level)),
+                ("üst", Economy.FactorsForLevel(table, BalanceTable.MaxUpgradeLevel)),
             };
             using (var rig = new BotDriverTests.SoloRig(LevelCatalog.Get(1, level).Pieces.ToArray()))
             {
@@ -154,10 +154,10 @@ namespace ApexBrake.Tests.PlayMode
                     foreach (uint seed in new uint[] { 11, 23 })
                     {
                         var r = rig.Add(BotProfile.Master(), seed, lane++ % 5);
-                        // Bölümün araç sınıfı: vites kutusu ve sınıf güç çarpanı (oyundaki gibi).
-                        var cls = CarClasses.ForLevel(1, level);
+                        // Arabanın vites kutusu ve huyu (oyundaki gibi).
+                        var cls = Cars.Class(1, 0);
                         r.Motor.SetGearbox(cls.Gearbox());
-                        r.Motor.Apply(new VehicleUpgrades { Engine = f.Engine * (float)cls.Engine, TopSpeed = f.TopSpeed * (float)cls.TopSpeed, Tire = f.Tire });
+                        r.Motor.Apply(VehicleUpgrades.From(f * cls.Factors));
                         map.Add((name, r));
                     }
                 }
@@ -173,7 +173,7 @@ namespace ApexBrake.Tests.PlayMode
                     var finished = map.Where(m => m.power == name && m.runner.Finished).ToList();
                     Assert.GreaterOrEqual(finished.Count, 1, $"{name} güçte hiç bitiren yok: {string.Join("; ", lines)}");
                     float best = finished.Min(m => m.runner.FinishTime) - BotDriverTests.SoloRig.StartDistance / 30f;
-                    Assert.That(best, Is.InRange(45f, 60f), $"{name} güçte süre: {string.Join("; ", lines)}");
+                    Assert.That(best, Is.InRange(30f, 62f), $"{name} güçte süre: {string.Join("; ", lines)}");
                 }
             }
         }

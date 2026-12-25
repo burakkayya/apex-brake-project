@@ -133,11 +133,17 @@ namespace ApexBrake.Racing
         public float driftMinSpeed = 12f;
     }
 
-    /// <summary>Yükseltmeler: 1 = taban. Motor kuvvetine, hız tavanına ve lastik sürtünmesine çarpan olarak uygulanır.</summary>
+    /// <summary>Yükseltmeler: 1 = taban. Motor kuvvetine, hız tavanına, lastik sürtünmesine ve fren enerjisine çarpan olarak uygulanır.</summary>
     [System.Serializable]
     public struct VehicleUpgrades
     {
         public float Engine, TopSpeed, Tire;
-        public static VehicleUpgrades Base => new VehicleUpgrades { Engine = 1f, TopSpeed = 1f, Tire = 1f };
+        [UnityEngine.Tooltip("Frenden kazanılan enerjinin çarpanı; 0 = verilmemiş (taban)")]
+        public float Energy;
+        public float EnergyFactor => Energy > 0f ? Energy : 1f;
+        public static VehicleUpgrades Base => new VehicleUpgrades { Engine = 1f, TopSpeed = 1f, Tire = 1f, Energy = 1f };
+        public static VehicleUpgrades From(Game.PhysicsFactors f) => new VehicleUpgrades { Engine = f.Engine, TopSpeed = f.TopSpeed, Tire = f.Tire, Energy = f.Energy };
+        public static VehicleUpgrades operator *(VehicleUpgrades a, VehicleUpgrades b) =>
+            new VehicleUpgrades { Engine = a.Engine * b.Engine, TopSpeed = a.TopSpeed * b.TopSpeed, Tire = a.Tire * b.Tire, Energy = a.EnergyFactor * b.EnergyFactor };
     }
 }

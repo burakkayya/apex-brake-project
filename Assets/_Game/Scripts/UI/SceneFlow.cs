@@ -1,9 +1,10 @@
 using UnityEngine.SceneManagement;
+using ApexBrake.Game;
 using ApexBrake.Racing;
 
 namespace ApexBrake.UI
 {
-    /// <summary>Sahne akışı: Boot → Main ↔ Race. Yarış başlatma: yeni kimlik, RaceSetup, Race sahnesi.</summary>
+    /// <summary>Sahne akışı: Boot → Main ↔ Race. Yarış başlatma: yeni kimlik, RaceSetup, Race sahnesi. Tekrar denemede sahne yeniden yüklenmez.</summary>
     public static class SceneFlow
     {
         public const string Boot = "Boot", Main = "Main", Race = "Race";
@@ -14,9 +15,32 @@ namespace ApexBrake.UI
         {
             if (world > 0) s.SelectedWorld = world;
             s.SelectedLevel = level;
-            long token = s.BeginRace();
-            RaceSetup.Set(level, s.PlayerFactors, token, s.SelectedWorld);
+            Kur(s, level);
             SceneManager.LoadScene(Race);
+        }
+
+        static void Kur(GameSession s, int level) => RaceSetup.Set(level, s.PlayerFactors, s.BeginRace(), s.SelectedWorld, s.SelectedCar);
+
+        /// <summary>Günün pisti: bir hak harcar; hak yoksa false.</summary>
+        public static bool StartDaily(GameSession s)
+        {
+            if (!GunuKur(s)) return false;
+            SceneManager.LoadScene(Race); return true;
+        }
+
+        static bool GunuKur(GameSession s)
+        {
+            var g = s.DailyTrack; long token = s.BeginDaily(); if (token == 0) return false;
+            RaceSetup.Set(g.Level, Daily.Factors(s.Balance), token, g.World, g.Car, true); return true;
+        }
+
+        /// <summary>Oynanan pist hemen yeniden: arabalar çizgiye döner, sahne yüklenmez. Günün pistinde hak kalmadıysa false.</summary>
+        public static bool Again(GameSession s, RaceSession oturum)
+        {
+            if (s == null || oturum.RaceToken <= 0) { oturum.Load(oturum.Level); return true; }
+            if (oturum.DailyTrack.HasValue) { if (!GunuKur(s)) return false; }
+            else { s.SelectedWorld = oturum.world; s.SelectedLevel = oturum.Level; Kur(s, oturum.Level); }
+            oturum.Again(); return true;
         }
 
         public static void ToMain()

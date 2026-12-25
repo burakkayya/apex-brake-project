@@ -7,7 +7,7 @@ namespace ApexBrake.Tests.EditMode
 {
     public class ProgressionTests
     {
-        static readonly BalanceTable T = BalanceTable.Initial();
+        static readonly BalanceTable T = new BalanceTable();
         static RaceResult Win => new RaceResult(1, false, 1.0, 50f);
 
         [Test] public void NewState_Defaults()
@@ -22,14 +22,14 @@ namespace ApexBrake.Tests.EditMode
         {
             var s = new GameState { Money = 100 };
             Assert.IsTrue(Progression.TryBuy(s, T, UpgradeKind.Acceleration));
-            Assert.AreEqual(60, s.Money); Assert.AreEqual(1, s.Level(UpgradeKind.Acceleration));
+            Assert.AreEqual(10, s.Money); Assert.AreEqual(1, s.Level(UpgradeKind.Acceleration));
         }
 
         [Test] public void TryBuy_NotEnough_ChangesNothing()
         {
-            var s = new GameState { Money = 39 };
+            var s = new GameState { Money = 89 };
             Assert.IsFalse(Progression.TryBuy(s, T, UpgradeKind.TopSpeed));
-            Assert.AreEqual(39, s.Money); Assert.AreEqual(0, s.Level(UpgradeKind.TopSpeed));
+            Assert.AreEqual(89, s.Money); Assert.AreEqual(0, s.Level(UpgradeKind.TopSpeed));
         }
 
         [Test] public void TryBuy_SecondTime_PaysHigherPrice()
@@ -38,15 +38,14 @@ namespace ApexBrake.Tests.EditMode
             Progression.TryBuy(s, T, UpgradeKind.Tire);
             long after1 = s.Money;
             Progression.TryBuy(s, T, UpgradeKind.Tire);
-            Assert.AreEqual(1000 - 40, after1);
-            Assert.AreEqual(after1 - Economy.UpgradeCost(T, UpgradeKind.Tire, 1), s.Money);
-            Assert.Greater(Economy.UpgradeCost(T, UpgradeKind.Tire, 1), 40);
+            Assert.AreEqual(1000 - 90, after1);
+            Assert.AreEqual(after1 - Economy.UpgradeCost(T, 1), s.Money);
         }
 
         [Test] public void TryBuy_ExactMoney_LeavesZero()
         {
-            var s = new GameState { Money = 60 };
-            Assert.IsTrue(Progression.TryBuy(s, T, UpgradeKind.Income));
+            var s = new GameState { Money = 90 };
+            Assert.IsTrue(Progression.TryBuy(s, T, UpgradeKind.Energy));
             Assert.AreEqual(0, s.Money);
         }
 
@@ -69,7 +68,7 @@ namespace ApexBrake.Tests.EditMode
         {
             var s = new GameState();
             long r = Progression.ApplyRaceResult(s, T, 1, Win);
-            Assert.AreEqual(2, s.UnlockedLevel); Assert.AreEqual(120, r); Assert.AreEqual(120, s.Money);
+            Assert.AreEqual(2, s.UnlockedLevel); Assert.AreEqual(60, r); Assert.AreEqual(60, s.Money); Assert.AreEqual(50000, s.BestTime[0]);
         }
 
         [Test] public void Win_OldLevel_PaysButDoesNotUnlock()
@@ -132,15 +131,21 @@ namespace ApexBrake.Tests.EditMode
             Assert.AreEqual((0, 0), Progression.Next(s, s.Worlds.Length, 10), "son dünyadan sonrası yok");
         }
 
-        [Test] public void NewWorld_CarUpgradesRestart_MoneyAndIncomeStay()
+        [Test] public void NewWorld_KeepsUpgradesCarAndMoney()
         {
-            var s = new GameState { Money = 700, UpgradeLevels = new[] { 5, 4, 3, 6 } };
+            var s = new GameState { Money = 700, UpgradeLevels = new[] { 5, 4, 3, 6 }, Car = 2 };
             s.World = 2;
-            Assert.AreEqual(new[] { 0, 0, 0, 6 }, s.UpgradeLevels); Assert.AreEqual(700, s.Money); Assert.AreEqual(1, s.UnlockedLevel);
-            Assert.IsTrue(Progression.TryBuy(new GameState { Money = long.MaxValue }, T, UpgradeKind.Income));
-            s.UpgradeLevels[(int)UpgradeKind.Income] = 7;
-            s.World = 1;
-            Assert.AreEqual(new[] { 5, 4, 3, 7 }, s.UpgradeLevels, "eski dünyanın arabası olduğu gibi, gelir ortak");
+            Assert.AreEqual(new[] { 5, 4, 3, 6 }, s.UpgradeLevels); Assert.AreEqual(700, s.Money); Assert.AreEqual(2, s.Car); Assert.AreEqual(1, s.UnlockedLevel);
+        }
+
+        [Test] public void Stars_AddUp_AndPayOnce()
+        {
+            var s = new GameState();
+            Assert.AreEqual(80, Progression.ApplyRaceResult(s, T, 1, new RaceResult(1, false, 1.0, 50f, Goals.Win)));
+            Assert.AreEqual(100, Progression.ApplyRaceResult(s, T, 1, new RaceResult(1, false, 1.0, 49f, Goals.Win | Goals.Time | Goals.Task)));
+            Assert.AreEqual(60, Progression.ApplyRaceResult(s, T, 1, new RaceResult(1, false, 1.0, 51f, Goals.All)));
+            Assert.AreEqual(3, s.Worlds[0].StarCount); Assert.AreEqual(49000, s.BestTime[0]);
+            Progression.ApplyRaceResult(s, T, 2, new RaceResult(1, true, 0.3, 10f, Goals.All)); Assert.AreEqual(0, s.Stars[1], "oyun dışı kalana yıldız yok");
         }
     }
 
@@ -171,7 +176,8 @@ namespace ApexBrake.Tests.EditMode
         static GameState Rich() => new GameState
         {
             Money = 12345, UnlockedLevel = 4, WorldCompleted = false, UpgradeLevels = new[] { 3, 2, 1, 5 },
-            Language = "tr", RacesPlayed = 17, BestRank = new[] { 1, 1, 2, 4, 0, 0, 0, 0, 0, 0 },
+            Language = "tr", RacesPlayed = 17, Stars = new[] { 7, 1, 0, 0, 0, 0, 0, 0, 0, 0 }, BestTime = new[] { 41250, 52000, 0, 0, 0, 0, 0, 0, 0, 0 },
+            Daily = new DailyState { Key = 20261225, Tries = 2, BestTime = 40100, Medal = 2, Streak = 5, StreakKey = 20261225, PassKey = 20261220 }, BestRank = new[] { 1, 1, 2, 4, 0, 0, 0, 0, 0, 0 },
         };
 
         [Test] public void RoundTrip_AllFields()
@@ -179,6 +185,7 @@ namespace ApexBrake.Tests.EditMode
             Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(Rich()), out var s));
             Assert.AreEqual(12345, s.Money); Assert.AreEqual(4, s.UnlockedLevel); Assert.AreEqual(new[] { 3, 2, 1, 5 }, s.UpgradeLevels);
             Assert.AreEqual("tr", s.Language); Assert.AreEqual(17, s.RacesPlayed); Assert.AreEqual(Rich().BestRank, s.BestRank);
+            Assert.AreEqual(Rich().Stars, s.Stars); Assert.AreEqual(Rich().BestTime, s.BestTime); Assert.AreEqual(Rich().Daily.ToArray(), s.Daily.ToArray());
         }
 
         [Test] public void Load_NoFile_New()
@@ -209,7 +216,7 @@ namespace ApexBrake.Tests.EditMode
 
         [Test] public void Load_FutureVersion_IsCorrupt()
         {
-            Assert.IsFalse(SaveCodec.TryFromJson(SaveCodec.ToJson(Rich()).Replace("\"Version\":1", "\"Version\":2"), out _));
+            Assert.IsFalse(SaveCodec.TryFromJson(SaveCodec.ToJson(Rich()).Replace("\"Version\":2", "\"Version\":3"), out _));
         }
 
         [Test] public void Load_UnknownField_Ignored()
@@ -258,20 +265,31 @@ namespace ApexBrake.Tests.EditMode
 
         [Test] public void Worlds_RoundTrip()
         {
-            var s = Rich(); s.UnlockedLevel = 10; s.WorldCompleted = true; s.World = 2; s.UnlockedLevel = 3; s.BestRank[0] = 1; s.UpgradeLevels[1] = 4;
+            var s = Rich(); s.UnlockedLevel = 10; s.WorldCompleted = true; s.Car = Cars.Id(2, 0); s.World = 2; s.UnlockedLevel = 3; s.BestRank[0] = 1; s.UpgradeLevels[1] = 4;
             Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(s), out var r));
-            Assert.AreEqual(2, r.World); Assert.AreEqual(3, r.UnlockedLevel); Assert.AreEqual(new[] { 0, 4, 0, 5 }, r.UpgradeLevels); Assert.IsTrue(Progression.WorldOpen(r, 2));
+            Assert.AreEqual(2, r.World); Assert.AreEqual(3, r.UnlockedLevel); Assert.AreEqual(new[] { 3, 4, 1, 5 }, r.UpgradeLevels); Assert.IsTrue(Progression.WorldOpen(r, 2)); Assert.AreEqual(5, r.Car);
             r.World = 1;
-            Assert.AreEqual(10, r.UnlockedLevel); Assert.IsTrue(r.WorldCompleted); Assert.AreEqual(new[] { 3, 2, 1, 5 }, r.UpgradeLevels); Assert.AreEqual(Rich().BestRank, r.BestRank);
+            Assert.AreEqual(10, r.UnlockedLevel); Assert.IsTrue(r.WorldCompleted); Assert.AreEqual(Rich().BestRank, r.BestRank);
         }
 
-        [Test] public void OldSave_WithoutWorlds_Loads_AndBadWorldIsCorrupt()
+        const string V1 = "{\"Version\":1,\"Money\":98000,\"UnlockedLevel\":3,\"WorldCompleted\":false,\"UpgradeLevels\":[14,12,9,20],\"BestRank\":[1,1,2,0,0,0,0,0,0,0],\"Language\":\"tr\",\"RacesPlayed\":61,\"TutorialDone\":true,\"World\":2,\"Worlds\":[[1,10,1,30,28,26,1,1,1,1,1,1,1,1,1,1]]}";
+
+        [Test] public void OldSave_KeepsProgress_AndMovesToTheNewScale()
+        {
+            Assert.IsTrue(SaveCodec.TryFromJson(V1, out var s));
+            Assert.AreEqual(2, s.World); Assert.AreEqual(3, s.UnlockedLevel); Assert.IsTrue(s.Worlds[0].Completed); Assert.IsTrue(s.TutorialDone); Assert.AreEqual(61, s.RacesPlayed);
+            Assert.AreEqual(10, s.Worlds[0].StarCount); Assert.AreEqual(2, s.Worlds[1].StarCount); Assert.IsTrue(Cars.Owned(s, 4), "eski patron yenilmiş sayılır");
+            Assert.AreEqual(Math.Round(Economy.ExpectedLevel(new BalanceTable(), 2, 3)), s.UpgradeLevels[0]); Assert.LessOrEqual(s.Money, 10 * Economy.LevelBaseReward(new BalanceTable(), 2, 3));
+            Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(s), out var r)); Assert.AreEqual(GameState.CurrentVersion, r.Version); Assert.AreEqual(s.Money, r.Money);
+        }
+
+        [Test] public void BadWorldsAndUnknownCars()
         {
             var json = SaveCodec.ToJson(Rich());
-            StringAssert.DoesNotContain("\"Worlds\"", json, "yalnız ilk dünya oynanmışsa eski biçimle aynı");
-            Assert.IsTrue(SaveCodec.TryFromJson(json, out _));
             Assert.IsFalse(SaveCodec.TryFromJson(json.Replace("\"World\":1", "\"World\":18"), out _));
-            Assert.IsFalse(SaveCodec.TryFromJson(json.Replace("]}", "],\"Worlds\":[[1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]}"), out _), "içinde bulunulan dünya ikinci kez yazılamaz");
+            int w = json.IndexOf("\"Worlds\":[", StringComparison.Ordinal) + 10; string ic = json.Substring(w + 1, json.Length - w - 3);
+            Assert.IsFalse(SaveCodec.TryFromJson(json.Substring(0, w) + "[" + ic + "," + ic + "]}", out _), "aynı dünya iki kez yazılamaz");
+            Assert.IsTrue(SaveCodec.TryFromJson(json.Replace("\"Car\":0", "\"Car\":40"), out var s)); Assert.AreEqual(0, s.Car, "sahip olunmayan araba ilk arabaya döner");
         }
 
         [Test] public void LargeMoney_RoundTrips()

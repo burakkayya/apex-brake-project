@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using ApexBrake.Dunya;
+using ApexBrake.Game;
 using ApexBrake.UIKit;
 
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Garaj: arkada dünyanın kendi manzarası (önceden çekilmiş resim), önünde seçili bölümün gerçek 3B arabası. Işık ve kamera resmin
+    /// Garaj: arkada dünyanın kendi manzarası (önceden çekilmiş resim), önünde seçilen gerçek 3B araba (başka dünyanın arabası da olabilir). Işık ve kamera resmin
     /// çekildiği yerle aynıdır (<see cref="GarajPozu"/>), bu yüzden araba manzaraya oturur; gölgesi zemine düşer.
     /// </summary>
     public sealed class GarageCarDisplay : MonoBehaviour
@@ -15,22 +16,28 @@ namespace ApexBrake.UI
         public Light gunes;
         public Camera kamera;
 
-        DunyaPaketi _paket; DunyaIsigi _isik; DunyaAraba _araba; Transform _sahne; Material _tutar; Mesh _zemin;
+        DunyaPaketi _paket, _misafir; DunyaIsigi _isik; DunyaAraba _araba; Transform _sahne; Material _tutar; Mesh _zemin;
         int _dunya, _no = -1; float _gir = 1f;
         UiFoto _fon;
 
         public int Dunya => _dunya;
         public int ArabaNo => _no;
 
-        /// <summary>Dünyanın manzarasını ve o bölümün arabasını gösterir.</summary>
-        public void Goster(int dunya, int bolum)
+        /// <summary>Dünyanın manzarasını ve verilen arabayı (Cars kimliği) gösterir.</summary>
+        public void Goster(int dunya, int no)
         {
-            int no = DunyaYonetici.ArabaNo(0, bolum); bool yeniDunya = dunya != _dunya;
+            bool yeniDunya = dunya != _dunya;
             if (!yeniDunya && no == _no) return;
             if (yeniDunya) DunyaKur(dunya);
             _no = no; if (_paket == null) return;
             if (_araba != null) DunyaPaketi.Yok(_araba.gameObject);
-            _araba = DunyaAraba.Vitrin(_sahne, _paket, no, _bolum.Far); _gir = 0f; Yerlestir();
+            int ev = Cars.World(no); var p = _paket;
+            if (ev != dunya)
+            {
+                if (_misafir == null || _misafir.Anahtar != DunyaPaketi.Anahtarlar[ev - 1]) { _misafir?.Dispose(); _misafir = DunyaPaketi.Yukle(ev); }
+                if (_misafir != null) p = _misafir;
+            }
+            _araba = DunyaAraba.Vitrin(_sahne, p, Cars.Slot(no), _bolum.Far); _gir = 0f; Yerlestir();
         }
 
         DunyaBolum _bolum;
@@ -70,6 +77,6 @@ namespace ApexBrake.UI
             _araba.transform.localPosition = new Vector3(0f, 0f, yol); _araba.transform.localRotation = Quaternion.Euler(dal, 0f, 0f); _araba.TekerDondur(yol); _araba.FrenIsigi(_gir > .35f && _gir < 1f ? 1f : 0f);
         }
 
-        void OnDestroy() { _isik?.Dispose(); _paket?.Dispose(); DunyaPaketi.Yok(_tutar); DunyaPaketi.Yok(_zemin); }
+        void OnDestroy() { _isik?.Dispose(); _paket?.Dispose(); _misafir?.Dispose(); DunyaPaketi.Yok(_tutar); DunyaPaketi.Yok(_zemin); }
     }
 }

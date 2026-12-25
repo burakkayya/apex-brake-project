@@ -38,7 +38,7 @@ namespace ApexBrake.UIKit
         public static readonly Color Murekkep = Theme.Hex(0x18203F), Soluk = Theme.Hex(0xC9D4EE), Gri = Theme.Hex(0x56638C), Amber = Theme.Hex(0xA35F00), Sari = Theme.Hex(0xFFDC5C), Yesil = Theme.Hex(0x5BE0A2), Gece = Theme.Hex(0x101C3E);
 
         // ---- simgeler ----
-        static readonly string[] Adlar = { "coin", "accel", "speed", "tire", "income", "gear", "world", "map", "pause", "play", "back", "retry", "home", "lock", "check", "flag", "sound", "music", "buzz", "next", "bulb", "lock_sari", "sound_mavi", "music_mavi", "buzz_mavi" };
+        static readonly string[] Adlar = { "coin", "accel", "speed", "tire", "energy", "gear", "world", "map", "pause", "play", "back", "retry", "home", "lock", "check", "flag", "sound", "music", "buzz", "next", "bulb", "lock_sari", "sound_mavi", "music_mavi", "buzz_mavi", "star", "star_bos", "calendar", "flame", "medal", "car", "eye_mavi" };
         static Texture2D _atlas;
         public static RawImage Simge(string ad, Transform p, Vector2 capa, Vector2 yer, float boy)
         {
