@@ -158,7 +158,7 @@ namespace ApexBrake.Tests.PlayMode
             var b = MakeBuilder(pieces);
             b.Build();
             b.Build();
-            Assert.AreEqual(pieces.Length + 1, b.transform.childCount); // parçalar + Ground
+            Assert.AreEqual(pieces.Length + 2, b.transform.childCount); // parçalar + bitiş sonrası yol + Ground
             yield return null;
         }
 

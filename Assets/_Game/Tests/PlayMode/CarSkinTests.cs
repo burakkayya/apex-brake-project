@@ -138,6 +138,27 @@ namespace ApexBrake.Tests.PlayMode
             Assert.LessOrEqual(step, wheels.maxSpinDegPerSec * Time.deltaTime + 0.5f);
         }
 
+        /// <summary>Aynalar gövdeden geniş olsa da lastiğin dış yüzü kendi çamurluğunun hemen içinde kalır.</summary>
+        [UnityTest]
+        public IEnumerator ScaledSkin_TiresSitJustInsideTheirFenders_NotAtTheMirrors([Values(0.85f, 0.95f)] float tireX)
+        {
+            var motor = NewCar();
+            _skin = new GameObject("RealCar"); _skin.transform.position = new Vector3(0f, -500f, 0f);
+            string[] names = { "Tire FL", "Tire FR", "Tire RL", "Tire RR" };
+            for (int i = 0; i < 4; i++)
+            {
+                float s = i % 2 == 0 ? -1f : 1f, z = i < 2 ? 1.3f : -1.3f;
+                Prim(PrimitiveType.Cylinder, names[i], _skin.transform, new Vector3(s * tireX, 0.35f, z), new Vector3(0.7f, 0.1f, 0.7f), Quaternion.Euler(0f, 0f, 90f));
+                Prim(PrimitiveType.Cube, "Fender" + i, _skin.transform, new Vector3(s * 0.95f, 0.75f, z), new Vector3(0.1f, 0.3f, 0.6f), Quaternion.identity);
+                if (i < 2) Prim(PrimitiveType.Cube, "Mirror" + i, _skin.transform, new Vector3(s * 1.15f, 1.1f, 0.5f), new Vector3(0.1f, 0.1f, 0.1f), Quaternion.identity);
+            }
+            CarSkin.ApplyScaled(motor, _skin, 1f);
+            yield return null;
+            var wheels = motor.GetComponent<SkinWheels>();
+            for (int i = 0; i < 4; i++)
+                Assert.AreEqual(1f - CarSkin.FenderInset, Mathf.Abs(motor.transform.InverseTransformPoint(wheels.Pivot(i).position).x) + 0.1f, 0.004f, "lastik " + i);
+        }
+
         [UnityTest]
         public IEnumerator Paint_RecolorsSeedRegionOnly()
         {

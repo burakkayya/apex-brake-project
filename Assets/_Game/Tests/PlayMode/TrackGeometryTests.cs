@@ -203,11 +203,18 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsNotNull(b.Ground);
             Assert.AreEqual(TrackLayers.Ground, b.Ground.layer);
             foreach (var p in new[] { b.Path.PointAt(30f, 30f), b.Path.PointAt(30f, -60f), b.Path.PointAt(0f, 0f) - b.Path.ForwardAt(0f) * 60f,
-                                       b.Path.PointAt(b.Path.TotalLength, 0f) + b.Path.ForwardAt(b.Path.TotalLength) * 60f })
+                                       b.Path.PointAt(b.Path.TotalLength, 0f) + b.Path.ForwardAt(b.Path.TotalLength) * (TrackBuilder.RunOutLength + 60f) })
             {
                 Assert.IsTrue(TestTrackKit.RayDown(p, out var hit), "ground at " + p);
                 Assert.AreEqual(TrackLayers.Ground, hit.collider.gameObject.layer);
                 Assert.AreEqual(-TrackPieceGeometry.GroundDrop, hit.point.y, 0.02f);
+            }
+            // bitişten sonra yol aynı yükseklikte sürer (basamak ve boşluk yok)
+            for (float d = -2f; d < TrackBuilder.RunOutLength - 1f; d += 1f)
+            {
+                Assert.IsTrue(TestTrackKit.RayDown(b.Path.PointAt(b.Path.TotalLength, 5f) + b.Path.ForwardAt(b.Path.TotalLength) * d, out var road), "road at +" + d);
+                Assert.AreEqual(TrackLayers.Road, road.collider.gameObject.layer);
+                Assert.AreEqual(0f, road.point.y, 0.02f, "height at +" + d);
             }
             // yolun altında da zemin var (yoldan aşağı ışın yolu geçince zemine çarpar)
             Assert.IsTrue(Physics.Raycast(b.Path.PointAt(20f, 0f) + Vector3.down * 0.1f, Vector3.down, out var below, 5f, TrackLayers.GroundMask));

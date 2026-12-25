@@ -149,7 +149,7 @@ namespace ApexBrake.Tests.PlayMode
         [UnityTest]
         public IEnumerator LockedFrontWheels_Smoke_ButNoSkidMarks()
         {
-            var r = Rig();
+            var r = _rig = new CarTestRig(1f);   // duman kare başına hesaplanır: hızlandırılmış zamanda bütün fren tek kareye sığabilir
             r.BuildTrack(r.Kit.Straight(600f));
             var cfg = ScriptableObject.CreateInstance<VehicleConfig>();
             cfg.abs = false;   // ön tekerler kilitlenir

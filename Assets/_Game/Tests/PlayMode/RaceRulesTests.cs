@@ -444,6 +444,22 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreEqual(elapsed, r.Race.ElapsedTime, 1e-4f, "clock stops");
         }
 
+        /// <summary>Çizgiden sonra yol sürer: arabalar asfaltın içine gömülmez, yoldan düşmez, asfaltta durur.</summary>
+        [UnityTest]
+        public IEnumerator AfterFinish_CarsStayOnTheRoad_AndStop()
+        {
+            var r = New(OutPolicy.Eliminate, OutPolicy.Eliminate, k => Straight(k, 400f));
+            yield return r.UntilRacing();
+            yield return r.Run(30f, () => r.Race.Racers.All(e => e.Finished));
+            float road = r.Track.Path.PointAt(400f, 0f).y, low = float.MaxValue, fast = r.Speed(0);
+            yield return r.Run(12f, null, () => { foreach (var e in r.Race.Racers) low = Mathf.Min(low, e.Motor.transform.position.y - road); });
+            float far = r.Race.Racers.Max(e => e.Motor.transform.position.z) - 400f;
+            Debug.Log($"[Bitiş] hız {fast * 3.6f:0} km/sa, en alçak {low:0.000} m, en uzak {far:0} m");
+            Assert.Greater(low, -0.1f, "asfaltın altına inmez");
+            for (int i = 0; i < 5; i++) Assert.Less(r.Speed(i), 0.5f, "durur " + i);
+            Assert.Less(far, TrackBuilder.RunOutLength - 20f, "yolun sonuna varmaz");
+        }
+
         [UnityTest]
         public IEnumerator Restart_ResetsEverything_NoStaleEvents()
         {

@@ -127,6 +127,7 @@ namespace ApexBrake.Track
                 Layout = new TrackLayout(defs);
                 path.Finish();
                 Path = path;
+                BuildRunOut();
                 BuildGround();
                 var deco = GetComponent<TrackDecorator>();
                 if (deco != null && deco.enabled) deco.Decorate(this);
@@ -140,6 +141,26 @@ namespace ApexBrake.Track
             }
         }
 
+        /// <summary>Bitişten sonraki düz yolun uzunluğu (m): araba çizgiyi son hızda geçse de asfaltta durur.</summary>
+        public const float RunOutLength = 200f;
+
+        /// <summary>
+        /// Bitişten sonra görünen yol düz devam eder; fizik yolu da aynı yükseklikte devam etmezse araba 0,5 m alttaki zemine düşüp
+        /// asfaltın içinde kalır. Görünmeyen, yol malzemeli bir kutu yeterlidir.
+        /// </summary>
+        void BuildRunOut()
+        {
+            float total = Path.TotalLength, half = Mathf.Max(8f, Path.HalfWidthAt(total)) + TrackPieceGeometry.ShoulderWidth;
+            var f = Path.ForwardAt(total); f.y = 0f; f.Normalize();
+            const float thickness = 1f, overlap = 0.5f;
+            var go = new GameObject("RunOut") { layer = TrackLayers.Road };
+            go.transform.SetParent(transform, false);
+            go.transform.SetPositionAndRotation(Path.PointAt(total, 0f) + f * ((RunOutLength - overlap) * 0.5f) - Vector3.up * (thickness * 0.5f), Quaternion.LookRotation(f, Vector3.up));
+            var box = go.AddComponent<BoxCollider>();
+            box.size = new Vector3(half * 2f, thickness, RunOutLength + overlap);
+            box.sharedMaterial = TrackLayers.RoadMaterial;
+        }
+
         void BuildGround()
         {
             var min = new Vector3(float.MaxValue, 0f, float.MaxValue);
@@ -149,6 +170,8 @@ namespace ApexBrake.Track
                 var p = Path.PointAt(d, 0f);
                 min = Vector3.Min(min, p); max = Vector3.Max(max, p);
             }
+            var end = Path.PointAt(Path.TotalLength, 0f) + Path.ForwardAt(Path.TotalLength) * RunOutLength;
+            min = Vector3.Min(min, end); max = Vector3.Max(max, end);
             min -= new Vector3(groundMargin, 0f, groundMargin);
             max += new Vector3(groundMargin, 0f, groundMargin);
 

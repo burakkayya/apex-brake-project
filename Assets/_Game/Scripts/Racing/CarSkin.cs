@@ -82,7 +82,7 @@ namespace ApexBrake.Racing
             skin.transform.localPosition += new Vector3(-b.center.x, clearance - b.min.y, -b.center.z);
 
             if (paint.HasValue) CarPaint.Apply(skin, paintSeedUv, paint.Value);
-            AttachTires(motor, root, skin, tires, cfg != null ? cfg.wheelRadius : 0.35f, scale > 0f ? b.size.x * 0.5f - 0.02f : 0f);
+            AttachTires(motor, root, skin, tires, cfg != null ? cfg.wheelRadius : 0.35f, scale > 0f);
             MountBrakeLights(root, skin, brakeLights);
 
             int layer = root.gameObject.layer;
@@ -122,7 +122,7 @@ namespace ApexBrake.Racing
         /// Model lastiklerini köşelerine (gövdeye göre sol/sağ, ön/arka) göre eşleyip her biri için lastik merkezinde bir
         /// döndürme pivotu kurar. Gövde, lastiklerin altı dinlenmede yere (kök y = 0) değecek şekilde dikey kaydırılır.
         /// </summary>
-        static void AttachTires(VehicleMotor motor, Transform root, GameObject skin, List<Transform> tires, float physRadius, float flushTo)
+        static void AttachTires(VehicleMotor motor, Transform root, GameObject skin, List<Transform> tires, float physRadius, bool flush)
         {
             var wheels = root.GetComponent<SkinWheels>();
             if (tires.Count == 0) { if (wheels != null) wheels.Clear(); return; }
@@ -160,13 +160,15 @@ namespace ApexBrake.Racing
             body.localRotation = Quaternion.identity;
             skin.transform.SetParent(body, true);
             var pivots = new Transform[4];
+            var shell = flush ? ShellPoints(root, skin, rsOf) : null;
             for (int i = 0; i < 4; i++)
             {
                 if (found[i] == null) continue;
                 var pivot = new GameObject(TirePrefix + Corners[i]).transform;
                 pivot.SetParent(root, false);
-                // Duruş: lastiğin dış yüzü gövdenin en geniş yeriyle aynı hizaya gelir (arkadan bakınca lastik görünür).
-                float outer = Mathf.Abs(center[i].x) + halfWidth[i], push = flushTo > outer ? Mathf.Min(flushTo - outer, 0.14f) * Mathf.Sign(center[i].x) : 0f;
+                // Duruş: lastiğin dış yüzü kendi çamurluğunun hemen içinde durur. Ayna, kanat ya da etek ne kadar geniş olursa olsun lastik dışarı taşmaz.
+                float outer = Mathf.Abs(center[i].x) + halfWidth[i], fender = flush ? FenderHalfWidth(shell, center[i] + Vector3.up * lift, radius[i]) : 0f;
+                float push = fender > 0f ? Mathf.Clamp(fender - FenderInset - outer, -0.1f, 0.14f) * Mathf.Sign(center[i].x) : 0f;
                 pivot.localPosition = center[i] + Vector3.up * lift;
                 pivot.localRotation = Quaternion.identity;
                 found[i].SetParent(pivot, true);
@@ -177,6 +179,39 @@ namespace ApexBrake.Racing
                 if (holder != null) foreach (var r in holder.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             }
             wheels.Bind(motor, pivots, radius, physRadius, body);
+        }
+
+        /// <summary>Lastiğin dış yüzü çamurluktan bu kadar (m) içeridedir.</summary>
+        public const float FenderInset = 0.025f;
+
+        /// <summary>Lastikler dışındaki parçaların köşe noktaları (kök uzayında).</summary>
+        static List<Vector3> ShellPoints(Transform root, GameObject skin, Renderer[][] tires)
+        {
+            var pts = new List<Vector3>(); var v = new List<Vector3>();
+            foreach (var mf in skin.GetComponentsInChildren<MeshFilter>(false))
+            {
+                var r = mf.GetComponent<Renderer>();
+                if (r == null || !r.enabled || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                bool tire = false; foreach (var rs in tires) if (rs != null && System.Array.IndexOf(rs, r) >= 0) tire = true;
+                if (tire) continue;
+                mf.sharedMesh.GetVertices(v); var m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                foreach (var p in v) pts.Add(m.MultiplyPoint3x4(p));
+            }
+            return pts;
+        }
+
+        /// <summary>Lastiğin üstündeki çamurluğun orta çizgiden uzaklığı: lastiğin önünde ve arkasında ayrı bakılır, dar olan alınır. Bulunamazsa 0.</summary>
+        static float FenderHalfWidth(List<Vector3> shell, Vector3 wheel, float r)
+        {
+            float front = 0f, rear = 0f;
+            foreach (var p in shell)
+            {
+                float dz = p.z - wheel.z, dy = p.y - wheel.y;
+                if (p.x * wheel.x <= 0f || Mathf.Abs(dz) > r * 1.5f || dy < r * 0.2f || dy > r * 1.7f) continue;
+                if (dz >= 0f) front = Mathf.Max(front, Mathf.Abs(p.x));
+                if (dz <= 0f) rear = Mathf.Max(rear, Mathf.Abs(p.x));
+            }
+            return front > 0f && rear > 0f ? Mathf.Min(front, rear) : Mathf.Max(front, rear);
         }
 
         static Bounds LocalBoundsOf(Transform root, IList<Renderer> rs)
