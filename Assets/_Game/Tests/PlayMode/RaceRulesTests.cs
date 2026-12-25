@@ -405,7 +405,7 @@ namespace ApexBrake.Tests.PlayMode
             var ups = new[]
             {
                 new VehicleUpgrades { Engine = 1.4f, TopSpeed = 1.2f, Tire = 1f },
-                new VehicleUpgrades { Engine = 0.7f, TopSpeed = 1f, Tire = 1f },
+                new VehicleUpgrades { Engine = 0.5f, TopSpeed = 1f, Tire = 1f },   // ızgarada en önde başlar; 400 m'de sona düşecek kadar zayıf
                 new VehicleUpgrades { Engine = 0.8f, TopSpeed = 1f, Tire = 1f },
                 new VehicleUpgrades { Engine = 0.9f, TopSpeed = 1f, Tire = 1f },
                 new VehicleUpgrades { Engine = 1.0f, TopSpeed = 1f, Tire = 1f },

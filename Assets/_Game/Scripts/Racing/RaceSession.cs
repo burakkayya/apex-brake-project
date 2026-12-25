@@ -112,7 +112,7 @@ namespace ApexBrake.Racing
             if (race != null)
             {
                 race.racerCount = Duel ? 2 : RaceManager.RacerCount;
-                race.mixGrid = !Duel;
+                race.mixGrid = !Duel; race.polePosition = Duel;
                 race.grip = (float)WorldPhysics.Grip(world);
                 if (race.botProfiles == null || race.botProfiles.Length == 0 || _ownProfiles) { race.botProfiles = Profiles(world); _ownProfiles = true; }
                 var (cars, names) = Lineup(world, PlayerCar);

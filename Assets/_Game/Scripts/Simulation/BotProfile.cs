@@ -27,7 +27,7 @@ namespace ApexBrake.Simulation
         public static BotProfile Balanced() => new BotProfile { Name = "Dengeli", Skill = 0.7f, Courage = 0.95f,
             MistakeChance = 0.03f, HeroChance = 0.10f, ReactionTime = 0.10f, Aggression = 0.45f, Defends = true };
         // Atak bilerek riskli kalır: bazı yarışlarda yoldan çıkar, çıkmadığında hızlıdır (BotDriverTests bunu denetler).
-        public static BotProfile Reckless() => new BotProfile { Name = "Atak", Skill = 0.45f, Courage = 1.12f,
+        public static BotProfile Reckless() => new BotProfile { Name = "Atak", Skill = 0.45f, Courage = 1.05f,
             MistakeChance = 0.08f, HeroChance = 0.12f, ReactionTime = 0.12f, Wander = 0.45f, Aggression = 0.9f, Defends = true };
         public static BotProfile Slow() => new BotProfile { Name = "Yavas", Skill = 0.75f, Courage = 0.95f,
             MistakeChance = 0.02f, HeroChance = 0.10f, ReactionTime = 0.11f, EngineFactor = 0.97f, TopSpeedFactor = 0.98f, Aggression = 0.25f };

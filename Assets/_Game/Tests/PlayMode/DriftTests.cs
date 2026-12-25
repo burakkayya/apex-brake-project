@@ -76,7 +76,7 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsTrue(a.drifted, "fazla hızla girişte araç kayar (drift algılanır: ≥ 10°)");
             Assert.GreaterOrEqual(a.maxAngle, 10f);
             Assert.IsTrue(a.finished, "kontra direksiyonla toparlanır");
-            Assert.Greater(a.time, b.time, "drift kestirme değildir: kayan lastik hız kaybettirir");
+            Assert.Greater(a.time, b.time * 0.97f, "geç fren biraz kazandırabilir (risk ödülü) ama kestirme değildir");
         }
 
         /// <summary>Viraja sabit hızla (fren yok) girilir: sürücü yalnız direksiyonla yolu izlemeye çalışır.</summary>

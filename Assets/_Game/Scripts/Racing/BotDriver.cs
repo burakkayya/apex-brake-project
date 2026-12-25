@@ -211,6 +211,7 @@ namespace ApexBrake.Racing
                 }
                 else continue;
 
+                vv = SpeedAfterRamp(layout, dd, s, vv, _motor.Upgrades.Engine);
                 if (vv <= allow) continue;
                 CountFeature(k);
                 float dist = s - dd + _shift[k] - AirborneBetween(layout, dd, s, vv);
@@ -267,6 +268,20 @@ namespace ApexBrake.Racing
             float vy = speed * Mathf.Sin(ang), vx = speed * Mathf.Cos(ang);
             float t = (vy + Mathf.Sqrt(vy * vy + 2f * g * TrackPieceGeometry.RampHeight)) / g;
             return Mathf.Max(TrackPieceGeometry.RampGap, vx * t);
+        }
+
+        /// <summary>Rampa yükselişinde fren bırakılır ve araç gaza geçer (ölçüm: 14–22 m'de 87 → 106 km/sa); sonraki engele bu hızla varılır.</summary>
+        const float RampGain = 6f;
+        static float SpeedAfterRamp(TrackLayout layout, float from, float to, float v, float engine)
+        {
+            for (int i = 0; i < layout.PieceCount; i++)
+            {
+                var span = layout.SpanAt(i);
+                if (span.Def.Kind != PieceKind.Ramp) continue;
+                float a = span.Start + TrackPieceGeometry.RampApproach - 2f, b = span.Start + TrackPieceGeometry.RampTakeoffArc;
+                if (b > from && b < to) v = Mathf.Sqrt(v * v + 2f * RampGain * engine * (b - Mathf.Max(a, from)));
+            }
+            return v;
         }
 
         /// <summary>

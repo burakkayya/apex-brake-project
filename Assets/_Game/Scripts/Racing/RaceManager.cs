@@ -50,6 +50,8 @@ namespace ApexBrake.Racing
         public float gridStagger = 10f;
         /// <summary>Rakiplerin start sırası her yarışta tohumdan karışır (güçlüler çoğunlukla önde). Patron yarışında patron hep en öndedir.</summary>
         [System.NonSerialized] public bool mixGrid;
+        /// <summary>Patron yarışı: patron, beş arabalık ızgaranın ilk yerinden başlar; yakalamak yarışın büyük kısmını alır.</summary>
+        [System.NonSerialized] public bool polePosition;
         [Tooltip("Yarışçı sayısı (en çok 5; testler için daha az)")]
         public int racerCount = RacerCount;
         [Tooltip("Ev şeritleri (dizin = yarışçı); boşsa 2,0,1,3,4")]
@@ -316,7 +318,7 @@ namespace ApexBrake.Racing
         public float GridDistance(int racer)
         {
             if (!playerStartsLast || racer == PlayerIndex) return startDistance;
-            return startDistance + gridStagger * (_racers.Count - (racer < _slot.Length ? _slot[racer] : racer));
+            return startDistance + gridStagger * ((polePosition ? RacerCount : _racers.Count) - (racer < _slot.Length ? _slot[racer] : racer));
         }
 
         void Place(RacerEntry e, float distance)

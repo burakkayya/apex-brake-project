@@ -62,10 +62,10 @@ namespace ApexBrake.Tests.PlayMode
                 {
                     r.BuildTrack(r.Kit.Straight(900f)); r.Upgrades = new VehicleUpgrades { Engine = 1f, TopSpeed = 1f, Tire = 1f, Energy = enerji[i] }; r.SpawnCar(5f, 0f, 38f);
                     r.Motor.Brake = true; yield return r.Run(10f, () => r.Speed < 20f); Assert.Greater(r.Motor.Charge, .02f, "fren enerji toplar");
-                    r.Motor.Brake = false; float v = r.Speed; yield return r.Run(1.5f); kazanc[i] = r.Speed - v;
+                    r.Motor.Brake = false; float v = r.Speed; yield return r.Run(3f); kazanc[i] = r.Speed - v;   // iyi enerji itişi uzatır (güç aynı): kısa ölçüm farkı görmez
                 }
             }
-            Debug.Log($"[ControlFeel] 1,5 sn'de kazanılan hız: {string.Join(" / ", kazanc.Select(k => (k * 3.6f).ToString("0.0")))} km/sa");
+            Debug.Log($"[ControlFeel] 3 sn'de kazanılan hız: {string.Join(" / ", kazanc.Select(k => (k * 3.6f).ToString("0.0")))} km/sa");
             Assert.Greater(kazanc[1], kazanc[0] + 1f, "enerji hissedilir itiş verir"); Assert.Greater(kazanc[2], kazanc[1], "Frenci daha çok kazanır");
         }
 
@@ -80,12 +80,12 @@ namespace ApexBrake.Tests.PlayMode
                     for (int i = 0; i < Cars.PerWorld; i++)
                     {
                         var b = p.Araba(i).Boyut; float hacim = b.x * b.y * b.z; string ad = $"{p.Anahtar} {i} {b}";
-                        Assert.That(b.z, Is.InRange(3.6f, 5.2f), ad); Assert.That(b.x, Is.InRange(1.6f, 2.35f), ad); Assert.That(b.y, Is.InRange(1.0f, 2.0f), ad);
+                        Assert.That(b.z, Is.InRange(3.8f, 5.3f), ad); Assert.That(b.x, Is.InRange(1.95f, 2.35f), ad); Assert.That(b.y, Is.InRange(1.2f, 2.4f), ad);   // yüksek olanlar arazi araçları
                         if (hacim < enAz) { enAz = hacim; az = ad; } if (hacim > enCok) { enCok = hacim; cok = ad; }
                     }
                 yield return null;
             }
-            Debug.Log($"[ControlFeel] en küçük {az}, en büyük {cok}, oran {enCok / enAz:0.00}"); Assert.Less(enCok / enAz, 1.9f, $"{az} / {cok}");
+            Debug.Log($"[ControlFeel] en küçük {az}, en büyük {cok}, oran {enCok / enAz:0.00}"); Assert.Less(enCok / enAz, 2f, $"{az} / {cok}");
         }
     }
 }

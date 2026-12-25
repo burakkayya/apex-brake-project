@@ -10,7 +10,7 @@ namespace ApexBrake.Game
     public static class TrackLayoutCheck
     {
         public const float MinLength = 1100f, MaxLength = 1600f;
-        public const float RampRunUp = 75f, RampRunOut = 25f, RampRunOutTight = 25f, TightRadius = 40f;
+        public const float RampRunUp = 75f, RampRunOut = 25f, RampRunOutTight = 50f, TightRadius = 35f;   // keskin virajdan önce inişte fren yapacak yer kalır
         public const float NarrowRunOut = 50f, ObstacleGap = 25f, SameDirectionGap = 50f, LastStraight = 50f;
         /// <summary>Bitişik olmayan parçaların yol kenarları (banket dahil) arası en az mesafe.</summary>
         public const float EdgeClearance = 10f;

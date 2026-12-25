@@ -96,7 +96,8 @@ namespace ApexBrake.Tests.EditMode
             const string S = PieceIds.Straight100, Q = PieceIds.Straight25;
             Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
             Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.CornerR90_R40, S)), TrackLayoutCheck.RuleRampRunOut));
-            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.CornerR90_R25, S)), TrackLayoutCheck.RuleRampRunOut));
+            Assert.IsTrue(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, Q, PieceIds.CornerR90_R25, S)), TrackLayoutCheck.RuleRampRunOut));
+            Assert.IsFalse(Has(TrackLayoutCheck.Violations(L(4, S, PieceIds.Ramp, PieceIds.Straight50, PieceIds.CornerR90_R25, S)), TrackLayoutCheck.RuleRampRunOut));
         }
 
         [Test] public void LayoutCheck_DetectsSelfIntersection()
