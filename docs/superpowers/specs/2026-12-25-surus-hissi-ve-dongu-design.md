@@ -1,0 +1,62 @@
+# Sürüş hissi, kimlik ve geri getiren döngü
+
+Tarih: 2026-12-25. Önceki belge: `2026-11-15-apex-brake-design.md`; çeliştikleri yerde bu belge geçerlidir.
+
+## Neden
+Kullanıcı: "arabaların arasında ciddi boyut farkları var", "neredeyse müdahale etmeye gerek olmayan, içine çekmeyen bir oyun", "Instagram'da gördüğüm oyunlarla neredeyse aynı", "her şey çok hareketsiz; hareket, hız, ses ve kamera açıları iyileşmeli".
+
+Ölçüm (yeni işten önce):
+- Dokunmadan bölüm 1-1'de 41 sn, pistin %69'u gidiliyor. Yarışta ≈ 7 fren kararı (8 sn'de bir).
+- 100 km/sa'te iki kare arasında ekranın %72–83'ü değişmiyor; ortalama hız 72–83 km/sa.
+- Bütün modeller 4,43 m boya ölçekleniyor: aynı yarışta hacim farkı 2,59 kata çıkıyor.
+- İyi sürüş ≈ 1 sn, bir yükseltme 0,15 sn; tohum gürültüsü 1,48 sn.
+- 17 dünya aynı tutunmayla, 85 araba aynı fizikle sürülüyor.
+
+## Kullanıcının seçtikleri [K]
+1. **Kontrol: fren + kaydırma.** Gaz otomatik. Basılı tut: fren. Kaydır: çizgi seç. Bırakınca frende biriken enerji itiş olur. ("Tek dokunuş = yalnız fren", §12.1 kalktı.)
+2. **Görünüm: hız izi.** Gazda çevre uzar, frende bir anda netleşir ve kızarır. Yola dünya adı ve süs harfi **yazılmaz**: kullanıcı anlamını sordu. Yolda yalnız işlevi olan pist işaretleri: fren çizgileri, bordür, start çizgisi, lastik izi, derz.
+3. **Kamera: canlı.** Düzlükte alçalır ve genişler, frende yükselip virajı gösterir, viraja bakar ve yatar.
+4. **Döngü:** kendi araban (beş karakter), adlı rakipler ve patron, günün pisti ve seri, üç hedef ve kendi izin.
+
+## Değişmeyenler
+Gerçek fizik; hız eşiği ya da yüzdeye bağlı sürüş kuralı yok. Öndeki rakip yavaşlatılmaz. Trafik yok. Dünya olayları yarışı etkilemez. Yarış ekranı sade kalır. Tek parmak. 60 fps.
+
+## Tasarım
+
+### 1. Boyut ve ağırlık
+- Ölçü, modelin kendi yerel sınırından alınır (dünya eksenli kutudan değil: dönük araçta %31'e varan hata).
+- Bütün arabalar **tek ortak ölçekle** giyer; model oranları gerçek kalır. Yalnız çok yüksek modeller sınırlanır. Aynı dünyada hacim oranı ≤ 1,6.
+- Görsel gövde katmanı: ölçülen ivmeyle sürülen yay. 1 g'de yatma ≈ 4,5°, frende dalış ≈ 3,5°, kalkışta çökme ≈ 2°, bir kez geri sallanır. Tekerler yolda kalır. Fizik değişmez.
+- Tekerin görünen dönüşü hızla artar (eskiden 19 km/sa hızda takılıydı).
+
+### 2. Kontrol
+- Dokunuş yatay hareket ederse çizgi, durursa frendir. Fren basıncı gerçek hidrolik gibi ≈ 0,1 sn'de dolar; bu yüzden kısa kaydırma fren sayılmaz.
+- Kaydırma sürekli: ekran genişliğinin %12'si ≈ bir şerit. Frende de kaydırılabilir. Seçilen çizgi kalır.
+- Oyuncu için otomatik sollama kalkar: geçmek oyuncunun işidir. Çizgiye geçiş yanal ivmeyle sınırlıdır.
+- **Fren enerjisi:** frenin gerçekten aldığı kinetik enerjinin sabit bir payı (joule) diskte birikir. Parmak kalkınca motora ek güç olarak harcanır; lastik tutunması yine sınırlar. Erken bırakılan itiş arabayı virajda dışa taşır: karar anı budur. Botlar da kullanır.
+- Rüzgâr arkası hissedilir hale gelir (hava direnci gerçek değerine çıkar, azalma payı büyür).
+- Motor güçlenir, hız tavanı yükselir: düzlük sonu ≈ 130–150 km/sa.
+
+### 3. Kamera
+Yükseklik, uzaklık, açı ve FOV hız ile fren basıncından sürekli hesaplanır. Ayarlarda "sakin kamera".
+
+### 4. Hız görünümü ve hareket
+- Ufkun üstünde açısal çizgi uzaması (tek tam ekran geçişi), yol kenarında ışık çizgileri; frende 0,15 sn'de söner.
+- Diskler, stoplar ve yoldaki kızıllık frenle büyür.
+- Yol: derz, yama, sıklaşan fren çizgisi, düzlükte de kenar işareti.
+- Paketlerde yazılı ama gösterilmeyen hava (kar, kum, yaprak, kor, yağmur, kıvılcım), ağaç ve bayrakta rüzgâr, tekerden toz/su/kar.
+
+### 5. Ses ve titreşim
+Devir bantlı motor (gaz açık/kapalı), rüzgâr ve yol sesi hızla duyulur, geçiş "vuuş"u, bordür, fren, start devri, tünel yankısı, temas. Titreşim: fren, vites, bordür, iniş, yoldan çıkış. Gerçek motor kaydı indirmek gerekirse dosya, kaynak ve boyutla önce sorulur.
+
+### 6. Yarış
+Takılan araç oyun dışı sayılır. Bariyere çarpan parçalar dağılır, sarsıntı ve ses gelir. Tekrar deneme sahneyi yeniden kurmaz. Rakip aralıkları geçişleri yarışa yayar. Her dünyanın sabit bir tutunması ve huyu olur.
+
+### 7. Döngü
+- **Kendi araban:** beş fizik karakteri; oyuncu seçer ve saklar. Yükseltme adımı ≈ 0,5 sn; ilerleme dünyayla sıfırlanmaz.
+- **Rakipler:** dünya başına dört ad, numara, huy. 10. bölümde teke tek patron; yenince arabası açılır.
+- **Günün pisti:** tarihten kurulan pist, üç hak. Seri; haftada bir kaçırma hakkı. Çevrim dışı.
+- **Üç hedef:** kazan, süreyi geç, özel görev. En iyi sürüş yolda ışık izi olarak görünür.
+
+## Sıra
+A: §1–4 (his) → B: §5–6 → C: §7 → test, eski/yeni video, push.
