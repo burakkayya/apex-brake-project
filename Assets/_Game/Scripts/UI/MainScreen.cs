@@ -103,7 +103,10 @@ namespace ApexBrake.UI
         public void PressRace() { if (CanRace) SceneFlow.StartRace(GameSession.Instance, _view); }
         public void OpenDaily() { if (_daily != null) _daily.Open(); }
         public void OpenMap() { if (_map != null) _map.Open(); }
-        public void OpenWorlds() { if (_worlds != null) _worlds.Open(); }
+        public void OpenWorlds() { Binilebilir(); if (_worlds != null) _worlds.Open(); }
+        /// <summary>Kilitli arabaya bakarken başka sayfaya geçince seçili arabaya dönülür (yarış düğmesi oralarda da çalışsın).</summary>
+        public void Binilebilir() { var s = GameSession.Instance; if (s != null && !CarOwned) ShowCar(s.State.Car); }
+        void OnApplicationFocus(bool odak) { if (odak) Refresh(); }   // arka planda gün dönmüş olabilir
         public void OpenSettings() { if (_settings != null) _settings.Open(); }
 
         public void Refresh()
@@ -172,7 +175,9 @@ namespace ApexBrake.UI
             _baslik = U.Rect("Baslik", _safe, U.TopLeft, U.TopLeft, new Vector2(55f, -205f), new Vector2(970f, 330f));
             worldText = Stil.Yazi("Dunya", _baslik, U.TopLeft, new Vector2(405f, -78f), new Vector2(810f, 160f), 144f, Color.white, Theme.Font.Title, TextAlignmentOptions.Left); Stil.Sert(worldText);
             levelText = Stil.Etiket("Bolum", _baslik, U.TopLeft, U.TopLeft, new Vector2(0f, -166f), 86f, 47f, Stil.Sari);
-            for (int i = 0; i < 3; i++) _yildiz[i] = Stil.Simge("star_bos", levelText.transform.parent, U.Right, new Vector2(52f + i * 74f, 0f), 66f);
+            // yıldızlar etiketin içinde: arka plan ne olursa olsun okunur
+            levelText.transform.parent.GetComponent<EtiketEni>().bosluk = 78f + 3f * 62f; levelText.rectTransform.anchoredPosition += new Vector2(-93f, 0f);
+            for (int i = 0; i < 3; i++) _yildiz[i] = Stil.Simge("star_bos", levelText.transform.parent, U.Right, new Vector2(-52f - (2 - i) * 62f, 0f), 56f);
             infoText = Stil.Etiket("Bilgi", _baslik, U.TopLeft, U.TopLeft, new Vector2(0f, -264f), 66f, 41f, Color.white); infoText.transform.parent.GetComponent<EtiketEni>().bosluk = 56f;
 
             // ---- alt: araba adı, yükseltmeler, düğmeler ----

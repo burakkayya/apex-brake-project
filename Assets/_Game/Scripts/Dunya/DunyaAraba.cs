@@ -163,12 +163,12 @@ namespace ApexBrake.Dunya
                 if (!var || o.x < sol.x) sol = o; if (!var || o.x > sag.x) sag = o; var = true;
             }
             if (!var || sag.x - sol.x < .5f) return;
-            _mIz = Mal("DunyaParlak", m => { m.EnableKeyword("_TOPLAMALI"); m.SetFloat("_Kay2", (float)BlendMode.One); m.SetFloat("_Hed", (float)BlendMode.One); m.SetFloat("_Yaz", 0f); m.renderQueue = (int)RenderQueue.Transparent + 5; });
+            _mIz = Mal("DunyaParlak", m => { m.EnableKeyword("_TOPLAMALI"); m.EnableKeyword("_KENAR"); m.SetFloat("_Kay2", (float)BlendMode.One); m.SetFloat("_Hed", (float)BlendMode.One); m.SetFloat("_Yaz", 0f); m.renderQueue = (int)RenderQueue.Transparent + 5; });
             for (int i = 0; i < 2; i++)
             {
                 var go = new GameObject("LambaIzi"); go.transform.SetParent(skin, false); go.transform.localPosition = i == 0 ? sol : sag;
                 var t = _iz[i] = go.AddComponent<TrailRenderer>(); t.sharedMaterial = _mIz; t.shadowCastingMode = ShadowCastingMode.Off; t.receiveShadows = false; t.lightProbeUsage = LightProbeUsage.Off;
-                t.time = .17f; t.minVertexDistance = .3f; t.widthCurve = new AnimationCurve(new Keyframe(0f, .15f), new Keyframe(1f, .02f)); t.numCapVertices = 0; t.alignment = LineAlignment.View; t.emitting = false;
+                t.time = .17f; t.minVertexDistance = .3f; t.widthCurve = new AnimationCurve(new Keyframe(0f, .24f), new Keyframe(1f, .05f)); t.numCapVertices = 0; t.alignment = LineAlignment.View; t.emitting = false;
             }
         }
 

@@ -14,29 +14,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: ApexBrake.Racing::ApexBrake.Racing.SesBankasi
   motorlar:
   - ad: v8_truck
-    gaz: {fileID: 8300000, guid: d7eea3815c551af45a78a78d8da44dc6, type: 3}
-    bos: {fileID: 8300000, guid: 640fea1de8a513442b49e74594442b61, type: 3}
+    azami: 5400
+    gaz:
+    - {fileID: 8300000, guid: 0a175e61ca09bc14ea7ec998fd4b3178, type: 3}
+    - {fileID: 8300000, guid: 5236d639dc0cca1468bd2ecb8e6da64a, type: 3}
+    - {fileID: 8300000, guid: 2fbbd43b04c6d834693d803840fec7ac, type: 3}
+    - {fileID: 8300000, guid: 150d488591d1e024c993c489f5b915e3, type: 3}
+    bos:
+    - {fileID: 8300000, guid: ba1779670bfa3d440b32a289db416ae8, type: 3}
+    - {fileID: 8300000, guid: 05b2a1dd36dd11942a850a9af13767bb, type: 3}
+    - {fileID: 8300000, guid: 79db16462f4f6bb4a8b9e944b9137031, type: 3}
+    - {fileID: 8300000, guid: 218eda2a4e5943844a3ce622933e164d, type: 3}
   - ad: v8_muscle
-    gaz: {fileID: 8300000, guid: a6b6b26c26facba499467d396222289f, type: 3}
-    bos: {fileID: 8300000, guid: af6b7145d085ea845beb7fdbb3dbe6ff, type: 3}
+    azami: 6600
+    gaz:
+    - {fileID: 8300000, guid: 3c0078cfc24fc7d46a62bb37f990e234, type: 3}
+    - {fileID: 8300000, guid: 0496f960a188b24468e5a2d244bad6ef, type: 3}
+    - {fileID: 8300000, guid: 513ee50560808d746a219d921ab1f7ad, type: 3}
+    - {fileID: 8300000, guid: 627785fbf531eb5488b1989be3480b27, type: 3}
+    bos:
+    - {fileID: 8300000, guid: 4d7724d376b620c469e557f0a4cc4252, type: 3}
+    - {fileID: 8300000, guid: 594ae901cb2da464fb8b0d611260a755, type: 3}
+    - {fileID: 8300000, guid: eb14bc0802a8f9b47b2deb73ec6fb6c6, type: 3}
+    - {fileID: 8300000, guid: 663de9dfef041c64086d017e63fa4576, type: 3}
   - ad: baja
-    gaz: {fileID: 8300000, guid: 82e928b9a8b5c8b4196f0820e853524d, type: 3}
-    bos: {fileID: 8300000, guid: b56b167e4d98dfa479855e50b3906032, type: 3}
+    azami: 7000
+    gaz:
+    - {fileID: 8300000, guid: 5d4aef5ed9c532647a1e65914734ee73, type: 3}
+    - {fileID: 8300000, guid: abbf250dfd8c9af4d9e4afce40ea4dca, type: 3}
+    - {fileID: 8300000, guid: 427fa3fc4cc12a44d96c9234f2ffe898, type: 3}
+    - {fileID: 8300000, guid: ad7230d2879b4c640950d06630f4371d, type: 3}
+    bos:
+    - {fileID: 8300000, guid: aa69820047385e447a34514a008d6388, type: 3}
+    - {fileID: 8300000, guid: 605daea025737c74abc2ae4f7fa23772, type: 3}
+    - {fileID: 8300000, guid: df9ba4907d88c9d40af93fee86623822, type: 3}
+    - {fileID: 8300000, guid: a03570f0fc0a4454cbb21b213969b3dd, type: 3}
   - ad: boxer
-    gaz: {fileID: 8300000, guid: 1f34247e19234c64096a2d5480956c49, type: 3}
-    bos: {fileID: 8300000, guid: 9a175e48abda03e43af35d327a43a013, type: 3}
+    azami: 7000
+    gaz:
+    - {fileID: 8300000, guid: ed172f794cecc2049ab43d0732d6b5ba, type: 3}
+    - {fileID: 8300000, guid: 80a7c2ad6a4455f4e80a50928df5f6f5, type: 3}
+    - {fileID: 8300000, guid: e38bea5d0515ef14fbf9631f330e8c8c, type: 3}
+    - {fileID: 8300000, guid: 31071f0357be44e488ae80ebe6135dfb, type: 3}
+    bos:
+    - {fileID: 8300000, guid: ad1b8de73f81fa34abe686da01c9188c, type: 3}
+    - {fileID: 8300000, guid: af2ad215d23e130499abdf5b3d6d865a, type: 3}
+    - {fileID: 8300000, guid: 74b277d46d5d57d42a4667c2abd5c1b5, type: 3}
+    - {fileID: 8300000, guid: 8f702adccabdfa642ab67f645c485bdc, type: 3}
   - ad: turbo4
-    gaz: {fileID: 8300000, guid: d47da4f5cd7ac1146993215381902b23, type: 3}
-    bos: {fileID: 8300000, guid: 7d8a7732691c2d5488fbd7f0df92ca3d, type: 3}
+    azami: 7600
+    gaz:
+    - {fileID: 8300000, guid: 0f3ef2a8bc97c6e48b9b1dd31ab66173, type: 3}
+    - {fileID: 8300000, guid: c9c95adfb3551ed468d1144ed5c3cc78, type: 3}
+    - {fileID: 8300000, guid: 1dfedc9a14c57eb4f9625c91ab22ec1d, type: 3}
+    - {fileID: 8300000, guid: 266be694390f5b746802aeb6ae080a00, type: 3}
+    bos:
+    - {fileID: 8300000, guid: 9cb186de9867a9e40ae7437ae7a3c3cc, type: 3}
+    - {fileID: 8300000, guid: ae852e7d9b619924a92583e0473a49e0, type: 3}
+    - {fileID: 8300000, guid: dbf6a03c22c5a63468e900eda7b9158a, type: 3}
+    - {fileID: 8300000, guid: 2b46a709bd9585c4e91f37094f0ab505, type: 3}
   - ad: diesel
-    gaz: {fileID: 8300000, guid: b4fc52a191660c640ab9ab661aed9f20, type: 3}
-    bos: {fileID: 8300000, guid: a9e06cef6314bc44ea54a9601df3dd83, type: 3}
+    azami: 4400
+    gaz:
+    - {fileID: 8300000, guid: b2d34f33f4c26da469fffe657231d3cc, type: 3}
+    - {fileID: 8300000, guid: 448dceb9644c4004388e01b0ed38b918, type: 3}
+    - {fileID: 8300000, guid: a61c6803569902f42bb616ba0132351b, type: 3}
+    - {fileID: 8300000, guid: 8ba18279c1d93444ebac8b5b811dae2a, type: 3}
+    bos:
+    - {fileID: 8300000, guid: 5ebe3dbee0c53f84a8a195eddee7bce8, type: 3}
+    - {fileID: 8300000, guid: 2ae447222fc3d9b4e8bbcecfc4fe01fd, type: 3}
+    - {fileID: 8300000, guid: b16221946c57fdd43a26e838f5360ba7, type: 3}
+    - {fileID: 8300000, guid: 8769cfde1c3a23040a70293db3563583, type: 3}
   - ad: flat_high
-    gaz: {fileID: 8300000, guid: 0daa32f1fd225a248af72ac0abfb843d, type: 3}
-    bos: {fileID: 8300000, guid: 94802e146cf32f344b70387cb0b1c97a, type: 3}
+    azami: 9000
+    gaz:
+    - {fileID: 8300000, guid: 369950bafe2fdf144b7c7610743f5797, type: 3}
+    - {fileID: 8300000, guid: c7e5a1bf12347074a9a041b740076619, type: 3}
+    - {fileID: 8300000, guid: 5426a535d79dae74fa5e38524d6d6b77, type: 3}
+    - {fileID: 8300000, guid: 07c9ff35c463f89448bc6945cb6fbf47, type: 3}
+    bos:
+    - {fileID: 8300000, guid: 13206e8a7f80bc54f970382cdcfd7067, type: 3}
+    - {fileID: 8300000, guid: 796376aea65037b428542d429b0a2189, type: 3}
+    - {fileID: 8300000, guid: e3c1bbfa1ef9f2140b6485b84518da53, type: 3}
+    - {fileID: 8300000, guid: f0abb14be69ed22409bde0e62cdae744, type: 3}
   - ad: electric
-    gaz: {fileID: 8300000, guid: f2e1a23ce81293b43b88902d64a41d87, type: 3}
-    bos: {fileID: 8300000, guid: 410d2cd042ecdb344ab916594a334f04, type: 3}
+    azami: 12000
+    gaz:
+    - {fileID: 8300000, guid: 311de9e0340621540aee47d2363e5df3, type: 3}
+    - {fileID: 8300000, guid: fe7adb7d8e66a9f429e4dfaf9d88ea6e, type: 3}
+    - {fileID: 8300000, guid: 8c14fd201d19d024fb311d3e57cc1f00, type: 3}
+    - {fileID: 8300000, guid: 0b1a190fbdefc2441904306df79a03a5, type: 3}
+    bos:
+    - {fileID: 8300000, guid: 6c7f9fbf2f33dd346bdc979269b3c904, type: 3}
+    - {fileID: 8300000, guid: 8b1032139631b0547a029f136e7c369c, type: 3}
+    - {fileID: 8300000, guid: db6cfc47728d3084e8c01a15aad665b3, type: 3}
+    - {fileID: 8300000, guid: bfd25fdac8ba6e54cac995c71937635b, type: 3}
   ortam:
   - {fileID: 8300000, guid: c4d8dddf2bb7b2e4a8bf1548dc668228, type: 3}
   - {fileID: 8300000, guid: 66deecde75ec36247823e6600fcf573f, type: 3}
@@ -109,6 +181,25 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7fe93ca0cce32c2498b7763112452a7d, type: 3}
   - {fileID: 8300000, guid: 32cc245b2e2b90742a9b0ca07f96dff7, type: 3}
   - {fileID: 8300000, guid: 919a5f70fd380a9408196363d4419ba9, type: 3}
+  sacilma:
+  - {fileID: 8300000, guid: 62c5b7ac880fc754ba5ec16ea894aaca, type: 3}
+  - {fileID: 8300000, guid: 40765e0061f0fda479eadad56215071b, type: 3}
+  sarj: {fileID: 8300000, guid: f7e518aa7f05b444e8259bcd0b04022b, type: 3}
+  bosal: {fileID: 8300000, guid: 4dc3701a4cf399a44be0a20cb6bd4e66, type: 3}
+  gecis: {fileID: 8300000, guid: b274b2d836a9aac46b04054a4e1a337a, type: 3}
+  ustGecit: {fileID: 8300000, guid: d5795b7f9b8614740a7124408a439eee, type: 3}
+  muzikA:
+  - {fileID: 8300000, guid: 0f8518716ee0ca14098c5c7eace43580, type: 3}
+  - {fileID: 8300000, guid: 1408be28158375f468e5709630f93b0d, type: 3}
+  - {fileID: 8300000, guid: 04b4b736e9f1ac84f92d28dade8812d0, type: 3}
+  - {fileID: 8300000, guid: 3c74aea21649b394082e846d876f51f1, type: 3}
+  - {fileID: 8300000, guid: d83b7a194faf3934d8f1baa716307133, type: 3}
+  muzikB:
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 1145daa930ad05c4a829ad5d5f9a6561, type: 3}
+  - {fileID: 8300000, guid: eecf569400b1e3f4a9d2cf9c73faa463, type: 3}
+  - {fileID: 8300000, guid: 4ea96afbd6c7d3f4d9e0e9f7e0ba7839, type: 3}
+  - {fileID: 8300000, guid: a4691eb7493b70f4aa27b29273259d7e, type: 3}
   surtunme: {fileID: 8300000, guid: 507597dfce2c3d4409fed9e7da69c43a, type: 3}
   ruzgar: {fileID: 8300000, guid: 0beac13fab25e1d49acf6de46d983ce6, type: 3}
   vites: {fileID: 8300000, guid: 736e8e715809074478e16c95b805c21e, type: 3}

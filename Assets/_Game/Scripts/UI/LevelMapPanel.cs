@@ -64,7 +64,7 @@ namespace ApexBrake.UI
 
         public void Open()
         {
-            _sayfa.Ac(); Redraw(); _sonBoy = 0f; _odak = Yer(_owner.ViewLevel - 1).y / H; LateUpdate();
+            _owner.Binilebilir(); _sayfa.Ac(); Redraw(); _sonBoy = 0f; _odak = Yer(_owner.ViewLevel - 1).y / H; LateUpdate();
             for (int i = 0; i < _d.Length; i++) { Tw.Kill(_d[i].Rt); Tw.Scale(_d[i].Rt, 0f, 1f, .35f, Ease.OutBack, .1f + i * .045f); }
             Tw.Kill(_alt); Tw.Move(_alt, new Vector2(0f, -AltBoy), new Vector2(0f, 40f), .4f, Ease.OutBack, .3f);
         }

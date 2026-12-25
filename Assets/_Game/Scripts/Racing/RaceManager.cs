@@ -47,7 +47,7 @@ namespace ApexBrake.Racing
         public float startDistance = 10f;
         /// <summary>Kademeli start: oyuncu en arkada (startDistance), botlar önünde birer gridStagger arayla (en güçlü bot en önde).</summary>
         public bool playerStartsLast = true;
-        public float gridStagger = 7f;
+        public float gridStagger = 10f;
         [Tooltip("Yarışçı sayısı (en çok 5; testler için daha az)")]
         public int racerCount = RacerCount;
         [Tooltip("Ev şeritleri (dizin = yarışçı); boşsa 2,0,1,3,4")]
@@ -315,7 +315,7 @@ namespace ApexBrake.Racing
             var f = path.ForwardAt(distance); f.y = 0f;
             e.Driver.TargetLateral = lat;
             e.LineTarget = lat;
-            if (e.IsPlayer) { _lineWant = lat; _lineVel = 0f; if (input != null) input.TakeSlide(); }
+            e.LineVel = 0f; if (e.IsPlayer) { _lineWant = lat; if (input != null) input.TakeSlide(); }
             e.Motor.PlaceAt(path.PointAt(distance, lat), Quaternion.LookRotation(f.normalized, Vector3.up));
             e.Distance = distance;
             e.Lateral = lat;
@@ -455,7 +455,6 @@ namespace ApexBrake.Racing
                 return;
             }
             if (e.IsPlayer && e.Bot == null) { PlayerLine(e, i, dt); return; }
-            e.Driver.Follow = false;
             // Ev şeridi ileriye de bakılarak alınır: daralma yaklaşırken sürücü birleşmeye önceden başlar (gerçek tutunmada araç
             // yana anında kayamaz), yol genişlerken ise yol gerçekten genişleyene dek içeride kalır (ikisinden merkeze yakın olan).
             var path = track.Path;
@@ -466,9 +465,7 @@ namespace ApexBrake.Racing
             float halfWidth = Mathf.Min(path.HalfWidthAt(e.Distance), path.HalfWidthAt(e.Distance + 25f));
             float planned = _planner.Plan(i, home, halfWidth, _traffic, dt, StraightAhead(e.Distance, 50f));
             e.IsOvertaking = _planner.IsOvertaking(i);
-            float rate = Mathf.Max(LineShiftMin, LineShiftPerSpeed * Mathf.Abs(_traffic[i].Speed));
-            e.LineTarget = Mathf.MoveTowards(e.LineTarget, planned, rate * dt);
-            e.Driver.TargetLateral = e.LineTarget;
+            FollowLine(e.Driver, ref e.LineTarget, ref e.LineVel, planned, Mathf.Max(LineShiftMin, LineShiftPerSpeed * Mathf.Abs(_traffic[i].Speed)), BotShiftAccel, dt);
         }
 
         /// <summary>Ekran genişliği kadar kaydırma yolda bu kadar metredir (%12 ≈ bir şerit).</summary>
@@ -476,8 +473,8 @@ namespace ApexBrake.Racing
         /// <summary>Oyuncunun çizgisi yol kenarına bundan yakın olamaz (m).</summary>
         public const float PlayerEdge = 1.05f;
         /// <summary>Oyuncunun çizgi değiştirmesi: en yüksek yanal hız (ileri hızın oranı ve üst sınır) ve yanal ivme (m/s²).</summary>
-        public const float PlayerShiftPerSpeed = 0.22f, PlayerShiftMax = 6.5f, PlayerShiftAccel = 8f;
-        float _lineWant, _lineVel;
+        public const float PlayerShiftPerSpeed = 0.22f, PlayerShiftMax = 6.5f, PlayerShiftAccel = 8f, BotShiftAccel = 5f;
+        float _lineWant;
         /// <summary>Oyuncunun seçtiği çizgi (m, + sağ).</summary>
         public float PlayerLineWant => _lineWant;
 
@@ -493,17 +490,21 @@ namespace ApexBrake.Racing
             float ahead = Mathf.Max(0.5f, path.HalfWidthAt(Mathf.Min(e.Distance + Mathf.Max(20f, 1.4f * v), path.TotalLength - 0.1f)) - PlayerEdge);
             if (State != RaceState.Countdown && !e.IsOut && !e.Finished) _lineWant = Mathf.Clamp(_lineWant + slide * SlideMeters, -here, here);
             float want = Mathf.Clamp(_lineWant, -Mathf.Min(here, ahead), Mathf.Min(here, ahead));
-            float vmax = Mathf.Min(PlayerShiftMax, PlayerShiftPerSpeed * v), gap = want - e.LineTarget;
-            // varışta durabilecek hız: v² = 2·a·s
-            float aim = Mathf.Sign(gap) * Mathf.Min(vmax, Mathf.Sqrt(2f * PlayerShiftAccel * 0.75f * Mathf.Abs(gap)));
-            float before = _lineVel;
-            _lineVel = Mathf.MoveTowards(_lineVel, aim, PlayerShiftAccel * dt);
-            if (Mathf.Abs(gap) < 0.03f && Mathf.Abs(_lineVel) < 0.5f) { e.LineTarget = want; _lineVel = 0f; } else e.LineTarget += _lineVel * dt;
             e.IsOvertaking = false;
-            e.Driver.Follow = true;
-            e.Driver.TargetLateral = e.LineTarget;
-            e.Driver.TargetLateralSpeed = _lineVel;
-            e.Driver.TargetLateralAccel = (_lineVel - before) / dt;
+            FollowLine(e.Driver, ref e.LineTarget, ref e.LineVel, want, Mathf.Min(PlayerShiftMax, PlayerShiftPerSpeed * v), PlayerShiftAccel, dt);
+        }
+
+        /// <summary>Çizgiyi istenen yere sınırlı yanal hız ve ivmeyle taşır; direksiyon (iz takibi) bu hareketi bilerek izler. Bütün arabalar için aynıdır.</summary>
+        public static void FollowLine(LineDriver driver, ref float line, ref float vel, float want, float vmax, float accel, float dt)
+        {
+            float gap = want - line, before = vel;
+            float aim = Mathf.Sign(gap) * Mathf.Min(vmax, Mathf.Sqrt(2f * accel * 0.75f * Mathf.Abs(gap)));   // varışta durabilecek hız: v² = 2·a·s
+            vel = Mathf.MoveTowards(vel, aim, accel * dt);
+            if (Mathf.Abs(gap) < 0.03f && Mathf.Abs(vel) < 0.5f) { line = want; vel = 0f; } else line += vel * dt;
+            driver.Follow = true;
+            driver.TargetLateral = line;
+            driver.TargetLateralSpeed = vel;
+            driver.TargetLateralAccel = (vel - before) / dt;
         }
 
         /// <summary>Önümüzdeki <paramref name="range"/> m tam genişlikte düzlük mü (savunma yalnızca orada yapılır).</summary>
@@ -528,7 +529,7 @@ namespace ApexBrake.Racing
 
         /// <summary>Çizgi kayma hızı: en az (m/s) ve ileri hızın oranı (tan ≈ 4 derece). Gerçek tutunmada ani yanal manevra arkayı
         /// kaydırıyordu (100 km/sa'te 0,7 sn'de 3,2 m şerit değişimi); gerçek sürücü gibi yumuşak.</summary>
-        public const float LineShiftMin = 1.6f, LineShiftPerSpeed = 0.07f;
+        public const float LineShiftMin = 1.6f, LineShiftPerSpeed = 0.09f;
 
         static uint _globalSeed = 2166136261u;
         uint NextSeed()

@@ -56,6 +56,7 @@ namespace ApexBrake.Racing
             _motor.GearChanged -= OnGear;
             _motor.GearChanged += OnGear;
             _motor.ReleaseStarted -= OnRelease; _motor.ReleaseStarted += OnRelease;
+            _motor.Placed -= OnPlaced; _motor.Placed += OnPlaced;
 
             for (int i = 0; i < 4; i++)
             {
@@ -296,7 +297,7 @@ namespace ApexBrake.Racing
                 float rpm = _motor.EngineOn ? _motor.Rpm : 0.1f;
                 bool bekliyor = !_motor.EngineOn && GeriSayim >= 0f && speed < 1f; float gazla = 0f;
                 if (bekliyor) { gazla = Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 1.5f, (transform.position.x + transform.position.z) * .37f) * 2.6f - 1.05f) * (.35f + .65f * GeriSayim); rpm = .12f + .62f * gazla; }   // başlamadan gaz ver, bırak
-                _devir = Mathf.MoveTowards(_devir, rpm, dt * (rpm > _devir ? 2.8f : 2.0f));
+                float devirdi = _devir; _devir = Mathf.MoveTowards(_devir, rpm, dt * (rpm > _devir ? 2.8f : 2.0f));
                 if (!_kayitli) _engine.pitch = Mathf.Lerp(_engine.pitch, Mathf.Lerp(_fx.pitchIdle, _fx.pitchMax, rpm) * _classPitch, 1f - Mathf.Exp(-dt * 18f));
                 float baseVol = _player ? _fx.playerEngineVolume : _fx.botEngineVolume;
                 float load = _motor.EngineOn && !_motor.Brake ? 1f : 0.65f;
@@ -304,7 +305,7 @@ namespace ApexBrake.Racing
                 float ses = baseVol * (1f - 0.35f * _shiftDip) * GameSettings.Sfx;
                 if (_bos != null && _kayitli)
                 {
-                    bool gaz = bekliyor ? gazla > .1f && rpm > _devir : _motor.EngineOn && !_motor.Brake && !_motor.Shifting;
+                    bool gaz = bekliyor ? gazla > .1f && _devir >= devirdi : _motor.EngineOn && !_motor.Brake && !_motor.Shifting;
                     _gaz = Mathf.MoveTowards(_gaz, gaz ? 1f : 0f, dt * 9f); if (_motor.Releasing) ses *= 1.2f;
                     MotorKaristir(ses * Mathf.Sqrt(_gaz), ses * 0.8f * Mathf.Sqrt(1f - _gaz));
                 }
@@ -330,9 +331,16 @@ namespace ApexBrake.Racing
             }
         }
 
+        /// <summary>Araba yeni yerine kondu (tekrar deneme, yeniden doğma): önceki yerin izi, havada kalışı ve sürtmesi taşınmaz.</summary>
+        void OnPlaced()
+        {
+            for (int i = 0; i < 4; i++) { if (_skid[i] != null) { _skid[i].emitting = false; _skid[i] = null; } _skidOffTimer[i] = 0f; }
+            _hava = _dusus = _surt = 0f; _frendi = false;
+        }
+
         void OnDestroy()
         {
-            if (_motor != null) { _motor.GearChanged -= OnGear; _motor.ReleaseStarted -= OnRelease; }
+            if (_motor != null) { _motor.GearChanged -= OnGear; _motor.ReleaseStarted -= OnRelease; _motor.Placed -= OnPlaced; }
             while (_segments.Count > 0) { var g = _segments.Dequeue(); if (g != null) Destroy(g); }
         }
     }

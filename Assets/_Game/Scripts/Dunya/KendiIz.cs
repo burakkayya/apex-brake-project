@@ -28,9 +28,12 @@ namespace ApexBrake.Dunya
 
         void Oku() { _iz = _oturum != null && !_oturum.DailyTrack.HasValue && _track != null ? IzKaydi.Oku(_track.world, _track.level) : null; }
 
+        // yarış saati fizik adımıyla ilerler; görüntü, arabalar gibi iki adımın arasını doldurur
+        float An() => _race.Player.Finished ? _race.ElapsedTime : Mathf.Max(0f, _race.ElapsedTime + Mathf.Clamp(Time.time - Time.fixedTime, 0f, Time.fixedDeltaTime) - Time.fixedDeltaTime);
+
         void LateUpdate()
         {
-            float d = 0f; bool var = _iz != null && _race != null && _race.State == RaceState.Racing && _race.Racers.Count > 0 && _iz.Yer(_race.ElapsedTime, out d, out _);
+            float d = 0f; bool var = _iz != null && _race != null && _race.State == RaceState.Racing && _race.Racers.Count > 0 && _iz.Yer(An(), out d, out _);
             _guc = Mathf.MoveTowards(_guc, var ? 1f : 0f, Time.deltaTime * 2f); if (var) Bas = d; if (_guc <= 0f || _track.Path == null) { Bas = -1f; if (_r != null) _r.enabled = false; return; }
             if (_m == null) Kur();
             _r.enabled = true; float son = Mathf.Max(0f, Bas - Kuyruk);

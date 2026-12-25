@@ -13,14 +13,18 @@ Shader "ApexBrake/Dunya/Parlak"
             #pragma vertex V
             #pragma fragment F
             #pragma multi_compile_local _ _TOPLAMALI
+            #pragma multi_compile_local _ _KENAR   // şeridin iki kenarı yumuşar (ışık izi)
             #include "DunyaOrtak.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _Renk; float _Carp, _Sisli, _Kay2, _Hed, _Yaz, _Kay;
             CBUFFER_END
-            struct A { float4 p : SV_POSITION; half4 c : COLOR; half4 sis : TEXCOORD0; };
-            A V(DnGiris i) { A o; float3 w = TransformObjectToWorld(i.k.xyz); o.p = DnUzagaKoy(TransformWorldToHClip(w)); o.c = half4(lerp(1.0, DnLin(i.c.rgb), _Renk.a) * _Renk.rgb * _Carp, 1); o.sis = DnSisHesap(-TransformWorldToView(w).z); o.sis.a *= _Sisli; return o; }
+            struct A { float4 p : SV_POSITION; half4 c : COLOR; half4 sis : TEXCOORD0; half en : TEXCOORD1; };
+            A V(DnGiris i, float2 uv : TEXCOORD0) { A o; o.en = uv.y * 2.0 - 1.0; float3 w = TransformObjectToWorld(i.k.xyz); o.p = DnUzagaKoy(TransformWorldToHClip(w)); o.c = half4(lerp(1.0, DnLin(i.c.rgb), _Renk.a) * _Renk.rgb * _Carp, 1); o.sis = DnSisHesap(-TransformWorldToView(w).z); o.sis.a *= _Sisli; return o; }
             half4 F(A i) : SV_Target
             {
+                #ifdef _KENAR
+                    half kn = 1.0h - i.en * i.en; i.c.rgb *= kn * kn;
+                #endif
                 #ifdef _TOPLAMALI
                     return half4(i.c.rgb * (1.0h - i.sis.a) * _DnAyar.x, 1);
                 #else

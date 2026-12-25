@@ -12,10 +12,14 @@ namespace ApexBrake.UI
     {
         public long Reward;
         public bool LevelUnlocked, WorldUnlocked, Record;
+        /// <summary>Son dünya da bitti (açılacak yeni dünya yok).</summary>
+        public bool AllDone;
         /// <summary>Bu yarıştan önce alınmış hedefler (<see cref="Goals"/> bitleri) ve günün pistinde önceki madalya.</summary>
         public int StarsBefore, MedalBefore;
         /// <summary>Yarışla kazanılan araba (−1 = yok).</summary>
         public int NewCar;
+        /// <summary>Yarışla kazanılan bütün arabalar (patron galibiyeti yıldız arabasını da açabilir); yoksa null.</summary>
+        public System.Collections.Generic.List<int> NewCars;
     }
 
     /// <summary>
@@ -133,8 +137,8 @@ namespace ApexBrake.UI
             var o = new RaceOutcome { StarsBefore = State.Stars[level - 1], NewCar = -1 }; var vardi = new bool[Cars.PerWorld];
             for (int i = 0; i < vardi.Length; i++) vardi[i] = Cars.Owned(State, Cars.Id(yer.world, i));
             long reward = Progression.ApplyRaceResult(State, Balance, level, r);
-            for (int i = 0; i < vardi.Length; i++) if (!vardi[i] && Cars.Owned(State, Cars.Id(yer.world, i))) o.NewCar = Cars.Id(yer.world, i);
-            o.Reward = reward; o.LevelUnlocked = State.UnlockedLevel > before; o.WorldUnlocked = !bitti && State.WorldCompleted; o.Record = sure > 0 && State.BestTime[level - 1] < sure; Outcome = o;
+            for (int i = 0; i < vardi.Length; i++) if (!vardi[i] && Cars.Owned(State, Cars.Id(yer.world, i))) { o.NewCar = Cars.Id(yer.world, i); (o.NewCars ??= new System.Collections.Generic.List<int>()).Add(o.NewCar); }
+            o.Reward = reward; o.LevelUnlocked = State.UnlockedLevel > before; bool yeniBitti = !bitti && State.WorldCompleted; o.WorldUnlocked = yeniBitti && yer.world < State.Worlds.Length; o.AllDone = yeniBitti && !o.WorldUnlocked; o.Record = sure > 0 && State.BestTime[level - 1] < sure; Outcome = o;
             if (State.UnlockedLevel > before) _selected = State.UnlockedLevel;   // garaja dönünce yeni bölüm seçili
             Save();
             Changed?.Invoke();

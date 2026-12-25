@@ -26,7 +26,7 @@ namespace ApexBrake.Tests.PlayMode
             public Collider[] Colliders;
             public bool Finished, Out; public float FinishTime, OutDistance; public OutReason Reason;
             public float PassTime = -1f;            // 100 m'yi geçtiği an (farklı start mesafeleri için)
-            public float MaxSlip;
+            public float MaxSlip, Line, LineVel;
             public readonly List<Vector2> BrakeTrace = new List<Vector2>();   // (mesafe, fren 0/1) her adım
             public bool Done => Finished || Out;
         }
@@ -61,7 +61,7 @@ namespace ApexBrake.Tests.PlayMode
                 var f = path.ForwardAt(start); f.y = 0f;
                 motor.PlaceAt(path.PointAt(start, lat), Quaternion.LookRotation(f.normalized, Vector3.up));
                 r.Driver.Path = path;
-                r.Driver.TargetLateral = lat;
+                r.Driver.TargetLateral = lat; r.Line = lat;
                 r.Bot = motor.gameObject.AddComponent<BotDriver>();
                 r.Bot.Track = Track;
                 r.Bot.Profile = profile;
@@ -93,7 +93,7 @@ namespace ApexBrake.Tests.PlayMode
                         float hNow = Home(r.Lane, r.Driver.Distance), hAhead = Home(r.Lane, Mathf.Min(r.Driver.Distance + ahead, total - 0.1f));
                         float want = (Mathf.Abs(hAhead) < Mathf.Abs(hNow) ? hAhead : hNow) + r.Bot.LineOffset;
                         float rate = Mathf.Max(RaceManager.LineShiftMin, RaceManager.LineShiftPerSpeed * r.Motor.Body.linearVelocity.magnitude);   // RaceManager gibi yumuşak
-                        r.Driver.TargetLateral = Mathf.MoveTowards(r.Driver.TargetLateral, want, rate * 0.02f);
+                        RaceManager.FollowLine(r.Driver, ref r.Line, ref r.LineVel, want, rate, RaceManager.BotShiftAccel, 0.02f);
                         if (r.Driver.Distance >= total - 0.01f)
                         {
                             r.Finished = true; r.FinishTime = Clock;

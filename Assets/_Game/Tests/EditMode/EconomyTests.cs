@@ -50,7 +50,7 @@ namespace ApexBrake.Tests.EditMode
         [Test] public void Rivals_AreBehindTheTypicalPlayer_AndTheBossIsClosest()
         {
             for (int l = 1; l < 10; l++) Assert.GreaterOrEqual(T.RivalMargin[l - 1], T.RivalMargin[l], $"bölüm {l}");
-            Assert.Greater(T.RivalMargin[9], 0); Assert.Less(Economy.RivalFactors(T, 1, 1).Engine, 1f);
+            Assert.That(T.RivalMargin[9], Is.InRange(-0.5, 0.5), "patron, bölümün beklediği oyuncuyla başa baş"); Assert.Less(Economy.RivalFactors(T, 1, 1).Engine, 1f);
         }
 
         /// <summary>Her bölümü bir kez kazanıp hedeflerin yarısını alan oyuncu, rakiplerin varsaydığı kadar yükseltme alabilmeli.</summary>

@@ -17,7 +17,7 @@ namespace ApexBrake.Game
         /// <summary>Beklenen kazancın, her bölümü bir kez kazanıp hedeflerin yarısını almaya oranı (tekrar denemeler).</summary>
         public double ReplayFactor = 1.2;
         /// <summary>Rakibin, o yerdeki ortalama oyuncudan kaç yükseltme geride olduğu (bölüm sırasıyla; patron denk).</summary>
-        public double[] RivalMargin = { 2.2, 1.8, 1.4, 1.2, 1.2, 1.0, 0.8, 0.7, 0.5, 0.2 };
+        public double[] RivalMargin = { 2.0, 1.5, 1.1, 0.8, 0.7, 0.5, 0.4, 0.3, 0.1, -0.2 };
 
         /// <summary>Sürücü sırasıyla (ilki patron) rakip seviyesinden düşülen pay: arkadakiler zayıf, öndekiler güçlü.</summary>
         public double[] RivalSpread = { 0.0, 0.5, 1.0, 1.5 };

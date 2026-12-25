@@ -150,6 +150,8 @@ namespace ApexBrake.UIKit
             return rt.gameObject.AddComponent<UiBurst>();
         }
 
+        void OnDisable() { foreach (var p in _pool) if (p.Active) { p.Active = false; if (p.Rt != null) p.Rt.gameObject.SetActive(false); } }   // yarım kalan konfeti sonraki açılışta sürmesin
+
         P Get()
         {
             foreach (var p in _pool) if (!p.Active) return p;

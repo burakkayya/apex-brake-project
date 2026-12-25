@@ -23,7 +23,7 @@ namespace ApexBrake.Racing
         [Tooltip("Duruyor sayılan en yüksek hız (ekran genişliği / sn)")]
         public float restSpeed = 0.12f;
 
-        bool _down, _swipe, _brake;
+        bool _down, _swipe, _brake; int _parmak;
         Vector2 _start, _last; float _t, _rest, _slide;
 
         public bool IsBraking => ForceBrake || _brake;
@@ -40,8 +40,9 @@ namespace ApexBrake.Racing
         void Update()
         {
             float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-4f);
-            bool down = Pointer(out var pos); float w = Mathf.Max(1f, Screen.width);
-            Step(down, pos / w, dt);
+            bool down = Pointer(out var pos, out int parmak); float w = Mathf.Max(1f, Screen.width);
+            Step(down, pos / w, dt, parmak);
+            if (Time.timeScale == 0f) { _slide = 0f; return; }   // duraklatma ekranındaki parmak çizgi seçmez
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.spaceKey.isPressed) _brake = true; else if (!_down) _brake = false;
@@ -49,11 +50,11 @@ namespace ApexBrake.Racing
             _slide += k * 0.45f * dt;
         }
 
-        /// <summary>Bir karelik parmak durumu (konum ekran genişliği oranında); testler doğrudan çağırır.</summary>
-        public void Step(bool down, Vector2 pos, float dt)
+        /// <summary>Bir karelik parmak durumu (konum ekran genişliği oranında); parmak değişirse yeni dokunuş sayılır. Testler doğrudan çağırır.</summary>
+        public void Step(bool down, Vector2 pos, float dt, int parmak = 0)
         {
             if (!down) { _down = _swipe = false; _brake = false; return; }
-            if (!_down) { _down = true; _swipe = false; _start = _last = pos; _t = _rest = 0f; _brake = true; return; }
+            if (!_down || parmak != _parmak) { _down = true; _parmak = parmak; _swipe = false; _start = _last = pos; _t = _rest = 0f; _brake = true; return; }
             float dx = pos.x - _last.x; _last = pos; _t += dt;
             if (!_swipe && _t <= swipeWindow && Mathf.Abs(pos.x - _start.x) > swipeStart && Mathf.Abs(pos.x - _start.x) > Mathf.Abs(pos.y - _start.y) * 0.6f) { _swipe = true; _rest = 0f; }
             _slide += dx;
@@ -65,15 +66,21 @@ namespace ApexBrake.Racing
             _brake = !_swipe;
         }
 
-        static bool Pointer(out Vector2 pos)
+        /// <summary>İzlenen parmak basılıysa o, değilse basılı ilk parmak (ya da fare).</summary>
+        bool Pointer(out Vector2 pos, out int parmak)
         {
-            pos = default;
+            pos = default; parmak = 0;
             var ts = Touchscreen.current;
             if (ts != null)
             {
-                var touches = ts.touches;
+                var touches = ts.touches; bool var = false;
                 for (int i = 0; i < touches.Count; i++)
-                    if (touches[i].press.isPressed) { pos = touches[i].position.ReadValue(); return true; }
+                {
+                    if (!touches[i].press.isPressed) continue;
+                    int no = touches[i].touchId.ReadValue(); if (var && no != _parmak) continue;
+                    pos = touches[i].position.ReadValue(); parmak = no; var = true; if (_down && no == _parmak) break;
+                }
+                if (var) return true;
             }
             var mouse = Mouse.current;
             if (mouse != null && mouse.leftButton.isPressed) { pos = mouse.position.ReadValue(); return true; }

@@ -102,8 +102,8 @@ namespace ApexBrake.Racing
                 {
                     // Büyük hata: ya virajı olduğundan kolay sanır ya da fren noktasını kaçırır.
                     _mistake[k] = true;
-                    if (kind < 0.5f) g *= 1.3f + 0.4f * amount;
-                    else shift = Mathf.Max(shift, 0f) + 8f + 10f * amount;
+                    if (kind < 0.5f) g *= 1.15f + 0.35f * amount;
+                    else shift = Mathf.Max(shift, 0f) + 5f + 9f * amount;
                 }
                 else if (roll > 1f - p.HeroChance)
                 {

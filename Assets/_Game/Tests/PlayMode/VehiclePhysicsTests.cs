@@ -64,7 +64,7 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Straight_TopSpeed_Between130And160Kmh()
+        public IEnumerator Straight_TopSpeed_Between150And190Kmh()
         {
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(1800f));
@@ -72,7 +72,7 @@ namespace ApexBrake.Tests.PlayMode
             float top = 0f;
             yield return r.Run(45f, () => r.Driver.Distance > 1750f, () => top = Mathf.Max(top, r.Speed));
             Log($"top speed {top * 3.6f:F1} km/h");
-            Assert.That(top * 3.6f, Is.InRange(130f, 160f));
+            Assert.That(top * 3.6f, Is.InRange(150f, 190f), "güçlenen motor: 1,8 km düzlüğün sonu");
         }
 
         [UnityTest]
@@ -92,7 +92,7 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Brake_FromTopSpeed_StopsIn2_4To4_2s_WithoutSpinning()
+        public IEnumerator Brake_FromTopSpeed_StopsAtAboutOneG_WithoutSpinning()
         {
             var r = Rig();
             r.BuildTrack(r.Kit.Straight(1500f));
@@ -109,7 +109,7 @@ namespace ApexBrake.Tests.PlayMode
             });
             float heading = Vector3.Angle(Flat(r.Motor.transform.forward), Flat(r.Track.Path.ForwardAt(r.Driver.Distance)));
             Log($"brake from {v0 * 3.6f:F1} km/h: {t:F2} s, {r.Driver.Distance - d0:F1} m, heading off {heading:F1} deg");
-            Assert.That(t, Is.InRange(2.4f, 4.2f), "≈ 1,1–1,4 g");
+            Assert.That(v0 / t / 9.81f, Is.InRange(0.95f, 1.45f), "lastik tutunması kadar yavaşlama (g)");
             Assert.Less(heading, 20f);
         }
 
@@ -122,14 +122,15 @@ namespace ApexBrake.Tests.PlayMode
             r.BuildTrack(r.Kit.Straight(800f));
             r.SpawnCar(5f, 0f);
             yield return r.Run(10f, () => r.Driver.Distance > 150f);
-            r.Driver.TargetLateral = 3.2f;
-            // Gerçek tutunmada (≈ 1 g, sınırda önden kayan denge) yüksek hızda şerit değişimi yüksek tutunmalı eski ayardan yavaştır.
-            yield return r.Run(4f);
+            // Oyuncunun kaydırması gibi: çizgi sınırlı yanal hız ve ivmeyle taşınır, araba onu izler.
+            float line = 0f, vel = 0f;
+            void Shift() => RaceManager.FollowLine(r.Driver, ref line, ref vel, 3.2f, RaceManager.PlayerShiftMax, RaceManager.PlayerShiftAccel, 0.02f);
+            yield return r.Run(4f, null, Shift);
             Log($"lane change: lateral after 4 s {r.Driver.Lateral:F2} at {r.Speed * 3.6f:F0} km/h");
-            Assert.Less(Mathf.Abs(r.Driver.Lateral - 3.2f), 1.0f);
+            Assert.Less(Mathf.Abs(r.Driver.Lateral - 3.2f), 0.6f);
             float worst = 0f;
-            yield return r.Run(2f, null, () => worst = Mathf.Max(worst, Mathf.Abs(r.Driver.Lateral - 3.2f)));
-            Assert.Less(worst, 1.0f, "settles on the new line");
+            yield return r.Run(2f, null, () => { Shift(); worst = Mathf.Max(worst, Mathf.Abs(r.Driver.Lateral - 3.2f)); });
+            Assert.Less(worst, 0.6f, "settles on the new line");
         }
 
         // ---- virajlar -------------------------------------------------------------------

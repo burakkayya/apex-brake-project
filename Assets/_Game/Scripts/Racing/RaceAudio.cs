@@ -21,6 +21,7 @@ namespace ApexBrake.Racing
             if (race == null) return;
             race.RacerFinished += OnFinished;
             race.RacerContact += OnContact;
+            race.Restarted += OnRestarted;
         }
 
         void OnDisable()
@@ -28,7 +29,10 @@ namespace ApexBrake.Racing
             if (race == null) return;
             race.RacerFinished -= OnFinished;
             race.RacerContact -= OnContact;
+            race.Restarted -= OnRestarted;
         }
+
+        void OnRestarted() => System.Array.Clear(_fark, 0, _fark.Length);   // eski yarışın araları "geçti" sanılmasın
 
         void Start() => MusicPlayer.Ensure(true);
 
@@ -83,7 +87,7 @@ namespace ApexBrake.Racing
 
         void Muzik()
         {
-            var o = race.Player; bool yarista = race.State == RaceState.Racing && !o.IsOut; float yol = race.track != null && race.track.Path != null ? o.Distance / Mathf.Max(1f, race.track.Path.TotalLength) : 0f;
+            var o = race.Player; bool yarista = race.State == RaceState.Racing && !o.IsOut && !o.Finished; float yol = race.track != null && race.track.Path != null ? o.Distance / Mathf.Max(1f, race.track.Path.TotalLength) : 0f;
             MusicPlayer.Heyecan = !yarista ? (o.Finished ? 1f : 0f) : Mathf.Clamp01(.25f + .45f * Mathf.Clamp01(Hiz / 38f) + (o.Rank <= 2 ? .15f : 0f) + .35f * Mathf.Clamp01((yol - .7f) * 5f));
             MusicPlayer.Bogma = yarista && o.Motor != null ? .8f * o.Motor.BrakePressure : o.IsOut ? .9f : 0f;
         }

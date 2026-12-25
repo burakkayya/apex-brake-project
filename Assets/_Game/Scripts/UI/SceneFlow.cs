@@ -38,7 +38,11 @@ namespace ApexBrake.UI
         public static bool Again(GameSession s, RaceSession oturum)
         {
             if (s == null || oturum.RaceToken <= 0) { oturum.Load(oturum.Level); return true; }
-            if (oturum.DailyTrack.HasValue) { if (!GunuKur(s)) return false; }
+            if (oturum.DailyTrack is DailyTrack eski)
+            {
+                bool ayni = eski.Key == s.DailyTrack.Key; if (!GunuKur(s)) return false;
+                if (!ayni) { SceneManager.LoadScene(Race); return true; }   // gece yarısı geçti: bugünün pisti başka
+            }
             else { s.SelectedWorld = oturum.world; s.SelectedLevel = oturum.Level; Kur(s, oturum.Level); }
             oturum.Again(); return true;
         }

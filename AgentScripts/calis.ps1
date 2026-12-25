@@ -1,7 +1,7 @@
 # Unity'ye komut: derle, sahneyi kur, oynat ve yarıştan kareler çek.
 param([string]$adim='derle', [int]$dunya=1, [int]$bolum=1, [string]$yer='60', [string]$ad='k', [double]$hiz=1.6, [int]$bekle=60, [string]$isler='', [int]$gen=780, [int]$yuk=1688, [string]$kayit='1,7,2450,6,5,4,3',[string]$egitim='false',[string]$dil='tr')
 Set-Location C:\Projects\ApexBrakeProject; $u="$env:LOCALAPPDATA\Unity\bin\unity.exe"
-function Betik($f,$e,$a='[]'){ $r = & $u command script run --file "AgentScripts/$f.cs" --entry "$f.$e" --args $a --result-only --timeout 90 2>&1 | Select-String '"result"|message|error' | % { $_.Line.Trim() }; "$e $r" }
+function Betik($f,$e,$a='[]'){ for($d=0;$d -lt 25;$d++){ $r = & $u command script run --file "AgentScripts/$f.cs" --entry "$f.$e" --args $a --result-only --timeout 90 2>&1 | Select-String '"result"|message|error' | % { $_.Line.Trim() }; if("$r" -notmatch 'reachable|Unknown error|domain reload'){ break }; Start-Sleep 3 }; "$e $r" }   # derlemeden sonra sunucu birkaç saniye kapalıdır
 switch ($adim) {
  'derle' { Betik Oyun Cik; Start-Sleep 1; & $u command script recompile --result-only 2>&1 | Out-Null
    for($i=0;$i -lt 20;$i++){ Start-Sleep 3; $r = & $u command script recompile_status --result-only 2>&1 | Out-String; if($r -match '"completed"|up_to_date'){break} }; $r.Substring(0,[Math]::Min(1800,$r.Length)) }

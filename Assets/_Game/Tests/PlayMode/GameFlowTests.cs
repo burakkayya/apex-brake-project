@@ -369,6 +369,8 @@ namespace ApexBrake.Tests.PlayMode
             var input = Object.FindAnyObjectByType<TouchBrakeInput>();
             input.ForceBrake = true;
             yield return null; yield return null;
+            Assert.AreEqual(0.3f, Time.timeScale, 1e-3f, "bir anlık dokunuş (kaydırmanın başı) fren sayılmaz");
+            yield return new WaitForSecondsRealtime(0.4f);
             input.ForceBrake = false;
             Assert.AreEqual(1f, Time.timeScale, 1e-3f, "frene basınca normal hız");
             StringAssert.Contains("bırak", tut.CurrentHint);

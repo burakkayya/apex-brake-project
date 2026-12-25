@@ -82,6 +82,16 @@ namespace ApexBrake.Tests.EditMode
         }
     }
 
+    public class GoalTallyTests
+    {
+        [Test] public void OneFullBrake_CountsOnce_EvenIfTheReleaseIsInterrupted()
+        {
+            var y = new GoalTally(); y.Released(.9f); y.Charge(.8f); y.Released(.82f); y.Charge(.7f); y.Released(.75f); Assert.AreEqual(1, y.Releases, "araya giren kısa dokunuşlar sayılmaz");
+            y.Charge(.6f); y.Released(.95f); Assert.AreEqual(2, y.Releases, "gerçek ikinci fren, depo boşalmadan da sayılır");
+            y.Charge(0f); y.Released(.4f); Assert.AreEqual(2, y.Releases, "yarıdan az dolu boşaltma sayılmaz");
+        }
+    }
+
     public class DailyTests
     {
         static readonly BalanceTable T = new BalanceTable();
@@ -104,6 +114,14 @@ namespace ApexBrake.Tests.EditMode
             var s = new DailyState(); int g = Daily.Key(D(0));
             for (int i = 0; i < 3; i++) Assert.IsTrue(Daily.Begin(s, g)); Assert.IsFalse(Daily.Begin(s, g));
             Assert.AreEqual(3, Daily.TriesLeft(s, Daily.Key(D(1)))); Assert.AreEqual(0, Daily.TriesLeft(s, Daily.Key(D(-1))));
+        }
+
+        [Test] public void ClockThatRanAheadOnce_DoesNotLockTheDaily()
+        {
+            var s = new DailyState(); Oyna(s, 40, 999f);                         // saat bir kez 40 gün ileride kalmış
+            Assert.AreEqual(3, Daily.TriesLeft(s, Daily.Key(D(0)))); Oyna(s, 0, 999f); Oyna(s, 1, 999f);
+            Assert.AreEqual(2, s.Streak); Assert.AreEqual(2, Daily.TriesLeft(s, Daily.Key(D(1))));
+            s.PassKey = Daily.Key(D(40)); Assert.AreEqual(2, Daily.CurrentStreak(s, Daily.Key(D(3))), "ilerideki af günü sayılmaz");
         }
 
         static long Oyna(DailyState s, int gun, float sure) { var d = Daily.Track(T, D(gun)); Assert.IsTrue(Daily.Begin(s, d.Key)); return Daily.Finish(s, T, d, sure, 0); }

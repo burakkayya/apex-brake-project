@@ -8,7 +8,7 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Bölüm 1 öğreticisi (ilk kez oynanırken; GameState.TutorialDone): geri sayımda kontroller; yola çıkınca "yana kaydır" (parmak
+    /// Bölüm 1 öğreticisi (ilk kez oynanırken; GameState.TutorialDone): geri sayımda kontroller; yola çıkar çıkmaz "yana kaydır" (parmak
     /// kayana dek, en çok 5 sn); ilk viraj yaklaşırken ağır çekim ve "frenle, enerji topla" (basana dek, en çok 5 sn); basınca "virajın ortasında
     /// bırak"; ilk atılımda, ilk driftte ve ilk rüzgâr arkasında birer ipucu. Yeniden başlatınca baştan anlatır. Yarış bitince öğretici tamamlanmış sayılır. Otomatik pilotta (çekim) ağır çekim beklemesi yapılmaz.
     /// </summary>
@@ -17,13 +17,14 @@ namespace ApexBrake.UI
         public RaceSession session;
         public TouchBrakeInput input;
         public RectTransform parent;
-        public float brakeLead = 70f;
+        public float brakeLead = 50f;
         public float slowMotion = 0.3f;
 
         TMP_Text _text;
         GameObject _panel;
         int _step;                 // 0 geri sayım, 1 viraja doğru, 2 ağır çekim, 3 serbest
-        float _hideAt, _slowSince;
+        float _hideAt, _slowSince, _basili;
+        RaceHud _hud;
         bool _driftShown, _draftShown, _slideShown, _boostShown;
         float _cornerStart = -1f;
 
@@ -37,7 +38,7 @@ namespace ApexBrake.UI
             Active = s != null && !s.State.TutorialDone && session != null && session.world == 1 && session.Level == 1 && !session.DailyTrack.HasValue;
             if (!Active) { enabled = false; return; }
             Build();
-            var hud = FindAnyObjectByType<RaceHud>(); if (hud != null) hud.Egitim = true;
+            _hud = FindAnyObjectByType<RaceHud>(); if (_hud != null) _hud.Egitim = true;
             session.Completed += OnCompleted;
             var layout = session.track != null ? session.track.Layout : null;
             if (layout != null)
@@ -55,6 +56,7 @@ namespace ApexBrake.UI
 
         void OnDestroy()
         {
+            if (_hud != null) _hud.Egitim = false;
             if (session != null) { session.Completed -= OnCompleted; if (session.race != null) session.race.Restarted -= Bastan; }
             if (_step == 2) Time.timeScale = 1f;
         }
@@ -65,6 +67,7 @@ namespace ApexBrake.UI
             _step = 3;
             Hide();
             GameSession.Instance?.MarkTutorialDone();
+            if (_hud != null) _hud.Egitim = false;   // aynı sahnede tekrar denemede göstergeler geri gelir
             enabled = false;
         }
 
@@ -80,20 +83,20 @@ namespace ApexBrake.UI
             switch (_step)
             {
                 case 0:
-                    if (race.State == RaceState.Racing) { _step = 1; _hideAt = Time.unscaledTime + 2f; }
+                    if (race.State == RaceState.Racing) { _step = 1; _slideShown = true; Show("tut_slide", 5f); }
                     break;
                 case 1:
-                    if (!_slideShown && race.ElapsedTime > 1.6f) { _slideShown = true; Show("tut_slide", 5f); }
-                    else if (_slideShown && _hideAt > 0f && input != null && input.IsSliding) _hideAt = Mathf.Min(_hideAt, Time.unscaledTime + .8f);
+                    if (_slideShown && _hideAt > 0f && input != null && input.IsSliding) _hideAt = Mathf.Min(_hideAt, Time.unscaledTime + .8f);
                     if (_cornerStart > 0f && p.Distance >= _cornerStart - brakeLead && p.Distance < _cornerStart)
                     {
                         Show("tut_brake", 999f);
-                        if (!race.playerAutopilot) { Time.timeScale = slowMotion; _step = 2; _slowSince = Time.unscaledTime; }
+                        if (!race.playerAutopilot) { Time.timeScale = slowMotion; _step = 2; _basili = 0f; _slowSince = Time.unscaledTime; }
                         else { _step = 3; _hideAt = Time.unscaledTime + 2.5f; }
                     }
                     break;
                 case 2:
-                    if ((input != null && input.IsBraking) || Time.unscaledTime - _slowSince > 5f)
+                    _basili = input != null && input.IsBraking && !input.IsSliding ? _basili + Time.unscaledDeltaTime : 0f;   // kaydırmanın ilk anı fren sayılmaz
+                    if (_basili > .22f || Time.unscaledTime - _slowSince > 5f)
                     {
                         Time.timeScale = 1f;
                         _step = 3;

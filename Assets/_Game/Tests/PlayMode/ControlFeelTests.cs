@@ -26,6 +26,15 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [Test]
+        public void SecondFinger_StartsANewTouch_WithoutJumpingTheLine()
+        {
+            for (int i = 0; i < 30; i++) _in.Step(true, new Vector2(.2f, .3f), Dt, 1);
+            _in.TakeSlide(); _in.Step(true, new Vector2(.8f, .3f), Dt, 2);
+            Assert.AreEqual(0f, _in.TakeSlide(), 1e-5f, "öteki parmağın yeri kaydırma sayılmaz"); Assert.IsTrue(_in.IsBraking);
+            _in.Step(true, new Vector2(.82f, .3f), Dt, 2); Assert.AreEqual(.02f, _in.TakeSlide(), 1e-4f);
+        }
+
+        [Test]
         public void QuickSwipe_PicksLine_WithoutBraking_ThenRestBrakes()
         {
             float x = .5f; _in.Step(true, new Vector2(x, .3f), Dt);

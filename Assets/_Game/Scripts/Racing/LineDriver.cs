@@ -24,13 +24,13 @@ namespace ApexBrake.Racing
         public TrackPose Pose { get; private set; }
 
         /// <summary>
-        /// Oyuncunun parmağıyla seçtiği çizgi için iz takibi: hedef çizginin yanal hızı ve ivmesi de bilinir, direksiyon gecikmeden ve
-        /// taşmadan izler. Kapalıyken (botlar) saf takip kullanılır. Yalnızca direksiyon açısı verir; sonucu lastik belirler.
+        /// İz takibi (yarıştaki bütün arabalar): hedef çizginin yanal hızı ve ivmesi de bilinir, direksiyon gecikmeden ve
+        /// taşmadan izler. Kapalıyken (yarış dışı denemeler) saf takip kullanılır. Yalnızca direksiyon açısı verir; sonucu lastik belirler.
         /// </summary>
         public bool Follow { get; set; }
         public float TargetLateralSpeed { get; set; }
         public float TargetLateralAccel { get; set; }
-        [Header("İz takibi (oyuncu)")]
+        [Header("İz takibi")]
         public float followStiffness = 20f, followDamping = 8f, previewTime = 0.06f;
         [Tooltip("Ön lastiğin en çok kayma açısı (derece): sürücü lastiği tepe tutunmanın ötesine kırmaz")]
         public float maxFrontSlip = 11f;

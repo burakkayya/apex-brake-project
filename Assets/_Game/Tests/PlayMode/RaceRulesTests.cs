@@ -329,7 +329,7 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsTrue(r[0].IsOut);
             float frozen = r[0].Distance;
             Assert.IsFalse(r[0].Motor.EngineOn, "engine off");
-            yield return r.Run(5f);
+            yield return r.Run(6.5f);
             Assert.AreEqual(frozen, r[0].Distance, 0.01f, "keeps its distance");
             Assert.Less(r.Speed(0), 6f, "stopping (1 g'de yol dışında gövde kayarak yavaşlar)");
             Assert.AreEqual(5, r[0].Rank, "everyone passed");

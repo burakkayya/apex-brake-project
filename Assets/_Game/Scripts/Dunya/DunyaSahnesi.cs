@@ -85,7 +85,7 @@ namespace ApexBrake.Dunya
 
         static readonly System.Text.RegularExpressions.Regex Bitki = new System.Text.RegularExpressions.Regex(
             @"/(?!cam_(tup|pasaj|durak|ust)|saksi|kaktus|tabela|agacli|agac_ev)[a-z_]*(agac|palmiye|palm|ladin|mese|cinar|selvi|kavak|akca|ihlamur|sogut|cali|cam_|kiyi_cami|koru_|yamac_cam|kaya_camli|egik_cam|sazlik|bambu|egrelti|bugday|aycicegi|lavanta|bayrak|flama|tree|bush|pine)");
-        static readonly System.Text.RegularExpressions.Regex UstGecit = new System.Text.RegularExpressions.Regex(@"/(?!start|tribun|crane|ferris|yacht)[a-z_]*(tak|kapi|kemer|kopru|gecit|halka|iskele)");
+        static readonly System.Text.RegularExpressions.Regex UstGecit = new System.Text.RegularExpressions.Regex(@"/(?!start|tribun|crane|ferris|yacht|kristal_kemer|kizil_kemer)[a-z_]*(tak|kapi|kemer|kopru|gecit|halka|iskele)");
 
         /// <summary>
         /// Yolun üstünden geçen yapılar hızı en çok hissettiren şeydir. Bölümde az varsa, dünyanın kendi yapıları düz yerlere de konur
@@ -99,7 +99,6 @@ namespace ApexBrake.Dunya
                 if (!UstGecit.IsMatch(paket.ModelAdi(i))) continue; var g = paket.Model(i).Boyut;
                 if (g.x >= 18f && g.x <= 33f && g.z <= 7.5f && g.y >= 6.5f && g.y < 16f) aday.Add(i);
             }
-            if (aday.Count == 0) return l;
             foreach (var o in b.Nesneler)
             {
                 var g = paket.Model(o.Model).Boyut; var y = Zemin.EnYakin(o.Konum.x, o.Konum.z);
@@ -108,7 +107,7 @@ namespace ApexBrake.Dunya
             dolu.Add(DunyaZemin.StartCizgisi); dolu.Add(Zemin.Toplam);
             bool Bos(Vector3 p) { foreach (var q in yan) { float dx = q.x - p.x, dz = q.y - p.z, r = q.z + 1.1f; if (dx * dx + dz * dz < r * r) return false; } return true; }
             int n = BolumNo;
-            for (float s = 95f; s < Zemin.Toplam - 60f; s += 6f)
+            for (float s = 95f; aday.Count > 0 && s < Zemin.Toplam - 60f; s += 6f)
             {
                 bool yakin = false; foreach (float d in dolu) yakin |= Mathf.Abs(d - s) < 95f; if (yakin) continue;
                 bool duz = true; for (float u = -14f; u <= 14f; u += 7f) { var q = Zemin.At(s + u); duz &= Mathf.Abs(q.Egri) < .004f && q.Tur != (int)Game.ShapeKind.Ramp && q.Tur != (int)Game.ShapeKind.Bump && q.Hw > 7f; } if (!duz) continue;
@@ -126,9 +125,15 @@ namespace ApexBrake.Dunya
             var kok = Kok("Nesneler");
             foreach (var o in b.Nesneler) if (o.Tur == 4) paket.Model(o.Model, true);   // oyulacak dağlar önce, okunur açılır
             var hepsi = new List<DunyaNesne>(b.Nesneler); hepsi.AddRange(UstGecitler(paket, b));
+            // bu iki kaya kemerinin ayakları yolun üstüne sarkıyor: yolu aşan kopyaları büyür, dış şeritteki arabanın da üstü açık kalır
+            for (int i = 0; i < hepsi.Count; i++)
+            {
+                var h = hepsi[i]; string ad = paket.ModelAdi(h.Model); if (!ad.EndsWith("/kristal_kemer") && !ad.EndsWith("/kizil_kemer") || Zemin.EnYakin(h.Konum.x, h.Konum.z).D > 3f) continue;
+                h.Olcek = Vector3.Scale(h.Olcek, new Vector3(1.4f, 1.35f, 1.2f)); hepsi[i] = h;
+            }
             foreach (var o in hepsi)
             {
-                var m = paket.Model(o.Model); NesneSayisi++; var malzeme = Bitki.IsMatch(m.Ad) ? _mBitki : _mNesne;
+                var m = paket.Model(o.Model); NesneSayisi++; var malzeme = m.Parcalar.Length == 1 && Bitki.IsMatch(m.Ad) ? _mBitki : _mNesne;   // çok parçalıda rüzgâr parçaları ayırır (direk eğilir, bayrak kalır)
                 float boy = Mathf.Max(m.Boyut.x * Mathf.Abs(o.Olcek.x), Mathf.Max(m.Boyut.y * Mathf.Abs(o.Olcek.y), m.Boyut.z * Mathf.Abs(o.Olcek.z)));
                 int kat = boy < 1.3f ? KatmanUfak : boy < 3.5f ? KatmanKucuk : boy < 9f ? KatmanOrta : boy < 26f ? KatmanBuyuk : 0;
                 var yk = Zemin.EnYakin(o.Konum.x, o.Konum.z); bool golge = boy > .7f && boy < 200f && yk.D - yk.Hw < 48f;   // uzaktaki dev kütleler alçak güneşte bütün yolu karartmasın

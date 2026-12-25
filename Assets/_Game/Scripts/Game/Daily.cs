@@ -39,13 +39,15 @@ namespace ApexBrake.Game
             int key = Key(day); uint h = (uint)key * 2654435761u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
             int world = (int)(h % (uint)LevelCatalog.WorldCount) + 1, level = 3 + (int)(h / 97u % 7u), car = Cars.Id(world, (int)(h / 1021u % (uint)Cars.PerWorld));
             var lap = LapModel.Run(LevelCatalog.Get(world, level).Pieces, Factors(t) * Cars.Class(car).Factors, WorldPhysics.Grip(world));
-            return new DailyTrack(key, world, level, car, (float)(Math.Round(lap.Time * 1.05 * 2) / 2), (float)(Math.Round(lap.Time * 1.12 * 2) / 2));
+            return new DailyTrack(key, world, level, car, (float)(Math.Round(lap.Time * 1.11 * 2) / 2), (float)(Math.Round(lap.Time * 1.19 * 2) / 2));
         }
 
         public static PhysicsFactors Factors(BalanceTable t) => Economy.FactorsForLevel(t, Power);
 
-        /// <summary>Bugün kalan hak. Saat geri alınmışsa (kayıtlı gün bugünden sonra) hak verilmez.</summary>
-        public static int TriesLeft(DailyState s, int today) => s.Key > today ? 0 : s.Key < today ? TriesPerDay : Math.Max(0, TriesPerDay - s.Tries);
+        /// <summary>Bugün kalan hak. Saat bir gün geri alınmışsa hak verilmez; kayıtlı gün daha ilerideyse saat o zaman yanlışmış demektir, bugün baştan başlar.</summary>
+        public static int TriesLeft(DailyState s, int today) => Ahead(s.Key, today) == 1 ? 0 : s.Key != today ? TriesPerDay : Math.Max(0, TriesPerDay - s.Tries);
+
+        static int Ahead(int key, int today) => key > today && Valid(key) && Valid(today) ? (int)(Date(key) - Date(today)).TotalDays : 0;
 
         /// <summary>Hakkı yarış başlarken harcar.</summary>
         public static bool Begin(DailyState s, int today)
@@ -63,7 +65,7 @@ namespace ApexBrake.Game
             forgiven = false; if (!Valid(s.StreakKey) || !Valid(today)) return false;
             int gap = (int)(Date(today) - Date(s.StreakKey)).TotalDays;
             if (gap == 1) return true;
-            if (gap != 2 || Valid(s.PassKey) && (Date(today) - Date(s.PassKey)).TotalDays < ForgiveEvery) return false;
+            if (gap != 2 || s.PassKey <= today && Valid(s.PassKey) && (Date(today) - Date(s.PassKey)).TotalDays < ForgiveEvery) return false;
             forgiven = true; return true;
         }
 

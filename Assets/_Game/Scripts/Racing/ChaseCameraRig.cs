@@ -104,7 +104,7 @@ namespace ApexBrake.Racing
         float _minAirVy;
 
         bool _out; float _outTime; Vector3 _outVel; float _outFovBase;
-        bool _finished; float _finishStart; Vector3 _finishFrom;
+        bool _finished; float _finishStart; Vector3 _finishFrom, _offNow, _lookNow;
 
         // Ölçüm (doğrulama için)
         public Vector3 CurrentOffset => _finished ? _offset : _offset + new Vector3(_shift, _lift, 0f);
@@ -148,7 +148,7 @@ namespace ApexBrake.Racing
         void OnFinished(int i)
         {
             if (i != RaceManager.PlayerIndex) return;
-            _finished = true; _finishStart = Time.time; _finishFrom = _offset + new Vector3(_shift, _lift, 0f);
+            _finished = true; _finishStart = Time.time; _finishFrom = _offNow;
         }
 
         void OnContact(int a, int b, float v)
@@ -196,7 +196,7 @@ namespace ApexBrake.Racing
             float yawWant = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             if (!_out) _yaw = Mathf.SmoothDampAngle(_yaw, yawWant, ref _yawVel, yawSmooth, Mathf.Infinity, dt);
 
-            float calm = Sakin ? 0.35f : 1f;
+            float calm = Sakin ? 0.35f : 1f, calmRise = Sakin ? 0.5f : 1f;
             // Yükselme: fren basıncı kadar; fren yokken yaklaşan viraj için bir kısmı
             float press = braking ? motor.BrakePressure : 0f, near = racing && !_out && !_finished ? CornerNear(speed) * cornerRise : 0f;
             float riseWant = Mathf.Max(press, near);
@@ -228,7 +228,7 @@ namespace ApexBrake.Racing
             if (!air && tel != null && tel.GroundedWheels > 0) _minAirVy = 0f;
             _wasAir = air;
 
-            float fovWant = Mathf.Lerp(fovSlow, Sakin ? Mathf.Lerp(fovSlow, fovFast, 0.6f) : fovFast, sp) + brakeFov * _rise * sp;
+            float fovWant = Mathf.Lerp(fovSlow, Sakin ? Mathf.Lerp(fovSlow, fovFast, 0.6f) : fovFast, sp) + brakeFov * _rise * sp * calm;
             _fovKick = Mathf.MoveTowards(_fovKick, 0f, shiftFovKick / Mathf.Max(shiftKickDecay, 0.01f) * dt);
             if (_out) fovWant = _outFovBase + outFov * Mathf.Clamp01((Time.time - _outTime) / 2.5f);
             _fov = Mathf.SmoothDamp(_fov, fovWant, ref _fovVel, fovSmooth, Mathf.Infinity, dt);
@@ -236,15 +236,17 @@ namespace ApexBrake.Racing
             var yawRot = Quaternion.Euler(0f, _yaw, 0f);
             Vector3 carPos = t.position;
             float reach = lookAhead + Mathf.Min(speed * lookAheadPerSpeed, 3f);
-            Vector3 lookAt = carPos + Vector3.up * (lookHeight + brakeLookHeight * _rise) + yawRot * Vector3.forward * reach;
+            float lookUp = lookHeight + brakeLookHeight * _rise * calmRise;
+            Vector3 lookAt = carPos + Vector3.up * lookUp + yawRot * Vector3.forward * reach;
             if (racing && !_out && !_finished && race.track != null && race.track.Path != null)
             {
                 // Virajın içine bakış: yolun ilerideki noktasına doğru, arabanın çizgisi korunarak
                 var path = race.track.Path; float ahead = pathAheadMin + pathAheadPerSpeed * speed;
-                Vector3 p = path.PointAt(Mathf.Min(_player.Distance + ahead, path.TotalLength - 0.1f), _player.Lateral * 0.7f) - carPos; p.y = 0f;
+                float end = path.TotalLength - 0.1f, at = _player.Distance + ahead;
+                Vector3 p = path.PointAt(Mathf.Min(at, end), _player.Lateral * 0.7f) - carPos; if (at > end) p += path.ForwardAt(end) * (at - end); p.y = 0f;   // bitişten sonrası düz uzar
                 float bend = Vector3.SignedAngle(yawRot * Vector3.forward, p, Vector3.up);
                 _look = Mathf.SmoothDamp(_look, Mathf.Clamp(bend, -35f, 35f) * pathLook, ref _lookVel, 0.25f, Mathf.Infinity, dt);
-                lookAt = carPos + Vector3.up * (lookHeight + brakeLookHeight * _rise) + Quaternion.Euler(0f, _look, 0f) * (yawRot * Vector3.forward) * reach;
+                lookAt = carPos + Vector3.up * lookUp + Quaternion.Euler(0f, _look, 0f) * (yawRot * Vector3.forward) * reach;
             }
 
             if (_out)
@@ -263,9 +265,10 @@ namespace ApexBrake.Racing
                     float k = Mathf.Clamp01((Time.time - _finishStart) / Mathf.Max(finishTime, 0.01f));
                     k = k * k * (3f - 2f * k);
                     off = Vector3.Lerp(_finishFrom, finishOffset, k);
-                    lookAt = carPos + Vector3.up * lookHeight;
+                    lookAt = Vector3.Lerp(carPos + _lookNow, carPos + Vector3.up * lookHeight, k);
                 }
-                else off = _offset + new Vector3(_shift, _lift, 0f) + brakeOffset * _rise + new Vector3(0f, 0f, -releaseBack * burst);
+                else off = _offset + new Vector3(_shift, _lift, 0f) + brakeOffset * (_rise * calmRise) + new Vector3(0f, 0f, -releaseBack * burst);
+                if (!_finished) { _offNow = off; _lookNow = lookAt - carPos; }
                 if (race.State == RaceState.Countdown)
                 {
                     float u = Yumusak(.05f, .82f, 1f - race.CountdownRemaining / RaceManager.CountdownSeconds), yan = _player.Lateral > 0f ? -1f : 1f;
@@ -308,7 +311,7 @@ namespace ApexBrake.Racing
 
             var rot = Quaternion.LookRotation(lookAt - _pos, Vector3.up) * Quaternion.Euler(shakePitch, 0f, _dutch * calm + _roll + shakeRoll);
             transform.SetPositionAndRotation(_pos + rot * shake, rot);
-            _cam.fieldOfView = _fov + (_out ? 0f : (_fovKick + releaseFov * _release * _release) * calm);   // itmeler yumuşatmadan sonra: hemen hissedilir
+            _cam.fieldOfView = _fov + (_fovKick + releaseFov * _release * _release) * calm;   // itmeler yumuşatmadan sonra: hemen hissedilir
         }
 
         /// <summary>Önümüzdeki cornerSeconds içinde viraj ne kadar yakın ve keskin (0..1).</summary>

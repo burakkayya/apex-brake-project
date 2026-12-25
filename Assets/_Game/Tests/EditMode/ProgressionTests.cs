@@ -279,7 +279,7 @@ namespace ApexBrake.Tests.EditMode
             Assert.IsTrue(SaveCodec.TryFromJson(V1, out var s));
             Assert.AreEqual(2, s.World); Assert.AreEqual(3, s.UnlockedLevel); Assert.IsTrue(s.Worlds[0].Completed); Assert.IsTrue(s.TutorialDone); Assert.AreEqual(61, s.RacesPlayed);
             Assert.AreEqual(10, s.Worlds[0].StarCount); Assert.AreEqual(2, s.Worlds[1].StarCount); Assert.IsTrue(Cars.Owned(s, 4), "eski patron yenilmiş sayılır");
-            Assert.AreEqual(Math.Round(Economy.ExpectedLevel(new BalanceTable(), 2, 3)), s.UpgradeLevels[0]); Assert.LessOrEqual(s.Money, 10 * Economy.LevelBaseReward(new BalanceTable(), 2, 3));
+            Assert.AreEqual(new[] { 9, 9, 6, 8 }, s.UpgradeLevels, "alınan yükseltmeler aynı güçte taşınır; Gelir'in yerine gelen Enerji ortalama seviyede"); Assert.LessOrEqual(s.Money, 10 * Economy.LevelBaseReward(new BalanceTable(), 2, 3));
             Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(s), out var r)); Assert.AreEqual(GameState.CurrentVersion, r.Version); Assert.AreEqual(s.Money, r.Money);
         }
 

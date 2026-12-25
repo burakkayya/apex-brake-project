@@ -23,6 +23,13 @@ namespace ApexBrake.Game
         public float SlipstreamSeconds;
         public float TopSpeedKmh;
         public bool LeftRoad;            // bir teker yol dışı zemine değdi
+        float _low;                      // son sayımdan beri deponun en düşük doluluğu (0..1)
+
+        /// <summary>Sayılacak en az doluluk ve son sayımdan beri frenle gerçekten dolmuş olması gereken pay: aynı doluluk iki kez sayılmaz.</summary>
+        public const float FullRelease = 0.5f, Refill = 0.25f;
+
+        public void Charge(float dolu) => _low = Math.Min(_low, dolu);
+        public void Released(float dolu) { if (dolu >= FullRelease && dolu - _low >= Refill) { Releases++; _low = dolu; } }
     }
 
     public static class Goals
@@ -31,7 +38,7 @@ namespace ApexBrake.Game
         public static int Count(int bits) => (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1);
 
         /// <summary>Hedef süre: o yere gelen ortalama oyuncunun arabası, bütün virajları sınırda dönen sürücüden bu kadar yavaş.</summary>
-        public const double TimeSlack = 1.07;
+        public const double TimeSlack = 1.14;
 
         public static LevelGoals For(BalanceTable t, int world, int level)
         {

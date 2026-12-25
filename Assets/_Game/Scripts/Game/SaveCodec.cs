@@ -101,14 +101,14 @@ namespace ApexBrake.Game
 
         /// <summary>
         /// İlk sürümün kaydı: açılan bölümler ve sıralar aynen, kazanılan bölümlere birinci yıldız. Eski yükseltmeler dünya başınaydı ve küçük
-        /// adımlıydı; yerine oyuncunun geldiği yerin ortalama seviyesi verilir. Para yeni ölçeğe sığdırılır.
+        /// adımlıydı; en az aynı güce denk gelen yeni seviye, ya da daha yüksekse oyuncunun geldiği yerin ortalaması verilir. Para yeni ölçeğe sığdırılır.
         /// </summary>
         static bool ReadV1(Dictionary<string, object> obj, GameState s)
         {
             const int L = Progression.LevelsPerWorld, eskiAzami = 200;
             if (!GetInt(obj, "UnlockedLevel", out int unlocked) || unlocked < 1 || unlocked > L) return false;
             if (!obj.TryGetValue("WorldCompleted", out var wc) || !(wc is bool wcb)) return false;
-            if (!GetArr(obj, "UpgradeLevels", 4, 0, eskiAzami, out _)) return false;
+            if (!GetArr(obj, "UpgradeLevels", 4, 0, eskiAzami, out var eski)) return false;
             if (!GetArr(obj, "BestRank", L, 0, 5, out var best)) return false;
             s.UnlockedLevel = unlocked; s.WorldCompleted = wcb; s.BestRank = best;
             if (obj.TryGetValue("Worlds", out var ws))
@@ -128,7 +128,8 @@ namespace ApexBrake.Game
                 if (Progression.WorldOpen(s, i + 1)) { w = i + 1; l = p.UnlockedLevel; }
             }
             var t = new BalanceTable(); int sv = (int)Math.Round(Economy.ExpectedLevel(t, w, l));
-            for (int k = 0; k < 4; k++) s.UpgradeLevels[k] = sv;
+            double[] eskiAdim = { 1.03, 1.02, 1.02 }, yeniAdim = { t.EngineStep, t.TopSpeedStep, t.TireStep };   // dördüncü eski yükseltme (Gelir) kalktı; Enerji, ötekilerin ortalamasıyla başlar
+            for (int k = 0; k < 4; k++) s.UpgradeLevels[k] = Math.Min(BalanceTable.MaxUpgradeLevel, Math.Max(sv, k < 3 ? (int)Math.Round(eski[k] * Math.Log(eskiAdim[k]) / Math.Log(yeniAdim[k])) : (int)Math.Round((s.UpgradeLevels[0] + s.UpgradeLevels[1] + s.UpgradeLevels[2]) / 3.0)));
             s.Money = Math.Min(s.Money, 10 * Economy.LevelBaseReward(t, w, l));
             return true;
         }

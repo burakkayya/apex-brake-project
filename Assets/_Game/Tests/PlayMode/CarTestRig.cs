@@ -45,6 +45,7 @@ namespace ApexBrake.Tests.PlayMode
             Motor.PlaceAt(path.PointAt(distance, lateral), rot);
             Driver.Path = path;
             Driver.TargetLateral = lateral;
+            Driver.Follow = true;                       // oyundaki bütün arabalar gibi iz takibi
             Motor.EngineOn = true;
             Motor.Apply(Upgrades);
             if (speed > 0f) Motor.Body.linearVelocity = rot * Vector3.forward * speed; // test başlangıç koşulu

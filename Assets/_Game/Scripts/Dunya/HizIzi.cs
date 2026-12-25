@@ -21,7 +21,7 @@ namespace ApexBrake.Dunya
         public float Siddet => _guc;
 
         public DunyaSahnesi sahne; RaceAudio _ses; ChaseCameraRig _kamera; float _onceki;
-        Material _m; Gecis _g; DunyaHava _cizgi; float _guc, _net = 1f; Vector2 _kacis = new Vector2(.5f, .5f);
+        Material _m; Gecis _g; DunyaHava _cizgi; float _guc, _faz, _net = 1f; Vector2 _kacis = new Vector2(.5f, .5f);
         static readonly int K = Shader.PropertyToID("_HzK"), A = Shader.PropertyToID("_HzA"), P = Shader.PropertyToID("_HzP");
 
         void OnEnable() { RenderPipelineManager.beginCameraRendering += Ciz; }
@@ -53,7 +53,8 @@ namespace ApexBrake.Dunya
             }
             _m.SetVector(K, new Vector4(_kacis.x, _kacis.y, _guc * Carpan, kamera.aspect));
             _m.SetVector(A, new Vector4(c.x, c.y, Mathf.Max(.02f, en), Mathf.Max(.02f, boy)));
-            _m.SetVector(P, new Vector4(Mathf.Repeat(Time.time * (.35f + hiz * .02f), 64f) / 16f, 0f, 0f, 0f));
+            _faz = Mathf.Repeat(_faz + dt * (.35f + hiz * .02f), 160f);   // biriken evre: hız değişince desen sıçramaz
+            _m.SetVector(P, new Vector4(_faz / 16f, 0f, 0f, 0f));
         }
 
         // köprünün, takın altından geçerken: kısa hava vuruşu ve hafif sarsıntı

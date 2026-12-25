@@ -9,7 +9,7 @@ namespace ApexBrake.Racing
     public sealed class RaceGoals : MonoBehaviour
     {
         /// <summary>Boşaltmanın hedefe sayılması için gereken doluluk; rüzgâr arkasının sayılması için gereken oran.</summary>
-        public const float FullRelease = 0.5f, DraftCounts = 0.3f;
+        public const float DraftCounts = 0.3f;
 
         public RaceManager race;
         public LevelGoals Goals { get; private set; }
@@ -33,12 +33,13 @@ namespace ApexBrake.Racing
             if (m != _motor) { if (_motor != null) _motor.ReleaseStarted -= Bosaldi; _motor = m; _motor.ReleaseStarted += Bosaldi; }
         }
 
-        void Bosaldi(float dolu) { if (race.State == RaceState.Racing && dolu >= FullRelease) _y.Releases++; }
+        void Bosaldi(float dolu) { if (race.State == RaceState.Racing) _y.Released(dolu); }
         void Temas(int a, int b, float _) { if (race.State == RaceState.Racing && (a == RaceManager.PlayerIndex || b == RaceManager.PlayerIndex)) _y.Contacts++; }
 
         void FixedUpdate()
         {
             if (race == null || race.State != RaceState.Racing) return; var p = race.Player; if (p.IsOut || p.Finished) return;
+            _y.Charge(p.Motor.Charge);
             if (p.Motor.DraftFactor >= DraftCounts) _y.SlipstreamSeconds += Time.fixedDeltaTime;
             _y.TopSpeedKmh = Mathf.Max(_y.TopSpeedKmh, p.Telemetry.SpeedKmh); _y.LeftRoad |= p.Telemetry.TouchesGround;
             Iz.Ekle(p.Distance, p.Lateral, race.ElapsedTime);

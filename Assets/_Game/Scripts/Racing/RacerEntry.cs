@@ -44,6 +44,7 @@ namespace ApexBrake.Racing
         /// <summary>Yetişme desteği (0..1): bot oyuncunun gerisindeyken artar. Oyuncuda ve öndeki botlarda 0.</summary>
         public float CatchUp { get; internal set; }
         internal float LineTarget;          // kademeli izlenen çizgi (planlanan çizgiye doğru)
+        internal float LineVel;             // o çizginin yanal hızı (m/s)
         internal readonly OutDetector Detector = new OutDetector();
         internal float StuckFrom, StuckTime;   // son ilerleme noktası ve orada geçen süre
         internal float OutElapsed;          // oyun dışı kalalı geçen süre

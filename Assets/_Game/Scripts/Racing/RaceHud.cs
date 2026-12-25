@@ -23,7 +23,7 @@ namespace ApexBrake.Racing
         public FrenDiski disk;
 
         public const float GoDuration = 0.9f;
-        const float TrackW = 404f, IntroTime = 2.7f, HintTime = 6f;
+        const float TrackW = 404f, IntroTime = 2.7f, IntroY = 70f, HintTime = 6f;
 
         /// <summary>Yarış başında görünen bölüm adı, altındaki satır (dünya, bölüm ya da patron) ve hedefler.</summary>
         public string IntroTitle = "", IntroSub = "", IntroGoals = "";
@@ -43,7 +43,7 @@ namespace ApexBrake.Racing
         TMP_Text _rankOf, _unitText, _introTitle, _introSub, _introGoals, _hint, _news;
         float _newsT, _speedGlow; readonly float[] _gap = new float[RaceManager.RacerCount], _gapSince = new float[RaceManager.RacerCount]; readonly bool[] _wasOut = new bool[RaceManager.RacerCount];
         RaceSession _session; RaceGoals _goals;
-        CanvasGroup _introGroup;
+        CanvasGroup _introGroup, _altGroup;
         UiShape _trackFill;
         readonly UiTas[] _lamps = new UiTas[3];
         UiShape[] _markers; readonly Color[] _markerPaint = new Color[RaceManager.RacerCount];
@@ -170,7 +170,7 @@ namespace ApexBrake.Racing
             if (_introGroup != null)
             {
                 float a = Egitim ? 0f : Ss(.15f, .5f, _introT) * (1f - Ss(IntroTime - .5f, IntroTime, _introT));
-                _introGroup.alpha = a; _introRt.anchoredPosition = new Vector2(Theme.Gutter - (1f - Ss(.15f, .6f, _introT)) * 50f, 330f);
+                _introGroup.alpha = a; _introRt.anchoredPosition = new Vector2(Theme.Gutter - (1f - Ss(.15f, .6f, _introT)) * 50f, IntroY); if (_altGroup != null) _altGroup.alpha = 1f - Ss(0f, .22f, a);   // gösterge, yazı silinince gelir
                 if (a > 0f && (_introTitle.text != IntroTitle || _introSub.text != IntroSub || _introGoals.text != IntroGoals)) { _introTitle.text = IntroTitle; _introSub.text = IntroSub; _introGoals.text = IntroGoals; }
             }
             if (_hint != null)
@@ -354,17 +354,18 @@ namespace ApexBrake.Racing
             countdownText.characterSpacing = 4f;
             countdownText.enableAutoSizing = true; countdownText.fontSizeMin = 100; countdownText.fontSizeMax = 220;
 
-            // ---- fren diski, hız ----
-            var d = U.Rect("Disk", root, U.Bottom, new Vector2(0f, 130f), new Vector2(104f, 104f));
+            // ---- fren diski, hız (bölüm adı görünürken yerini ona bırakır) ----
+            var alt = U.Stretch("Alt", root); _altGroup = U.Group(alt.gameObject);
+            var d = U.Rect("Disk", alt, U.Bottom, new Vector2(0f, 130f), new Vector2(104f, 104f));
             disk = d.gameObject.AddComponent<FrenDiski>(); disk.raycastTarget = false;
             _hint = U.Text("Hint", root, U.Bottom, new Vector2(0f, 232f), new Vector2(900f, 60f), 36f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Center);
             _hint.text = LanguageService.Get("hud_hint"); _hint.enabled = false;
-            _unitText = U.Text("Unit", root, U.BottomRight, new Vector2(-Theme.Gutter - 60f, 116f), new Vector2(120f, 40f), 30f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, .82f));
+            _unitText = U.Text("Unit", alt, U.BottomRight, new Vector2(-Theme.Gutter - 60f, 116f), new Vector2(120f, 40f), 30f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, .82f));
             _unitText.text = LanguageService.Get("hud_kmh");
-            speedText = U.Text("Speed", root, U.BottomRight, new Vector2(-Theme.Gutter - 92f - 110f, 128f), new Vector2(220f, 100f), 84f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Right);
+            speedText = U.Text("Speed", alt, U.BottomRight, new Vector2(-Theme.Gutter - 92f - 110f, 128f), new Vector2(220f, 100f), 84f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Right);
 
             // ---- bölüm adı (yarış başında) ----
-            _introRt = U.Rect("Intro", root, U.BottomLeft, U.BottomLeft, new Vector2(Theme.Gutter, 330f), new Vector2(940f, 180f));
+            _introRt = U.Rect("Intro", root, U.BottomLeft, U.BottomLeft, new Vector2(Theme.Gutter, IntroY), new Vector2(940f, 180f));
             _introGroup = U.Group(_introRt.gameObject); _introGroup.alpha = 0f;
             U.Shape("Bar", _introRt, U.Left, new Vector2(5f, 0f), new Vector2(10f, 176f), Theme.Accent, Theme.Accent, 2f);
             _introTitle = U.Text("Title", _introRt, U.Left, new Vector2(40f + 440f, 48f), new Vector2(880f, 90f), 78f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Left);
