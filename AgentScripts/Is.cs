@@ -15,6 +15,7 @@ public static class Is
         }
         AssetDatabase.SaveAssets(); return "ok";
     }
+    public static string Ses() { ApexBrake.Editor.SesYapimi.Uret(); return "ses"; }
     public static string Sahne() { ApexBrake.Editor.LevelSceneBuilder.Build(); return "sahne"; }
     public static string Cek(string yer, int dunya, int bolum) { ApexBrake.Editor.DunyaCekim.Bolum(dunya, bolum, System.Array.ConvertAll(yer.Split(','), float.Parse), "Logs/cekim", 720, 1280); return "cekildi"; }
     public static string GarajAday(int dunya, string bolumler, int n) => ApexBrake.Editor.DunyaResim.GarajAday(dunya, bolumler, n);
