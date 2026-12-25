@@ -14,11 +14,13 @@ namespace ApexBrake.Dunya
     public sealed class DunyaAraba : MonoBehaviour
     {
         const float YolYama = 30f;
+        /// <summary>Bütün arabaların ortak ölçeği (model metre cinsinden, biraz geniş çizilmiş): genişlik ≈ 2 m, boy 3,6–4,8 m.</summary>
+        public const float Olcek = .92f;
 
         VehicleMotor _motor; VehicleTelemetry _tel; RacerEntry _yarisci;
         DunyaSahnesi _sahne;
         Material _mGovde, _mOn, _mArka, _mHale, _mYolOn, _mYolArka;
-        Transform _yol; Renderer _rYolOn, _rYolArka; Transform _govde; float _govdeY, _kalk;
+        Transform _yol; Renderer _rYolOn, _rYolArka; SkinWheels _teker4; BodySway _salinim; float _kalk;
         readonly List<Object> _uretilen = new List<Object>();
         float _fren, _uygulanan = -1f, _far = 1f; readonly List<Transform> _teker = new List<Transform>(); float _tekerR = .35f;
 
@@ -36,13 +38,17 @@ namespace ApexBrake.Dunya
             // CarSkin bir örnek nesneden kopyalar: parçalar burada kurulur, giydirmeden sonra silinir.
             var ornek = new GameObject(bilgi.Anahtar);
             a.ParcaKur(ornek.transform, model);
-            var skin = CarSkin.Apply(motor, ornek);
+            var skin = CarSkin.ApplyScaled(motor, ornek, Olcek);
             DunyaPaketi.Yok(ornek);
             foreach (var t in motor.GetComponentsInChildren<Transform>(true)) if ((t.name == "BrakeLightL" || t.name == "BrakeLightR") && t.TryGetComponent<Renderer>(out var kutu)) kutu.enabled = false;
 
-            a._govde = motor.transform.Find(CarSkin.BodyName); a._govdeY = a._govde != null ? a._govde.localPosition.y : 0f; a._kalk = 0f;
+            a._teker4 = motor.GetComponent<SkinWheels>(); a._salinim = motor.GetComponent<BodySway>(); if (a._salinim == null) a._salinim = motor.gameObject.AddComponent<BodySway>();
+            a._salinim.Bind(a._teker4); a._kalk = 0f;
+            float en = 0f, boy = 0f; foreach (var p in model.Parcalar) if (!CarSkin.IsTire(p.Ad)) { var b = p.Mesh.bounds; en = Mathf.Max(en, Mathf.Abs(b.center.x + p.Pivot.x) + b.extents.x); boy = Mathf.Max(boy, Mathf.Abs(b.center.z + p.Pivot.z) + b.extents.z); }
+            motor.FitBody(en * 2f * Olcek * .94f, boy * 2f * Olcek * .97f);
             a.HaleKur(skin.transform, model, hc);
             a.YolIsigiKur(bilgi);
+            a.IzKur(skin.transform, model);
             a._uygulanan = -1f; a.LateUpdate();
             return a;
         }
@@ -145,22 +151,52 @@ namespace ApexBrake.Dunya
             var r = go.AddComponent<MeshRenderer>(); Sade(r, mat); return r;
         }
 
+        readonly TrailRenderer[] _iz = new TrailRenderer[2]; Material _mIz; float _bosal;
+
+        // arka lambaların ışık izi: frende kızıl, biriken enerji boşalırken altın
+        void IzKur(Transform skin, DunyaModel model)
+        {
+            Vector3 sol = Vector3.zero, sag = Vector3.zero; bool var = false;
+            foreach (var p in model.Parcalar) if (p.Ad == "lamp_tail" && p.Lambalar != null) foreach (var b in p.Lambalar)
+            {
+                var o = b.center + p.Pivot; o.z -= .08f; if (o.y > 1.25f) continue;
+                if (!var || o.x < sol.x) sol = o; if (!var || o.x > sag.x) sag = o; var = true;
+            }
+            if (!var || sag.x - sol.x < .5f) return;
+            _mIz = Mal("DunyaParlak", m => { m.EnableKeyword("_TOPLAMALI"); m.SetFloat("_Kay2", (float)BlendMode.One); m.SetFloat("_Hed", (float)BlendMode.One); m.SetFloat("_Yaz", 0f); m.renderQueue = (int)RenderQueue.Transparent + 5; });
+            for (int i = 0; i < 2; i++)
+            {
+                var go = new GameObject("LambaIzi"); go.transform.SetParent(skin, false); go.transform.localPosition = i == 0 ? sol : sag;
+                var t = _iz[i] = go.AddComponent<TrailRenderer>(); t.sharedMaterial = _mIz; t.shadowCastingMode = ShadowCastingMode.Off; t.receiveShadows = false; t.lightProbeUsage = LightProbeUsage.Off;
+                t.time = .17f; t.minVertexDistance = .3f; t.widthCurve = new AnimationCurve(new Keyframe(0f, .15f), new Keyframe(1f, .02f)); t.numCapVertices = 0; t.alignment = LineAlignment.View; t.emitting = false;
+            }
+        }
+
+        void IzSur(float dt)
+        {
+            if (_iz[0] == null || _motor == null || _motor.Body == null) return;
+            bool bosal = _motor.Releasing; _bosal = Mathf.MoveTowards(_bosal, bosal ? _motor.ReleaseStrength : 0f, dt * (bosal ? 12f : 4f));
+            float hiz = Mathf.Clamp01(_motor.Body.linearVelocity.magnitude / 24f), k = Mathf.Max(_fren * .55f, _bosal) * hiz; bool ac = k > .04f && (_yarisci == null || !_yarisci.IsOut);
+            var c = Color.Lerp(new Color(1f, .07f, .04f), new Color(1f, .62f, .12f), _bosal) * k; c.a = 1f; var son = new Color(0f, 0f, 0f, 1f);
+            foreach (var t in _iz) { if (t.emitting != ac) { if (ac) t.Clear(); t.emitting = ac; } if (ac) { t.startColor = c; t.endColor = son; } }
+        }
+
         void LateUpdate()
         {
             if (_motor == null || _mArka == null) return;
             float dt = Time.deltaTime; bool bas = _motor.Brake && _motor.EngineOn;
             FrenIsigi(Mathf.MoveTowards(_fren, bas ? 1f : 0f, dt * (bas ? 14f : 6f)));
+            IzSur(dt);
             bool yerde = _tel == null || !_tel.IsAirborne;
             _rYolOn.enabled = yerde; _rYolArka.enabled = yerde && _fren > .02f;
             var e = transform.eulerAngles; float yunus = Mathf.DeltaAngle(0f, e.x); if (Mathf.Abs(yunus) < 4.5f) yunus = 0f;
             _yol.SetPositionAndRotation(transform.position + Vector3.up * .05f, Quaternion.Euler(yunus, e.y, 0f));
 
             // yolun dışında görünen zemin fizik zemininden yüksektir
-            if (_govde != null && _sahne != null && _yarisci != null)
+            if (_salinim != null && _sahne != null && _yarisci != null)
             {
                 float hw = _sahne.Zemin.At(_yarisci.Distance).Hw, d = Mathf.Abs(_yarisci.Lateral) - hw - 1.2f, h = d > 0f ? Mathf.Clamp01(d / 1.5f) * .45f : 0f;
-                _kalk = Mathf.MoveTowards(_kalk, h, (dt > 0f ? dt : 1f) * 3f);
-                var p = _govde.localPosition; p.y = _govdeY; _govde.localPosition = p; if (_kalk > 0f) _govde.position += Vector3.up * _kalk;
+                _kalk = Mathf.MoveTowards(_kalk, h, (dt > 0f ? dt : 1f) * 3f); _salinim.Lift = _kalk; if (_teker4 != null) _teker4.Lift = _kalk;
             }
         }
 
@@ -168,7 +204,7 @@ namespace ApexBrake.Dunya
         {
             if (_yol != null) DunyaPaketi.Yok(_yol.gameObject);
             foreach (var o in _uretilen) DunyaPaketi.Yok(o);
-            _uretilen.Clear(); _mHale = null; _mArka = null; _mYolArka = null; _teker.Clear();
+            _uretilen.Clear(); _mHale = null; _mArka = null; _mYolArka = null; _mIz = null; _iz[0] = _iz[1] = null; _teker.Clear();
         }
 
         void OnDestroy() => Temizle();

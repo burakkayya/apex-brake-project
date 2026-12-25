@@ -1,15 +1,22 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ApexBrake.Racing
 {
-    /// <summary>Oyun boyunca çalan müzik (sahneler arası yaşar). Garajda biraz yüksek, yarışta motor sesini bastırmayacak kadar alçak.</summary>
+    /// <summary>
+    /// Oyun boyunca çalan müzik (sahneler arası yaşar). Menünün ve dört dünya grubunun kendi parçası vardır. Yarış parçası iki eş katmandır:
+    /// davul ve bas hep çalar, ezgi heyecanla açılır. Fren yapınca müzik suyun altına girer gibi boğulur, bırakınca açılır.
+    /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
-        public const float MenuVolume = 0.32f, RaceVolume = 0.16f;
+        public const float MenuVolume = 0.34f, RaceVolume = 0.24f;
         static MusicPlayer _instance;
-        AudioSource _src;
-        float _target = MenuVolume;
+        AudioSource _a, _b; AudioLowPassFilter _suz;
+        float _target = MenuVolume, _ses, _bSes, _kesim = 1f; int _parca = -1; bool _yaris;
+
+        /// <summary>Yarışın heyecanı (0..1): ezgi katmanını açar.</summary>
+        public static float Heyecan;
+        /// <summary>Müziğin boğulması (0..1): fren basıncı.</summary>
+        public static float Bogma;
 
         public static void Ensure(bool race)
         {
@@ -18,16 +25,31 @@ namespace ApexBrake.Racing
                 var go = new GameObject("Music");
                 DontDestroyOnLoad(go);
                 _instance = go.AddComponent<MusicPlayer>();
-                _instance._src = go.AddComponent<AudioSource>();
-                _instance._src.clip = SfxSynth.MusicLoop();
-                _instance._src.loop = true;
-                _instance._src.spatialBlend = 0f;
-                _instance._src.volume = 0f;
-                _instance._src.Play();
+                _instance._a = Kaynak(go); _instance._b = Kaynak(go); _instance._suz = go.AddComponent<AudioLowPassFilter>(); _instance._suz.cutoffFrequency = 22000f; _instance._suz.enabled = false;
             }
-            _instance._target = race ? RaceVolume : MenuVolume;
+            _instance._yaris = race; _instance._target = race ? RaceVolume : MenuVolume; Heyecan = 0f; Bogma = 0f;
         }
 
-        void Update() => _src.volume = Mathf.MoveTowards(_src.volume, GameSettings.MusicOn ? _target : 0f, Time.unscaledDeltaTime * 0.5f);
+        static AudioSource Kaynak(GameObject go) { var s = go.AddComponent<AudioSource>(); s.loop = true; s.spatialBlend = 0f; s.volume = 0f; s.playOnAwake = false; s.ignoreListenerPause = true; return s; }
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime; var bk = SesBankasi.I; int iste = _yaris ? SesBankasi.MuzikSec(SesBankasi.Dunya) : 0;
+            if (iste != _parca)
+            {
+                _ses = Mathf.MoveTowards(_ses, 0f, dt * 1.4f);          // önce eski parça söner
+                if (_ses <= 0f || !_a.isPlaying)
+                {
+                    _parca = iste; var a = bk != null ? SesBankasi.Sec(bk.muzikA, iste) : null; var b = a != null && bk.muzikB != null && iste < bk.muzikB.Length ? bk.muzikB[iste] : null;
+                    _a.clip = a != null ? a : SfxSynth.MusicLoop(); _b.clip = b; _bSes = 0f;
+                    double t = AudioSettings.dspTime + .15; _a.PlayScheduled(t); if (b != null) _b.PlayScheduled(t); else _b.Stop();
+                }
+            }
+            else _ses = Mathf.MoveTowards(_ses, GameSettings.MusicOn ? _target : 0f, dt * .4f);
+            _bSes = Mathf.MoveTowards(_bSes, _yaris ? Heyecan : 0f, dt * .7f);
+            _a.volume = _ses; _b.volume = _ses * Mathf.Sqrt(_bSes);
+            _kesim = Mathf.MoveTowards(_kesim, _yaris ? 1f - Bogma : 1f, dt * (1f - Bogma < _kesim ? 5f : 2.2f));
+            bool suz = _kesim < .99f; if (_suz.enabled != suz) _suz.enabled = suz; if (suz) _suz.cutoffFrequency = 420f * Mathf.Pow(48f, _kesim);
+        }
     }
 }

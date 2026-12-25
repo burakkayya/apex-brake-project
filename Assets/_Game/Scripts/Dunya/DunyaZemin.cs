@@ -163,6 +163,7 @@ namespace ApexBrake.Dunya
         public void Kur(Ekle ekle)
         {
             YolSeridi(ekle);
+            YolDokusu(ekle);
             Cizgiler(ekle);
             if (B.Kaldirim) Kaldirim(ekle);
             if (B.Bicim) Bant(ekle);
@@ -247,6 +248,42 @@ namespace ApexBrake.Dunya
                 for (int i = 0; i < 3; i++) for (int j = 0; j < 12; j++)
                 { float w = 8f / 6f, l = -8f + j * w; o.Dort(P(s0 + i * .8f, l, .045f), P(s0 + i * .8f, l + w, .045f), P(s0 + i * .8f + .8f, l, .045f), P(s0 + i * .8f + .8f, l + w, .045f), Lin((i + j) % 2 != 0 ? 0xf4f4f4 : 0x17181c)); }
             ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("LastikIzi"), 4);
+        }
+
+        /// <summary>
+        /// Yolun yüzeyi: enine ekler, onarım yamaları, kenar kesikleri ve viraj öncesi sıklaşan fren çizgileri (gerçek pistteki gibi).
+        /// Hız bunların akışından okunur. Yazı ya da süs yoktur.
+        /// </summary>
+        void YolDokusu(Ekle ekle)
+        {
+            var o = new DunyaOrgu(); var iz = new DunyaOrgu(); Color ek = Carp(B.Yol, .66f), cizgi = Carp(B.Kenar, .92f), fren = Color.Lerp(B.Yol, B.Kenar, .62f); float bas = S0;
+            Vector3 P(float s, float l, float dy) { var p = Nokta(s, l); p.y += dy; return p; }
+            void Dik(DunyaOrgu g, float s0, float s1, float l0, float l1, float dy, Color c)
+            {
+                for (float a = s0; a < s1 - .01f; a += 1.5f) { float b = Mathf.Min(s1, a + 1.5f); g.Dort(P(a, l0, dy), P(a, l1, dy), P(b, l0, dy), P(b, l1, dy), c); }
+            }
+            bool Duz(float s) { int t = At(s).Tur; return t != (int)ShapeKind.Ramp && t != (int)ShapeKind.Bump && !Bosluk(s); }
+            for (float s = S0 + 6f; s < S1 - 8f; s += 1f)
+            {
+                int m = Mathf.RoundToInt(s + _on); float hw = At(s).Hw;
+                if (m % 24 == 0 && Duz(s)) for (float l = -hw; l < hw - .01f; l += hw * .25f) iz.Dort(P(s, l, .015f), P(s, l + hw * .25f, .015f), P(s + .13f, l, .015f), P(s + .13f, l + hw * .25f, .015f), ek);
+                if (m % 34 == 11 && Duz(s) && Duz(s + 6f)) { float l = R(-hw + .6f, hw - 3.4f), en = R(1.6f, 2.8f), boy = R(2.4f, 5.6f); Dik(iz, s, s + boy, l, l + en, .012f, Carp(B.Yol, R() < .5f ? .84f : 1.14f)); }
+                if (m % 4 < 2 && Duz(s)) foreach (float w in new[] { -1f, 1f }) o.Dort(P(s, w * (hw - .42f), .03f), P(s, w * (hw - .24f), .03f), P(s + 1f, w * (hw - .42f), .03f), P(s + 1f, w * (hw - .24f), .03f), cizgi);
+                if (s - bas > Dilim) { ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("Yama"), 4); bas = s; }
+            }
+            // fren çizgileri: viraja yaklaştıkça sıklaşır; ne kadar geriden başlayacağı virajın yarıçapından gelir
+            for (int i = 1; i < _d.Count; i++)
+            {
+                if (Mathf.Abs(_d[i].Egri) <= .012f || Mathf.Abs(_d[i - 1].Egri) > .012f) continue;
+                float g = 0f; for (int j = i; j < _d.Count && Mathf.Abs(_d[j].Egri) > .012f; j++) g = Mathf.Max(g, Mathf.Abs(_d[j].Egri));
+                float son = i - _on, vv = 11f / g, uzun = Mathf.Clamp((36f * 36f - vv) / 20f, 0f, 62f); if (uzun < 12f) continue;
+                for (float d = 5f, ara = 3.2f; d < uzun; d += ara, ara *= 1.22f)
+                {
+                    float s = son - d; if (s < 4f || !Duz(s) || Mathf.Abs(At(s).Egri) > .012f) continue; float hw = At(s).Hw, k = hw * .40f;
+                    foreach (float w in new[] { -1f, 1f }) o.Dort(P(s, w * k, .028f), P(s, w * (hw - .75f), .028f), P(s + .42f, w * k, .028f), P(s + .42f, w * (hw - .75f), .028f), fren);
+                }
+            }
+            ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("Yama"), 4);
         }
 
         /// <summary>Gridin en öndeki aracının burnunun önü.</summary>

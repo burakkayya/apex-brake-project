@@ -24,11 +24,14 @@ namespace ApexBrake.Dunya
         struct Oynak { public Transform T; public DunyaParca P; public float Faz; public Vector3 Yer; }
         struct Canli { public Transform T; public int Tur; public Vector3 Bas; public DunyaNesne N; }
 
+        /// <summary>Yolun üstünden geçen yapıların yerleri (m, sıralı).</summary>
+        public readonly List<float> UstYerler = new List<float>();
+
         readonly List<Oynak> _oynak = new List<Oynak>();
         readonly List<Canli> _canli = new List<Canli>();
         readonly List<Object> _uretilen = new List<Object>();
-        DunyaIsigi _isik; Texture2D _kiyi; Transform _gok, _bulut;
-        Material _mNesne, _mZemin, _mCizgi, _mNeon, _mTopla, _mIz;
+        DunyaHava _hava; DunyaIsigi _isik; Texture2D _kiyi; Transform _gok, _bulut;
+        Material _mNesne, _mBitki, _mZemin, _mCizgi, _mNeon, _mTopla, _mIz;
 
         public static DunyaSahnesi Kur(Transform ebeveyn, DunyaPaketi paket, int bolum, TrackPath yol, IReadOnlyList<string> parcalar)
         {
@@ -52,6 +55,7 @@ namespace ApexBrake.Dunya
             Zemin = new DunyaZemin(yol, parcalar, b);
             _isik = new DunyaIsigi(b, b.Hamlar.Length > 0);
             _mNesne = Mal("DunyaNesne", m => m.enableInstancing = true);
+            _mBitki = Mal("DunyaNesne", m => { m.enableInstancing = true; m.EnableKeyword("_RUZGAR"); });
             _mZemin = Mal("DunyaNesne", m => { m.EnableKeyword("_ZEMIN"); m.SetFloat("_Cull", (float)CullMode.Back); });
             _mCizgi = Mal("DunyaNesne", m => { m.SetFloat("_Kay", -2f); m.renderQueue = (int)RenderQueue.Geometry + 5; });
             _mIz = Mal("DunyaNesne", m => { m.SetFloat("_Kay", -1f); m.renderQueue = (int)RenderQueue.Geometry + 3; });
@@ -79,13 +83,52 @@ namespace ApexBrake.Dunya
             return r;
         }
 
+        static readonly System.Text.RegularExpressions.Regex Bitki = new System.Text.RegularExpressions.Regex(
+            @"/(?!cam_(tup|pasaj|durak|ust)|saksi|kaktus|tabela|agacli|agac_ev)[a-z_]*(agac|palmiye|palm|ladin|mese|cinar|selvi|kavak|akca|ihlamur|sogut|cali|cam_|kiyi_cami|koru_|yamac_cam|kaya_camli|egik_cam|sazlik|bambu|egrelti|bugday|aycicegi|lavanta|bayrak|flama|tree|bush|pine)");
+        static readonly System.Text.RegularExpressions.Regex UstGecit = new System.Text.RegularExpressions.Regex(@"/(?!start|tribun|crane|ferris|yacht)[a-z_]*(tak|kapi|kemer|kopru|gecit|halka|iskele)");
+
+        /// <summary>
+        /// Yolun üstünden geçen yapılar hızı en çok hissettiren şeydir. Bölümde az varsa, dünyanın kendi yapıları düz yerlere de konur
+        /// (birbirine en az 95 m; ayaklarının yeri boşsa).
+        /// </summary>
+        List<DunyaNesne> UstGecitler(DunyaPaketi paket, DunyaBolum b)
+        {
+            var l = new List<DunyaNesne>(); var aday = new List<int>(); var dolu = new List<float>(); var yan = new List<Vector3>();
+            for (int i = 0; i < paket.ModelSayisi; i++)
+            {
+                if (!UstGecit.IsMatch(paket.ModelAdi(i))) continue; var g = paket.Model(i).Boyut;
+                if (g.x >= 18f && g.x <= 33f && g.z <= 7.5f && g.y >= 6.5f && g.y < 16f) aday.Add(i);
+            }
+            if (aday.Count == 0) return l;
+            foreach (var o in b.Nesneler)
+            {
+                var g = paket.Model(o.Model).Boyut; var y = Zemin.EnYakin(o.Konum.x, o.Konum.z);
+                if (y.D < 3f && g.x > 14f && g.y > 5f) dolu.Add(y.S); else if (y.D < 22f && g.y > 1.2f) yan.Add(new Vector3(o.Konum.x, o.Konum.z, Mathf.Max(g.x, g.z) * .5f * o.Olcek.x));
+            }
+            dolu.Add(DunyaZemin.StartCizgisi); dolu.Add(Zemin.Toplam);
+            bool Bos(Vector3 p) { foreach (var q in yan) { float dx = q.x - p.x, dz = q.y - p.z, r = q.z + 1.1f; if (dx * dx + dz * dz < r * r) return false; } return true; }
+            int n = BolumNo;
+            for (float s = 95f; s < Zemin.Toplam - 60f; s += 6f)
+            {
+                bool yakin = false; foreach (float d in dolu) yakin |= Mathf.Abs(d - s) < 95f; if (yakin) continue;
+                bool duz = true; for (float u = -14f; u <= 14f; u += 7f) { var q = Zemin.At(s + u); duz &= Mathf.Abs(q.Egri) < .004f && q.Tur != (int)Game.ShapeKind.Ramp && q.Tur != (int)Game.ShapeKind.Bump && q.Hw > 7f; } if (!duz) continue;
+                int m = aday[n % aday.Count]; var g = paket.Model(m).Boyut; float a = g.x * .5f - .8f; if (a < 9.6f) { n++; continue; }
+                if (!Bos(Zemin.Nokta(s, a)) || !Bos(Zemin.Nokta(s, -a))) continue;
+                var ileri = Zemin.Nokta(s + 1f, 0f) - Zemin.Nokta(s, 0f); ileri.y = 0f; var k = Zemin.Nokta(s, 0f); k.y -= .05f;
+                l.Add(new DunyaNesne { Model = m, Konum = k, Donus = Quaternion.LookRotation(ileri), Olcek = Vector3.one, Faz = n * .37f }); dolu.Add(s); n++;
+            }
+            foreach (float d in dolu) if (d < Zemin.Toplam) UstYerler.Add(d); UstYerler.Sort();
+            return l;
+        }
+
         void NesneleriKur(DunyaPaketi paket, DunyaBolum b)
         {
             var kok = Kok("Nesneler");
             foreach (var o in b.Nesneler) if (o.Tur == 4) paket.Model(o.Model, true);   // oyulacak dağlar önce, okunur açılır
-            foreach (var o in b.Nesneler)
+            var hepsi = new List<DunyaNesne>(b.Nesneler); hepsi.AddRange(UstGecitler(paket, b));
+            foreach (var o in hepsi)
             {
-                var m = paket.Model(o.Model); NesneSayisi++;
+                var m = paket.Model(o.Model); NesneSayisi++; var malzeme = Bitki.IsMatch(m.Ad) ? _mBitki : _mNesne;
                 float boy = Mathf.Max(m.Boyut.x * Mathf.Abs(o.Olcek.x), Mathf.Max(m.Boyut.y * Mathf.Abs(o.Olcek.y), m.Boyut.z * Mathf.Abs(o.Olcek.z)));
                 int kat = boy < 1.3f ? KatmanUfak : boy < 3.5f ? KatmanKucuk : boy < 9f ? KatmanOrta : boy < 26f ? KatmanBuyuk : 0;
                 var yk = Zemin.EnYakin(o.Konum.x, o.Konum.z); bool golge = boy > .7f && boy < 200f && yk.D - yk.Hw < 48f;   // uzaktaki dev kütleler alçak güneşte bütün yolu karartmasın
@@ -95,7 +138,7 @@ namespace ApexBrake.Dunya
                 {
                     var mesh = p.Mesh;
                     if (o.Tur == 4) mesh = Oy(mesh, o);
-                    var r = Cizici(t != null ? t : kok, t != null ? p.Ad : m.Ad, mesh, _mNesne, golge, true);
+                    var r = Cizici(t != null ? t : kok, t != null ? p.Ad : m.Ad, mesh, malzeme, golge, true);
                     r.gameObject.layer = kat;
                     if (t == null) t = r.transform; else r.transform.localPosition = p.Pivot;
                     if (p.Hareket != 0 && p.Surekli) _oynak.Add(new Oynak { T = r.transform, P = p, Faz = o.Faz, Yer = o.Konum });
@@ -202,6 +245,7 @@ namespace ApexBrake.Dunya
             var u = new float[32];
             for (int i = 0; i < KatmanUzaklik.Length; i++) u[KatmanUfak + i] = KatmanUzaklik[i];
             c.layerCullDistances = u;
+            if (_hava == null) _hava = DunyaHava.Kur(transform, Bolum, c.transform);
         }
 
         void LateUpdate() => Canlandir(Time.time, Time.deltaTime);

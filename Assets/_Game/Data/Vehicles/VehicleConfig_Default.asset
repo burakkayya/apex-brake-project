@@ -23,8 +23,8 @@ MonoBehaviour:
   trackWidth: 1.7
   wheelRadius: 0.34
   wheelMass: 20
-  engineForce: 7000
-  topSpeed: 43
+  engineForce: 9000
+  topSpeed: 56
   torqueCurveExponent: 2
   drive: 1
   rearDriveShare: 0.75
@@ -40,7 +40,12 @@ MonoBehaviour:
   abs: 1
   absSlip: 0.3
   holdBrakeTorque: 4000
-  dragCoefficient: 0.35
+  brakeRise: 0.09
+  brakeFall: 0.05
+  recoverShare: 0.35
+  energyCapacity: 160000
+  releasePower: 80000
+  dragCoefficient: 0.42
   downforceCoefficient: 1
   rollingResistance: 0.012
   suspensionDistance: 0.3

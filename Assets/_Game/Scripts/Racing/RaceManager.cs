@@ -287,6 +287,7 @@ namespace ApexBrake.Racing
             var f = path.ForwardAt(distance); f.y = 0f;
             e.Driver.TargetLateral = lat;
             e.LineTarget = lat;
+            if (e.IsPlayer) { _lineWant = lat; _lineVel = 0f; if (input != null) input.TakeSlide(); }
             e.Motor.PlaceAt(path.PointAt(distance, lat), Quaternion.LookRotation(f.normalized, Vector3.up));
             e.Distance = distance;
             e.Lateral = lat;
@@ -421,8 +422,11 @@ namespace ApexBrake.Racing
             {
                 e.LineTarget = e.TargetLateralOverride.Value;
                 e.Driver.TargetLateral = e.LineTarget;
+                e.Driver.Follow = false;
                 return;
             }
+            if (e.IsPlayer && e.Bot == null) { PlayerLine(e, i, dt); return; }
+            e.Driver.Follow = false;
             // Ev şeridi ileriye de bakılarak alınır: daralma yaklaşırken sürücü birleşmeye önceden başlar (gerçek tutunmada araç
             // yana anında kayamaz), yol genişlerken ise yol gerçekten genişleyene dek içeride kalır (ikisinden merkeze yakın olan).
             var path = track.Path;
@@ -436,6 +440,41 @@ namespace ApexBrake.Racing
             float rate = Mathf.Max(LineShiftMin, LineShiftPerSpeed * Mathf.Abs(_traffic[i].Speed));
             e.LineTarget = Mathf.MoveTowards(e.LineTarget, planned, rate * dt);
             e.Driver.TargetLateral = e.LineTarget;
+        }
+
+        /// <summary>Ekran genişliği kadar kaydırma yolda bu kadar metredir (%12 ≈ bir şerit).</summary>
+        public const float SlideMeters = 27f;
+        /// <summary>Oyuncunun çizgisi yol kenarına bundan yakın olamaz (m).</summary>
+        public const float PlayerEdge = 1.05f;
+        /// <summary>Oyuncunun çizgi değiştirmesi: en yüksek yanal hız (ileri hızın oranı ve üst sınır) ve yanal ivme (m/s²).</summary>
+        public const float PlayerShiftPerSpeed = 0.22f, PlayerShiftMax = 6.5f, PlayerShiftAccel = 8f;
+        float _lineWant, _lineVel;
+        /// <summary>Oyuncunun seçtiği çizgi (m, + sağ).</summary>
+        public float PlayerLineWant => _lineWant;
+
+        /// <summary>
+        /// Oyuncunun çizgisi parmağıyla seçilir ve seçildiği yerde kalır; geçmek, kapatmak ve viraj çizgisi oyuncunun işidir. Daralmada
+        /// yol neredeyse oraya kadar sıkışır. Araba çizgiye sınırlı yanal ivmeyle gider, gerisi direksiyon ve lastiktir.
+        /// </summary>
+        void PlayerLine(RacerEntry e, int i, float dt)
+        {
+            var path = track.Path; float v = Mathf.Abs(_traffic[i].Speed);
+            float slide = input != null ? input.TakeSlide() : 0f;
+            float here = Mathf.Max(0.5f, path.HalfWidthAt(e.Distance) - PlayerEdge);
+            float ahead = Mathf.Max(0.5f, path.HalfWidthAt(Mathf.Min(e.Distance + Mathf.Max(20f, 1.4f * v), path.TotalLength - 0.1f)) - PlayerEdge);
+            if (State != RaceState.Countdown && !e.IsOut && !e.Finished) _lineWant = Mathf.Clamp(_lineWant + slide * SlideMeters, -here, here);
+            float want = Mathf.Clamp(_lineWant, -Mathf.Min(here, ahead), Mathf.Min(here, ahead));
+            float vmax = Mathf.Min(PlayerShiftMax, PlayerShiftPerSpeed * v), gap = want - e.LineTarget;
+            // varışta durabilecek hız: v² = 2·a·s
+            float aim = Mathf.Sign(gap) * Mathf.Min(vmax, Mathf.Sqrt(2f * PlayerShiftAccel * 0.75f * Mathf.Abs(gap)));
+            float before = _lineVel;
+            _lineVel = Mathf.MoveTowards(_lineVel, aim, PlayerShiftAccel * dt);
+            if (Mathf.Abs(gap) < 0.03f && Mathf.Abs(_lineVel) < 0.5f) { e.LineTarget = want; _lineVel = 0f; } else e.LineTarget += _lineVel * dt;
+            e.IsOvertaking = false;
+            e.Driver.Follow = true;
+            e.Driver.TargetLateral = e.LineTarget;
+            e.Driver.TargetLateralSpeed = _lineVel;
+            e.Driver.TargetLateralAccel = (_lineVel - before) / dt;
         }
 
         /// <summary>Önümüzdeki <paramref name="range"/> m tam genişlikte düzlük mü (savunma yalnızca orada yapılır).</summary>

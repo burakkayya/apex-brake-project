@@ -5,6 +5,7 @@ Shader "ApexBrake/Dunya/Nesne"
     {
         [Toggle(_ZEMIN)] _Zemin ("Zemin tanesi", Float) = 0
         [Toggle(_ARABA)] _Araba ("Araba boyasi", Float) = 0
+        [Toggle(_RUZGAR)] _Ruzgar ("Ruzgarda sallanir", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Yuz", Float) = 0
         _Kay ("Derinlik kaydirma", Float) = 0
     }
@@ -22,14 +23,19 @@ Shader "ApexBrake/Dunya/Nesne"
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            #pragma shader_feature_local _ZEMIN
-            #pragma shader_feature_local _ARABA
+            #pragma multi_compile_local _ _ZEMIN _ARABA _RUZGAR
             #include "DunyaOrtak.hlsl"
             struct Ara { float4 p : SV_POSITION; float3 w : TEXCOORD0; half4 n : TEXCOORD1; half4 c : COLOR; half4 sis : TEXCOORD2; };
             Ara V(DnGiris i)
             {
                 Ara o; UNITY_SETUP_INSTANCE_ID(i);
-                o.w = TransformObjectToWorld(i.k.xyz); o.p = TransformWorldToHClip(o.w);
+                o.w = TransformObjectToWorld(i.k.xyz);
+                #ifdef _RUZGAR
+                    float3 kok = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23); float h = max(0.0, o.w.y - kok.y - 0.4), t = _Time.y, e = t * 0.55 - (kok.x + kok.z) * 0.045;
+                    float esinti = 0.55 + 0.45 * sin(e) * sin(e * 0.43 + 1.7), s = sin(t * 1.9 + kok.x * 0.7 + kok.z * 0.4) * 0.6 + sin(t * 4.3 + o.w.x * 0.9 + o.w.y * 0.8) * 0.22 + 0.5;
+                    o.w.xz += float2(0.86, 0.5) * (min(0.30, 0.0075 * h * h) * esinti * s);   // tepe daha çok sallanır, kök durur
+                #endif
+                o.p = TransformWorldToHClip(o.w);
                 o.n = half4(TransformObjectToWorldNormal(i.n.xyz), saturate(i.n.w));
                 o.c = half4(DnLin(i.c.rgb), i.c.a * 255.0); o.sis = DnSisHesap(-TransformWorldToView(o.w).z);
                 return o;

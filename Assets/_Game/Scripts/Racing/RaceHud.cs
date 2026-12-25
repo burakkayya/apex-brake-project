@@ -151,7 +151,7 @@ namespace ApexBrake.Racing
             // ---- fren: disk ve alttan yükselen kızıllık ----
             bool braking = c.State != RaceState.Ended && input != null && input.IsBraking;
             _fren = Mathf.MoveTowards(_fren, braking ? 1f : 0f, dt * (braking ? 9f : 5f));
-            if (disk != null) { disk.Fren = _fren; disk.rectTransform.localScale = Vector3.one * (1f + .12f * _fren); }
+            if (disk != null) { disk.Fren = _fren; disk.Enerji = player.Motor != null ? player.Motor.Charge : 0f; disk.rectTransform.localScale = Vector3.one * (1f + .12f * _fren); }
             if (brakeBar != null) { brakeBar.enabled = _fren > .02f; brakeBar.color = new Color(1f, 1f, 1f, _fren); }
 
             // ---- bölüm adı ve ilk bölümün ipucu ----

@@ -12,7 +12,7 @@ Shader "ApexBrake/Dunya/Parlak"
             #pragma target 3.0
             #pragma vertex V
             #pragma fragment F
-            #pragma shader_feature_local _TOPLAMALI
+            #pragma multi_compile_local _ _TOPLAMALI
             #include "DunyaOrtak.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _Renk; float _Carp, _Sisli, _Kay2, _Hed, _Yaz, _Kay;

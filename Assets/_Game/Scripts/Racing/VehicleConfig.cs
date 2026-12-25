@@ -31,9 +31,9 @@ namespace ApexBrake.Racing
 
         [Header("Motor")]
         [Tooltip("Tekerleklere toplam itiş kuvveti, düşük hızda (N)")]
-        public float engineForce = 7000f;                  // ≈ 0,7 g kalkış: gerçek bir spor arabanın güç/ağırlık oranı
+        public float engineForce = 9000f;                  // ≈ 0,9 g kalkış: dört çeker yarış arabası
         [Tooltip("Motor gücünün bittiği hız (m/s): itiş bu hıza yaklaştıkça azalır, burada sıfırdır")]
-        public float topSpeed = 43f;
+        public float topSpeed = 56f;
         [Tooltip("İtiş eğrisi üssü: F = engineForce * (1 - (v/topSpeed)^n)")]
         public float torqueCurveExponent = 2f;
         public DriveLayout drive = DriveLayout.AllWheel;
@@ -65,10 +65,20 @@ namespace ApexBrake.Racing
         public float absSlip = 0.3f;
         [Tooltip("Motor kapalıyken (geri sayım) tekerleri tutan tork (Nm)")]
         public float holdBrakeTorque = 4000f;
+        [Tooltip("Fren basıncının dolma / boşalma süresi (sn): gerçek hidrolik gibi")]
+        public float brakeRise = 0.09f, brakeFall = 0.05f;
+
+        [Header("Fren enerjisi (geri kazanım)")]
+        [Range(0f, 1f), Tooltip("Frenin araçtan aldığı kinetik enerjinin depoya giden payı")]
+        public float recoverShare = 0.35f;
+        [Tooltip("Deponun aldığı en çok enerji (J)")]
+        public float energyCapacity = 160000f;
+        [Tooltip("Fren bırakılınca tekerlere verilen ek güç (W)")]
+        public float releasePower = 80000f;
 
         [Header("Hava")]
         [Tooltip("Hava direnci F = c v^2 (N)")]
-        public float dragCoefficient = 0.35f;
+        public float dragCoefficient = 0.42f;                  // ½ρCdA, gerçek araba değeri
         [Tooltip("Aşağı bastırma F = k v^2 (N)")]
         public float downforceCoefficient = 1f;
         [Tooltip("Yuvarlanma direnci katsayısı (ağırlığın oranı)")]

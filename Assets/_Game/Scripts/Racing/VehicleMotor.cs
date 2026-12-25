@@ -17,6 +17,17 @@ namespace ApexBrake.Racing
 
         /// <summary>Tek sürüş girdisi; false = tam gaz.</summary>
         public bool Brake { get; set; }
+        /// <summary>Fren hattındaki basınç (0..1): pedala basınca ≈ 0,1 sn'de dolar.</summary>
+        public float BrakePressure { get; private set; }
+        /// <summary>Frenle geri kazanılmış, henüz harcanmamış enerji (J) ve deponun doluluğu (0..1).</summary>
+        public float Energy { get; private set; }
+        public float Charge => config != null && config.energyCapacity > 0f ? Mathf.Clamp01(Energy / config.energyCapacity) : 0f;
+        /// <summary>Biriken enerji şu an itiş olarak harcanıyor.</summary>
+        public bool Releasing { get; private set; }
+        /// <summary>Son boşalmanın başındaki enerji payı (0..1); ses ve kamera şiddeti için.</summary>
+        public float ReleaseStrength { get; private set; }
+        public event System.Action<float> ReleaseStarted;
+
         /// <summary>false: araç frenle yerinde tutulur (geri sayım, oyun dışı).</summary>
         public bool EngineOn { get; set; }
         /// <summary>−1..+1; LineDriver yazar.</summary>
@@ -37,11 +48,11 @@ namespace ApexBrake.Racing
 
         public static bool IsFront(int i) => i < 2;
 
-        /// <summary>Rüzgar arkası (0..1; yarış yöneticisi yazar): öndeki aracın arkasında hava direnci en çok %30 azalır ve azami hız %4'e kadar artar.</summary>
+        /// <summary>Rüzgar arkası (0..1; yarış yöneticisi yazar): öndeki aracın arkasında hava direnci en çok yarıya iner ve azami hız %8'e kadar artar.</summary>
         public float DraftFactor { get; set; }
-        public const float MaxDraftReduction = 0.3f;
+        public const float MaxDraftReduction = 0.5f;
         /// <summary>Tam rüzgar arkasında azami hıza eklenen pay (hava direnci azalınca daha yükseğe çıkabilme).</summary>
-        public const float DraftTopSpeed = 0.04f;
+        public const float DraftTopSpeed = 0.08f;
 
         /// <summary>Vites kutusu (null = vitessiz, eski pürüzsüz çekiş). Yarış sınıfı atar.</summary>
         public Gearbox Gearbox { get; private set; }
@@ -108,6 +119,17 @@ namespace ApexBrake.Racing
             ApplyFriction();
         }
 
+        /// <summary>
+        /// Gövde çarpışma kutusunu giyilen arabanın enine ve boyuna uydurur (arabalar görünen yerlerinden değsin). Atalet ilk
+        /// kurulumdaki değerinde kilitlenir: arabanın sürüşü modelin ölçüsüne bağlı değildir.
+        /// </summary>
+        public void FitBody(float width, float length)
+        {
+            var t = transform.Find("Body"); if (t == null || config == null) return;
+            if (Body.automaticInertiaTensor) { var i = Body.inertiaTensor; var r = Body.inertiaTensorRotation; Body.inertiaTensor = i; Body.inertiaTensorRotation = r; }
+            t.localScale = new Vector3(width, config.bodySize.y, length);
+        }
+
         void ApplyFriction()
         {
             if (config == null) return;
@@ -145,6 +167,7 @@ namespace ApexBrake.Racing
             Body.rotation = rotation;
             SteerAngle = 0f;
             Gearbox?.Reset();
+            BrakePressure = 0f; Energy = 0f; Releasing = false; _keKnown = false;
             SetDrift(false);
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
@@ -159,6 +182,8 @@ namespace ApexBrake.Racing
             float dt = Time.fixedDeltaTime;
 
             UpdateDrift(rb, dt);
+            BrakePressure = Mathf.MoveTowards(BrakePressure, Brake && EngineOn ? 1f : 0f, dt / Mathf.Max(0.001f, Brake ? config.brakeRise : config.brakeFall));
+            Recover(rb, dt);
 
             // Yüzey sürtünmesi: her tekerin değdiği malzemenin sürtünme oranı (WheelCollider malzemeyi kendisi okumaz).
             for (int i = 0; i < 4; i++)
@@ -190,7 +215,15 @@ namespace ApexBrake.Racing
                 Rpm = (float)Gearbox.Rpm;
             }
             else Rpm = Mathf.Lerp(0.14f, 1f, x);
-            force *= TractionControl(drive, dt, force);
+            // Fren enerjisi: pedal bırakılınca depodaki enerji sabit güçle motora eklenir; lastik tutunması (TCS/ESC) onu da sınırlar.
+            float vRel = Mathf.Max(12f, rb.linearVelocity.magnitude);
+            bool release = drive && Energy > 1f && BrakePressure < 0.05f && GroundedWheels >= 2;
+            float extra = release ? Mathf.Min(config.releasePower, Energy / dt) / vRel : 0f;
+            if (release != Releasing) { Releasing = release; if (release) { ReleaseStrength = Charge; ReleaseStarted?.Invoke(Charge); } }
+            force += extra;
+            float cut = TractionControl(drive, dt, force);
+            if (release) Energy = Mathf.Max(0f, Energy - extra * cut * Mathf.Max(1f, rb.linearVelocity.magnitude) * dt);
+            force *= cut;
             DriveForce = drive ? force : 0f;
             for (int i = 0; i < 4; i++)
             {
@@ -198,10 +231,10 @@ namespace ApexBrake.Racing
                 wheels[i].motorTorque = drive ? force * share * config.wheelRadius : 0f;
                 float brake = 0f;
                 if (!EngineOn) brake = config.holdBrakeTorque;
-                else if (Brake)
+                else if (BrakePressure > 0f)
                 {
                     float axle = IsFront(i) ? config.frontBrakeShare : 1f - config.frontBrakeShare;
-                    brake = config.brakeForce * axle * 0.5f * config.wheelRadius;
+                    brake = config.brakeForce * BrakePressure * axle * 0.5f * config.wheelRadius;
                     if (config.abs && wheels[i].GetGroundHit(out var h) && h.forwardSlip > config.absSlip) brake *= 0.5f;
                 }
                 wheels[i].brakeTorque = brake;
@@ -227,6 +260,24 @@ namespace ApexBrake.Racing
             // Viraj denge çubuğu
             AntiRoll(0, 1);
             AntiRoll(2, 3);
+        }
+
+        float _keBefore, _heightBefore; bool _keKnown;
+        /// <summary>
+        /// Geri kazanım: son adımda kaybolan kinetik enerjiden hava ve yuvarlanma direncinin ve yokuşun payı düşülür; kalan, frenin
+        /// aldığı enerjidir. Sabit bir payı depoya girer. Eşik ya da zamanlama kuralı yoktur: ne kadar frenlenirse o kadar birikir.
+        /// </summary>
+        void Recover(Rigidbody rb, float dt)
+        {
+            float v = rb.linearVelocity.magnitude, ke = 0.5f * config.mass * v * v, y = rb.position.y;
+            if (_keKnown && EngineOn && BrakePressure > 0f && GroundedWheels >= 2)
+            {
+                float g = Physics.gravity.magnitude * config.gravityMultiplier;
+                float other = (config.dragCoefficient * v * v + config.rollingResistance * config.mass * g) * v * dt + config.mass * g * (y - _heightBefore);
+                float braked = Mathf.Clamp(_keBefore - ke - other, 0f, config.brakeForce * BrakePressure * v * dt);   // temasla kaybolan hız sayılmaz
+                Energy = Mathf.Min(config.energyCapacity, Energy + config.recoverShare * braked);
+            }
+            _keBefore = ke; _heightBefore = y; _keKnown = true;
         }
 
         /// <summary>

@@ -8,12 +8,21 @@ namespace ApexBrake.Racing
     /// </summary>
     public sealed class SesBankasi : ScriptableObject
     {
-        [System.Serializable] public struct Motor { public string ad; public AudioClip gaz, bos; }
+        /// <summary>Motor türü: dört devirde ayrı kayıt (azami devrin <see cref="Bantlar"/> payları), gazda ve gaz kesikken.</summary>
+        [System.Serializable] public struct Motor { public string ad; public float azami; public AudioClip[] gaz, bos; public bool Var => gaz != null && gaz.Length == Bantlar.Length && gaz[0] != null; }
+        public static readonly float[] Bantlar = { .17f, .37f, .63f, .92f };
 
-        [Tooltip("Motor türleri: gaz açık ve kapalı döngü (ikisi de 3000 d/d)")] public Motor[] motorlar;
+        public Motor[] motorlar;
         [Tooltip("Dünya sırasıyla")] public AudioClip[] ortam, zemin, kayma;
-        public AudioClip[] carpma, inis, patlak;
+        public AudioClip[] carpma, inis, patlak, sacilma;
+        public AudioClip sarj, bosal, gecis, ustGecit;
+        [Tooltip("Müzik: 0 menü, sonra şehir, kanyon, doğa, neon; b katmanı heyecanla açılır")] public AudioClip[] muzikA, muzikB;
         public AudioClip surtunme, ruzgar, vites, turbo, tik, hata, satinal, yukselt, acilis, geriSayim, basla, kazandin, kaybettin;
+
+        // dünya sırasıyla müzik: 1 şehir, 2 kanyon, 3 doğa, 4 neon
+        const string Muzikler = "13313132234424414";
+        /// <summary>Dünyanın müziği (dizin).</summary>
+        public static int MuzikSec(int dunya) => Muzikler[Mathf.Clamp(dunya - 1, 0, Muzikler.Length - 1)] - '0';
 
         static SesBankasi _i; static bool _arandi;
         public static SesBankasi I { get { if (_i == null && !_arandi) { _arandi = true; _i = Resources.Load<SesBankasi>("Ses/SesBankasi"); } return _i; } }

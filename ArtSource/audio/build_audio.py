@@ -85,50 +85,48 @@ def modal(r, freqs, decays, sec, amps=None):
 
 
 # ------------------------------------------------------------------ motorlar
-# f: 720 derecelik çevrimde ateşleme anları, h: egzoz rezonansı, d: sönüm, n: gürültü payı, cut: açık gaz parlaklığı
+# Her motor dört devirde ayrı üretilir: ateşleme sıklığı devirle artar, egzoz borusunun ve gövdenin tınısı yerinde kalır (gerçek motordaki
+# gibi). Oyun iki komşu devri karıştırır; tek kaydın perdesini yükseltmekten doğan oyuncak sesi olmaz.
+# f: 720 derecelik çevrimde ateşleme anları, boru: egzoz borusu (m), tin: gövde tınıları (Hz, Q, şiddet), n: gürültü, cut: açık gaz parlaklığı, azami: d/d
 ENGINES = {
-    "v8_truck":  dict(f=[0, .13, .24, .38, .5, .62, .75, .87], h=82, d=46, n=.20, cut=1700, sub=.5, title="V8 kamyonet"),
-    "v8_muscle": dict(f=[0, .12, .27, .36, .5, .61, .77, .86], h=96, d=40, n=.16, cut=2400, sub=.6, title="Kaslı V8"),
-    "baja":      dict(f=[0, .11, .25, .36, .5, .61, .75, .86], h=104, d=60, n=.30, cut=2900, sub=.35, title="Çöl yarışçısı"),
-    "boxer":     dict(f=[0, .23, .5, .75], h=138, d=74, n=.34, cut=3500, sub=.3, title="Buggy boksör"),
-    "turbo4":    dict(f=[0, .25, .5, .75], h=158, d=88, n=.24, cut=4200, sub=.25, title="Turbo ralli"),
-    "diesel":    dict(f=[0, .17, .33, .5, .67, .83], h=70, d=80, n=.55, cut=1300, sub=.45, title="Dizel"),
-    "flat_high": dict(f=[0, .167, .333, .5, .667, .833], h=190, d=70, n=.14, cut=6000, sub=.2, title="Yüksek devirli spor"),
-    "electric":  dict(ev=True, title="Elektrikli"),
+    "v8_truck":  dict(f=[0, .13, .24, .38, .5, .62, .75, .87], boru=2.6, tin=[(72, 2.2, 1.5), (165, 2.5, 1.0), (390, 2, .5), (950, 1.5, .14)], n=.22, cut=1500, azami=5400, title="V8 kamyonet"),
+    "v8_muscle": dict(f=[0, .12, .27, .36, .5, .61, .77, .86], boru=2.1, tin=[(88, 2.2, 1.5), (205, 2.5, 1.1), (480, 2, .6), (1150, 1.6, .22)], n=.20, cut=2300, azami=6600, title="Kaslı V8"),
+    "baja":      dict(f=[0, .11, .25, .36, .5, .61, .75, .86], boru=1.3, tin=[(105, 2, 1.3), (260, 2.2, 1.1), (640, 2, .7), (1700, 1.6, .30)], n=.30, cut=3000, azami=7000, title="Çöl yarışçısı"),
+    "boxer":     dict(f=[0, .21, .5, .73], boru=1.6, tin=[(115, 2.4, 1.3), (300, 2.4, 1.1), (720, 2, .6), (1500, 1.6, .25)], n=.30, cut=3000, azami=7000, title="Buggy boksör"),
+    "turbo4":    dict(f=[0, .25, .5, .75], boru=1.9, tin=[(130, 2.2, 1.2), (330, 2.4, 1.1), (800, 2, .7), (1900, 1.6, .30)], n=.28, cut=3400, azami=7600, islik=.035, title="Turbo ralli"),
+    "diesel":    dict(f=[0, .17, .33, .5, .67, .83], boru=2.9, tin=[(66, 2, 1.4), (175, 2.2, 1.0), (520, 2, .55), (1350, 1.8, .35)], n=.50, cut=1400, azami=4400, islik=.03, title="Dizel"),
+    "flat_high": dict(f=[0, .167, .333, .5, .667, .833], boru=1.1, tin=[(180, 2, 1.0), (460, 2.2, 1.2), (1050, 2, .8), (2500, 1.7, .38)], n=.16, cut=5000, azami=9000, title="Yüksek devirli spor"),
+    "electric":  dict(ev=True, azami=12000, title="Elektrikli"),
 }
-ENGINE_RPM = 3000
+BANTLAR = (.17, .37, .63, .92)                                      # azami devrin payı
 
 
-def engine(name, load):
-    e = ENGINES[name]
+def engine(name, load, bant):
+    e = ENGINES[name]; rpm = e["azami"] * BANTLAR[bant]
     def make(r):
-        cyc, K = 120 / ENGINE_RPM, 40
-        n = int(round(cyc * K * SR)); d = np.zeros(n); t = np.arange(n) / SR
-        if e.get("ev"):
-            base = round(100 * n / SR) / (n / SR)
-            for k, a in [(1, .35), (4, .5), (8, .28), (12, .3), (24, .12), (36, .05)]:
-                wob = .25 * np.sin(TAU * 3 * t * round(n / SR) / (n / SR) / 3 + k)
-                d += a * (1 if load or k < 9 else .3) * np.sin(TAU * base * k * t + wob)
-            L = Loop(n / SR, r); d += (.10 if load else .05) * L.noise(1500, 7000)
-            return np.tanh(d * 1.1)
-        p = tt(.085); damp = e["d"] * (1 if load else 1.45)
+        cyc = 120 / rpm; K = max(8, int(round(1.25 / cyc))); n = int(round(cyc * K * SR)); t = np.arange(n) / SR; f = np.fft.rfftfreq(n, 1 / SR); L = Loop(n / SR, r)
+        if e.get("ev"):                                             # motor manyetik sesi + dişli + invertör; inceler kısık, gövdede kalın uğultu
+            b0 = rpm / 60; d = np.zeros(n)
+            for k, g in [(2, .5), (4, .7), (6, .35), (9.5, .5), (19, .22), (28.5, .10), (48, .06)]:
+                h = round(b0 * k * n / SR) / (n / SR); d += g * (1 if load or k < 7 else .25) * np.sin(TAU * h * t + .3 * np.sin(TAU * t * round(3 * n / SR) / (n / SR) + k)) / (1 + (h / 1800) ** 1.4)
+            return np.tanh(1.3 * d) + (.13 if load else .05) * L.noise(300, 2600, -3)
+        d = np.zeros(n); kuvvet = 1 + .16 * r.normal(size=len(e["f"]))    # silindirlerin sabit farkı: kendine özgü ritim
+        w = .020 * cyc + .00035; p = tt(min(.09, cyc * .6)); q = (p / w) * np.exp(1 - p / w) + .42 * np.exp(-((p - 4.2 * w) / (2.2 * w)) ** 2)   # egzoz sübabının açılışı
         for c in range(K):
-            for j, f in enumerate(e["f"]):
-                am = (.82 + .3 * r.random()) * (1.1 if j % 2 == 0 else .9)
-                if not load and r.random() < .16: am *= .35        # gaz kesikken düzensiz ateşleme
-                h = e["h"] * (1 + .05 * (r.random() - .5)); en = np.exp(-p * damp) * np.minimum(1, p * 2500)
-                w = filt(r.normal(size=p.size), hi=5200 if load else 1800) * np.exp(-p * 55)
-                v = am * en * (np.sin(TAU * h * p) + e["sub"] * np.sin(TAU * h * .5 * p) + .55 * np.sin(TAU * h * 2.02 * p + .6)
-                               + (.32 if load else .12) * np.sin(TAU * h * 3.9 * p) + e["n"] * (1.5 if load else .7) * w)
-                i = (int(round((c + f) * cyc * SR)) + np.arange(p.size)) % n
-                np.add.at(d, i, v)
-        d -= d.mean(); d = np.tanh(d * (1.5 if load else .9))
-        L = Loop(n / SR, r)                                         # emme ve mekanik tıkırtı
-        mech = L.noise(1800, 6500) * (.5 + .5 * np.sin(TAU * len(e["f"]) * K / n * np.arange(n))) ** 3
-        d += mech * (.055 if load else .03) * (1.8 if name == "diesel" else 1)
-        F = np.fft.rfft(d); f = np.fft.rfftfreq(n, 1 / SR); cut = e["cut"] * (1.6 if load else .6)
-        F *= (1 + .9 * np.exp(-((f - e["h"] * 3.2) / (e["h"] * 1.4)) ** 2)) / np.sqrt(1 + (f / cut) ** 3)
-        return np.fft.irfft(F, n)
+            for j, a in enumerate(e["f"]):
+                am = kuvvet[j] * (1 + (.05 if load else .14) * r.normal())
+                if not load and r.random() < .13: am *= .3          # gaz kesikken düzensiz ateşleme
+                y = am * q * (1 + e["n"] * (1.3 if load else .8) * filt(r.normal(size=p.size), 250, 5000 if load else 1800))
+                np.add.at(d, (int(round((c + a) * cyc * SR)) + np.arange(p.size)) % n, y)
+        d -= d.mean(); F = np.fft.rfft(d); s_ = 1j * np.maximum(f, 1)
+        tau = 2 * e["boru"] / 480; boru = 1 / (1 + .52 * np.exp(-1j * TAU * f * tau) / (1 + (f / 900) ** 2) ** .5)                          # açık uçlu borunun yansıması
+        H = sum(g * (1 + .9 * j) * (s_ / (h * Q)) / (1 + s_ / (h * Q) + (s_ / h) ** 2) for j, (h, Q, g) in enumerate(e["tin"])) + .30; cut = e["cut"] * (1.25 if load else .5) * (.75 + .5 * BANTLAR[bant])
+        d = np.fft.irfft(F * boru * H / np.sqrt(1 + (f / (1.5 * cut)) ** 3) * (f / np.sqrt(f ** 2 + 38 ** 2)), n); d /= np.sqrt(np.mean(d ** 2)); d = np.tanh(1.6 * d + .35) - np.tanh(.35) if load else np.tanh(.9 * d); d = d / np.sqrt(np.mean(d ** 2)) * .75; d -= d.mean()
+        F = np.fft.rfft(d); d = np.fft.irfft(F * (.55 + .85 * (f / np.sqrt(f ** 2 + 420 ** 2))) / np.sqrt(1 + (f / 5200) ** 4), n)   # telefon hoparlörü: gövde tınısı 300 Hz üstünde de duyulur
+        at = .5 + .5 * np.cos(TAU * len(e["f"]) * K / n * np.arange(n)); d += L.noise(350, 2400, -4) * at ** 2 * (.16 if load else .06)       # emme
+        d += L.noise(2200, 6000, -3) * (.022 if load else .012) * (2.2 if name == "diesel" else 1)                                            # subap ve zincir
+        if "islik" in e: h = round((1500 + 2600 * BANTLAR[bant]) * n / SR) / (n / SR); d += e["islik"] * (1 if load else .2) * BANTLAR[bant] * np.sin(TAU * h * t)
+        return d
     return make
 
 
@@ -157,22 +155,45 @@ def surface(kind):
     return make
 
 
+def osc_(p): return .75 * np.sin(p) + .25 * np.sin(2 * p + .6) + .12 * np.sin(3 * p)
+
+
 def skid(loose):
     def make(r):
         L = Loop(4, r)
         if loose:
             L.x = L.noise(350, 2600, -3) * L.lfo(6, .5, 1); L.scatter(220, lambda: burst(r, .025, 4200, 900, .001, .006), .3, 1.6)
-        else:                                                      # titreyen lastik: yakın üç kısmi ses, düzensiz perde
-            wob = 14 * (L.lfo(5) - .5) + 5 * (L.lfo(17) - .5)
-            for f, a in [(742, 1), (1119, .6), (1496, .35), (2230, .18)]:
-                L.x += a * np.sin(TAU * f * L.t + wob * f / 742) * L.lfo(9, .35, 1)
-            L.x = np.tanh(1.8 * L.x) + .45 * L.noise(700, 4200, -3) * L.lfo(9, .5, 1)
+        else:                                                      # lastik: kauçuğun tutunup kopması; kalın gövde, düzensiz perde, ıslık yok
+            wob = 26 * (L.lfo(4) - .5) + 12 * (L.lfo(13) - .5) + 5 * (L.lfo(31) - .5)
+            for f, a in [(392, .8), (588, 1), (823, .55), (1180, .22)]:
+                L.x += a * osc_(TAU * f * L.t + np.cumsum(wob) / SR * TAU * f / 588) * L.lfo(11, .25, 1)
+            L.x = np.tanh(1.6 * L.x) + .85 * L.noise(260, 2600, -3) * L.lfo(9, .5, 1)
         return L.x
     return make
 
 
-def wind(r):
-    L = Loop(8, r); L.x = L.noise(120, 900, -4) * L.lfo(.8, .5, 1) + .35 * L.noise(900, 4200, -3) * L.lfo(1.2, .2, 1); return L.x
+def wind(r):                                                       # hızda kulağın yanından akan hava: kalın uğultu + kasktaki hışırtı + vuruntu
+    L = Loop(8, r); L.x = L.noise(70, 420, -4) * L.lfo(2.2, .55, 1) + .55 * L.noise(420, 1700, -3) * L.lfo(1.6, .45, 1) + .22 * L.noise(1700, 5200, -4) * L.lfo(3, .3, 1); return L.x
+
+
+# ------------------------------------------------------------------ fren enerjisi
+def sarj(r):                                                       # frende biriken enerji: kalından inceye çıkarılacak döngü (oyunda perdesi doluluğa bağlı)
+    L = Loop(2, r)
+    for k, a in [(1, .6), (2, .45), (3, .22), (4, .16), (6, .07)]: L.x += a * np.sin(TAU * 110 * k * L.t + .5 * np.sin(TAU * 6 * L.t + k))
+    return np.tanh(1.4 * L.x) * (.8 + .2 * np.sin(TAU * 12 * L.t)) + .25 * L.noise(300, 1800, -3)
+def bosal(r):                                                      # fren bırakılınca itiş: vuruş, açılan uğultu, hava
+    t = tt(1.5); y = np.zeros(t.size); ph = TAU * np.cumsum(70 + 210 * (1 - np.exp(-t / .28))) / SR
+    y += .7 * np.tanh(2.2 * (np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3.01 * ph))) * np.minimum(1, t / .015) * np.exp(-t / .55)
+    y += .85 * filt(r.normal(size=t.size), 180, 3200) * np.minimum(1, t / .04) * np.exp(-t / .38); y += 1.2 * sweep(t, 150, 48, .05) * env(t, .002, .16)
+    b = burst(r, .3, 3800, 240, .0008, .05); y[:b.size] += .8 * b; return reverb(np.tanh(1.2 * y), r, .7, .12)
+def gecis(r):                                                      # yakından geçilen araba: basınç dalgası
+    t = tt(.9); k = np.exp(-((t - .26) / .10) ** 2); k2 = np.exp(-((t - .33) / .16) ** 2); w = r.normal(size=t.size)
+    return filt(w, 70, 380) * k * 1.3 + .8 * filt(w, 380, 2200) * k2 + .5 * np.sin(TAU * np.cumsum(150 - 70 * t) / SR) * k
+def patlama(r):                                                    # lastik duvarı, koni, levha: boğuk vuruş + saçılan parçalar
+    t = tt(1.1); y = 1.2 * sweep(t, 210, 70, .035) * env(t, .001, .10); b = burst(r, .4, 4200, 260, .0008, .06); y[:b.size] += 1.1 * b
+    for _ in range(9):
+        i = int(r.uniform(.05, .7) * SR); f = r.uniform(180, 900); g = modal(r, [f, f * 1.7, f * 2.9], [.03, .018, .009], .14); y[i:i + g.size] += r.uniform(.12, .4) * g[:max(0, y.size - i)]
+    return np.tanh(1.3 * y)
 
 
 # ------------------------------------------------------------------ darbeler ve araç sesleri
@@ -412,14 +433,15 @@ WORLDS = ["sehir", "pist", "kar", "col", "orman", "sahil", "liman", "dag", "volk
 # ad -> (klasör, üretici, döngü mü, hedef RMS dBFS)
 JOBS = {}
 for k in ENGINES:
-    for s, l in (("on", True), ("off", False)): JOBS[f"engine_{k}_{s}"] = ("Engines", engine(k, l), True, -17 if l else -20)
+    for s, l in (("on", True), ("off", False)):
+        for i in range(len(BANTLAR)): JOBS[f"engine_{k}_{s}{i}"] = ("Engines", engine(k, l, i), True, (-18.5, -17.5, -16.5, -16)[i] - (0 if l else 3.5))
 for k in ("asphalt", "gravel", "ash", "snow", "sand", "wood", "metal", "wet"): JOBS[f"surface_{k}"] = ("Surface", surface(k), True, -22)
 JOBS |= {"skid_asphalt": ("Surface", skid(False), True, -20), "skid_loose": ("Surface", skid(True), True, -20), "wind": ("Surface", wind, True, -22),
-         "scrape": ("Impacts", scrape, True, -20)}
+         "scrape": ("Impacts", scrape, True, -20), "sarj": ("Vehicle", sarj, True, -18)}
 for i in range(3):
     for v in "ab": JOBS[f"impact_{i + 1}{v}"] = ("Impacts", impact(i), False, 0); JOBS[f"land_{i + 1}{v}"] = ("Impacts", land(i), False, 0)
 JOBS |= {"gear": ("Vehicle", gear, False, 0), "turbo": ("Vehicle", turbo, False, 0), "pop_a": ("Vehicle", pop, False, 0), "pop_b": ("Vehicle", pop, False, 0),
-         "pop_c": ("Vehicle", pop, False, 0), "splash": ("Vehicle", splash, False, 0), "whoosh": ("Vehicle", whoosh, False, 0), "boost": ("Vehicle", boost, False, 0)}
+         "pop_c": ("Vehicle", pop, False, 0), "bosal": ("Vehicle", bosal, False, 0), "gecis": ("Vehicle", gecis, False, 0), "sacil_a": ("Impacts", patlama, False, 0), "sacil_b": ("Impacts", patlama, False, 0), "splash": ("Vehicle", splash, False, 0), "whoosh": ("Vehicle", whoosh, False, 0), "boost": ("Vehicle", boost, False, 0)}
 for w in WORLDS: JOBS[f"amb_{w}"] = ("Ambience", ambience(w), True, -26); JOBS[f"event_{w}"] = ("Events", event(w), False, 0)
 JOBS |= {"ui_click": ("Ui", ui_click, False, 0), "ui_hold": ("Ui", ui_hold, False, 0), "ui_error": ("Ui", ui_error, False, 0), "ui_buy": ("Ui", chord([0, 7, 12], .07, .5), False, 0),
          "ui_upgrade": ("Ui", chord([0, 4, 7, 12, 16], .06, .7), False, 0), "ui_unlock": ("Ui", chord([-5, 0, 4, 7, 12, 19], .09, 1.1), False, 0),
@@ -444,7 +466,7 @@ def build(name):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-c:a", "libvorbis", "-q:a", "6", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(q)], check=True)
         p.unlink(); p = q
     info = dict(file=p.relative_to(OUT).as_posix(), loop=loop, seconds=round(y.size / SR, 3), peak=round(float(np.abs(y).max()), 3), rms_db=round(float(20 * np.log10(np.sqrt(np.mean(y ** 2)))), 1))
-    if name.startswith("engine_"): info |= dict(rpm=ENGINE_RPM, title=ENGINES[name[7:].rsplit("_", 1)[0]]["title"])
+    if name.startswith("engine_"): m = ENGINES[name[7:].rsplit("_", 1)[0]]; info |= dict(rpm=round(m["azami"] * BANTLAR[int(name[-1])]), title=m["title"])
     return name, info
 
 

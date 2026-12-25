@@ -7,10 +7,10 @@ namespace ApexBrake.Racing
     /// <summary>Cihaz ayarları (ses, müzik, titreşim): PlayerPrefs'te tutulur; değişince Changed yayınlanır.</summary>
     public static class GameSettings
     {
-        const string KSound = "set_sound", KMusic = "set_music", KVibe = "set_vibe";
+        const string KSound = "set_sound", KMusic = "set_music", KVibe = "set_vibe", KCalm = "set_calm";
         public static event Action Changed;
 
-        static bool _loaded, _sound, _music, _vibe;
+        static bool _loaded, _sound, _music, _vibe, _calm;
 
         static void Load()
         {
@@ -19,11 +19,15 @@ namespace ApexBrake.Racing
             _sound = PlayerPrefs.GetInt(KSound, 1) == 1;
             _music = PlayerPrefs.GetInt(KMusic, 1) == 1;
             _vibe = PlayerPrefs.GetInt(KVibe, 1) == 1;
+            _calm = PlayerPrefs.GetInt(KCalm, 0) == 1;
         }
 
         public static bool SoundOn { get { Load(); return _sound; } set { Load(); _sound = value; PlayerPrefs.SetInt(KSound, value ? 1 : 0); Save(); } }
         public static bool MusicOn { get { Load(); return _music; } set { Load(); _music = value; PlayerPrefs.SetInt(KMusic, value ? 1 : 0); Save(); } }
         public static bool VibrationOn { get { Load(); return _vibe; } set { Load(); _vibe = value; PlayerPrefs.SetInt(KVibe, value ? 1 : 0); Save(); } }
+
+        /// <summary>Sakin görüntü: kamera yatması, sarsıntı ve hız çizgileri azalır (hareketten rahatsız olanlar için).</summary>
+        public static bool CalmOn { get { Load(); return _calm; } set { Load(); _calm = value; PlayerPrefs.SetInt(KCalm, value ? 1 : 0); Save(); } }
 
         /// <summary>Efekt seslerinin çarpanı (kapalıyken 0).</summary>
         public static float Sfx => SoundOn ? 1f : 0f;
@@ -44,12 +48,15 @@ namespace ApexBrake.Racing
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         static AndroidJavaObject _vibrator;
-        static bool _tried;
+        static bool _tried; static int _surum;
+        static AndroidJavaClass _etki;
 #endif
-        /// <summary>strength 0..1 → 10..60 ms.</summary>
+        static float _son;
+        /// <summary>strength 0..1 → 10..45 ms, şiddeti de değişir (Android 8+). Çok sık çağrılırsa güçlü olan geçer.</summary>
         public static void Pulse(float strength)
         {
-            if (!GameSettings.VibrationOn) return;
+            if (!GameSettings.VibrationOn || Time.unscaledTime - _son < 0.05f && strength < 0.6f) return;
+            _son = Time.unscaledTime; strength = Mathf.Clamp01(strength);
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
@@ -59,8 +66,12 @@ namespace ApexBrake.Racing
                     using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
                     using (var act = player.GetStatic<AndroidJavaObject>("currentActivity"))
                         _vibrator = act.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                    using (var v = new AndroidJavaClass("android.os.Build$VERSION")) _surum = v.GetStatic<int>("SDK_INT");
+                    if (_surum >= 26) _etki = new AndroidJavaClass("android.os.VibrationEffect");
                 }
-                if (_vibrator != null) _vibrator.Call("vibrate", (long)Mathf.Lerp(10f, 60f, Mathf.Clamp01(strength)));
+                if (_vibrator == null) return; long ms = (long)Mathf.Lerp(10f, 45f, strength);
+                if (_etki != null) using (var e = _etki.CallStatic<AndroidJavaObject>("createOneShot", ms, (int)Mathf.Lerp(40f, 255f, strength))) _vibrator.Call("vibrate", e);
+                else _vibrator.Call("vibrate", ms);
             }
             catch (Exception) { _vibrator = null; }
 #elif UNITY_IOS && !UNITY_EDITOR

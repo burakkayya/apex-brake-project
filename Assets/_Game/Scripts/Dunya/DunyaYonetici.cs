@@ -52,6 +52,7 @@ namespace ApexBrake.Dunya
             if (gunes != null) gunes.transform.rotation = Quaternion.LookRotation(-Sahne.Bolum.Gunes);
             var k = kamera != null ? kamera : Camera.main;
             if (k != null) Sahne.KamerayaBagla(k);
+            if (k != null && race != null) { if (!TryGetComponent<HizIzi>(out var iz)) iz = gameObject.AddComponent<HizIzi>(); iz.race = race; iz.kamera = k; iz.sahne = Sahne; }
             if (race != null) race.RefreshSkins();
             if (gosterge == null) gosterge = FindAnyObjectByType<RaceHud>();
             if (gosterge != null) { gosterge.IntroTitle = Localization.WorldNames.Level(tb.world, tb.level); gosterge.IntroSub = $"{Localization.WorldNames.World(tb.world)}, {Localization.LanguageService.Format("main_level_sub", tb.level)}"; }

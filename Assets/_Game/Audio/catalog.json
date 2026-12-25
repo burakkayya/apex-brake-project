@@ -1,146 +1,578 @@
 {
- "engine_v8_truck_on": {
-  "file": "Engines/engine_v8_truck_on.wav",
+ "engine_v8_truck_on0": {
+  "file": "Engines/engine_v8_truck_on0.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.276,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "seconds": 1.307,
+  "peak": 0.286,
+  "rms_db": -18.5,
+  "rpm": 918,
   "title": "V8 kamyonet"
  },
- "engine_v8_truck_off": {
-  "file": "Engines/engine_v8_truck_off.wav",
+ "engine_v8_truck_on1": {
+  "file": "Engines/engine_v8_truck_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.214,
-  "rms_db": -20.0,
-  "rpm": 3000,
+  "seconds": 1.261,
+  "peak": 0.246,
+  "rms_db": -17.5,
+  "rpm": 1998,
   "title": "V8 kamyonet"
  },
- "engine_v8_muscle_on": {
-  "file": "Engines/engine_v8_muscle_on.wav",
+ "engine_v8_truck_on2": {
+  "file": "Engines/engine_v8_truck_on2.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.242,
-  "rms_db": -17.0,
-  "rpm": 3000,
-  "title": "Kaslı V8"
+  "seconds": 1.235,
+  "peak": 0.322,
+  "rms_db": -16.5,
+  "rpm": 3402,
+  "title": "V8 kamyonet"
  },
- "engine_v8_muscle_off": {
-  "file": "Engines/engine_v8_muscle_off.wav",
+ "engine_v8_truck_on3": {
+  "file": "Engines/engine_v8_truck_on3.wav",
   "loop": true,
-  "seconds": 1.6,
+  "seconds": 1.256,
+  "peak": 0.315,
+  "rms_db": -16.0,
+  "rpm": 4968,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_truck_off0": {
+  "file": "Engines/engine_v8_truck_off0.wav",
+  "loop": true,
+  "seconds": 1.307,
+  "peak": 0.177,
+  "rms_db": -22.0,
+  "rpm": 918,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_truck_off1": {
+  "file": "Engines/engine_v8_truck_off1.wav",
+  "loop": true,
+  "seconds": 1.261,
+  "peak": 0.171,
+  "rms_db": -21.0,
+  "rpm": 1998,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_truck_off2": {
+  "file": "Engines/engine_v8_truck_off2.wav",
+  "loop": true,
+  "seconds": 1.235,
   "peak": 0.172,
   "rms_db": -20.0,
-  "rpm": 3000,
+  "rpm": 3402,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_truck_off3": {
+  "file": "Engines/engine_v8_truck_off3.wav",
+  "loop": true,
+  "seconds": 1.256,
+  "peak": 0.177,
+  "rms_db": -19.5,
+  "rpm": 4968,
+  "title": "V8 kamyonet"
+ },
+ "engine_v8_muscle_on0": {
+  "file": "Engines/engine_v8_muscle_on0.wav",
+  "loop": true,
+  "seconds": 1.283,
+  "peak": 0.28,
+  "rms_db": -18.5,
+  "rpm": 1122,
   "title": "Kaslı V8"
  },
- "engine_baja_on": {
-  "file": "Engines/engine_baja_on.wav",
+ "engine_v8_muscle_on1": {
+  "file": "Engines/engine_v8_muscle_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.245,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "seconds": 1.229,
+  "peak": 0.262,
+  "rms_db": -17.5,
+  "rpm": 2442,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_on2": {
+  "file": "Engines/engine_v8_muscle_on2.wav",
+  "loop": true,
+  "seconds": 1.241,
+  "peak": 0.294,
+  "rms_db": -16.5,
+  "rpm": 4158,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_on3": {
+  "file": "Engines/engine_v8_muscle_on3.wav",
+  "loop": true,
+  "seconds": 1.245,
+  "peak": 0.32,
+  "rms_db": -16.0,
+  "rpm": 6072,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_off0": {
+  "file": "Engines/engine_v8_muscle_off0.wav",
+  "loop": true,
+  "seconds": 1.283,
+  "peak": 0.185,
+  "rms_db": -22.0,
+  "rpm": 1122,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_off1": {
+  "file": "Engines/engine_v8_muscle_off1.wav",
+  "loop": true,
+  "seconds": 1.229,
+  "peak": 0.19,
+  "rms_db": -21.0,
+  "rpm": 2442,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_off2": {
+  "file": "Engines/engine_v8_muscle_off2.wav",
+  "loop": true,
+  "seconds": 1.241,
+  "peak": 0.188,
+  "rms_db": -20.0,
+  "rpm": 4158,
+  "title": "Kaslı V8"
+ },
+ "engine_v8_muscle_off3": {
+  "file": "Engines/engine_v8_muscle_off3.wav",
+  "loop": true,
+  "seconds": 1.245,
+  "peak": 0.188,
+  "rms_db": -19.5,
+  "rpm": 6072,
+  "title": "Kaslı V8"
+ },
+ "engine_baja_on0": {
+  "file": "Engines/engine_baja_on0.wav",
+  "loop": true,
+  "seconds": 1.21,
+  "peak": 0.295,
+  "rms_db": -18.5,
+  "rpm": 1190,
   "title": "Çöl yarışçısı"
  },
- "engine_baja_off": {
-  "file": "Engines/engine_baja_off.wav",
+ "engine_baja_on1": {
+  "file": "Engines/engine_baja_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.218,
-  "rms_db": -20.0,
-  "rpm": 3000,
+  "seconds": 1.251,
+  "peak": 0.315,
+  "rms_db": -17.5,
+  "rpm": 2590,
   "title": "Çöl yarışçısı"
  },
- "engine_boxer_on": {
-  "file": "Engines/engine_boxer_on.wav",
+ "engine_baja_on2": {
+  "file": "Engines/engine_baja_on2.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.298,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "seconds": 1.252,
+  "peak": 0.293,
+  "rms_db": -16.5,
+  "rpm": 4410,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_on3": {
+  "file": "Engines/engine_baja_on3.wav",
+  "loop": true,
+  "seconds": 1.248,
+  "peak": 0.329,
+  "rms_db": -16.0,
+  "rpm": 6440,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_off0": {
+  "file": "Engines/engine_baja_off0.wav",
+  "loop": true,
+  "seconds": 1.21,
+  "peak": 0.167,
+  "rms_db": -22.0,
+  "rpm": 1190,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_off1": {
+  "file": "Engines/engine_baja_off1.wav",
+  "loop": true,
+  "seconds": 1.251,
+  "peak": 0.184,
+  "rms_db": -21.0,
+  "rpm": 2590,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_off2": {
+  "file": "Engines/engine_baja_off2.wav",
+  "loop": true,
+  "seconds": 1.252,
+  "peak": 0.186,
+  "rms_db": -20.0,
+  "rpm": 4410,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_baja_off3": {
+  "file": "Engines/engine_baja_off3.wav",
+  "loop": true,
+  "seconds": 1.248,
+  "peak": 0.214,
+  "rms_db": -19.5,
+  "rpm": 6440,
+  "title": "Çöl yarışçısı"
+ },
+ "engine_boxer_on0": {
+  "file": "Engines/engine_boxer_on0.wav",
+  "loop": true,
+  "seconds": 1.21,
+  "peak": 0.41,
+  "rms_db": -18.5,
+  "rpm": 1190,
   "title": "Buggy boksör"
  },
- "engine_boxer_off": {
-  "file": "Engines/engine_boxer_off.wav",
+ "engine_boxer_on1": {
+  "file": "Engines/engine_boxer_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.287,
-  "rms_db": -20.0,
-  "rpm": 3000,
+  "seconds": 1.251,
+  "peak": 0.288,
+  "rms_db": -17.5,
+  "rpm": 2590,
   "title": "Buggy boksör"
  },
- "engine_turbo4_on": {
-  "file": "Engines/engine_turbo4_on.wav",
+ "engine_boxer_on2": {
+  "file": "Engines/engine_boxer_on2.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.316,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "seconds": 1.252,
+  "peak": 0.343,
+  "rms_db": -16.5,
+  "rpm": 4410,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_on3": {
+  "file": "Engines/engine_boxer_on3.wav",
+  "loop": true,
+  "seconds": 1.248,
+  "peak": 0.328,
+  "rms_db": -16.0,
+  "rpm": 6440,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_off0": {
+  "file": "Engines/engine_boxer_off0.wav",
+  "loop": true,
+  "seconds": 1.21,
+  "peak": 0.202,
+  "rms_db": -22.0,
+  "rpm": 1190,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_off1": {
+  "file": "Engines/engine_boxer_off1.wav",
+  "loop": true,
+  "seconds": 1.251,
+  "peak": 0.198,
+  "rms_db": -21.0,
+  "rpm": 2590,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_off2": {
+  "file": "Engines/engine_boxer_off2.wav",
+  "loop": true,
+  "seconds": 1.252,
+  "peak": 0.213,
+  "rms_db": -20.0,
+  "rpm": 4410,
+  "title": "Buggy boksör"
+ },
+ "engine_boxer_off3": {
+  "file": "Engines/engine_boxer_off3.wav",
+  "loop": true,
+  "seconds": 1.248,
+  "peak": 0.225,
+  "rms_db": -19.5,
+  "rpm": 6440,
+  "title": "Buggy boksör"
+ },
+ "engine_turbo4_on0": {
+  "file": "Engines/engine_turbo4_on0.wav",
+  "loop": true,
+  "seconds": 1.207,
+  "peak": 0.378,
+  "rms_db": -18.5,
+  "rpm": 1292,
   "title": "Turbo ralli"
  },
- "engine_turbo4_off": {
-  "file": "Engines/engine_turbo4_off.wav",
+ "engine_turbo4_on1": {
+  "file": "Engines/engine_turbo4_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.306,
-  "rms_db": -20.0,
-  "rpm": 3000,
+  "seconds": 1.238,
+  "peak": 0.356,
+  "rms_db": -17.5,
+  "rpm": 2812,
   "title": "Turbo ralli"
  },
- "engine_diesel_on": {
-  "file": "Engines/engine_diesel_on.wav",
+ "engine_turbo4_on2": {
+  "file": "Engines/engine_turbo4_on2.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.255,
-  "rms_db": -17.0,
-  "rpm": 3000,
-  "title": "Dizel"
+  "seconds": 1.253,
+  "peak": 0.293,
+  "rms_db": -16.5,
+  "rpm": 4788,
+  "title": "Turbo ralli"
  },
- "engine_diesel_off": {
-  "file": "Engines/engine_diesel_off.wav",
+ "engine_turbo4_on3": {
+  "file": "Engines/engine_turbo4_on3.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.215,
+  "seconds": 1.253,
+  "peak": 0.354,
+  "rms_db": -16.0,
+  "rpm": 6992,
+  "title": "Turbo ralli"
+ },
+ "engine_turbo4_off0": {
+  "file": "Engines/engine_turbo4_off0.wav",
+  "loop": true,
+  "seconds": 1.207,
+  "peak": 0.21,
+  "rms_db": -22.0,
+  "rpm": 1292,
+  "title": "Turbo ralli"
+ },
+ "engine_turbo4_off1": {
+  "file": "Engines/engine_turbo4_off1.wav",
+  "loop": true,
+  "seconds": 1.238,
+  "peak": 0.226,
+  "rms_db": -21.0,
+  "rpm": 2812,
+  "title": "Turbo ralli"
+ },
+ "engine_turbo4_off2": {
+  "file": "Engines/engine_turbo4_off2.wav",
+  "loop": true,
+  "seconds": 1.253,
+  "peak": 0.18,
   "rms_db": -20.0,
-  "rpm": 3000,
+  "rpm": 4788,
+  "title": "Turbo ralli"
+ },
+ "engine_turbo4_off3": {
+  "file": "Engines/engine_turbo4_off3.wav",
+  "loop": true,
+  "seconds": 1.253,
+  "peak": 0.232,
+  "rms_db": -19.5,
+  "rpm": 6992,
+  "title": "Turbo ralli"
+ },
+ "engine_diesel_on0": {
+  "file": "Engines/engine_diesel_on0.wav",
+  "loop": true,
+  "seconds": 1.283,
+  "peak": 0.371,
+  "rms_db": -18.5,
+  "rpm": 748,
   "title": "Dizel"
  },
- "engine_flat_high_on": {
-  "file": "Engines/engine_flat_high_on.wav",
+ "engine_diesel_on1": {
+  "file": "Engines/engine_diesel_on1.wav",
   "loop": true,
-  "seconds": 1.6,
+  "seconds": 1.253,
+  "peak": 0.338,
+  "rms_db": -17.5,
+  "rpm": 1628,
+  "title": "Dizel"
+ },
+ "engine_diesel_on2": {
+  "file": "Engines/engine_diesel_on2.wav",
+  "loop": true,
+  "seconds": 1.255,
+  "peak": 0.372,
+  "rms_db": -16.5,
+  "rpm": 2772,
+  "title": "Dizel"
+ },
+ "engine_diesel_on3": {
+  "file": "Engines/engine_diesel_on3.wav",
+  "loop": true,
+  "seconds": 1.245,
+  "peak": 0.311,
+  "rms_db": -16.0,
+  "rpm": 4048,
+  "title": "Dizel"
+ },
+ "engine_diesel_off0": {
+  "file": "Engines/engine_diesel_off0.wav",
+  "loop": true,
+  "seconds": 1.283,
+  "peak": 0.192,
+  "rms_db": -22.0,
+  "rpm": 748,
+  "title": "Dizel"
+ },
+ "engine_diesel_off1": {
+  "file": "Engines/engine_diesel_off1.wav",
+  "loop": true,
+  "seconds": 1.253,
+  "peak": 0.196,
+  "rms_db": -21.0,
+  "rpm": 1628,
+  "title": "Dizel"
+ },
+ "engine_diesel_off2": {
+  "file": "Engines/engine_diesel_off2.wav",
+  "loop": true,
+  "seconds": 1.255,
+  "peak": 0.221,
+  "rms_db": -20.0,
+  "rpm": 2772,
+  "title": "Dizel"
+ },
+ "engine_diesel_off3": {
+  "file": "Engines/engine_diesel_off3.wav",
+  "loop": true,
+  "seconds": 1.245,
+  "peak": 0.188,
+  "rms_db": -19.5,
+  "rpm": 4048,
+  "title": "Dizel"
+ },
+ "engine_flat_high_on0": {
+  "file": "Engines/engine_flat_high_on0.wav",
+  "loop": true,
+  "seconds": 1.255,
   "peak": 0.279,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "rms_db": -18.5,
+  "rpm": 1530,
   "title": "Yüksek devirli spor"
  },
- "engine_flat_high_off": {
-  "file": "Engines/engine_flat_high_off.wav",
+ "engine_flat_high_on1": {
+  "file": "Engines/engine_flat_high_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.256,
+  "seconds": 1.261,
+  "peak": 0.282,
+  "rms_db": -17.5,
+  "rpm": 3330,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_on2": {
+  "file": "Engines/engine_flat_high_on2.wav",
+  "loop": true,
+  "seconds": 1.249,
+  "peak": 0.332,
+  "rms_db": -16.5,
+  "rpm": 5670,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_on3": {
+  "file": "Engines/engine_flat_high_on3.wav",
+  "loop": true,
+  "seconds": 1.246,
+  "peak": 0.308,
+  "rms_db": -16.0,
+  "rpm": 8280,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_off0": {
+  "file": "Engines/engine_flat_high_off0.wav",
+  "loop": true,
+  "seconds": 1.255,
+  "peak": 0.191,
+  "rms_db": -22.0,
+  "rpm": 1530,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_off1": {
+  "file": "Engines/engine_flat_high_off1.wav",
+  "loop": true,
+  "seconds": 1.261,
+  "peak": 0.185,
+  "rms_db": -21.0,
+  "rpm": 3330,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_flat_high_off2": {
+  "file": "Engines/engine_flat_high_off2.wav",
+  "loop": true,
+  "seconds": 1.249,
+  "peak": 0.183,
   "rms_db": -20.0,
-  "rpm": 3000,
+  "rpm": 5670,
   "title": "Yüksek devirli spor"
  },
- "engine_electric_on": {
-  "file": "Engines/engine_electric_on.wav",
+ "engine_flat_high_off3": {
+  "file": "Engines/engine_flat_high_off3.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.273,
-  "rms_db": -17.0,
-  "rpm": 3000,
+  "seconds": 1.246,
+  "peak": 0.199,
+  "rms_db": -19.5,
+  "rpm": 8280,
+  "title": "Yüksek devirli spor"
+ },
+ "engine_electric_on0": {
+  "file": "Engines/engine_electric_on0.wav",
+  "loop": true,
+  "seconds": 1.235,
+  "peak": 0.26,
+  "rms_db": -18.5,
+  "rpm": 2040,
   "title": "Elektrikli"
  },
- "engine_electric_off": {
-  "file": "Engines/engine_electric_off.wav",
+ "engine_electric_on1": {
+  "file": "Engines/engine_electric_on1.wav",
   "loop": true,
-  "seconds": 1.6,
-  "peak": 0.197,
+  "seconds": 1.243,
+  "peak": 0.318,
+  "rms_db": -17.5,
+  "rpm": 4440,
+  "title": "Elektrikli"
+ },
+ "engine_electric_on2": {
+  "file": "Engines/engine_electric_on2.wav",
+  "loop": true,
+  "seconds": 1.254,
+  "peak": 0.346,
+  "rms_db": -16.5,
+  "rpm": 7560,
+  "title": "Elektrikli"
+ },
+ "engine_electric_on3": {
+  "file": "Engines/engine_electric_on3.wav",
+  "loop": true,
+  "seconds": 1.25,
+  "peak": 0.389,
+  "rms_db": -16.0,
+  "rpm": 11040,
+  "title": "Elektrikli"
+ },
+ "engine_electric_off0": {
+  "file": "Engines/engine_electric_off0.wav",
+  "loop": true,
+  "seconds": 1.235,
+  "peak": 0.158,
+  "rms_db": -22.0,
+  "rpm": 2040,
+  "title": "Elektrikli"
+ },
+ "engine_electric_off1": {
+  "file": "Engines/engine_electric_off1.wav",
+  "loop": true,
+  "seconds": 1.243,
+  "peak": 0.182,
+  "rms_db": -21.0,
+  "rpm": 4440,
+  "title": "Elektrikli"
+ },
+ "engine_electric_off2": {
+  "file": "Engines/engine_electric_off2.wav",
+  "loop": true,
+  "seconds": 1.254,
+  "peak": 0.201,
   "rms_db": -20.0,
-  "rpm": 3000,
+  "rpm": 7560,
+  "title": "Elektrikli"
+ },
+ "engine_electric_off3": {
+  "file": "Engines/engine_electric_off3.wav",
+  "loop": true,
+  "seconds": 1.25,
+  "peak": 0.224,
+  "rms_db": -19.5,
+  "rpm": 11040,
   "title": "Elektrikli"
  },
  "surface_asphalt": {
@@ -203,7 +635,7 @@
   "file": "Surface/skid_asphalt.wav",
   "loop": true,
   "seconds": 4.0,
-  "peak": 0.369,
+  "peak": 0.394,
   "rms_db": -20.0
  },
  "skid_loose": {
@@ -217,7 +649,7 @@
   "file": "Surface/wind.wav",
   "loop": true,
   "seconds": 8.0,
-  "peak": 0.39,
+  "peak": 0.347,
   "rms_db": -22.0
  },
  "scrape": {
@@ -226,6 +658,13 @@
   "seconds": 3.0,
   "peak": 0.476,
   "rms_db": -20.0
+ },
+ "sarj": {
+  "file": "Vehicle/sarj.wav",
+  "loop": true,
+  "seconds": 2.0,
+  "peak": 0.408,
+  "rms_db": -18.0
  },
  "impact_1a": {
   "file": "Impacts/impact_1a.wav",
@@ -345,6 +784,34 @@
   "seconds": 0.537,
   "peak": 0.89,
   "rms_db": -16.5
+ },
+ "bosal": {
+  "file": "Vehicle/bosal.wav",
+  "loop": false,
+  "seconds": 1.916,
+  "peak": 0.89,
+  "rms_db": -15.1
+ },
+ "gecis": {
+  "file": "Vehicle/gecis.wav",
+  "loop": false,
+  "seconds": 0.733,
+  "peak": 0.89,
+  "rms_db": -16.6
+ },
+ "sacil_a": {
+  "file": "Impacts/sacil_a.wav",
+  "loop": false,
+  "seconds": 0.885,
+  "peak": 0.89,
+  "rms_db": -13.6
+ },
+ "sacil_b": {
+  "file": "Impacts/sacil_b.wav",
+  "loop": false,
+  "seconds": 0.913,
+  "peak": 0.89,
+  "rms_db": -13.6
  },
  "splash": {
   "file": "Vehicle/splash.wav",

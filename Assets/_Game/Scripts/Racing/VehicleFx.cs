@@ -8,7 +8,8 @@ namespace ApexBrake.Racing
     /// - Lastik dumanı: kayan / patinaj yapan / kilitlenen tekerin altından (paket prefab'ı, dünya uzayında).
     /// - Lastik izi (yalnızca arka tekerler): kayma sürdükçe yola yatık şerit bırakır; kayma bitince iz kopar ve <see cref="VehicleFxSet.skidTime"/>
     ///   sonra silinir (her kayma ayrı parça; araya düz çizgi çekilmez).
-    /// - Motor sesi: arabanın türüne göre (kaslı V8, turbo, dizel, elektrikli...); perde vites kutusunun devrinden, gazda ve frende iki ayrı kayıt karışır.
+    /// - Motor sesi: arabanın türüne göre (kaslı V8, turbo, dizel, elektrikli...); oyuncuda dört devrin kayıtları devire göre karışır, gazda ve frende ayrı.
+    /// - Fren enerjisi: birikirken yükselen uğultu, bırakınca itişin sesi.
     /// - Lastik sesi: en çok kayan tekerin şiddetiyle; gevşek zeminde ayrı kayıt.
     /// - Oyuncuda ayrıca: zemin ve rüzgâr (hızla), sıçrama sonrası iniş, bariyere sürtme ve çarpma, yüksek devirde gaz kesince egzoz patlaması.
     /// </summary>
@@ -30,7 +31,10 @@ namespace ApexBrake.Racing
         readonly Queue<GameObject> _segments = new Queue<GameObject>();
         readonly TrailRenderer[] _ring = new TrailRenderer[MaxSkidSegments];   // iz parçaları havuzu (yarış boyunca nesne üretilmez)
         int _ringNext;
-        AudioSource _engine, _screech, _bos, _zemin, _ruzgar, _surtme;   // _bos: gaz kesik motor
+        AudioSource _engine, _screech, _bos, _zemin, _ruzgar, _surtme, _sarj;   // _bos: gaz kesik motor
+        readonly AudioSource[] _gazB = new AudioSource[4], _bosB = new AudioSource[4]; float _azami = 7000f, _devir = .2f, _sarjSes;
+        /// <summary>Geri sayımın ilerleyişi (0..1); yarış başlayınca −1. Araçlar beklerken gaza basıp bırakır.</summary>
+        public static float GeriSayim = -1f;
         bool _kayitli, _frendi; float _hava, _dusus, _surt, _sonCarpma;
         SkinWheels _skinWheels;
         float _shiftDip, _gaz;
@@ -51,6 +55,7 @@ namespace ApexBrake.Racing
             if (vis != null && fx != null && fx.smokePrefab != null) vis.DisableBuiltInSmoke();
             _motor.GearChanged -= OnGear;
             _motor.GearChanged += OnGear;
+            _motor.ReleaseStarted -= OnRelease; _motor.ReleaseStarted += OnRelease;
 
             for (int i = 0; i < 4; i++)
             {
@@ -93,17 +98,23 @@ namespace ApexBrake.Racing
             var b = SesBankasi.I; int d = SesBankasi.Dunya - 1; bool isPlayer = _player;
             Setup(_screech, b != null ? SesBankasi.Sec(b.kayma, d) : SfxSynth.ScreechLoop(), isPlayer ? 0.2f : 1f);
             if (!isPlayer || b == null) return;
-            if (_zemin == null) { _zemin = MakeSource("Zemin"); _ruzgar = MakeSource("Ruzgar"); _surtme = MakeSource("Surtme"); }
-            Setup(_zemin, SesBankasi.Sec(b.zemin, d), 0f); Setup(_ruzgar, b.ruzgar, 0f); Setup(_surtme, b.surtunme, 0f);
+            if (_zemin == null) { _zemin = MakeSource("Zemin"); _ruzgar = MakeSource("Ruzgar"); _surtme = MakeSource("Surtme"); _sarj = MakeSource("Sarj"); }
+            Setup(_zemin, SesBankasi.Sec(b.zemin, d), 0f); Setup(_ruzgar, b.ruzgar, 0f); Setup(_surtme, b.surtunme, 0f); Setup(_sarj, b.sarj, 0f);
         }
 
         /// <summary>Arabanın motor kaydı (gazda ve gaz kesik); yoksa kodla üretilen motor sesi kalır.</summary>
         public void SetEngine(SesBankasi.Motor m)
         {
-            if (m.gaz == null || m.bos == null) return;
+            if (!m.Var) return;
             if (_engine == null) _engine = MakeSource("Engine");
             if (_bos == null) _bos = MakeSource("EngineOff");
-            _kayitli = true; if (_screech != null) ZeminSesi(); Setup(_engine, m.gaz, _player ? 0f : 1f); Setup(_bos, m.bos, _player ? 0f : 1f);
+            _kayitli = true; _azami = m.azami; if (_screech != null) ZeminSesi(); float uzay = _player ? 0f : 1f;
+            _gazB[2] = _engine; _bosB[2] = _bos;                                   // rakiplerde tek devir yeter; oyuncuda dördü birden
+            for (int i = 0; i < 4; i++)
+            {
+                if (_player && i != 2) { if (_gazB[i] == null) { _gazB[i] = MakeSource("Engine" + i); _bosB[i] = MakeSource("EngineOff" + i); } }
+                if (_gazB[i] != null) { Setup(_gazB[i], m.gaz[i], uzay); Setup(_bosB[i], m.bos[i], uzay); }
+            }
         }
 
         /// <summary>Sınıfın ses karakteri (perde çarpanı).</summary>
@@ -114,8 +125,8 @@ namespace ApexBrake.Racing
             var go = new GameObject("Audio_" + name);
             go.transform.SetParent(transform, false);
             var a = go.AddComponent<AudioSource>();
-            a.loop = true; a.playOnAwake = false; a.dopplerLevel = 0.2f;
-            a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 8f; a.maxDistance = 90f;
+            a.loop = true; a.playOnAwake = false; a.dopplerLevel = 1f;
+            a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 8f; a.maxDistance = 110f;
             return a;
         }
 
@@ -137,6 +148,12 @@ namespace ApexBrake.Racing
             float vol = (_player ? 0.55f : 0.3f) * GameSettings.Sfx;
             _sfx.PlayOneShot(SfxSynth.GearClunk(), vol);
             if (to >= 3) _sfx.PlayOneShot(SfxSynth.TurboBlowOff(), vol * 0.7f);   // düşük viteslerde turbo basıncı yok
+        }
+
+        void OnRelease(float k)
+        {
+            if (k < .04f) return; var b = SesBankasi.I; if (b == null || b.bosal == null) return;
+            KisaKaynak(); _sfx.PlayOneShot(b.bosal, (_player ? .30f + .55f * k : .35f * k) * GameSettings.Sfx); if (_player) Haptics.Pulse(.35f + .5f * k);
         }
 
         void KisaKaynak() { if (_sfx == null) { _sfx = MakeSource("Sfx"); _sfx.loop = false; _sfx.spatialBlend = _player ? 0f : 1f; } }
@@ -213,17 +230,20 @@ namespace ApexBrake.Racing
         void OyuncuSesi(float dt, float speed, int yerde, Rigidbody body)
         {
             var b = SesBankasi.I; if (b == null || _zemin == null) return;
-            float sfx = GameSettings.Sfx, hiz = Mathf.Clamp01(speed / 55f);
-            _zemin.volume = Mathf.MoveTowards(_zemin.volume, yerde > 0 ? 0.34f * hiz * sfx : 0f, dt * 2f); _zemin.pitch = 0.7f + 0.6f * hiz;
-            _ruzgar.volume = 0.40f * hiz * hiz * sfx; _ruzgar.pitch = 0.8f + 0.4f * hiz;
+            float sfx = GameSettings.Sfx, hiz = Mathf.Clamp(speed / 40f, 0f, 1.3f);
+            _zemin.volume = Mathf.MoveTowards(_zemin.volume, yerde > 0 ? 0.52f * hiz * sfx : 0f, dt * 3f); _zemin.pitch = 0.65f + 0.6f * hiz;
+            _ruzgar.volume = Mathf.Min(1f, 0.70f * Mathf.Pow(hiz, 1.5f)) * sfx; _ruzgar.pitch = 0.7f + 0.55f * hiz;
+            // fren enerjisi: basınçla açılır, perdesi doluluğu söyler
+            float dolu = _motor.Charge; _sarjSes = Mathf.MoveTowards(_sarjSes, _motor.EngineOn ? _motor.BrakePressure * Mathf.Clamp01(speed / 12f) * (.25f + .75f * dolu) : 0f, dt * 6f);
+            _sarj.volume = .34f * _sarjSes * sfx; _sarj.pitch = .75f + 1.15f * dolu;
             _surt = Mathf.MoveTowards(_surt, 0f, dt * 8f); _surtme.volume = Mathf.MoveTowards(_surtme.volume, speed > 3f ? 0.5f * _surt * Mathf.Clamp01(speed / 20f) * sfx : 0f, dt * 5f);
             if (yerde == 0) { _hava += dt; if (body != null) _dusus = Mathf.Max(_dusus, -body.linearVelocity.y); }
             else
             {
-                if (_hava > 0.22f && _dusus > 1f) { KisaKaynak(); _sfx.PlayOneShot(SesBankasi.Kademe(b.inis, _dusus / 9f), Mathf.Clamp01(0.3f + _dusus / 10f) * sfx); }
+                if (_hava > 0.22f && _dusus > 1f) { KisaKaynak(); _sfx.PlayOneShot(SesBankasi.Kademe(b.inis, _dusus / 9f), Mathf.Clamp01(0.3f + _dusus / 10f) * sfx); Haptics.Pulse(Mathf.Clamp01(_dusus / 9f)); }
                 _hava = 0f; _dusus = 0f;
             }
-            bool fren = _motor.Brake; if (fren && !_frendi && _motor.EngineOn && _motor.Rpm > 0.7f && speed > 15f && Random.value < 0.5f) Patla(0.4f); _frendi = fren;
+            bool fren = _motor.Brake; if (fren && !_frendi && _motor.EngineOn && _motor.Rpm > 0.7f && speed > 15f && Random.value < 0.5f) Patla(0.4f); if (fren && !_frendi && speed > 6f) Haptics.Pulse(.22f); _frendi = fren;
         }
 
         void UpdateSkid(int i, bool grounded, WheelHit hit, bool on)
@@ -274,16 +294,19 @@ namespace ApexBrake.Racing
             if (_engine != null && _engine.clip != null)
             {
                 float rpm = _motor.EngineOn ? _motor.Rpm : 0.1f;
-                float pitch = Mathf.Lerp(_fx.pitchIdle, _fx.pitchMax, rpm) * (_kayitli ? 1f : _classPitch);   // kaydın kendi karakteri var
-                _engine.pitch = Mathf.Lerp(_engine.pitch, pitch, 1f - Mathf.Exp(-dt * 18f));
+                bool bekliyor = !_motor.EngineOn && GeriSayim >= 0f && speed < 1f; float gazla = 0f;
+                if (bekliyor) { gazla = Mathf.Clamp01(Mathf.PerlinNoise(Time.time * 1.5f, (transform.position.x + transform.position.z) * .37f) * 2.6f - 1.05f) * (.35f + .65f * GeriSayim); rpm = .12f + .62f * gazla; }   // başlamadan gaz ver, bırak
+                _devir = Mathf.MoveTowards(_devir, rpm, dt * (rpm > _devir ? 2.8f : 2.0f));
+                if (!_kayitli) _engine.pitch = Mathf.Lerp(_engine.pitch, Mathf.Lerp(_fx.pitchIdle, _fx.pitchMax, rpm) * _classPitch, 1f - Mathf.Exp(-dt * 18f));
                 float baseVol = _player ? _fx.playerEngineVolume : _fx.botEngineVolume;
                 float load = _motor.EngineOn && !_motor.Brake ? 1f : 0.65f;
                 if (_motor.Shifting) load *= 0.6f;
                 float ses = baseVol * (1f - 0.35f * _shiftDip) * GameSettings.Sfx;
                 if (_bos != null && _kayitli)
                 {
-                    _gaz = Mathf.MoveTowards(_gaz, _motor.EngineOn && !_motor.Brake && !_motor.Shifting ? 1f : 0f, dt * 9f);
-                    _engine.volume = ses * Mathf.Sqrt(_gaz); _bos.volume = ses * 0.8f * Mathf.Sqrt(1f - _gaz); _bos.pitch = _engine.pitch;
+                    bool gaz = bekliyor ? gazla > .1f && rpm > _devir : _motor.EngineOn && !_motor.Brake && !_motor.Shifting;
+                    _gaz = Mathf.MoveTowards(_gaz, gaz ? 1f : 0f, dt * 9f); if (_motor.Releasing) ses *= 1.2f;
+                    MotorKaristir(ses * Mathf.Sqrt(_gaz), ses * 0.8f * Mathf.Sqrt(1f - _gaz));
                 }
                 else _engine.volume = ses * load;
             }
@@ -294,9 +317,22 @@ namespace ApexBrake.Racing
             }
         }
 
+        /// <summary>Devire en yakın iki kayıt eşit güçle karışır; her biri kendi devrinden devire çekilir. Tek kaydı olan rakipte yalnız perde değişir.</summary>
+        void MotorKaristir(float gaz, float bos)
+        {
+            var B = SesBankasi.Bantlar; float x = Mathf.Lerp(.13f, 1.02f, _devir) * (_motor.Releasing ? 1.03f : 1f); int k = 0; while (k < 2 && x > B[k + 1]) k++;
+            float u = Mathf.Clamp01(Mathf.Log(x / B[k]) / Mathf.Log(B[k + 1] / B[k]));
+            for (int i = 0; i < 4; i++)
+            {
+                if (_gazB[i] == null) continue;
+                float w = !_player ? 1f : i == k ? Mathf.Cos(u * Mathf.PI * .5f) : i == k + 1 ? Mathf.Sin(u * Mathf.PI * .5f) : 0f, p = Mathf.Clamp(x / B[i], .3f, 2.4f);
+                _gazB[i].volume = gaz * w; _bosB[i].volume = bos * w; _gazB[i].pitch = _bosB[i].pitch = p;
+            }
+        }
+
         void OnDestroy()
         {
-            if (_motor != null) _motor.GearChanged -= OnGear;
+            if (_motor != null) { _motor.GearChanged -= OnGear; _motor.ReleaseStarted -= OnRelease; }
             while (_segments.Count > 0) { var g = _segments.Dequeue(); if (g != null) Destroy(g); }
         }
     }
