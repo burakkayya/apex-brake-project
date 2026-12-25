@@ -43,6 +43,8 @@ public static class Oyun
         EditorApplication.update += f; return "kuruldu";
     }
     public static string Cik() { EditorApplication.ExitPlaymode(); return "ok"; }
+    /// Açık sahneyi bırakır: sahne dosyası git ile geri alınırken Unity "dışarıda değişti" diye sormasın.
+    public static string Bosalt() { UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene); return "ok"; }
 
     // ---- menü çekimi: diske dokunmayan kayıtla ----
     sealed class Bellek : ApexBrake.Game.ISaveStorage
