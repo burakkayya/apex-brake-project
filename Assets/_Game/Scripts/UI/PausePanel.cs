@@ -7,46 +7,47 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Yarışta duraklatma: sağ üstte duraklat düğmesi; açılınca oyun zamanı ve ses durur. Pencerede başlık ve bölüm, ana eylem
-    /// DEVAM ET, ikincil YENİDEN BAŞLA ve GARAJA DÖN, altta ayarlar. Yarış bitince ya da oyuncu oyun dışı kalınca düğme gizlenir.
-    /// Uygulama arka plana geçerse kendiliğinden duraklar.
+    /// Yarışta duraklatma: sağ üstte duraklat simgesi; açılınca oyun zamanı ve ses durur. Alttaki panelde bölüm, ses, müzik, titreşim düğmeleri,
+    /// GARAJA DÖN, YENİDEN BAŞLA ve ana eylem DEVAM ET. Yarış bitince ya da oyuncu oyun dışı kalınca simge gizlenir. Uygulama arka plana
+    /// geçerse kendiliğinden duraklar.
     /// </summary>
     public sealed class PausePanel : MonoBehaviour
     {
         public RaceSession session;
 
-        Canvas _canvas;
-        RectTransform _pauseBtnRt;
-        UiModal _modal;
+        RectTransform _pauseBtnRt, _panel;
+        Canvas _ekran; CanvasGroup _grup;
         TMP_Text _title, _subtitle;
-        UiButton _resume, _restart, _garage, _settingsBtn;
-        SettingsPanel _settings;
+        KalipDugme _resume, _restart, _garage, _ses, _muzik, _titresim;
         float _prevScale = 1f;
         public bool IsPaused { get; private set; }
+
+        const float PanelY = 60f;
 
         void Start()
         {
             UiKit.EnsureEventSystem();
-            _canvas = U.Canvas("PauseCanvas", transform, 15);
-            var safe = U.SafeArea(_canvas);
-            var pb = U.IconButton("Pause", safe, U.TopRight, new Vector2(-Theme.Gutter + 4f - 40f, -64f), 80f, Theme.IcPause, Pause);
-            pb.body.SetGradient(Theme.GlassHi, Theme.Glass);
-            _pauseBtnRt = (RectTransform)pb.transform;
+            var c = U.Canvas("PauseCanvas", transform, 15); var safe = U.SafeArea(c);
+            _pauseBtnRt = U.Rect("Pause", safe, U.TopRight, new Vector2(-74f, -122f), new Vector2(133f, 133f)); Stil.Dokunma(_pauseBtnRt);   // yalnız simge
+            var b = _pauseBtnRt.gameObject.AddComponent<UnityEngine.UI.Button>(); b.transition = UnityEngine.UI.Selectable.Transition.None; b.onClick.AddListener(() => { UiFeedback.Tap(); Pause(); });
+            for (int i = 0; i < 2; i++) U.Shape("Cubuk" + i, _pauseBtnRt, U.Center, new Vector2(i * 26f - 13f, 0f), new Vector2(13f, 50f), Color.white, Color.white, 2f).SetShadow(10f, new Vector2(0f, -3f), new Color(.03f, .055f, .125f, .5f));
 
-            _modal = UiModal.Create(transform, "PauseModal", 16, new Vector2(860f, 940f), false, 0.82f);
-            var card = _modal.card;
-            var ib = U.Rect("IconBox", card, U.Top, new Vector2(0f, -110f), new Vector2(96f, 96f));
-            var ibs = U.Shape(ib, Theme.Accent.WithA(0.16f), Theme.Accent.WithA(0.06f), 14f); ibs.Chamfer = true;
-            ibs.SetOutline(2f, Theme.Accent.WithA(0.6f), Theme.Accent.WithA(0.2f));
-            U.Icon("Icon", ib, U.Center, Vector2.zero, 56f, Theme.IcPause, Theme.Accent);
-            _title = U.Text("Title", card, U.Top, new Vector2(0f, -218f), new Vector2(760f, 90f), 70f, Theme.Font.Title, Theme.Style.Plain);
-            _title.characterSpacing = 3f;
-            _subtitle = U.Caption("Subtitle", card, U.Top, new Vector2(0f, -280f), new Vector2(700f, 36f), "", 26f);
-            _resume = U.Button("Resume", card, U.Top, new Vector2(0f, -410f), new Vector2(720f, 140f), BtnKind.Primary, "-", Theme.IcPlay, 56f, true, Resume);
-            _restart = U.Button("Restart", card, U.Top, new Vector2(0f, -572f), new Vector2(720f, 116f), BtnKind.Secondary, "-", Theme.IcReplay, 42f, false, Restart);
-            _garage = U.Button("Garage", card, U.Top, new Vector2(0f, -704f), new Vector2(720f, 116f), BtnKind.Secondary, "-", Theme.IcGarage, 42f, false, Garage);
-            _settingsBtn = U.IconButton("Settings", card, U.Bottom, new Vector2(0f, 80f), 80f, Theme.IcSettings, OpenSettings);
-            _settings = SettingsPanel.Create(transform, 40);
+            _ekran = U.Canvas("PauseModal", transform, 16); _grup = U.Group(_ekran.gameObject);
+            var d = U.Stretch("Perde", _ekran.transform); U.Shape(d, Stil.Gece.WithA(.62f), Stil.Gece.WithA(.62f), 0f, 0f, true).Feather = 0f;
+            _panel = U.Rect("Panel", U.SafeArea(_ekran), U.Bottom, U.Bottom, new Vector2(0f, PanelY), new Vector2(970f, 1180f)); Stil.Panel(_panel);
+            _title = Stil.Yazi("Baslik", _panel, U.Top, new Vector2(0f, -120f), new Vector2(860f, 100f), 88f, Stil.Murekkep, Theme.Font.Title); _subtitle = Stil.Yazi("Bolum", _panel, U.Top, new Vector2(0f, -200f), new Vector2(860f, 56f), 47f, Stil.Gri, Theme.Font.Body);
+            _ses = Simge("sound", -222f, () => GameSettings.SoundOn = !GameSettings.SoundOn); _muzik = Simge("music", 0f, () => GameSettings.MusicOn = !GameSettings.MusicOn); _titresim = Simge("buzz", 222f, () => { GameSettings.VibrationOn = !GameSettings.VibrationOn; if (GameSettings.VibrationOn) Haptics.Pulse(.8f); });
+            _garage = Stil.Dugme("Garaj", _panel, U.Top, new Vector2(0f, -560f), new Vector2(860f, 172f), Ton.Mavi, "-", "home", 61f, Garage);
+            _restart = Stil.Dugme("Yeniden", _panel, U.Top, new Vector2(0f, -771f), new Vector2(860f, 172f), Ton.Mavi, "-", "retry", 61f, Restart);
+            _resume = Stil.Dugme("Devam", _panel, U.Top, new Vector2(0f, -1001f), new Vector2(860f, 210f), Ton.Sari, "-", null, 83f, Resume);
+            _ekran.gameObject.SetActive(false);
+        }
+
+        KalipDugme Simge(string ad, float x, System.Action tik) => Stil.Dugme(ad, _panel, U.Top, new Vector2(x, -352f), new Vector2(177f, 177f), Ton.Mavi, null, ad, 60f, () => { tik(); Simgeler(); }, 90f);
+
+        void Simgeler()
+        {
+            foreach (var (d, on) in new[] { (_ses, GameSettings.SoundOn), (_muzik, GameSettings.MusicOn), (_titresim, GameSettings.VibrationOn) }) { d.Ton = on ? Ton.Mavi : Ton.Pasif; d.simge.color = on ? Color.white : new Color(1f, 1f, 1f, .55f); }
         }
 
         void Update()
@@ -71,26 +72,23 @@ namespace ApexBrake.UI
             Time.timeScale = 0f;
             AudioListener.pause = true;
             _title.text = LanguageService.Get("pause_title");
-            _subtitle.text = session != null ? LanguageService.Format("hud_level", session.Level) : "";
+            _subtitle.text = session != null ? $"{WorldNames.World(session.world)}, {LanguageService.Format("main_level_sub", session.Level)}" : "";
             _resume.label.text = LanguageService.Get("pause_resume");
             _restart.label.text = LanguageService.Get("pause_restart");
             _garage.label.text = LanguageService.Get("pause_garage");
-            bool garage = SceneFlow.InBuild(SceneFlow.Main) && GameSession.Instance != null;
-            _garage.gameObject.SetActive(garage);
-            ((RectTransform)_settingsBtn.transform).anchoredPosition = new Vector2(0f, garage ? 80f : 190f);
-            _modal.Open();
-            U.PopIn((RectTransform)_resume.transform, 0.06f);
-            U.PopIn((RectTransform)_restart.transform, 0.1f);
-            U.PopIn((RectTransform)_garage.transform, 0.14f);
+            _garage.Interactable = SceneFlow.InBuild(SceneFlow.Main) && GameSession.Instance != null;
+            Simgeler();
+            _ekran.gameObject.SetActive(true); Tw.Kill(_grup); Tw.Kill(_panel);
+            Tw.Fade(_grup, 0f, 1f, .2f); Tw.Move(_panel, new Vector2(0f, PanelY - 160f), new Vector2(0f, PanelY), .32f, Ease.OutBack);
         }
+
+        void Kapat() { Tw.Kill(_grup); Tw.Kill(_panel); Tw.Fade(_grup, _grup.alpha, 0f, .15f).OnComplete(() => { if (this != null && !IsPaused) _ekran.gameObject.SetActive(false); }); }
 
         public void Resume()
         {
             if (!IsPaused) return;
-            IsPaused = false;
-            AudioListener.pause = false;
-            _modal.Close();
-            Tw.Delay(this, 0.16f, () => { if (!IsPaused) Time.timeScale = _prevScale; });
+            float olcek = _prevScale; Unfreeze(); Time.timeScale = olcek;
+            Kapat();
         }
 
         void Restart()
@@ -98,7 +96,7 @@ namespace ApexBrake.UI
             Unfreeze();
             var s = GameSession.Instance;
             if (s != null && session.RaceToken > 0) SceneFlow.StartRace(s, session.Level);
-            else { _modal.Close(); session.Load(session.Level); }
+            else { Kapat(); session.Load(session.Level); }
         }
 
         void Garage()
@@ -106,8 +104,6 @@ namespace ApexBrake.UI
             Unfreeze();
             SceneFlow.ToMain();
         }
-
-        void OpenSettings() { if (_settings != null) _settings.Open(); }
 
         void Unfreeze()
         {

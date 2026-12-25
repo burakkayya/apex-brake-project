@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 640ed0450041efc44b486d319585158f, type: 3}
   m_Name: VehicleFx
   m_EditorClassIdentifier: ApexBrake.Racing::ApexBrake.Racing.VehicleFxSet
-  smokePrefab: {fileID: 4121091811543088291, guid: ddf4ea2625767fd4bb4153e7e4009ad5, type: 3}
-  smokeMaterial: {fileID: 2100000, guid: dc2b16ff4e2a64440be9b59f2ac4738c, type: 2}
+  smokePrefab: {fileID: 3206083207654086338, guid: 23a05542e99f6e147bfbec56eefb6fb0, type: 3}
+  smokeMaterial: {fileID: 2100000, guid: b09a73f5638b78049b8661cf64fd68ca, type: 2}
   smokeBillboard: 1
-  smokeSize: 3
-  smokeLifetime: 1.6
-  smokeRate: 45
+  smokeSize: 1
+  smokeLifetime: 1
+  smokeRate: 30
   skidMaterial: {fileID: 2100000, guid: 1f6b3b55f00bc7b4eb3131443c56208a, type: 2}
   skidWidth: 0.16
   skidTime: 10
@@ -51,10 +51,8 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 2
     m_NumAlphaKeys: 3
-  engineClip: {fileID: 8300000, guid: 771ce407ce807b74885ec23ebd1e6647, type: 3}
-  screechClip: {fileID: 8300000, guid: f632e2ace80a32e47a2c531f64901a50, type: 3}
-  pitchIdle: 0.7
-  pitchMax: 1.9
+  pitchIdle: 0.55
+  pitchMax: 2.05
   playerEngineVolume: 0.55
   botEngineVolume: 0.35
   screechVolume: 0.5

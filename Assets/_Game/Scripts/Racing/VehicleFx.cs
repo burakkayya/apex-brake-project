@@ -8,8 +8,9 @@ namespace ApexBrake.Racing
     /// - Lastik dumanı: kayan / patinaj yapan / kilitlenen tekerin altından (paket prefab'ı, dünya uzayında).
     /// - Lastik izi (yalnızca arka tekerler): kayma sürdükçe yola yatık şerit bırakır; kayma bitince iz kopar ve <see cref="VehicleFxSet.skidTime"/>
     ///   sonra silinir (her kayma ayrı parça; araya düz çizgi çekilmez).
-    /// - Motor sesi: perde vites kutusunun devrinden; yukarı viteste devir düşer, geçişte ses kısa süre kısılır.
-    /// - Lastik sesi: en çok kayan tekerin şiddetiyle.
+    /// - Motor sesi: arabanın türüne göre (kaslı V8, turbo, dizel, elektrikli...); perde vites kutusunun devrinden, gazda ve frende iki ayrı kayıt karışır.
+    /// - Lastik sesi: en çok kayan tekerin şiddetiyle; gevşek zeminde ayrı kayıt.
+    /// - Oyuncuda ayrıca: zemin ve rüzgâr (hızla), sıçrama sonrası iniş, bariyere sürtme ve çarpma, yüksek devirde gaz kesince egzoz patlaması.
     /// </summary>
     [RequireComponent(typeof(VehicleMotor))]
     public sealed class VehicleFx : MonoBehaviour
@@ -29,9 +30,10 @@ namespace ApexBrake.Racing
         readonly Queue<GameObject> _segments = new Queue<GameObject>();
         readonly TrailRenderer[] _ring = new TrailRenderer[MaxSkidSegments];   // iz parçaları havuzu (yarış boyunca nesne üretilmez)
         int _ringNext;
-        AudioSource _engine, _screech;
+        AudioSource _engine, _screech, _bos, _zemin, _ruzgar, _surtme;   // _bos: gaz kesik motor
+        bool _kayitli, _frendi; float _hava, _dusus, _surt, _sonCarpma;
         SkinWheels _skinWheels;
-        float _shiftDip;
+        float _shiftDip, _gaz;
 
         /// <summary>Teker başına son kayma şiddeti (0..1); test ve ölçüm için.</summary>
         public readonly float[] Slip = new float[4];
@@ -81,8 +83,27 @@ namespace ApexBrake.Racing
 
             if (_engine == null) _engine = MakeSource("Engine");
             if (_screech == null) _screech = MakeSource("Screech");
-            Setup(_engine, fx != null ? fx.engineClip : null, isPlayer ? 0f : 1f);
-            Setup(_screech, fx != null ? fx.screechClip : null, isPlayer ? 0.2f : 1f);
+            if (!_kayitli) Setup(_engine, SfxSynth.EngineLoop(), isPlayer ? 0f : 1f);
+            ZeminSesi();
+        }
+
+        /// <summary>Dünyanın zemin ve lastik kayıtları.</summary>
+        void ZeminSesi()
+        {
+            var b = SesBankasi.I; int d = SesBankasi.Dunya - 1; bool isPlayer = _player;
+            Setup(_screech, b != null ? SesBankasi.Sec(b.kayma, d) : SfxSynth.ScreechLoop(), isPlayer ? 0.2f : 1f);
+            if (!isPlayer || b == null) return;
+            if (_zemin == null) { _zemin = MakeSource("Zemin"); _ruzgar = MakeSource("Ruzgar"); _surtme = MakeSource("Surtme"); }
+            Setup(_zemin, SesBankasi.Sec(b.zemin, d), 0f); Setup(_ruzgar, b.ruzgar, 0f); Setup(_surtme, b.surtunme, 0f);
+        }
+
+        /// <summary>Arabanın motor kaydı (gazda ve gaz kesik); yoksa kodla üretilen motor sesi kalır.</summary>
+        public void SetEngine(SesBankasi.Motor m)
+        {
+            if (m.gaz == null || m.bos == null) return;
+            if (_engine == null) _engine = MakeSource("Engine");
+            if (_bos == null) _bos = MakeSource("EngineOff");
+            _kayitli = true; if (_screech != null) ZeminSesi(); Setup(_engine, m.gaz, _player ? 0f : 1f); Setup(_bos, m.bos, _player ? 0f : 1f);
         }
 
         /// <summary>Sınıfın ses karakteri (perde çarpanı).</summary>
@@ -100,23 +121,42 @@ namespace ApexBrake.Racing
 
         static void Setup(AudioSource a, AudioClip clip, float spatial)
         {
-            a.clip = clip;
             a.spatialBlend = spatial;
-            a.volume = 0f;
-            if (clip != null && !a.isPlaying) a.Play();
+            if (a.clip == clip && a.isPlaying) return;
+            a.clip = clip; a.volume = 0f;
+            if (clip != null) a.Play();
         }
 
         AudioSource _sfx;
 
         void OnGear(int from, int to)
         {
-            if (to <= from) return;
+            if (to <= from) { if (_player && _motor.Rpm > 0.55f) Patla(0.35f); return; }
             _shiftDip = 1f;
-            if (_sfx == null) { _sfx = MakeSource("Sfx"); _sfx.loop = false; _sfx.spatialBlend = _player ? 0f : 1f; }
+            KisaKaynak();
             float vol = (_player ? 0.55f : 0.3f) * GameSettings.Sfx;
             _sfx.PlayOneShot(SfxSynth.GearClunk(), vol);
             if (to >= 3) _sfx.PlayOneShot(SfxSynth.TurboBlowOff(), vol * 0.7f);   // düşük viteslerde turbo basıncı yok
         }
+
+        void KisaKaynak() { if (_sfx == null) { _sfx = MakeSource("Sfx"); _sfx.loop = false; _sfx.spatialBlend = _player ? 0f : 1f; } }
+
+        /// <summary>Egzoz patlaması.</summary>
+        void Patla(float ses)
+        {
+            var b = SesBankasi.I; var c = b != null ? SesBankasi.Rastgele(b.patlak) : null; if (c == null) return;
+            KisaKaynak(); _sfx.PlayOneShot(c, ses * GameSettings.Sfx);
+        }
+
+        void OnCollisionEnter(Collision c)
+        {
+            if (!_player || c.rigidbody != null || Time.time - _sonCarpma < 0.25f) return;   // araç araca temas: RaceAudio
+            var b = SesBankasi.I; if (b == null || c.contactCount == 0) return;
+            var n = c.GetContact(0).normal; float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, n)); if (v < 1.5f || n.y > 0.7f) return;
+            _sonCarpma = Time.time; KisaKaynak(); _sfx.PlayOneShot(SesBankasi.Kademe(b.carpma, v / 14f), Mathf.Clamp01(0.25f + v / 14f) * GameSettings.Sfx);
+        }
+
+        void OnCollisionStay(Collision c) { if (_player && c.rigidbody == null) _surt = 1f; }
 
         void Update()
         {
@@ -125,13 +165,14 @@ namespace ApexBrake.Racing
             var body = _motor.Body;
             float speed = body != null ? body.linearVelocity.magnitude : 0f;
             float slipAngle = _tel != null ? Mathf.Abs(_tel.SlipAngleDeg) : 0f;
-            float maxSlip = 0f;
+            float maxSlip = 0f; int yerde = 0;
 
             for (int i = 0; i < 4; i++)
             {
                 var w = _motor.Wheels[i];
                 WheelHit hit = default;
                 bool grounded = w != null && w.GetGroundHit(out hit);
+                if (grounded) yerde++;
                 float k = 0f;
                 if (grounded && speed > 4f && _motor.EngineOn)
                 {
@@ -165,6 +206,24 @@ namespace ApexBrake.Racing
             }
 
             UpdateAudio(dt, maxSlip, speed);
+            if (_player) OyuncuSesi(dt, speed, yerde, body);
+        }
+
+        /// <summary>Yalnız oyuncunun duyduğu katmanlar: zemin, rüzgâr, sürtme, iniş ve gaz kesince patlama.</summary>
+        void OyuncuSesi(float dt, float speed, int yerde, Rigidbody body)
+        {
+            var b = SesBankasi.I; if (b == null || _zemin == null) return;
+            float sfx = GameSettings.Sfx, hiz = Mathf.Clamp01(speed / 55f);
+            _zemin.volume = Mathf.MoveTowards(_zemin.volume, yerde > 0 ? 0.34f * hiz * sfx : 0f, dt * 2f); _zemin.pitch = 0.7f + 0.6f * hiz;
+            _ruzgar.volume = 0.40f * hiz * hiz * sfx; _ruzgar.pitch = 0.8f + 0.4f * hiz;
+            _surt = Mathf.MoveTowards(_surt, 0f, dt * 8f); _surtme.volume = Mathf.MoveTowards(_surtme.volume, speed > 3f ? 0.5f * _surt * Mathf.Clamp01(speed / 20f) * sfx : 0f, dt * 5f);
+            if (yerde == 0) { _hava += dt; if (body != null) _dusus = Mathf.Max(_dusus, -body.linearVelocity.y); }
+            else
+            {
+                if (_hava > 0.22f && _dusus > 1f) { KisaKaynak(); _sfx.PlayOneShot(SesBankasi.Kademe(b.inis, _dusus / 9f), Mathf.Clamp01(0.3f + _dusus / 10f) * sfx); }
+                _hava = 0f; _dusus = 0f;
+            }
+            bool fren = _motor.Brake; if (fren && !_frendi && _motor.EngineOn && _motor.Rpm > 0.7f && speed > 15f && Random.value < 0.5f) Patla(0.4f); _frendi = fren;
         }
 
         void UpdateSkid(int i, bool grounded, WheelHit hit, bool on)
@@ -215,12 +274,18 @@ namespace ApexBrake.Racing
             if (_engine != null && _engine.clip != null)
             {
                 float rpm = _motor.EngineOn ? _motor.Rpm : 0.1f;
-                float pitch = Mathf.Lerp(_fx.pitchIdle, _fx.pitchMax, rpm) * _classPitch;
+                float pitch = Mathf.Lerp(_fx.pitchIdle, _fx.pitchMax, rpm) * (_kayitli ? 1f : _classPitch);   // kaydın kendi karakteri var
                 _engine.pitch = Mathf.Lerp(_engine.pitch, pitch, 1f - Mathf.Exp(-dt * 18f));
                 float baseVol = _player ? _fx.playerEngineVolume : _fx.botEngineVolume;
                 float load = _motor.EngineOn && !_motor.Brake ? 1f : 0.65f;
                 if (_motor.Shifting) load *= 0.6f;
-                _engine.volume = baseVol * load * (1f - 0.35f * _shiftDip) * GameSettings.Sfx;
+                float ses = baseVol * (1f - 0.35f * _shiftDip) * GameSettings.Sfx;
+                if (_bos != null && _kayitli)
+                {
+                    _gaz = Mathf.MoveTowards(_gaz, _motor.EngineOn && !_motor.Brake && !_motor.Shifting ? 1f : 0f, dt * 9f);
+                    _engine.volume = ses * Mathf.Sqrt(_gaz); _bos.volume = ses * 0.8f * Mathf.Sqrt(1f - _gaz); _bos.pitch = _engine.pitch;
+                }
+                else _engine.volume = ses * load;
             }
             if (_screech != null && _screech.clip != null)
             {

@@ -16,6 +16,10 @@ namespace ApexBrake.Game
         // (ilk plan: −6, −3, 0, 3, … 21; ölçüm turları docs/balance/campaign-report.md).
         public int[] RivalLevel = { -7, -5, -2, 0, 0, 0, 1, 1, 3, 3 };
 
+        // Sonraki dünyalar: ödül ve fiyat tabanı dünya başına büyür (spec §5.4). Gelir seviyesi taşındığından fiyatlar biraz daha hızlı artar;
+        // böylece her dünya, ilk dünyanın ölçülmüş temposunda kalır. Rakip gücü her dünyada aynı sırayı izler (İvme, Hız, Lastik sıfırdan başlar).
+        public double WorldRewardGrowth = 1.6, WorldIncomeCarry = 0.28;
+
         /// <summary>Planın ilk değerleri (ekonomi formüllerinin sabit sayılarla testi için).</summary>
         public static BalanceTable Initial() => new BalanceTable
         {

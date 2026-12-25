@@ -27,10 +27,13 @@ namespace ApexBrake.Game
             return (long)Math.Round(x, MidpointRounding.AwayFromZero);
         }
 
-        public static long UpgradeCost(BalanceTable t, UpgradeKind k, int level)
+        static double WorldReward(BalanceTable t, int world) => Math.Pow(t.WorldRewardGrowth, Math.Max(0, world - 1));
+        static double WorldCost(BalanceTable t, int world) => WorldReward(t, world) * (1.0 + t.WorldIncomeCarry * Math.Max(0, world - 1));
+
+        public static long UpgradeCost(BalanceTable t, UpgradeKind k, int level, int world = 1)
         {
             if (level < 0) level = 0;
-            double v = t.BaseCost[(int)k] * Math.Pow(t.CostGrowth, level);
+            double v = t.BaseCost[(int)k] * Math.Pow(t.CostGrowth, level) * WorldCost(t, world);
             return RoundToLong(v);
         }
 
@@ -42,12 +45,12 @@ namespace ApexBrake.Game
 
         static double LevelBaseRewardRaw(BalanceTable t, int level) => t.LevelRewardBase * Math.Pow(t.LevelRewardGrowth, level - 1);
 
-        public static long Reward(BalanceTable t, int level, RaceResult r, int incomeLevel)
+        public static long Reward(BalanceTable t, int level, RaceResult r, int incomeLevel, int world = 1)
         {
             if (level < 1 || level > 10) throw new ArgumentOutOfRangeException(nameof(level));
             double dist = Math.Max(0.0, Math.Min(1.0, r.DistanceFraction));
             int idx = r.Out ? 4 : Math.Max(0, Math.Min(4, r.Rank - 1));
-            double v = LevelBaseRewardRaw(t, level) * dist * t.RankMultiplier[idx] * (1.0 + t.IncomeStep * Math.Max(0, incomeLevel));
+            double v = LevelBaseRewardRaw(t, level) * dist * t.RankMultiplier[idx] * (1.0 + t.IncomeStep * Math.Max(0, incomeLevel)) * WorldReward(t, world);
             return Math.Max(1L, RoundToLong(v));
         }
 

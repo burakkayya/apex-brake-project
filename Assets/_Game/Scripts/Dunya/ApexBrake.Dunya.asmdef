@@ -1,0 +1,22 @@
+{
+    "name": "ApexBrake.Dunya",
+    "rootNamespace": "ApexBrake.Dunya",
+    "references": [
+        "ApexBrake.Game",
+        "ApexBrake.Track",
+        "ApexBrake.Racing",
+        "ApexBrake.Simulation",
+        "ApexBrake.Localization",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

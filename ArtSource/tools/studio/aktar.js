@@ -1,0 +1,23 @@
+// Unity'ye aktarım: bölümün yerleşimini (model, konum, dönüş, ölçek), göğünü ve ışığını yazar; çizim yapmaz. oyun.html?w=<dünya>&yeni=1&bolum=N&aktar=1 (aktar.py çalıştırır)
+// Oyundaki pist düzdür: yalnız rampa ve tümsek yükselir. Başa ve sona, pistin başka bacağına çarpmayan düz uzatma eklenir (oyuncu oradan geçmez, görür).
+const RampZ=u=>u*46/46.2,aktarYuk=q=>{if(q.k==='R'){const s=RampZ(q.u),e=1.8/8;if(s<=10)return 0;if(s<=22){const x=s-10;return x<=8?e*x*x/16:e*4+e*(x-8)}if(s<=34)return 1.8+(.6-1.8)*(s-22)/12;if(s<=40){const x=(s-34)/6;return .6*(1-x)**2}return 0}if(q.k==='B')return .4*(1-Math.cos(2*Math.PI*q.u/12.13));return 0};
+let AK_ON=0,AK_SON=0;
+function aktarParca(ids){buildTrack(ids);const t=[...TR],bos=(x,z,h,yon,disla)=>{let n=0;for(;n<200;n+=5){const X=x+Math.sin(h)*yon*(n+5),Z=z+Math.cos(h)*yon*(n+5);if(t.some((q,i)=>disla(i)&&(q.x-X)**2+(q.z-Z)**2<46*46))break}return n};
+ const a=t[0],b=t[t.length-1];AK_ON=Math.max(20,Math.min(90,bos(a.x,a.z,a.h,-1,i=>i>60)));AK_SON=Math.max(20,bos(b.x,b.z,b.h,1,i=>i<t.length-60));TR.length=0;TOT=0;return['Straight'+AK_ON,...ids,'Straight'+AK_SON]}
+// yakın çevre modellerinin yalnız ölçüsü gerekir; uzak simgeler gerçek geometriyle yüklenir (yolu örtüyor mu denetimi)
+let AK_UFUK;async function aktarProp(w,p){AK_UFUK=AK_UFUK||new Set(['gemi_yolcu','kopru_askili','dag_sirt','dag_zirve','dag_masa','kaya_kule','deniz_kemeri',...(window.DN_?[...Object.keys(DN_.ufuk.T),...DN_.ufuk.dag]:[])]);const k=w+'/'+p.key,[a,b,c]=p.size;let g;
+ if(w===W&&AK_UFUK.has(p.key)){g=await obj(A+w+'/Props/'+p.key+'.obj',mats.ak=mats.ak||new T.MeshBasicMaterial({side:T.DoubleSide}));g.children[0].geometry.userData.key=k;g.children[0].geometry.userData.key=k}
+ else{g=new T.Group();const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3));e.userData.key=k;const m=new T.Mesh(e,mats.ak=mats.ak||new T.MeshBasicMaterial({side:T.DoubleSide}));m.name='govde';g.add(m)}
+ g.userData.key=k;g.box=new T.Box3(V(-a/2,0,-c/2),V(a/2,b,c/2));return g}
+async function aktarYaz(){const f=x=>+x.toFixed(4),KEY=[],ki=k=>{let i=KEY.indexOf(k);if(i<0)i=KEY.push(k)-1;return i},P=V(),R_=new T.Quaternion(),C=V(),o=[],kutu=[],bulut=[],ham=[];S.updateMatrixWorld(true);
+ const mv=new Map(MT.map(m=>[m[0],m])),ph=new Map(INST.map(q=>[q.g,q.ph])),yaz=(l,k,M,ek)=>{M.decompose(P,R_,C);l.push([ki(k),f(P.x),f(P.y),f(P.z-AK_ON),f(R_.x),f(R_.y),f(R_.z),f(R_.w),f(C.x),f(C.y),f(C.z),...(ek||[])])};
+ for(const q of S.children){if(q.isInstancedMesh){if(!q.geometry.userData.key)continue;const M=new T.Matrix4();for(let i=0;i<q.count;i++){q.getMatrixAt(i,M);yaz(o,q.geometry.userData.key,M,[0,0])}}
+  else if(q.userData.key){const m=mv.get(q);yaz(o,q.userData.key,q.matrixWorld,[m?{balon:1,marti:2,ucan:3}[m[1]]:q.userData.oy?4:0,f(ph.get(q)||0),...(m?m[1]==='marti'?[m[2],f(m[3].x),f(m[3].z-AK_ON),f(m[4]),f(m[5]),f(m[6])]:m[1]==='ucan'?[f(m[3].x),f(m[3].z)]:[m[2]]:[])])}
+  else if(q.isMesh&&q.geometry.type==='BoxGeometry'){const g=q.geometry.parameters,c=q.material.color;kutu.push([f(q.position.x),f(q.position.y),f(q.position.z-AK_ON),f(q.rotation.y),f(g.width),f(g.height),f(g.depth),f(c.r),f(c.g),f(c.b)])}}
+ if(GB.magara){magaraKur();for(const m of BG_.children)ham.push({p:Array.from(m.geometry.attributes.position.array,x=>Math.round(x*10)/10),c:Array.from(m.geometry.attributes.color.array,x=>+x.toFixed(3)),huzme:m.renderOrder===-7?1:0})}
+ else{bulutKur(null);if(BG_){BG_.updateMatrixWorld(true);for(const q of BG_.children){q.updateMatrixWorld(true);q.matrixWorld.decompose(P,R_,C);bulut.push([ki(q.userData.key),...[P.x,P.y,P.z,R_.x,R_.y,R_.z,R_.w,C.x,C.y,C.z].map(f)])}}}
+ // gece ışık havuzu: [pist mesafesi, yan (+ sol), yarıçap]
+ const isik=GB.gece||GB.lamba?INST.filter(q=>/light|lamp|lamba|projektor/.test(q.q.p.key)).map(q=>{const R0=q.q.h>9?15:8;return[f(q.s-AK_ON),f(Math.sign(q.l)*Math.max(0,Math.abs(q.l)-R0*.62)),R0]}):[];
+ const lk={};for(const k of['land','land2','road','edge','kerb','dust','far','amp','duz','ova','ovaAmp','liq','glow','wet','air','line'])if(L[k]!==undefined)lk[k]=L[k];
+ const d={w:W,ad:L.ad,bolum:BL,bad:LV.ad,uzunluk:TOT-AK_ON-AK_SON,on:AK_ON,son:AK_SON,parca:LV.parcalar,L:lk,gb:GB,gok:{tepe:GOK.tepe,ufuk:GOK.ufuk,gunes:GOK.gunes},sun:SUN.toArray().map(f),zemin:W==='sehir'?{kaldirim:1}:{bicim:DN_.yer.bicim,duz:DN_.yer.duzCizgi?1:0},key:KEY,o,kutu,bulut,isik,ham};
+ await post(`${W}_${BL}.json`,new Blob([JSON.stringify(d)]));const l=Q.get('aktar').split(',').filter(Boolean);if(!l.length)return done('ok');const[w,b]=l.shift().split(':');location.search=`?w=${w}&yeni=1&bolum=${b}&start=75&aktar=${l.join(',')}`}

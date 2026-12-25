@@ -19,7 +19,7 @@ namespace ApexBrake.UI
         public event Action Changed;
 
         readonly ISaveStorage _storage;
-        readonly Dictionary<long, int> _raceLevels = new Dictionary<long, int>();
+        readonly Dictionary<long, (int world, int level)> _raceLevels = new Dictionary<long, (int, int)>();
         readonly HashSet<long> _committed = new HashSet<long>();
         int _lastBuyFrame = -1;
         int _selected;
@@ -46,6 +46,20 @@ namespace ApexBrake.UI
             set { if (Progression.CanPlay(State, value) && value != _selected) { _selected = value; Changed?.Invoke(); } }
         }
 
+        /// <summary>Seçili dünya; yalnızca açık dünyalar kabul edilir. Değişince o dünyanın en ileri bölümü seçilir.</summary>
+        public int SelectedWorld
+        {
+            get => State.World;
+            set
+            {
+                if (value == State.World || !Progression.WorldOpen(State, value)) return;
+                State.World = value;
+                _selected = Math.Min(State.UnlockedLevel, Progression.LevelsPerWorld);
+                Save();
+                Changed?.Invoke();
+            }
+        }
+
         public PhysicsFactors PlayerFactors => Progression.PlayerFactors(State, Balance);
 
         /// <summary>Seçili bölüm için yeni yarış: RacesPlayed artar, kaydedilir, yarış kimliği döner.</summary>
@@ -53,7 +67,7 @@ namespace ApexBrake.UI
         {
             State.RacesPlayed++;
             long token = State.RacesPlayed;
-            _raceLevels[token] = SelectedLevel;
+            _raceLevels[token] = (State.World, SelectedLevel);
             Save();
             return token;
         }
@@ -71,8 +85,9 @@ namespace ApexBrake.UI
         /// <summary>Yarış sonucunu bir kez işler (ödül + ilerleme + kayıt); bilinmeyen ya da işlenmiş kimlikte 0.</summary>
         public long CommitRace(long raceToken, RaceResult r)
         {
-            if (raceToken <= 0 || !_raceLevels.TryGetValue(raceToken, out int level) || !_committed.Add(raceToken)) return 0;
-            int before = State.UnlockedLevel;
+            if (raceToken <= 0 || !_raceLevels.TryGetValue(raceToken, out var yer) || !_committed.Add(raceToken)) return 0;
+            if (yer.world != State.World) State.World = yer.world;
+            int level = yer.level, before = State.UnlockedLevel;
             long reward = Progression.ApplyRaceResult(State, Balance, level, r);
             if (State.UnlockedLevel > before) _selected = State.UnlockedLevel;   // garaja dönünce yeni bölüm seçili
             Save();
@@ -80,7 +95,7 @@ namespace ApexBrake.UI
             return reward;
         }
 
-        public int LevelOf(long raceToken) => _raceLevels.TryGetValue(raceToken, out int l) ? l : 0;
+        public int LevelOf(long raceToken) => _raceLevels.TryGetValue(raceToken, out var l) ? l.level : 0;
 
         public void MarkTutorialDone()
         {

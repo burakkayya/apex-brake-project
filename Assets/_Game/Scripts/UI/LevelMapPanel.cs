@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using ApexBrake.Dunya;
 using ApexBrake.Game;
 using ApexBrake.Localization;
 using ApexBrake.UIKit;
@@ -8,186 +9,94 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Bölümler (kariyer listesi): sağdan kayarak gelen tam ekran sayfa. Üstte geri düğmesi, başlık ve kazanılan bölüm sayısı;
-    /// altında kaydırmalı satırlar (1 → 10). Her satır: numara kutusu (kazanılan sarı, sıradaki vurgu çerçeveli, kilitli koyu),
-    /// sınıf adı, durum satırı ve sağda durum işareti. Seçili bölümün satırı vurgu çerçeveli. Satıra dokununca seçilir ve sayfa kapanır.
+    /// Bölüm haritası: dünyanın tepeden görünüşünde kıvrılan yol, on altıgen durak (kazanılan yeşil, sıradaki sarı, kilitli mavi). Durağa dokununca
+    /// bölüm seçilir; alttaki panelden yarış başlar. Resim ve duraklar aynı ölçüdedir (390 × 844 çizim).
     /// </summary>
     public sealed class LevelMapPanel : MonoBehaviour
     {
-        const float RowH = 148f, RowGap = 12f, PadTop = 16f, PadBottom = 40f;
+        const float W = 390f, H = 844f;
+        sealed class Durak { public RectTransform Rt; public UiTas Tas, Golge; public Halka Halka; public Vurus Vurus; public TMP_Text No, Ad; public RawImage Kilit; }
 
-        MainScreen _owner;
-        RectTransform _page, _content;
-        CanvasGroup _pageGroup;
-        ScrollRect _scroll;
-        TMP_Text _title, _subtitle;
-        readonly Row[] _rows = new Row[Progression.LevelsPerWorld];
-        public bool IsOpen { get; private set; }
+        MainScreen _owner; Sayfa _sayfa; UiFoto _resim; ScrollRect _kaydir; RectTransform _icerik, _alt;
+        TMP_Text _dunya, _sayi, _para, _bolum, _ad; KalipDugme _yaris; float _sonBoy, _odak = -1f; int _resimDunya;
+        readonly Durak[] _d = new Durak[Progression.LevelsPerWorld];
 
-        sealed class Row
-        {
-            public RectTransform Rt;
-            public UiShape Card, NumBox;
-            public TMP_Text Num, Name, Status, Mark;
-            public UiShape Tag;
-            public TMP_Text TagText;
-            public Button Button;
-        }
+        public bool IsOpen => _sayfa != null && _sayfa.Acik;
 
         public static LevelMapPanel Create(Transform parent, MainScreen owner)
         {
-            var canvas = U.Canvas("MapCanvas", parent, 20);
-            var p = canvas.gameObject.AddComponent<LevelMapPanel>();
-            p._owner = owner;
-            p.Build(canvas);
-            canvas.gameObject.SetActive(false);
-            return p;
+            var s = Sayfa.Kur(parent, "MapCanvas", 20); var p = s.gameObject.AddComponent<LevelMapPanel>(); p._owner = owner; p._sayfa = s; p.Build(); return p;
         }
 
-        static float RowY(int level) => -(PadTop + RowH * 0.5f + (level - 1) * (RowH + RowGap));
+        /// <summary>Durağın çizimdeki yeri: alttan üste, soldan sağa kıvrılır.</summary>
+        public static Vector2 Yer(int i) { int r = i / 2, k = i % 2; return new Vector2(98f + (r % 2 == 0 ? k : 1 - k) * 194f, 640f - r * 116f); }
 
-        void Build(Canvas canvas)
+        void Build()
         {
-            _page = U.Stretch("Page", canvas.transform);
-            _pageGroup = U.Group(_page.gameObject);
-            U.Backdrop(_page);
-            var blocker = _page.gameObject.AddComponent<Image>(); blocker.color = new Color(0f, 0f, 0f, 0f);   // alttaki ekrana dokunulmasın
-            var safe = U.Stretch("Safe", _page);
-            var sa = Screen.safeArea;
-            if (Screen.width > 0 && Screen.height > 0)
+            var g = _sayfa.Guvenli;
+            var gor = U.Stretch("Gorunum", _sayfa.Kok); gor.gameObject.AddComponent<RectMask2D>(); Stil.Dokunma(gor);
+            _icerik = U.Rect("Icerik", gor, U.Top, U.Top, Vector2.zero, Vector2.zero); _icerik.anchorMin = new Vector2(0f, 1f); _icerik.anchorMax = new Vector2(1f, 1f); _icerik.sizeDelta = new Vector2(0f, 2337f);
+            _resim = Stil.Foto("Harita", _icerik, null);
+            _kaydir = gor.gameObject.AddComponent<ScrollRect>(); _kaydir.horizontal = false; _kaydir.content = _icerik; _kaydir.viewport = gor; _kaydir.movementType = ScrollRect.MovementType.Clamped; _kaydir.scrollSensitivity = 40f; _kaydir.decelerationRate = .12f;
+            for (int i = 0; i < _d.Length; i++)
             {
-                safe.anchorMin = new Vector2(sa.xMin / Screen.width, sa.yMin / Screen.height);
-                safe.anchorMax = new Vector2(sa.xMax / Screen.width, sa.yMax / Screen.height);
+                int no = i + 1; var y = Yer(i); var d = _d[i] = new Durak(); d.Rt = U.Rect("Durak" + no, _icerik, new Vector2(y.x / W, 1f - y.y / H), Vector2.zero, new Vector2(244f, 244f)); Stil.Dokunma(d.Rt);
+                var h = U.Rect("Halka", d.Rt, U.Center, Vector2.zero, new Vector2(244f, 244f)).gameObject.AddComponent<UiTas>(); h.Duz = true; h.raycastTarget = false; d.Halka = h.gameObject.AddComponent<Halka>();
+                d.Golge = U.Rect("Golge", d.Rt, U.Center, new Vector2(0f, -11f), new Vector2(200f, 200f)).gameObject.AddComponent<UiTas>(); d.Golge.Duz = true; d.Golge.Ton = Ton.Koyu; d.Golge.color = new Color(.7f, .7f, .7f, .5f); d.Golge.raycastTarget = false;
+                d.Tas = Stil.Tas("Tas", d.Rt, U.Center, Vector2.zero, 200f, Ton.Mavi, out d.No); d.Vurus = d.Tas.gameObject.AddComponent<Vurus>(); d.Kilit = Stil.Simge("lock", d.Tas.transform, U.Center, new Vector2(0f, 4f), 74f);
+                d.Ad = Stil.Etiket("Ad", d.Rt, U.Center, U.Top, new Vector2(0f, -96f), 62f, 41f, Color.white); d.Ad.transform.parent.GetComponent<EtiketEni>().bosluk = 56f;
+                var b = d.Rt.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => { UiFeedback.Tap(); Pick(no); });
             }
 
-            // başlık
-            U.IconButton("Back", safe, U.TopLeft, new Vector2(Theme.Gutter + 44f, -78f), 88f, Theme.IcBack, Close);
-            _title = U.Text("Title", safe, U.TopLeft, new Vector2(Theme.Gutter + 110f + 300f, -66f), new Vector2(600f, 80f), 64f, Theme.Font.Title, Theme.Style.Plain, TextAlignmentOptions.Left);
-            _title.characterSpacing = 2f;
-            _subtitle = U.Caption("Subtitle", safe, U.TopLeft, new Vector2(Theme.Gutter + 110f + 300f, -118f), new Vector2(600f, 36f), "", 24f, TextAlignmentOptions.Left);
-            var div = U.Shape("HeaderLine", safe, U.Top, new Vector2(0f, -168f), new Vector2(1000f, 2f), Theme.Stroke, Theme.Stroke, 0f);
-            div.Feather = 0.5f;
+            var ust = U.Stretch("Ust", _sayfa.Kok); ust.anchorMin = new Vector2(0f, g.anchorMax.y); ust.offsetMin = new Vector2(0f, -214f); ust.offsetMax = Vector2.zero; U.Shape(ust, UiKalip.Renk(Ton.Koyu, 1), UiKalip.Renk(Ton.Koyu, 1), 0f, 0f, true).Feather = 0f;
+            U.Shape(U.Rect("Cizgi", ust, U.Bottom, U.Bottom, Vector2.zero, new Vector2(3000f, 17f)), UiKalip.Renk(Ton.Koyu, 3), UiKalip.Renk(Ton.Koyu, 3), 0f).Feather = 0f;
+            Stil.Dugme("Geri", g, U.TopLeft, new Vector2(44f + 66f, -33f - 66f), new Vector2(133f, 133f), Ton.Koyu, null, "back", 60f, Close, 72f);
+            _dunya = Stil.Yazi("Dunya", g, U.TopLeft, new Vector2(206f + 260f, -78f), new Vector2(520f, 88f), 78f, Color.white, Theme.Font.Title, TextAlignmentOptions.Left); _sayi = Stil.Yazi("Sayi", g, U.TopLeft, new Vector2(206f + 260f, -141f), new Vector2(520f, 50f), 41f, Stil.Soluk, Theme.Font.Body, TextAlignmentOptions.Left);
+            _para = Stil.Para(g, U.TopRight, U.TopRight, new Vector2(-44f, -33f), out _);
 
-            // kaydırma alanı
-            var view = U.Stretch("View", safe);
-            view.offsetMin = new Vector2(0f, 0f); view.offsetMax = new Vector2(0f, -176f);
-            view.gameObject.AddComponent<RectMask2D>();
-            var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0);
-            _content = U.Rect("Content", view, U.Top, U.Top, Vector2.zero, new Vector2(0f, PadTop + Progression.LevelsPerWorld * (RowH + RowGap) + PadBottom));
-            _content.anchorMin = new Vector2(0f, 1f); _content.anchorMax = new Vector2(1f, 1f);
-            _content.sizeDelta = new Vector2(0f, _content.sizeDelta.y);
-            _scroll = view.gameObject.AddComponent<ScrollRect>();
-            _scroll.horizontal = false; _scroll.vertical = true; _scroll.content = _content; _scroll.viewport = view;
-            _scroll.movementType = ScrollRect.MovementType.Elastic; _scroll.scrollSensitivity = 40f; _scroll.decelerationRate = 0.12f;
-
-            for (int l = 1; l <= Progression.LevelsPerWorld; l++)
-            {
-                int level = l;
-                var r = new Row();
-                r.Rt = U.Row("Row" + l, _content, 1f, RowY(l), RowH);
-                r.Card = U.Card(r.Rt, 18f, true, false);
-                r.Button = r.Rt.gameObject.AddComponent<Button>();
-                r.Button.targetGraphic = r.Card; r.Button.transition = Selectable.Transition.None;
-                r.Rt.gameObject.AddComponent<PressFx>().pressed = 0.98f;
-                r.Button.onClick.AddListener(() => Pick(level));
-
-                var box = U.Rect("NumBox", r.Rt, U.Left, new Vector2(20f + 54f, 0f), new Vector2(108f, 108f));
-                r.NumBox = U.Shape(box, Color.white, Color.white, 14f);
-                r.NumBox.Chamfer = true;
-                r.Num = U.Text("Num", box, U.Center, new Vector2(-2f, 2f), new Vector2(108f, 100f), 64f, Theme.Font.Title, Theme.Style.Plain);
-                r.Name = U.Text("Name", r.Rt, U.Left, new Vector2(156f + 230f, 20f), new Vector2(460f, 60f), 46f, Theme.Font.Heavy, Theme.Style.Plain, TextAlignmentOptions.Left);
-                Theme.Caps(r.Name, 2f);
-                r.Status = U.Caption("Status", r.Rt, U.Left, new Vector2(156f + 230f, -30f), new Vector2(460f, 34f), "", 24f, TextAlignmentOptions.Left);
-                var tag = U.Rect("Tag", r.Rt, U.Right, new Vector2(-30f - 100f, 0f), new Vector2(200f, 56f));
-                r.Tag = U.Shape(tag, Theme.AccentHi, Theme.Accent, 10f, 10f);
-                r.Tag.Chamfer = true;
-                r.TagText = U.Caption("Text", tag, U.Center, new Vector2(0f, 1f), new Vector2(190f, 50f), "", 22f, TextAlignmentOptions.Center, Theme.Ink, 4f);
-                r.Mark = U.Icon("Mark", r.Rt, U.Right, new Vector2(-30f - 36f, 0f), 56f, Theme.IcChevronRight, Theme.Text3);
-                _rows[l - 1] = r;
-            }
+            _alt = U.Rect("Alt", g, U.Bottom, U.Bottom, new Vector2(0f, 40f), new Vector2(1014f, 262f)); Stil.Panel(_alt);
+            _bolum = Stil.Yazi("Bolum", _alt, U.Left, new Vector2(55f + 225f, 34f), new Vector2(450f, 90f), 72f, Stil.Murekkep, Theme.Font.Title, TextAlignmentOptions.Left); _ad = Stil.Yazi("Ad", _alt, U.Left, new Vector2(55f + 225f, -40f), new Vector2(450f, 60f), 44f, Stil.Gri, Theme.Font.Body, TextAlignmentOptions.Left);
+            _yaris = Stil.Dugme("Yaris", _alt, U.Right, new Vector2(-39f - 232f, 0f), new Vector2(465f, 183f), Ton.Sari, "-", null, 78f, () => _owner.PressRace());
         }
 
-        public void Open(int selected, int maxViewable)
+        public void Open()
         {
-            gameObject.SetActive(true);
-            IsOpen = true;
-            Redraw(selected);
-            Tw.Kill(_page); Tw.Kill(_pageGroup);
-            Tw.Fade(_pageGroup, 0f, 1f, 0.2f);
-            Tw.Move(_page, new Vector2(240f, 0f), Vector2.zero, 0.34f, Ease.OutCubic);
-            float h = ((RectTransform)_scroll.viewport).rect.height, total = _content.rect.height;
-            float y = -RowY(selected) - h * 0.5f;
-            _scroll.verticalNormalizedPosition = total > h ? 1f - Mathf.Clamp01(y / (total - h)) : 1f;
-            for (int i = 0; i < _rows.Length; i++) U.SlideIn(_rows[i].Rt, 0.05f + 0.025f * i, 80f);
+            _sayfa.Ac(); Redraw(); _sonBoy = 0f; _odak = Yer(_owner.ViewLevel - 1).y / H; LateUpdate();
+            for (int i = 0; i < _d.Length; i++) { Tw.Kill(_d[i].Rt); Tw.Scale(_d[i].Rt, 0f, 1f, .35f, Ease.OutBack, .1f + i * .045f); }
+            Tw.Kill(_alt); Tw.Move(_alt, new Vector2(0f, -260f), new Vector2(0f, 40f), .4f, Ease.OutBack, .3f);
         }
 
-        public void Close()
+        public void Close() => _sayfa.Kapat();
+
+        void LateUpdate()
         {
-            if (!IsOpen) return;
-            IsOpen = false;
-            Tw.Kill(_page); Tw.Kill(_pageGroup);
-            Tw.Fade(_pageGroup, 1f, 0f, 0.18f);
-            Tw.Move(_page, Vector2.zero, new Vector2(240f, 0f), 0.2f, Ease.InQuad).OnComplete(() => { if (this != null && !IsOpen) gameObject.SetActive(false); });
+            var v = _kaydir.viewport.rect; if (v.height < 1f) return; float boy = Mathf.Max(v.height, v.width * H / W);
+            if (!Mathf.Approximately(boy, _sonBoy)) { _sonBoy = boy; _icerik.sizeDelta = new Vector2(0f, boy); }
+            if (_odak >= 0f) { float fazla = boy - v.height; _kaydir.verticalNormalizedPosition = fazla > 1f ? 1f - Mathf.Clamp01((_odak * boy - v.height * .5f) / fazla) : 1f; _odak = -1f; }
         }
 
         void Pick(int level)
         {
             var s = GameSession.Instance;
-            int max = s == null ? 1 : Mathf.Min(Progression.LevelsPerWorld, s.State.UnlockedLevel + (s.State.WorldCompleted ? 0 : 1));
-            if (level > max) { Tw.Shake(_rows[level - 1].Rt, 12f, 0.3f); return; }
-            _owner.Select(level);
-            Close();
+            if (s == null || !Progression.CanPlay(s.State, level)) { Tw.Shake(_d[level - 1].Rt, 12f, .3f); return; }
+            _owner.Select(level); Redraw();
+            var t = _d[level - 1].Rt; Tw.Kill(t); Tw.Scale(t, 1.18f, 1f, .3f, Ease.OutBack); Tw.Kill(_yaris.transform); Tw.Scale(_yaris.transform, 1.05f, 1f, .3f, Ease.OutBack);
         }
 
-        void Redraw(int selected)
+        public void Redraw()
         {
-            var s = GameSession.Instance;
-            int won = 0;
-            for (int l = 1; l <= Progression.LevelsPerWorld; l++)
+            var s = GameSession.Instance; if (s == null) return; var st = s.State; int dunya = st.World, sec = _owner.ViewLevel, n = 0; foreach (int r in st.BestRank) if (r == 1) n++;
+            if (_resimDunya != dunya) { _resimDunya = dunya; Stil.Resim(_resim, "UI/Dunya/" + DunyaPaketi.Anahtarlar[dunya - 1] + "_harita"); }
+            _dunya.text = LanguageService.Upper(WorldNames.World(dunya)); _sayi.text = LanguageService.Format("worlds_progress", n, Progression.LevelsPerWorld); _para.text = MoneyFormat.Short(st.Money);
+            for (int i = 0; i < _d.Length; i++)
             {
-                var r = _rows[l - 1];
-                bool playable = s != null && Progression.CanPlay(s.State, l);
-                int best = s != null ? s.State.BestRank[l - 1] : 0;
-                bool done = best == 1;
-                if (done) won++;
-                bool current = playable && !done && s != null && l == Mathf.Min(s.State.UnlockedLevel, Progression.LevelsPerWorld);
-                var cls = CarClasses.ForLevel(1, l);
-                r.Name.text = LanguageService.GetUpper(cls.NameKey);
-                r.Num.text = l.ToString();
-                r.Tag.gameObject.SetActive(current);
-                r.Mark.gameObject.SetActive(!current);
-                if (!playable)
-                {
-                    r.NumBox.SetGradient(Theme.Hex(0x1A1F2A), Theme.Hex(0x151922)); r.NumBox.SetOutline(2f, Theme.Stroke, Theme.Stroke);
-                    r.Num.color = Theme.Text3;
-                    r.Name.color = Theme.Text3;
-                    r.Status.text = LanguageService.GetUpper("map_locked"); r.Status.color = Theme.Text3;
-                    r.Mark.text = Theme.IcLock; r.Mark.color = Theme.Text3; r.Mark.fontSize = 46f;
-                }
-                else if (done)
-                {
-                    r.NumBox.SetGradient(Theme.AccentHi, Theme.Accent); r.NumBox.SetOutline(2f, new Color(1f, 1f, 1f, 0.6f), Theme.AccentDeep);
-                    r.Num.color = Theme.Ink;
-                    r.Name.color = Color.white;
-                    r.Status.text = LanguageService.GetUpper("map_won"); r.Status.color = Theme.Accent;
-                    r.Mark.text = Theme.IcTrophy; r.Mark.color = Theme.Gold; r.Mark.fontSize = 52f;
-                }
-                else
-                {
-                    r.NumBox.SetGradient(Theme.SurfaceHi, Theme.Surface2); r.NumBox.SetOutline(2f, current ? Theme.Accent : Theme.StrokeHi, current ? Theme.AccentDeep.WithA(0.5f) : Theme.Stroke);
-                    r.Num.color = Color.white;
-                    r.Name.color = Color.white;
-                    r.Status.text = best > 0 ? LanguageService.FormatUpper("main_best", LanguageService.Ordinal(best)) : LanguageService.GetUpper("map_open");
-                    r.Status.color = best > 0 ? Theme.RankColor(best) : Theme.Text2;
-                    r.Mark.text = Theme.IcChevronRight; r.Mark.color = Theme.Text3; r.Mark.fontSize = 56f;
-                    r.TagText.text = LanguageService.GetUpper("map_current");
-                }
-                bool sel = l == selected;
-                r.Card.SetGradient(sel ? Theme.Hex(0x222B3D, 0.98f) : Theme.Surface2, sel ? Theme.Hex(0x1A2231, 0.98f) : Theme.Surface);
-                r.Card.SetOutline(sel ? 3f : 2f, sel ? Theme.Accent : Theme.StrokeHi, sel ? Theme.AccentDeep.WithA(0.6f) : Theme.Stroke);
+                var d = _d[i]; bool acik = Progression.CanPlay(st, i + 1), secili = i + 1 == sec, won = st.BestRank[i] == 1; float b = secili ? 244f : acik ? 183f : 166f;
+                d.Tas.Ton = secili ? Ton.Sari : won ? Ton.Yesil : acik ? Ton.Buz : Ton.Mavi; ((RectTransform)d.Tas.transform).sizeDelta = d.Golge.rectTransform.sizeDelta = Vector2.one * b;
+                d.No.text = acik ? (i + 1).ToString() : ""; d.No.fontSize = b * .5f; d.No.color = UiKalip.Yazi(d.Tas.Ton); d.Kilit.gameObject.SetActive(!acik);
+                d.Halka.gameObject.SetActive(secili); d.Vurus.enabled = secili; if (!secili) d.Tas.transform.localScale = Vector3.one;
+                d.Ad.text = WorldNames.Level(dunya, i + 1); d.Ad.color = acik ? Color.white : Stil.Soluk; ((RectTransform)d.Ad.transform.parent).anchoredPosition = new Vector2(0f, -b * .5f - 2f);
             }
-            _title.text = LanguageService.Get("map_title");
-            _subtitle.text = LanguageService.FormatUpper("map_progress", won, Progression.LevelsPerWorld);
+            _bolum.text = LanguageService.Format("main_level", sec); int en = st.BestRank[sec - 1]; _ad.text = WorldNames.Level(dunya, sec) + (en > 0 ? "  ·  " + LanguageService.Ordinal(en) : ""); _yaris.label.text = LanguageService.Get("main_race"); _yaris.Interactable = _owner.CanRace;
         }
     }
 }

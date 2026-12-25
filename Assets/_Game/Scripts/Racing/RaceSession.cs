@@ -38,30 +38,21 @@ namespace ApexBrake.Racing
         float _advanceAt = -1f;
 
         /// <summary>Sıraya göre yarışçılar.</summary>
-        public IReadOnlyList<RacerEntry> Standings => race != null ? race.Racers.OrderBy(e => e.Rank).ToList() : new List<RacerEntry>();
+        public IReadOnlyList<RacerEntry> Standings => race != null ? race.Racers.OrderBy(e => e.IsOut).ThenBy(e => e.Rank).ToList() : new List<RacerEntry>();
 
         void Awake()
         {
-            if (levelText != null)
-            {
-                // yarış göstergesinin üst ortasında, yarış çizgisinin üstünde küçük aralıklı etiket
-                ApexBrake.UIKit.Theme.Apply(levelText, ApexBrake.UIKit.Theme.Font.Bold, ApexBrake.UIKit.Theme.Style.Shadow);
-                ApexBrake.UIKit.Theme.Caps(levelText, 8f);
-                levelText.fontSize = 28f;
-                levelText.enableAutoSizing = false;
-                levelText.color = new Color(1f, 1f, 1f, 0.92f);
-                var rt = levelText.rectTransform;
-                rt.anchoredPosition = new Vector2(10f, -62f);
-                rt.sizeDelta = new Vector2(440f, 44f);
-            }
+            if (levelText != null) levelText.enabled = false;   // bölüm adı yarış başında göstergede görünür
             if (RaceSetup.HasValue)
             {
+                world = Mathf.Clamp(RaceSetup.World, 1, LevelCatalog.WorldCount);
                 Level = Mathf.Clamp(RaceSetup.Level, 1, LevelCatalog.LevelCount(world));
                 PlayerPower = RaceSetup.Player;
                 RaceToken = RaceSetup.RaceToken;
             }
             else
             {
+                world = Mathf.Clamp(ArgInt("-world", world), 1, LevelCatalog.WorldCount);
                 Level = Mathf.Clamp(ArgInt("-level", 1), 1, LevelCatalog.LevelCount(world));
                 PlayerPower = PhysicsFactors.One;
                 RaceToken = 0;

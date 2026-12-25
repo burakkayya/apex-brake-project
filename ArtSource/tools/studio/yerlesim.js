@@ -32,7 +32,7 @@ function kiyi(free,FRONT){const ko=(k,s,l,turn=0,sc=1,y=null)=>{const q=by(k);if
  for(let s=S0+10;s<S1-8;s+=rnd(26,40)){const l=rnd(10,12);if(yer(s,l,4.6))ko(big(),s,-(at(s).hw+l),rnd(-.25,.25))}
  for(let i=0;i<(S1-S0)*.5;i++){const s=rnd(S0+4,S1-6),l=rnd(8.6,14.5),k=sm();if(yer(s,l,k==='beach_row'?5:2.4))ko(k,s,-(at(s).hw+l),k[0]==='p'?rnd(0,6):Math.PI+rnd(-.4,.4),k[0]==='p'?rnd(1,1.4):1)}
  const bt=deck(['sailboat','yacht','sailboat','speedboat','sailboat']);for(let s=S0+10;s<S1+90;s+=rnd(16,30))ko(bt(),Math.min(s,S1-2),-(at(Math.min(s,S1-2)).hw+rnd(30,120)),rnd(-1.2,1.2),rnd(1,1.3),L.liq.y);for(let s=S0+6;s<S1-3;s+=19)ko('buoy',s,-(at(s).hw+27),0,1,L.liq.y);
- const e=S1-6,h=at(e).h;for(const[k,s,l,y,sc,t]of[['headland',ST+150,-72,L.liq.y,1.5,0],['lighthouse',ST+150,-73,L.liq.y+4.1*1.5*.62,1.15,.4],['headland',ST+286,-110,L.liq.y,2,1],['ferris',ST+232,-60,L.liq.y+3.2,1.3,.5],['pier_pavilion',ST+252,-62,L.liq.y+1.2,1.4,0]])if(s<S1-3)ko(k,s,l-at(s).hw,t,sc,y);
+ const e=S1-6,h=at(e).h,TEK=l=>AKT?[0,380,760].flatMap(z=>l.map(q=>[q[0],q[1]+z,...q.slice(2)])).filter(q=>{const u=q[1];if(u>S1-3)return false;const b=P3(u,q[2]-at(u).hw);return near(b.x,b.z).d>Math.abs(q[2])*.7}):l;for(const[k,s,l,y,sc,t]of TEK([['headland',ST+150,-72,L.liq.y,1.5,0],['lighthouse',ST+150,-73,L.liq.y+4.1*1.5*.62,1.15,.4],['headland',ST+286,-110,L.liq.y,2,1],['ferris',ST+232,-60,L.liq.y+3.2,1.3,.5],['pier_pavilion',ST+252,-62,L.liq.y+1.2,1.4,0]]))if(s<S1-3)ko(k,s,l-at(s).hw,t,sc,y);
  if(ST+232<S1)for(let i=0;i<5;i++)ko('pier_deck',ST+242,-(at(ST+242).hw+15+i*11.8),Math.PI/2,1,L.liq.y+1.2);
  if(!window.GB||[3,7,9,10].includes(BL))for(let i=0;i<9;i++){const s=Math.min(ST+300,S1-3),b=P3(s,-(40+i*26)).add(V(Math.sin(at(s).h),0,Math.cos(at(s).h)).multiplyScalar(190+18*Math.sin(i*2.1))),q=by(['tower_marina','tower_navy','tower_slab','tower_twin','tower_bronze','tower_blue'][i%6]);if(near(b.x,b.z).d<60||!q)continue;const g=q.g.clone();b.y=-3;g.position.copy(b);g.rotation.y=at(s).h+Math.PI;g.scale.setScalar(.75+.4*rnd());S.add(g)}
 }
@@ -62,5 +62,5 @@ function dressWorld(free){const C=DN_.yer,SEA=!!L.liq.sea,YN=SEA?[1]:[-1,1],SM=[
   if(K.kordon)for(let s=S0+4;s<S1-5;s+=K.adim||8.05){const q=at(s);if(!free(s,-1))continue;const k=by(K.kordon),b=P3(s,-(q.hw+K.kl)),n=near(b.x,b.z);if(n.d<n.hw+K.kl-.6)continue;b.y=elevT(s)+(K.ky??.02);ekle(k,b,yon(s,-1),1,s,-(q.hw+K.kl),0)}
   const bg=deck(K.buyuk),km=deck(K.kucuk),tk=deck(K.tekne);for(let s=S0+10;s<S1-8;s+=rnd(...(K.ba||[24,38])))kum(bg(),s,rnd(...K.bl),rnd(-.2,.2));for(let i=0;i<(S1-S0)*(K.ko??.5);i++)kum(km(),rnd(S0+4,S1-6),rnd(...K.kul),rnd(-.4,.4),rnd(.95,1.1));
   for(let s=S0+10;s<S1+90;s+=rnd(...(K.ta||[16,30])))suda(tk(),s,rnd(...(K.tl||[32,120])),rnd(-1.2,1.2),rnd(1,1.3));if(K.samandira)for(let s=S0+6;s<S1-3;s+=19)suda(K.samandira,s,27,0,1);
-  for(const[k,ds,l,y,sc,t]of K.uzak||[])if(ST+ds<S1-3)suda(k,ST+ds,l,t,sc,y)}
+  for(const[k,ds,l,y,sc,t]of AKT?[0,360,720,1080].flatMap(z=>(K.uzak||[]).map(q=>[q[0],q[1]+z,...q.slice(2)])):K.uzak||[])if(ST+ds<S1-3)suda(k,ST+ds,l,t,sc,y)}
  const hc=by('helicopter');if(hc&&[3,8].includes(BL))ekle(hc,P3(Math.min(ST+240,S1-5),-40,50),at(ST+150).h+2.6,1,0,0,1)}

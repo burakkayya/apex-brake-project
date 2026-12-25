@@ -10,11 +10,12 @@ namespace ApexBrake.UI
 
         public static bool InBuild(string scene) => SceneUtility.GetBuildIndexByScenePath("Assets/_Game/Scenes/" + scene + ".unity") >= 0;
 
-        public static void StartRace(GameSession s, int level)
+        public static void StartRace(GameSession s, int level, int world = 0)
         {
+            if (world > 0) s.SelectedWorld = world;
             s.SelectedLevel = level;
             long token = s.BeginRace();
-            RaceSetup.Set(level, s.PlayerFactors, token);
+            RaceSetup.Set(level, s.PlayerFactors, token, s.SelectedWorld);
             SceneManager.LoadScene(Race);
         }
 

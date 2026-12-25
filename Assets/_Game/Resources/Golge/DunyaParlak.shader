@@ -1,0 +1,33 @@
+// Işık almayan renk: neon şerit, mağara kubbesi (_Carp ile parlaklık); toplamalı hali ışık havuzu ve huzme.
+Shader "ApexBrake/Dunya/Parlak"
+{
+    Properties { _Carp ("Parlaklik", Float) = 1 _Sisli ("Sis", Float) = 1 [Enum(UnityEngine.Rendering.BlendMode)] _Kay2 ("Kaynak", Float) = 1 [Enum(UnityEngine.Rendering.BlendMode)] _Hed ("Hedef", Float) = 0 _Yaz ("ZWrite", Float) = 1 _Kay ("Kaydirma", Float) = 0 _Renk ("Renk (a: kose rengi karisimi)", Vector) = (1,1,1,1) }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        Pass
+        {
+            Tags { "LightMode" = "UniversalForward" } Cull Off ZWrite [_Yaz] Blend [_Kay2] [_Hed] Offset [_Kay], [_Kay]
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex V
+            #pragma fragment F
+            #pragma shader_feature_local _TOPLAMALI
+            #include "DunyaOrtak.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            float4 _Renk; float _Carp, _Sisli, _Kay2, _Hed, _Yaz, _Kay;
+            CBUFFER_END
+            struct A { float4 p : SV_POSITION; half4 c : COLOR; half4 sis : TEXCOORD0; };
+            A V(DnGiris i) { A o; float3 w = TransformObjectToWorld(i.k.xyz); o.p = DnUzagaKoy(TransformWorldToHClip(w)); o.c = half4(lerp(1.0, DnLin(i.c.rgb), _Renk.a) * _Renk.rgb * _Carp, 1); o.sis = DnSisHesap(-TransformWorldToView(w).z); o.sis.a *= _Sisli; return o; }
+            half4 F(A i) : SV_Target
+            {
+                #ifdef _TOPLAMALI
+                    return half4(i.c.rgb * (1.0h - i.sis.a) * _DnAyar.x, 1);
+                #else
+                    return half4(DnTon(lerp(i.c.rgb, i.sis.rgb, i.sis.a), i.p), 1);
+                #endif
+            }
+            ENDHLSL
+        }
+    }
+}

@@ -11,11 +11,11 @@ using ApexBrake.UIKit;
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Yarış sonucu: oyuncu bitirince ya da oyun dışı kalınca açılır. Üstte bölüm etiketi, büyük sıra (rengi sıraya göre) ve başlık
-    /// (KAZANDIN / İYİ YARIŞ / YENİLDİN / OYUN DIŞI), süre; sıralama tablosu (sıra, araç rengi, ad, süre ya da farkı; henüz
-    /// bitirmeyenler için kalan yoldan tahmini fark), kazanç kartı (sayarak artar) ve yeni bölüm satırı ya da kaybedince ipucu kartı.
-    /// Tek ana eylem: kazanınca SONRAKİ BÖLÜM, değilse TEKRAR; ikincil TEKRAR / GARAJ. Kazanınca konfeti.
-    /// Ödül panel açılırken bir kez işlenir (GameSession.CommitRace aynı yarış kimliğini ikinci kez işlemez).
+    /// Yarış sonucu: oyuncu bitirince ya da oyun dışı kalınca açılır. Üstte sıra taşı, başlık (KAZANDIN / İYİ YARIŞ / YENİLDİN / OYUN DIŞI) ve
+    /// süre; altta sıralama satırları (sıra, araba rengi, ad, süre ya da fark; henüz bitirmeyenler için kalan yoldan tahmini fark), sayarak artan
+    /// kazanç, yeni bölüm yazısı ya da kaybedince en ucuz yükseltmeyi hemen aldıran öneri paneli. Ana eylem: kazanınca SONRAKİ BÖLÜM, değilse
+    /// TEKRAR DENE. Son bölüm kazanılınca önce yeni dünya tanıtılır. Ödül panel açılırken bir kez işlenir (GameSession.CommitRace aynı yarış
+    /// kimliğini ikinci kez işlemez).
     /// </summary>
     public sealed class RewardPanel : MonoBehaviour
     {
@@ -34,14 +34,11 @@ namespace ApexBrake.UI
 
         RaceResult _result;
         bool _unlocked;
-        RectTransform _root, _hero, _glow, _titleRt, _timeRt, _board, _rewardRt, _unlockRt, _hintRt, _buttons;
-        readonly RectTransform[] _rows = new RectTransform[5];
-        readonly UiShape[] _rowBg = new UiShape[5], _rowSwatch = new UiShape[5], _rowStrip = new UiShape[5];
-        TMP_Text _rankText, _caption, _boardTitle, _boardTime, _rewardCaption;
-        UiShape _glowShape;
-        CanvasGroup _dim;
-        UiButton _next, _retry, _garage;
-        UiBurst _burst;
+        RectTransform _root, _ust, _alt, _kazanc, _oneri, _butonlar;
+        UiTas _tas; TMP_Text _tasYazi, _rewardCaption, _oneriAd;
+        readonly RectTransform[] _rows = new RectTransform[5]; readonly UiKalip[] _rowBg = new UiKalip[5]; readonly UiShape[] _rowRenk = new UiShape[5];
+        CanvasGroup _dim; KalipDugme _next, _retry, _garage, _al; UiBurst _burst; UpgradeKind _oneriTur; NewWorldPanel _yeni;
+        public NewWorldPanel NewWorld => _yeni;
 
         void Awake()
         {
@@ -103,136 +100,96 @@ namespace ApexBrake.UI
         void PlayShow()
         {
             bool won = !_result.Out && _result.Rank == 1;
-            Tw.Kill(rewardText);
-            Tw.Fade(_dim, 0f, 1f, 0.3f);
-            U.PopIn((RectTransform)_caption.transform, 0.05f, 1f, 20f);
-            var g = U.Group(_hero.gameObject);
-            g.alpha = 0f;
-            Tw.Fade(g, 0f, 1f, 0.2f, Ease.OutQuad, 0.12f);
-            Tw.Scale(_hero, 1.35f, 1f, 0.5f, Ease.OutCubic, 0.12f);
-            Tw.Scale(_glow, 0.4f, 1f, 0.8f, Ease.OutCubic, 0.1f);
-            U.PopIn(_titleRt, 0.3f, 1f, -16f);
-            U.PopIn(_timeRt, 0.38f, 1f, -16f);
-            U.PopIn(_board, 0.45f, 0.98f, -30f);
-            for (int i = 0; i < _rows.Length; i++) U.SlideIn(_rows[i], 0.55f + 0.06f * i, 120f);
-            U.PopIn(_rewardRt, 0.9f, 0.98f, -20f);
-            long target = LastReward;
-            rewardText.text = "+" + MoneyFormat.Short(0);
-            int lastTick = -1;
+            Tw.Kill(rewardText); Tw.Fade(_dim, 0f, 1f, .3f);
+            Belir(_tas.transform, .1f, 2.2f); Belir(titleText.transform, .35f, .6f); Belir(timeText.transform.parent, .5f, .6f);
+            for (int i = 0; i < _rows.Length; i++) { float y = _rows[i].anchoredPosition.y; Kay(_rows[i], new Vector2(i % 2 == 0 ? 160f : -160f, y), new Vector2(0f, y), .5f + .09f * i); }
+            Kay(_kazanc, new Vector2(0f, _kazanc.anchoredPosition.y - 60f), _kazanc.anchoredPosition, .9f);
+            if (_oneri.gameObject.activeSelf) Kay(_oneri, new Vector2(0f, _oneri.anchoredPosition.y - 60f), _oneri.anchoredPosition, 1.1f);
+            Kay(_butonlar, new Vector2(0f, -110f), Vector2.zero, 1f);
+            long target = LastReward; int lastTick = -1; rewardText.text = "+" + MoneyFormat.Short(0);
             Tw.To(rewardText, 0.9f, k =>
             {
-                long v = (long)(target * k);
-                rewardText.text = "+" + MoneyFormat.Short(v);
-                int tick = (int)(k * 12f);
+                rewardText.text = "+" + MoneyFormat.Short((long)(target * k)); int tick = (int)(k * 12f);
                 if (tick != lastTick && target > 0) { lastTick = tick; UiSound.Play(SfxSynth.Click(), 0.2f); }
             }, Ease.OutCubic, 1.0f).OnComplete(() =>
             {
-                rewardText.text = "+" + MoneyFormat.Short(target);
-                if (target > 0)
-                {
-                    Tw.Scale(rewardText.transform, 1.15f, 1f, 0.3f, Ease.OutBack);
-                    _burst.Sparkle(LocalOf(rewardText.rectTransform), Theme.Gold, 12, 200f);
-                    UiSound.Play(SfxSynth.Purchase(), 0.5f);
-                }
+                rewardText.text = "+" + MoneyFormat.Short(target); if (target <= 0) return;
+                Tw.Scale(rewardText.transform, 1.15f, 1f, 0.3f, Ease.OutBack); _burst.Sparkle(LocalOf(rewardText.rectTransform), Stil.Sari, 12, 200f); UiSound.Play(SfxSynth.Purchase(), 0.5f);
             });
-            if (_unlockRt.gameObject.activeSelf)
-            {
-                U.PopIn(_unlockRt, 1.3f, 0.96f, -16f);
-                Tw.Delay(_unlockRt, 1.6f, () =>
-                {
-                    var ic = _unlockRt.Find("IconBox/Icon")?.GetComponent<TMP_Text>();
-                    if (ic == null) return;
-                    ic.text = Theme.IcLockOpen;
-                    Tw.Scale(ic.transform, 1.4f, 1f, 0.4f, Ease.OutBack);
-                    _burst.Sparkle(LocalOf(ic.rectTransform), Theme.Accent, 14, 220f);
-                    Haptics.Pulse(0.6f);
-                });
-            }
-            if (_hintRt.gameObject.activeSelf) U.PopIn(_hintRt, 1.2f, 0.98f, -16f);
-            _buttons.gameObject.SetActive(true);
-            U.PopIn(_buttons, 1.35f, 1f, -40f);
+            if (_unlocked) { Belir(unlockedText.transform, 1.6f, 1.5f); Tw.Delay(unlockedText, 1.7f, () => { _burst.Sparkle(LocalOf(unlockedText.rectTransform), Stil.Yesil, 14, 220f); UiSound.Play(SfxSynth.Unlock(), 0.7f); Haptics.Pulse(0.6f); }); }
             if (won)
             {
-                Tw.Delay(_root, 0.25f, () => _burst.Confetti(new Vector2(-320f, -700f), 36));
-                Tw.Delay(_root, 0.4f, () => _burst.Confetti(new Vector2(320f, -700f), 36));
-                Haptics.Pulse(1f);
+                Tw.Delay(_root, 0.25f, () => _burst.Confetti(new Vector2(-320f, 200f), 40)); Tw.Delay(_root, 0.4f, () => _burst.Confetti(new Vector2(320f, 200f), 40)); Haptics.Pulse(1f);
             }
-            else if (_result.Out) { Tw.Shake(_hero, 24f, 0.45f); Haptics.Pulse(0.8f); }
+            else if (_result.Out) { Tw.Shake(_ust, 24f, 0.45f); Haptics.Pulse(0.8f); }
         }
 
-        Vector2 LocalOf(RectTransform rt) => _root.InverseTransformPoint(rt.position);
+        static void Belir(Transform t, float gecik, float bas) { var g = U.Group(t.gameObject); Tw.Kill(g); Tw.Kill(t); g.alpha = 0f; Tw.Fade(g, 0f, 1f, .14f, Ease.OutQuad, gecik); Tw.Scale(t, bas, 1f, .34f, Ease.OutBack, gecik); }
+        static void Kay(RectTransform t, Vector2 bas, Vector2 son, float gecik) { var g = U.Group(t.gameObject); Tw.Kill(g); Tw.Kill(t); g.alpha = 0f; Tw.Fade(g, 0f, 1f, .2f, Ease.OutQuad, gecik); Tw.Move(t, bas, son, .36f, Ease.OutCubic, gecik); }
+
+        Vector2 LocalOf(RectTransform rt) => _burst.transform.InverseTransformPoint(rt.position);
 
         void Redraw()
         {
             if (session == null || session.race == null || session.race.Player == null || titleText == null) return;
-            var r = _result;
-            var inv = CultureInfo.InvariantCulture;
-            bool won = !r.Out && r.Rank == 1;
-            Color rc = r.Out ? Theme.Red : Theme.RankColor(r.Rank);
-            _caption.text = LanguageService.GetUpper("res_result") + "  ·  " + LanguageService.FormatUpper("hud_level", session.Level);
-            if (r.Out) { Theme.Apply(_rankText, Theme.Font.Icons); _rankText.text = Theme.IcWarning; _rankText.fontSize = 200f; }
-            else { Theme.Apply(_rankText, Theme.Font.Title, Theme.Style.Shadow); _rankText.text = LanguageService.Ordinal(r.Rank); _rankText.fontSize = 260f; }
-            _rankText.color = rc;
-            // nötr spot ışığı (renkli parıltı koyu zeminde bulanık kahverengiye dönüyordu); renk yalnız sıra rakamında
-            var light = Color.Lerp(Theme.Hex(0x9FB4D6), rc, 0.15f);
-            _glowShape.SetGradient(light.WithA(won ? 0.13f : 0.08f), light.WithA(won ? 0.13f : 0.08f));
+            var r = _result; var inv = CultureInfo.InvariantCulture; bool won = !r.Out && r.Rank == 1; var s = GameSession.Instance; int level = session.Level;
+            _tas.Ton = r.Out ? Ton.Kirmizi : won ? Ton.Sari : Ton.Buz; _tasYazi.text = r.Out ? "!" : r.Rank.ToString(); _tasYazi.color = UiKalip.Yazi(_tas.Ton);
             titleText.text = r.Out ? LanguageService.Get("res_out") : won ? LanguageService.Get("res_win") : r.Rank <= 3 ? LanguageService.Get("res_podium") : LanguageService.Get("res_lose");
-            titleText.color = r.Out ? Theme.Red : Color.white;
-            timeText.text = LanguageService.Format("res_time", r.TimeSeconds.ToString("0.0", inv));
-            unlockedText.text = _unlocked ? LanguageService.Get("res_unlocked") : "";
-            _unlockRt.gameObject.SetActive(_unlocked);
-            var lockIc = _unlockRt.Find("IconBox/Icon")?.GetComponent<TMP_Text>();
-            if (lockIc != null) lockIc.text = Theme.IcLock;
-            _boardTitle.text = LanguageService.GetUpper("res_standings");
-            _boardTime.text = LanguageService.GetUpper("res_time_col");
-            _rewardCaption.text = LanguageService.GetUpper("res_reward");
+            timeText.text = LanguageService.Format("res_level_time", level, r.TimeSeconds.ToString("0.0", inv));
+            unlockedText.text = _unlocked ? LanguageService.Get(level >= Progression.LevelsPerWorld ? "res_unlocked_world" : "res_unlocked") : ""; _rewardCaption.text = LanguageService.Get("res_reward");
 
-            var standings = session.Standings;
-            var player = session.race.Player;
-            float winnerTime = standings.Count > 0 && standings[0].Finished ? standings[0].FinishTime : -1f;
-            float lastGap = 0f;
+            var standings = session.Standings; var player = session.race.Player; var paket = FindAnyObjectByType<Dunya.DunyaYonetici>()?.Paket;
+            float winnerTime = standings.Count > 0 && standings[0].Finished ? standings[0].FinishTime : -1f, lastGap = 0f;
             for (int row = 0; row < rowName.Length; row++)
             {
-                RacerEntry e = row < standings.Count ? standings[row] : null;
-                bool me = e != null && e.IsPlayer;
-                rowRank[row].text = e != null ? (row + 1).ToString() : "";
-                rowRank[row].color = Theme.RankColor(row + 1);
-                rowName[row].text = e != null ? LanguageService.Upper(RaceResultPanel.DisplayName(e)) : "";
-                rowName[row].color = me ? Color.white : Theme.Hex(0xDCE2EC);
-                Color sc = Theme.Text2;
-                rowStatus[row].text = e != null ? RowTime(e, player, winnerTime, ref lastGap, out sc) : "";
-                rowStatus[row].color = sc;
-                if (e != null) _rowSwatch[row].SetSolid(RaceManager.RacerColor(e.Index));
-                _rowSwatch[row].gameObject.SetActive(e != null);
-                _rowBg[row].SetGradient(me ? new Color(1f, 1f, 1f, 0.11f) : new Color(1f, 1f, 1f, row % 2 == 0 ? 0.035f : 0f),
-                    me ? new Color(1f, 1f, 1f, 0.07f) : new Color(1f, 1f, 1f, row % 2 == 0 ? 0.035f : 0f));
-                _rowStrip[row].gameObject.SetActive(me);
+                RacerEntry e = row < standings.Count ? standings[row] : null; bool me = e != null && e.IsPlayer;
+                rowRank[row].text = e != null ? (row + 1).ToString() : ""; rowName[row].text = e != null ? RaceResultPanel.DisplayName(e) : "";
+                Color sc = Stil.Murekkep; rowStatus[row].text = e != null ? RowTime(e, player, winnerTime, ref lastGap, out sc) : ""; rowStatus[row].color = sc;
+                Theme.Apply(rowName[row], me ? Theme.Font.Bold : Theme.Font.Body); _rowBg[row].Ton = me ? Ton.SariSatir : Ton.BuzSatir;
+                if (e != null) _rowRenk[row].SetSolid(paket != null ? paket.Arabalar[Dunya.DunyaYonetici.ArabaNo(e.Index, level)].Boya.gamma : RaceManager.RacerColor(e.Index));
+                _rows[row].gameObject.SetActive(e != null);
             }
 
-            hintText.text = won ? "" : Hint(standings);
-            _hintRt.gameObject.SetActive(!won && !_unlocked);
+            // kaybedince: birinciye kalan süre ve en ucuz yükseltme
+            hintText.text = won ? "" : Fark(standings); _oneri.gameObject.SetActive(!won && !_unlocked);
+            if (s != null)
+            {
+                long ucuz = long.MaxValue; _oneriTur = UpgradeKind.Acceleration;
+                for (int k = 0; k < 3; k++) { var t = (UpgradeKind)k; if (Progression.IsMaxed(s.State, t)) continue; long c = Progression.Cost(s.State, s.Balance, t); if (c < ucuz) { ucuz = c; _oneriTur = t; } }
+                int sv = s.State.Level(_oneriTur); _oneriAd.text = LanguageService.Get(new[] { "upg_accel", "upg_speed", "upg_tire" }[(int)_oneriTur]) + "  <size=78%><color=#56638C>" + LanguageService.Format("res_next_level", sv, sv + 1) + "</color></size>";
+                Stil.Degistir(_oneri.Find("Resim").GetComponentInChildren<RawImage>(), new[] { "accel", "speed", "tire" }[(int)_oneriTur]); _al.label.text = ucuz == long.MaxValue ? LanguageService.Get("upg_max") : MoneyFormat.Short(ucuz); _al.Interactable = Progression.CanBuy(s.State, s.Balance, _oneriTur);
+            }
 
-            var s = GameSession.Instance;
-            int level = session.Level;
-            bool hasNext = won && s != null && level < Progression.LevelsPerWorld && Progression.CanPlay(s.State, level + 1);
-            bool garage = s != null && SceneFlow.InBuild(SceneFlow.Main);
-            nextButton.gameObject.SetActive(hasNext);
-            garageButton.gameObject.SetActive(garage);
-            _next.label.text = LanguageService.Get("res_next");
-            _retry.label.text = LanguageService.Get(hasNext ? "res_retry" : "res_retry_long");
-            _garage.label.text = LanguageService.Get("res_garage");
-            LayoutButtons(hasNext, garage);
+            bool hasNext = won && s != null && Progression.Next(s.State, session.world, level).world > 0, garage = s != null && SceneFlow.InBuild(SceneFlow.Main);
+            nextButton.gameObject.SetActive(hasNext); garageButton.gameObject.SetActive(garage);
+            _next.label.text = LanguageService.Get("res_next"); _retry.label.text = LanguageService.Get(hasNext ? "res_retry" : "res_retry_long"); _garage.label.text = LanguageService.Get("res_garage");
+            Yerlestir(hasNext, garage);
+        }
+
+        /// <summary>Alt bölüm: düğmeler, kazanç, öneri, tablo alttan yukarı dizilir; ekrana sığmazsa birlikte küçülür.</summary>
+        void Yerlestir(bool next, bool garage)
+        {
+            void K(KalipDugme d, Vector2 yer, Vector2 boy, Ton t, float punto) { var rt = (RectTransform)d.transform; rt.anchoredPosition = yer; rt.sizeDelta = boy; d.Ton = t; d.label.fontSizeMax = d.label.fontSize = punto; ((RectTransform)d.label.transform).sizeDelta = boy - new Vector2(60f, 30f); }
+            const float en = 992f; bool ikinci = next || garage; float y0 = 44f, anaY = y0 + (ikinci ? 155f + 28f : 0f) + 105f;
+            K(_next, new Vector2(0f, anaY), new Vector2(en, 210f), Ton.Sari, 80f);
+            if (next) { float yan = garage ? (en - 28f) * .5f : en; K(_retry, new Vector2(garage ? -(yan + 28f) * .5f : 0f, y0 + 77f), new Vector2(yan, 155f), Ton.Mavi, 55f); K(_garage, new Vector2((yan + 28f) * .5f, y0 + 77f), new Vector2(yan, 155f), Ton.Mavi, 55f); }
+            else { K(_retry, new Vector2(0f, anaY), new Vector2(en, 210f), Ton.Sari, 83f); K(_garage, new Vector2(0f, y0 + 77f), new Vector2(en, 155f), Ton.Mavi, 55f); }
+            float y = anaY + 105f + 28f;
+            if (_oneri.gameObject.activeSelf) { _oneri.anchoredPosition = new Vector2(0f, y + 115f); y += 230f + 28f; }
+            _kazanc.anchoredPosition = new Vector2(0f, y + 62f); y += 124f + 24f;
+            for (int i = 4; i >= 0; i--) { _rows[i].anchoredPosition = new Vector2(0f, y + 53f); y += 106f + 11f; }
+            float bos = _root.rect.height; if (bos < 100f) bos = 1920f; const float ust = 690f; float o = Mathf.Clamp(bos / (y + ust), .72f, 1f); _alt.localScale = _ust.localScale = Vector3.one * o;
         }
 
         /// <summary>Satırın süre sütunu: birinci için süre, bitirenler için farkı, yarıştakiler için kalan yoldan tahmini fark.</summary>
         static string RowTime(RacerEntry e, RacerEntry player, float winnerTime, ref float lastGap, out Color c)
         {
             var inv = CultureInfo.InvariantCulture;
-            c = Theme.Text2;
-            if (e.IsOut) { c = Theme.Red; return RaceResultPanel.Status(e); }
+            c = Stil.Murekkep;
+            if (e.IsOut) { c = UiKalip.Renk(Ton.Kirmizi, 2); return RaceResultPanel.Status(e); }
             if (e.Finished)
             {
-                if (winnerTime < 0f || Mathf.Abs(e.FinishTime - winnerTime) < 0.005f) { c = Color.white; return e.FinishTime.ToString("0.0", inv); }
+                if (winnerTime < 0f || Mathf.Abs(e.FinishTime - winnerTime) < 0.005f) return LanguageService.Format("res_time", e.FinishTime.ToString("0.0", inv));
                 lastGap = e.FinishTime - winnerTime;
                 return "+" + lastGap.ToString("0.0", inv);
             }
@@ -241,73 +198,23 @@ namespace ApexBrake.UI
                 float v = e.Telemetry != null ? Mathf.Max(8f, e.Telemetry.SpeedKmh / 3.6f) : 20f;
                 float eta = player.FinishTime + Mathf.Max(0f, player.Distance - e.Distance) / v;
                 lastGap = Mathf.Max(lastGap + 0.1f, eta - winnerTime);   // tahmin sırayla artsın (arkadaki daha önde bitemez)
-                return "~+" + lastGap.ToString("0.0", inv);
+                return "+" + lastGap.ToString("0.0", inv);
             }
             return RaceResultPanel.Status(e);
         }
 
-        /// <summary>Kaybedince: birinciye kalan süre ve öneri (oyun dışıysa erken yavaşlama; değilse alınabilecek en ucuz yükseltme).</summary>
-        string Hint(IReadOnlyList<RacerEntry> standings)
+        /// <summary>Kaybedince: birinciye kalan süre; oyun dışıysa ne yapmalı.</summary>
+        string Fark(IReadOnlyList<RacerEntry> standings)
         {
-            var inv = CultureInfo.InvariantCulture;
-            string line1 = LanguageService.Get("res_win_needed");
-            if (!_result.Out && standings.Count > 0 && standings[0].Finished && !standings[0].IsPlayer)
-            {
-                float gap = Mathf.Max(0.1f, _result.TimeSeconds - standings[0].FinishTime);
-                line1 = LanguageService.Format("res_gap", gap.ToString("0.0", inv));
-            }
-            string line2;
-            if (_result.Out) line2 = LanguageService.Get("res_suggest_out");
-            else
-            {
-                var s = GameSession.Instance;
-                UpgradeKind best = UpgradeKind.Acceleration; long bestCost = long.MaxValue;
-                if (s != null)
-                    for (int k = 0; k < 3; k++)
-                    {
-                        var kind = (UpgradeKind)k;
-                        if (Progression.IsMaxed(s.State, kind)) continue;
-                        long c = Progression.Cost(s.State, s.Balance, kind);
-                        if (c < bestCost) { bestCost = c; best = kind; }
-                    }
-                string[] keys = { "upg_accel", "upg_speed", "upg_tire" };
-                line2 = LanguageService.Format("res_suggest", LanguageService.Get(keys[(int)best]));
-            }
-            return line1 + "\n<size=82%><color=#A9B2C4>" + line2 + "</color></size>";
+            if (_result.Out) return LanguageService.Get("res_suggest_out");
+            if (standings.Count > 0 && standings[0].Finished && !standings[0].IsPlayer) return LanguageService.Format("res_gap", Mathf.Max(0.1f, _result.TimeSeconds - standings[0].FinishTime).ToString("0.0", CultureInfo.InvariantCulture));
+            return LanguageService.Get("res_win_needed");
         }
 
-        void LayoutButtons(bool next, bool garage)
+        void Al()
         {
-            var nrt = (RectTransform)nextButton.transform;
-            var rrt = (RectTransform)retryButton.transform;
-            var grt = (RectTransform)garageButton.transform;
-            const float primaryY = 196f, secondY = 46f;
-            nrt.anchoredPosition = new Vector2(0f, primaryY);
-            if (next)
-            {
-                _retry.SetKind(BtnKind.Secondary);
-                SetSize(rrt, new Vector2(garage ? 492f : 1000f, 116f), new Vector2(garage ? -254f : 0f, secondY), false);
-                SetSize(grt, new Vector2(492f, 116f), new Vector2(254f, secondY), false);
-            }
-            else
-            {
-                _retry.SetKind(BtnKind.Primary);
-                SetSize(rrt, new Vector2(1000f, 150f), new Vector2(0f, garage ? primaryY : 120f), true);
-                SetSize(grt, new Vector2(1000f, 116f), new Vector2(0f, secondY), false);
-            }
-        }
-
-        static void SetSize(RectTransform rt, Vector2 size, Vector2 pos, bool skew)
-        {
-            rt.sizeDelta = size; rt.anchoredPosition = pos;
-            var b = rt.GetComponent<UiButton>();
-            if (b != null)
-            {
-                b.body.Skew = skew ? size.y * Theme.ButtonSkew : 0f;
-                if (b.label != null) { b.label.fontSize = skew ? 60f : 42f; var lrt = (RectTransform)b.label.transform; lrt.sizeDelta = new Vector2(size.x - 60f, size.y - 8f); }
-                if (b.icon != null) b.icon.fontSize = skew ? 60f : 44f;
-                b.Relayout();
-            }
+            var s = GameSession.Instance; if (s == null || !s.TryBuy(_oneriTur)) return;
+            UiSound.Play(SfxSynth.Upgrade(), 0.8f); Haptics.Pulse(0.5f); _burst.Sparkle(LocalOf((RectTransform)_al.transform), Stil.Yesil, 14, 200f); Redraw(); Tw.Scale(_oneri, 1.04f, 1f, .3f, Ease.OutBack);
         }
 
         public void Retry()
@@ -322,99 +229,55 @@ namespace ApexBrake.UI
         public void Next()
         {
             var s = GameSession.Instance;
-            if (s != null) SceneFlow.StartRace(s, session.Level + 1);
+            if (s == null) return;
+            var (w, l) = Progression.Next(s.State, session.world, session.Level);
+            if (w <= 0) return;
+            if (w == session.world) { SceneFlow.StartRace(s, l, w); return; }
+            if (_yeni == null) _yeni = NewWorldPanel.Show(transform, w, () => SceneFlow.StartRace(s, l, w));
         }
 
         // ---- kurulum ----
 
         void Build()
         {
-            var canvas = U.Canvas("RewardCanvas", transform, 12);
-            var p = U.Stretch("RewardPanel", canvas.transform);
-            panel = p.gameObject;
-            var dimRt = U.Stretch("Dim", p);
-            var dim = U.Shape(dimRt, new Color(0.03f, 0.04f, 0.06f, 0.93f), new Color(0.01f, 0.015f, 0.025f, 0.98f), 0f, 0f, true);
-            dim.Feather = 0f;
-            _dim = U.Group(dimRt.gameObject);
-            _root = U.SafeArea(canvas);
-            _root.SetParent(p, true);
+            var canvas = U.Canvas("RewardCanvas", transform, 12); var p = U.Stretch("RewardPanel", canvas.transform); panel = p.gameObject;
+            var dimRt = U.Stretch("Dim", p); U.Shape(dimRt, Stil.Gece.WithA(.42f), Stil.Gece.WithA(.42f), 0f, 0f, true).Feather = 0f; Stil.Perde(dimRt, 330f, 540f, .62f); _dim = U.Group(dimRt.gameObject);
+            _root = U.SafeArea(canvas); _root.SetParent(p, true);
 
-            // ---- başlık bölgesi ----
-            _glow = U.Rect("Glow", _root, U.Top, new Vector2(0f, -310f), new Vector2(700f, 380f));
-            _glowShape = U.Shape(_glow, Theme.Gold.WithA(0.3f), Theme.Gold.WithA(0.3f), 300f);
-            _glowShape.Feather = 220f;
-            _glow.gameObject.AddComponent<Breathe>().min = 0.6f;
-            _caption = U.Caption("Caption", _root, U.Top, new Vector2(0f, -96f), new Vector2(900f, 40f), "", 28f);
-            _hero = U.Rect("Hero", _root, U.Top, new Vector2(0f, -300f), new Vector2(700f, 300f));
-            _rankText = U.Text("Rank", _hero, U.Center, new Vector2(0f, 0f), new Vector2(700f, 300f), 260f, Theme.Font.Title, Theme.Style.Shadow);
-            titleText = U.Text("Title", _root, U.Top, new Vector2(0f, -478f), new Vector2(1000f, 100f), 84f, Theme.Font.Title, Theme.Style.Shadow);
-            titleText.characterSpacing = 3f;
-            titleText.enableAutoSizing = true; titleText.fontSizeMin = 50; titleText.fontSizeMax = 84;
-            _titleRt = (RectTransform)titleText.transform;
-            timeText = U.Chip("Time", _root, U.Top, new Vector2(0f, -560f), new Vector2(280f, 60f), Theme.IcTimer, Theme.Text2, out _, 30f);
-            _timeRt = (RectTransform)timeText.transform.parent;
+            // ---- üst: sıra taşı, başlık, süre ----
+            _ust = U.Rect("Ust", _root, U.Top, U.Top, Vector2.zero, new Vector2(1080f, 690f));
+            var tk = U.Rect("Tas", _ust, U.Top, new Vector2(0f, -220f), new Vector2(340f, 340f)); tk.gameObject.AddComponent<Floaty>().amp = 8f;
+            var golge = U.Rect("Golge", tk, U.Center, new Vector2(0f, -14f), new Vector2(340f, 340f)).gameObject.AddComponent<UiTas>(); golge.Duz = true; golge.Ton = Ton.Koyu; golge.color = new Color(.7f, .7f, .7f, .5f); golge.raycastTarget = false;
+            _tas = Stil.Tas("Yuz", tk, U.Center, Vector2.zero, 340f, Ton.Sari, out _tasYazi, 180f);
+            titleText = Stil.Sert(Stil.Yazi("Title", _ust, U.Top, new Vector2(0f, -468f), new Vector2(1000f, 150f), 138f, Color.white, Theme.Font.Title), .7f);
+            timeText = Stil.Etiket("Time", _ust, U.Top, U.Top, new Vector2(0f, -556f), 86f, 45f, Color.white);
 
-            // ---- sıralama ----
-            const float rowH = 76f;
-            _board = U.Rect("Board", _root, U.Top, new Vector2(0f, -620f - 250f), new Vector2(1000f, 500f));
-            U.Card(_board, 18f);
-            _boardTitle = U.Caption("BoardTitle", _board, U.TopLeft, new Vector2(40f + 200f, -42f), new Vector2(400f, 36f), "", 24f, TextAlignmentOptions.Left, Theme.Text3);
-            _boardTime = U.Caption("BoardTime", _board, U.TopRight, new Vector2(-40f - 150f, -42f), new Vector2(300f, 36f), "", 24f, TextAlignmentOptions.Right, Theme.Text3);
+            // ---- alt ----
+            _alt = U.Rect("Alt", _root, U.Bottom, U.Bottom, Vector2.zero, new Vector2(1080f, 1400f));
             for (int r = 0; r < 5; r++)
             {
-                var row = U.Rect("Row" + (r + 1), _board, U.Top, new Vector2(0f, -90f - r * (rowH + 4f) - rowH * 0.5f), new Vector2(960f, rowH));
-                _rows[r] = row;
-                _rowBg[r] = U.Shape(row, Color.white, Color.white, 10f); _rowBg[r].Chamfer = true;
-                var strip = U.Rect("Strip", row, U.Left, new Vector2(4f, 0f), new Vector2(8f, rowH - 16f));
-                _rowStrip[r] = U.Shape(strip, Theme.AccentHi, Theme.Accent, 2f);
-                rowRank[r] = U.Text("Rank", row, U.Left, new Vector2(64f, 1f), new Vector2(80f, rowH), 46f, Theme.Font.Title, Theme.Style.Plain, TextAlignmentOptions.Center);
-                var sw = U.Rect("Swatch", row, U.Left, new Vector2(124f, 0f), new Vector2(10f, 44f));
-                _rowSwatch[r] = U.Shape(sw, Color.white, Color.white, 3f, 4f);
-                rowName[r] = U.Text("Name", row, U.Left, new Vector2(150f + 220f, 1f), new Vector2(440f, rowH), 40f, Theme.Font.Heavy, Theme.Style.Plain, TextAlignmentOptions.Left);
-                Theme.Caps(rowName[r], 2f);
-                rowStatus[r] = U.Text("Status", row, U.Right, new Vector2(-30f - 150f, 1f), new Vector2(300f, rowH), 36f, Theme.Font.Bold, Theme.Style.Plain, TextAlignmentOptions.Right);
+                var row = _rows[r] = U.Rect("Row" + (r + 1), _alt, U.Bottom, Vector2.zero, new Vector2(992f, 106f)); _rowBg[r] = Stil.Kalip(row, Ton.BuzSatir, 22f, 0f, 8f);
+                rowRank[r] = Stil.Yazi("Rank", row, U.Left, new Vector2(72f, 1f), new Vector2(70f, 90f), 55f, Stil.Murekkep, Theme.Font.Title);
+                var c = U.Rect("Renk", row, U.Left, new Vector2(140f, 0f), new Vector2(44f, 54f)); _rowRenk[r] = U.Shape(c, Color.white, Color.white, 14f); _rowRenk[r].Chamfer = true; _rowRenk[r].SetOutline(5f, Stil.Murekkep, Stil.Murekkep);
+                rowName[r] = Stil.Yazi("Name", row, U.Left, new Vector2(196f + 230f, 1f), new Vector2(460f, 90f), 50f, Stil.Murekkep, Theme.Font.Body, TextAlignmentOptions.Left);
+                rowStatus[r] = Stil.Yazi("Status", row, U.Right, new Vector2(-44f - 150f, 1f), new Vector2(300f, 90f), 47f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Right);
             }
+            _kazanc = U.Rect("Reward", _alt, U.Bottom, Vector2.zero, new Vector2(992f, 124f));
+            Stil.Simge("coin", _kazanc, U.Left, new Vector2(68f, 0f), 112f).gameObject.AddComponent<Cevir>();
+            _rewardCaption = Stil.Yazi("Caption", _kazanc, U.Left, new Vector2(145f + 150f, 34f), new Vector2(300f, 50f), 44f, Stil.Soluk, Theme.Font.Body, TextAlignmentOptions.Left);
+            rewardText = Stil.Yazi("Value", _kazanc, U.Left, new Vector2(145f + 180f, -24f), new Vector2(360f, 90f), 83f, Stil.Sari, Theme.Font.Heavy, TextAlignmentOptions.Left);
+            unlockedText = Stil.Yazi("Unlocked", _kazanc, U.Right, new Vector2(-240f, 0f), new Vector2(480f, 80f), 47f, Stil.Yesil, Theme.Font.Bold, TextAlignmentOptions.Right);
 
-            // ---- kazanç ----
-            _rewardRt = U.Rect("Reward", _root, U.Top, new Vector2(0f, -1196f), new Vector2(1000f, 120f));
-            var rs = U.Card(_rewardRt, 16f);
-            rs.SetOutline(2f, Theme.Gold.WithA(0.45f), Theme.Gold.WithA(0.12f));
-            _rewardCaption = U.Caption("Caption", _rewardRt, U.Left, new Vector2(40f + 200f, 0f), new Vector2(400f, 40f), "", 28f, TextAlignmentOptions.Left);
-            var coin = U.Rect("Coin", _rewardRt, U.Right, new Vector2(-40f - 330f, 0f), new Vector2(66f, 66f));
-            var cs = U.Shape(coin, Theme.Hex(0xFFDC6B), Theme.Hex(0xE8A317), 33f);
-            cs.SetOutline(2f, new Color(1f, 1f, 1f, 0.6f), Theme.Hex(0xB8780A));
-            U.Icon("Icon", coin, U.Center, Vector2.zero, 38f, Theme.IcCoin, Theme.Hex(0x5A3A00));
-            rewardText = U.Text("Value", _rewardRt, U.Right, new Vector2(-40f - 140f, 2f), new Vector2(280f, 100f), 72f, Theme.Font.Title, Theme.Style.Plain, TextAlignmentOptions.Right, Theme.Gold);
+            _oneri = U.Rect("Hint", _alt, U.Bottom, Vector2.zero, new Vector2(992f, 230f)); Stil.Panel(_oneri);
+            var ik = U.Rect("Resim", _oneri, U.Left, new Vector2(104f, 4f), new Vector2(128f, 128f)); Stil.Simge("tire", ik, U.Center, Vector2.zero, 128f);
+            hintText = Stil.Yazi("Fark", _oneri, U.Left, new Vector2(190f + 240f, 36f), new Vector2(480f, 104f), 48f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Left); hintText.textWrappingMode = TextWrappingModes.Normal; hintText.lineSpacing = -14f;
+            _oneriAd = Stil.Yazi("Oneri", _oneri, U.Left, new Vector2(190f + 240f, -56f), new Vector2(480f, 56f), 44f, Stil.Murekkep, Theme.Font.Body, TextAlignmentOptions.Left);
+            _al = Stil.Dugme("Al", _oneri, U.Right, new Vector2(-33f - 135f, 4f), new Vector2(270f, 146f), Ton.Yesil, "-", "coin", 55f, Al, 50f);
 
-            // ---- yeni bölüm ----
-            _unlockRt = U.Rect("Unlock", _root, U.Top, new Vector2(0f, -1316f), new Vector2(1000f, 96f));
-            var us = U.Shape(_unlockRt, Theme.Surface2, Theme.Surface, 14f);
-            us.Chamfer = true; us.SetOutline(2f, Theme.Accent.WithA(0.6f), Theme.Accent.WithA(0.2f));
-            var uib = U.Rect("IconBox", _unlockRt, U.Left, new Vector2(24f + 32f, 0f), new Vector2(64f, 64f));
-            var uibs = U.Shape(uib, Theme.AccentHi, Theme.Accent, 10f); uibs.Chamfer = true;
-            U.Icon("Icon", uib, U.Center, Vector2.zero, 40f, Theme.IcLock, Theme.Ink);
-            unlockedText = U.Text("Text", _unlockRt, U.Left, new Vector2(110f + 400f, 1f), new Vector2(800f, 80f), 38f, Theme.Font.Heavy, Theme.Style.Plain, TextAlignmentOptions.Left, Theme.Accent);
-
-            // ---- ipucu (kaybedince) ----
-            _hintRt = U.Rect("Hint", _root, U.Top, new Vector2(0f, -1330f), new Vector2(1000f, 124f));
-            var hs = U.Shape(_hintRt, new Color(1f, 1f, 1f, 0.05f), new Color(1f, 1f, 1f, 0.03f), 14f);
-            hs.Chamfer = true; hs.SetOutline(2f, Theme.Stroke, Theme.Stroke);
-            U.Icon("Icon", _hintRt, U.Left, new Vector2(56f, 0f), 50f, Theme.IcInfo, Theme.Cyan);
-            hintText = U.Text("Text", _hintRt, U.Left, new Vector2(100f + 430f, 0f), new Vector2(860f, 116f), 36f, Theme.Font.Body, Theme.Style.Plain, TextAlignmentOptions.Left, Color.white);
-            hintText.richText = true; hintText.textWrappingMode = TextWrappingModes.Normal;
-
-            // ---- düğmeler ----
-            _buttons = U.Rect("Buttons", _root, U.Bottom, new Vector2(0f, 300f), new Vector2(1000f, 400f));
-            _buttons.pivot = U.Bottom; _buttons.anchoredPosition = new Vector2(0f, 36f);
-            _next = U.Button("Next", _buttons, U.Bottom, new Vector2(0f, 196f), new Vector2(1000f, 150f), BtnKind.Primary, "-", Theme.IcForward, 60f, true, Next);
-            Shine.Add((RectTransform)_next.transform, 0.3f, _next.icon, _next.label);
-            _retry = U.Button("Retry", _buttons, U.Bottom, new Vector2(-254f, 46f), new Vector2(492f, 116f), BtnKind.Secondary, "-", Theme.IcReplay, 42f, false, Retry);
-            _garage = U.Button("Garage", _buttons, U.Bottom, new Vector2(254f, 46f), new Vector2(492f, 116f), BtnKind.Secondary, "-", Theme.IcGarage, 42f, false, Garage);
-            foreach (var b in new[] { _next, _retry, _garage }) ((RectTransform)b.transform).pivot = U.Center;
+            _butonlar = U.Stretch("Buttons", _alt);
+            _next = Stil.Dugme("Next", _butonlar, U.Bottom, Vector2.zero, new Vector2(992f, 210f), Ton.Sari, "-", null, 80f, Next); _retry = Stil.Dugme("Retry", _butonlar, U.Bottom, Vector2.zero, new Vector2(492f, 155f), Ton.Mavi, "-", null, 55f, Retry); _garage = Stil.Dugme("Garage", _butonlar, U.Bottom, Vector2.zero, new Vector2(492f, 155f), Ton.Mavi, "-", null, 55f, Garage);
             nextButton = _next.button; retryButton = _retry.button; garageButton = _garage.button;
-
-            _burst = UiBurst.On(_root);
-            _burst.transform.SetAsLastSibling();
+            _burst = UiBurst.On(_root); _burst.transform.SetAsLastSibling();
         }
     }
 }

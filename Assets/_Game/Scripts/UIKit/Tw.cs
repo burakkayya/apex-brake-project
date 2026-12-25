@@ -36,7 +36,7 @@ namespace ApexBrake.UIKit
     {
         sealed class Runner : MonoBehaviour
         {
-            void Update() => Tick(UnityEngine.Time.unscaledDeltaTime);
+            void Update() => Tick(Zaman.Dt);
         }
 
         static readonly List<Tween> _active = new List<Tween>(64);

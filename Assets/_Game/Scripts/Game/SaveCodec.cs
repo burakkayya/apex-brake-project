@@ -29,6 +29,19 @@ namespace ApexBrake.Game
             b.Append("\"RacesPlayed\":").Append(s.RacesPlayed.ToString(Inv)).Append(',');
             b.Append("\"TutorialDone\":").Append(s.TutorialDone ? "true" : "false").Append(',');
             b.Append("\"BestRank\":").Append(Arr(s.BestRank));
+            // öteki dünyalar (yalnız ilerleme olanlar): [dünya, açık bölüm, bitti, ivme, hız, lastik, en iyi sıralar…]
+            var w = new List<string>();
+            for (int i = 0; i < s.Worlds.Length; i++)
+            {
+                var p = s.Worlds[i];
+                if (i + 1 == s.World || p.IsNew) continue;
+                var a = new int[6 + p.BestRank.Length];
+                a[0] = i + 1; a[1] = p.UnlockedLevel; a[2] = p.Completed ? 1 : 0;
+                for (int k = 0; k < 3; k++) a[3 + k] = p.UpgradeLevels[k];
+                p.BestRank.CopyTo(a, 6);
+                w.Add(Arr(a));
+            }
+            if (w.Count > 0) b.Append(",\"Worlds\":[").Append(string.Join(",", w)).Append(']');
             b.Append('}');
             return b.ToString();
         }
@@ -54,17 +67,39 @@ namespace ApexBrake.Game
             var s = new GameState();
             if (!GetInt(obj, "Version", out s.Version) || s.Version < 1 || s.Version > GameState.CurrentVersion) return false;
             if (!GetLong(obj, "Money", out s.Money) || s.Money < 0) return false;
-            if (!GetInt(obj, "World", out s.World) || s.World < 1) return false;
-            if (!GetInt(obj, "UnlockedLevel", out s.UnlockedLevel) || s.UnlockedLevel < 1 || s.UnlockedLevel > Progression.LevelsPerWorld) return false;
+            if (!GetInt(obj, "World", out int world) || world < 1 || world > s.Worlds.Length) return false;
+            s.World = world;
+            if (!GetInt(obj, "UnlockedLevel", out int unlocked) || unlocked < 1 || unlocked > Progression.LevelsPerWorld) return false;
+            s.UnlockedLevel = unlocked;
             if (!obj.TryGetValue("WorldCompleted", out var wc) || !(wc is bool wcb)) return false;
             s.WorldCompleted = wcb;
-            if (!GetArr(obj, "UpgradeLevels", 4, 0, BalanceTable.MaxUpgradeLevel, out s.UpgradeLevels)) return false;
+            if (!GetArr(obj, "UpgradeLevels", 4, 0, BalanceTable.MaxUpgradeLevel, out var ups)) return false;
+            s.UpgradeLevels = ups;
             if (!obj.TryGetValue("Language", out var lang) || !(lang is string ls) || (ls != "" && ls != "tr" && ls != "en")) return false;
             s.Language = ls;
             if (!GetInt(obj, "RacesPlayed", out s.RacesPlayed) || s.RacesPlayed < 0) return false;
             if (obj.TryGetValue("TutorialDone", out var td)) { if (!(td is bool tdb)) return false; s.TutorialDone = tdb; }
-            if (!GetArr(obj, "BestRank", Progression.LevelsPerWorld, 0, 5, out s.BestRank)) return false;
+            if (!GetArr(obj, "BestRank", Progression.LevelsPerWorld, 0, 5, out var best)) return false;
+            s.BestRank = best;
+            if (obj.TryGetValue("Worlds", out var ws) && !ReadWorlds(ws, s)) return false;
             state = s;
+            return true;
+        }
+
+        static bool ReadWorlds(object o, GameState s)
+        {
+            if (!(o is List<object> list)) return false;
+            foreach (var x in list)
+            {
+                if (!(x is List<object> a) || a.Count != 6 + Progression.LevelsPerWorld) return false;
+                var v = new int[a.Count];
+                for (int i = 0; i < v.Length; i++) { if (!(a[i] is long l) || l < 0 || l > BalanceTable.MaxUpgradeLevel) return false; v[i] = (int)l; }
+                if (v[0] < 1 || v[0] > s.Worlds.Length || v[0] == s.World || v[1] < 1 || v[1] > Progression.LevelsPerWorld || v[2] > 1) return false;
+                var p = s.Worlds[v[0] - 1];
+                p.UnlockedLevel = v[1]; p.Completed = v[2] == 1;
+                for (int k = 0; k < 3; k++) p.UpgradeLevels[k] = v[3 + k];
+                for (int k = 0; k < p.BestRank.Length; k++) { if (v[6 + k] > 5) return false; p.BestRank[k] = v[6 + k]; }
+            }
             return true;
         }
 

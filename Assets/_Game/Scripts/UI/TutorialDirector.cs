@@ -37,6 +37,7 @@ namespace ApexBrake.UI
             Active = s != null && !s.State.TutorialDone && session != null && session.Level == 1;
             if (!Active) { enabled = false; return; }
             Build();
+            var hud = FindAnyObjectByType<RaceHud>(); if (hud != null) hud.Egitim = true;
             session.Completed += OnCompleted;
             var layout = session.track != null ? session.track.Layout : null;
             if (layout != null)
@@ -65,6 +66,7 @@ namespace ApexBrake.UI
             var race = session.race;
             if (race == null || race.Player == null) return;
             var p = race.Player;
+            if (_disk != null) _disk.Fren = input != null && input.IsBraking || _step == 2 ? 1f : 0f;
             if (_hideAt > 0f && Time.unscaledTime >= _hideAt) Hide();
 
             switch (_step)
@@ -122,23 +124,16 @@ namespace ApexBrake.UI
             _hideAt = -1f;
         }
 
-        RectTransform _hand, _ring;
+        RectTransform _hand, _ring; FrenDiski _disk;
 
         void Build()
         {
             var root = parent != null ? (Transform)parent : transform;
-            // ipucu kartı: yarış çizgisinin altında, koyu cam; solda vurgu renginde bilgi kutusu
-            var rt = U.Rect("Tutorial", root, new Vector2(0.5f, 0.215f), Vector2.zero, new Vector2(1000f, 190f));
-            var shape = U.Glass(rt, 18f);
-            shape.SetGradient(Theme.Hex(0x101624, 0.9f), Theme.Hex(0x0A0E16, 0.86f));
-            shape.SetOutline(2f, Theme.Accent.WithA(0.7f), Theme.Accent.WithA(0.2f));
-            var box = U.Rect("IconBox", rt, U.Left, new Vector2(28f + 50f, 0f), new Vector2(100f, 100f));
-            var bs = U.Shape(box, Theme.AccentHi, Theme.Accent, 14f); bs.Chamfer = true;
-            U.Icon("Icon", box, U.Center, Vector2.zero, 60f, Theme.IcInfo, Theme.Ink);
-            _text = U.Text("Hint", rt, U.Left, new Vector2(150f + 410f, 0f), new Vector2(820f, 170f), 46f, Theme.Font.Heavy, Theme.Style.Plain, TextAlignmentOptions.Left);
+            // ipucu paneli: yarış çizgisinin altında; solda fren diski, frende kızarır
+            var rt = U.Rect("Tutorial", root, new Vector2(0.5f, 0.215f), Vector2.zero, new Vector2(1000f, 230f)); Stil.Panel(rt).raycastTarget = false;
+            _disk = U.Rect("Disk", rt, U.Left, new Vector2(140f, 4f), new Vector2(156f, 156f)).gameObject.AddComponent<FrenDiski>(); _disk.raycastTarget = false; _disk.color = new Color(.55f, .6f, .72f, 1f);
+            _text = Stil.Yazi("Hint", rt, U.Left, new Vector2(250f + 355f, 4f), new Vector2(710f, 190f), 52f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Left);
             _text.textWrappingMode = TextWrappingModes.Normal;
-            _text.enableAutoSizing = true; _text.fontSizeMin = 28; _text.fontSizeMax = 46;
-            _text.color = Color.white;
             // basılı tut işareti: el ikonu + yayılan halka
             _ring = U.Rect("HoldRing", root, new Vector2(0.5f, 0.335f), new Vector2(0f, 30f), new Vector2(220f, 220f));
             var rs = U.Shape(_ring, new Color(0f, 0f, 0f, 0f), new Color(0f, 0f, 0f, 0f), 110f);

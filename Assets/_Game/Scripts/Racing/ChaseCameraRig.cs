@@ -17,15 +17,16 @@ namespace ApexBrake.Racing
         public RaceManager race;
 
         [Header("Hiz")]
-        public Vector3 slowOffset = new Vector3(0f, 4.2f, -8f);     // hız 0
-        public Vector3 fastOffset = new Vector3(0f, 3.6f, -9.2f);   // hız fastSpeed: alçak ve yakın → yol daha hızlı akar
-        [Tooltip("Geri sayımda: grid görünsün diye yüksek ve geride; start ile yarış ofsetine süzülür")]
-        public Vector3 countdownOffset = new Vector3(0f, 8.5f, -17f);
+        public Vector3 slowOffset = new Vector3(0f, 2.5f, -7.1f);   // hız 0; araç kökü yoldan ~0,45 m yukarıda
+        public Vector3 fastOffset = new Vector3(0f, 2.5f, -8.5f);   // hız fastSpeed
+        [Tooltip("Geri sayımda kamera aracın ön yanından başlar, yanından geçer ve arkasına yerleşir (x: gridin boş yanına)")]
+        public Vector3 introFrom = new Vector3(4.2f, 1.0f, 7.5f), introSide = new Vector3(7.5f, 2.9f, -2f);
         public float fastSpeed = 40f;                               // m/s
-        public float fovSlow = 62f;
-        public float fovFast = 88f;
-        public float lookHeight = 0.6f;                             // aracın üstünde bakılan nokta
-        public float lookAheadPerSpeed = 0.12f;                     // bakış noktası hızla öne kayar (m / (m/s))
+        public float fovSlow = 58f;
+        public float fovFast = 74f;
+        public float lookHeight = 1.75f;                            // aracın üstünde bakılan nokta
+        public float lookAhead = 8f;                                // bakış noktası aracın bu kadar önünde
+        public float lookAheadPerSpeed = 0.06f;                     // hızla biraz daha öne kayar (m / (m/s))
 
         [Header("Fren")]
         public float brakeCloser = 0.9f;                            // ofset z'ye eklenir (yaklaşır)
@@ -59,6 +60,7 @@ namespace ApexBrake.Racing
 
         [Header("Yumusatma (sn)")]
         public float positionSmooth = 0.12f;
+        [Range(0f, 1f)] public float lagCompensation = 0.9f;
         public float yawSmooth = 0.28f;
         public float offsetSmooth = 0.5f;
         public float fovSmooth = 0.45f;
@@ -172,7 +174,6 @@ namespace ApexBrake.Racing
             float sp = Mathf.Clamp01(speed / Mathf.Max(fastSpeed, 0.01f));
             Vector3 offWant = Vector3.Lerp(slowOffset, fastOffset, sp * sp * (3f - 2f * sp) * 0.5f + sp * 0.5f);
             if (braking) offWant.z += brakeCloser;
-            if (race.State == RaceState.Countdown) offWant = countdownOffset;
             _offset = Vector3.SmoothDamp(_offset, offWant, ref _offsetVel, offsetSmooth, Mathf.Infinity, dt);
 
             float slip = tel != null && racing && !_out ? tel.SlipAngleDeg : 0f;
@@ -202,7 +203,7 @@ namespace ApexBrake.Racing
 
             var yawRot = Quaternion.Euler(0f, _yaw, 0f);
             Vector3 carPos = t.position;
-            Vector3 lookAt = carPos + Vector3.up * lookHeight + dir.normalized * Mathf.Min(speed * lookAheadPerSpeed, 5f);
+            Vector3 lookAt = carPos + Vector3.up * lookHeight + dir.normalized * (lookAhead + Mathf.Min(speed * lookAheadPerSpeed, 3f));
 
             if (_out)
             {
@@ -223,7 +224,16 @@ namespace ApexBrake.Racing
                     lookAt = carPos + Vector3.up * lookHeight;
                 }
                 else off = _offset + new Vector3(_shift, _lift, 0f);
-                Vector3 want = carPos + yawRot * off;
+                if (race.State == RaceState.Countdown)
+                {
+                    float u = Yumusak(.05f, .82f, 1f - race.CountdownRemaining / RaceManager.CountdownSeconds), yan = _player.Lateral > 0f ? -1f : 1f;
+                    Vector3 a = new Vector3(introFrom.x * yan, introFrom.y, introFrom.z), m = new Vector3(introSide.x * yan, introSide.y, introSide.z);
+                    off = Vector3.Lerp(Vector3.Lerp(a, m, u), Vector3.Lerp(m, off, u), u);
+                    lookAt = Vector3.Lerp(carPos + Vector3.up * .45f, lookAt, Yumusak(.62f, 1f, u));
+                    _pos = carPos + yawRot * off; _posVel = Vector3.zero;
+                }
+                // SmoothDamp sabit hızda v × süre kadar geride kalır; çoğunu telafi et: araç kadrajda hep aynı büyüklükte, hızlanınca biraz uzaklaşır
+                Vector3 want = carPos + yawRot * off + (_finished ? Vector3.zero : v * (positionSmooth * lagCompensation));
                 _pos = Vector3.SmoothDamp(_pos, want, ref _posVel, positionSmooth, Mathf.Infinity, dt);
             }
 
@@ -260,13 +270,15 @@ namespace ApexBrake.Racing
             _cam.fieldOfView = _fov;
         }
 
+        static float Yumusak(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
+
         void ResetTo(Transform t, float speed)
         {
             _snap = false;
             Vector3 fwd = t.forward; fwd.y = 0f;
             if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
             _yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg; _yawVel = 0f;
-            _offset = race != null && race.State == RaceState.Countdown ? countdownOffset : slowOffset; _offsetVel = Vector3.zero;
+            _offset = slowOffset; _offsetVel = Vector3.zero;
             _fov = fovSlow; _fovVel = 0f;
             _shift = _shiftVel = _dutch = _dutchVel = _lift = _liftVel = 0f;
             _pos = t.position + Quaternion.Euler(0f, _yaw, 0f) * _offset; _posVel = Vector3.zero;

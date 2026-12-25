@@ -108,6 +108,40 @@ namespace ApexBrake.Tests.EditMode
             Progression.ApplyRaceResult(s, T, 1, new RaceResult(4, false, 1.0, 50f));
             Assert.AreEqual(2, s.BestRank[0]);
         }
+
+        // ---- 17 dünya ----
+
+        [Test] public void NextWorld_OpensOnlyWhenPreviousCompleted()
+        {
+            var s = new GameState();
+            Assert.IsTrue(Progression.WorldOpen(s, 1)); Assert.IsFalse(Progression.WorldOpen(s, 2)); Assert.IsFalse(Progression.CanPlay(s, 2, 1));
+            s.UnlockedLevel = 10;
+            Progression.ApplyRaceResult(s, T, 10, Win);
+            Assert.IsTrue(Progression.WorldOpen(s, 2)); Assert.IsTrue(Progression.CanPlay(s, 2, 1)); Assert.IsFalse(Progression.CanPlay(s, 2, 2));
+            Assert.IsFalse(Progression.WorldOpen(s, 3)); Assert.IsFalse(Progression.WorldOpen(s, 0)); Assert.IsFalse(Progression.WorldOpen(s, 18));
+        }
+
+        [Test] public void Next_GoesThroughLevels_ThenWorlds_ThenEnds()
+        {
+            var s = new GameState();
+            Assert.AreEqual((0, 0), Progression.Next(s, 1, 1), "kazanmadan ileri yok");
+            Progression.ApplyRaceResult(s, T, 1, Win);
+            Assert.AreEqual((1, 2), Progression.Next(s, 1, 1));
+            foreach (var w in s.Worlds) { w.Completed = true; w.UnlockedLevel = 10; }
+            Assert.AreEqual((2, 1), Progression.Next(s, 1, 10));
+            Assert.AreEqual((0, 0), Progression.Next(s, s.Worlds.Length, 10), "son dünyadan sonrası yok");
+        }
+
+        [Test] public void NewWorld_CarUpgradesRestart_MoneyAndIncomeStay()
+        {
+            var s = new GameState { Money = 700, UpgradeLevels = new[] { 5, 4, 3, 6 } };
+            s.World = 2;
+            Assert.AreEqual(new[] { 0, 0, 0, 6 }, s.UpgradeLevels); Assert.AreEqual(700, s.Money); Assert.AreEqual(1, s.UnlockedLevel);
+            Assert.IsTrue(Progression.TryBuy(new GameState { Money = long.MaxValue }, T, UpgradeKind.Income));
+            s.UpgradeLevels[(int)UpgradeKind.Income] = 7;
+            s.World = 1;
+            Assert.AreEqual(new[] { 5, 4, 3, 7 }, s.UpgradeLevels, "eski dünyanın arabası olduğu gibi, gelir ortak");
+        }
     }
 
     public class SaveCodecTests
@@ -220,6 +254,24 @@ namespace ApexBrake.Tests.EditMode
             StringAssert.DoesNotContain("TutorialDone", old);
             Assert.IsTrue(SaveCodec.TryFromJson(old, out var o), "eski kayıt açılır");
             Assert.IsFalse(o.TutorialDone);
+        }
+
+        [Test] public void Worlds_RoundTrip()
+        {
+            var s = Rich(); s.UnlockedLevel = 10; s.WorldCompleted = true; s.World = 2; s.UnlockedLevel = 3; s.BestRank[0] = 1; s.UpgradeLevels[1] = 4;
+            Assert.IsTrue(SaveCodec.TryFromJson(SaveCodec.ToJson(s), out var r));
+            Assert.AreEqual(2, r.World); Assert.AreEqual(3, r.UnlockedLevel); Assert.AreEqual(new[] { 0, 4, 0, 5 }, r.UpgradeLevels); Assert.IsTrue(Progression.WorldOpen(r, 2));
+            r.World = 1;
+            Assert.AreEqual(10, r.UnlockedLevel); Assert.IsTrue(r.WorldCompleted); Assert.AreEqual(new[] { 3, 2, 1, 5 }, r.UpgradeLevels); Assert.AreEqual(Rich().BestRank, r.BestRank);
+        }
+
+        [Test] public void OldSave_WithoutWorlds_Loads_AndBadWorldIsCorrupt()
+        {
+            var json = SaveCodec.ToJson(Rich());
+            StringAssert.DoesNotContain("\"Worlds\"", json, "yalnız ilk dünya oynanmışsa eski biçimle aynı");
+            Assert.IsTrue(SaveCodec.TryFromJson(json, out _));
+            Assert.IsFalse(SaveCodec.TryFromJson(json.Replace("\"World\":1", "\"World\":18"), out _));
+            Assert.IsFalse(SaveCodec.TryFromJson(json.Replace("]}", "],\"Worlds\":[[1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]}"), out _), "içinde bulunulan dünya ikinci kez yazılamaz");
         }
 
         [Test] public void LargeMoney_RoundTrips()

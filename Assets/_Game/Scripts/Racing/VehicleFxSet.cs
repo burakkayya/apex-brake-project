@@ -3,8 +3,8 @@ using UnityEngine;
 namespace ApexBrake.Racing
 {
     /// <summary>
-    /// Araç efektleri ve sesleri (VehicleFx kullanır): lastik dumanı prefab'ı, lastik izi malzemesi, motor ve lastik
-    /// sesi. Kaynaklar PROMETEO paketinden gelir (LevelSceneBuilder doldurur; URP için duman/iz malzemeleri ayrıca üretilir).
+    /// Araç efektleri (VehicleFx kullanır): lastik dumanı prefab'ı, lastik izi malzemesi, ses düzeyleri (kayıtlar SesBankasi'nda).
+    /// LevelSceneBuilder doldurur.
     /// </summary>
     [CreateAssetMenu(menuName = "Apex Brake/Vehicle Fx Set")]
     public sealed class VehicleFxSet : ScriptableObject
@@ -27,10 +27,8 @@ namespace ApexBrake.Racing
         public Gradient skidColor;
 
         [Header("Ses")]
-        public AudioClip engineClip;
-        public AudioClip screechClip;
         [Tooltip("Rölantide ve devir sınırında motor sesi perdesi")]
-        public float pitchIdle = 0.7f, pitchMax = 1.9f;
+        public float pitchIdle = 0.55f, pitchMax = 2.05f;
         public float playerEngineVolume = 0.55f, botEngineVolume = 0.35f, screechVolume = 0.5f;
 
         [Header("Kayma esikleri")]

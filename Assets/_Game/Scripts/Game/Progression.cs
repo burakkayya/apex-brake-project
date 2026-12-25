@@ -10,7 +10,19 @@ namespace ApexBrake.Game
         /// <summary>Açılmış bölümler (eskiler dahil) oynanabilir (spec §12.8).</summary>
         public static bool CanPlay(GameState s, int level) => level >= 1 && level <= Math.Min(s.UnlockedLevel, LevelsPerWorld);
 
-        public static long Cost(GameState s, BalanceTable t, UpgradeKind k) => Economy.UpgradeCost(t, k, s.Level(k));
+        /// <summary>Dünya açık mı: ilk dünya hep açık, sonrakiler bir önceki dünya bitince.</summary>
+        public static bool WorldOpen(GameState s, int world) => world == 1 || (world > 1 && world <= s.Worlds.Length && s.Worlds[world - 2].Completed);
+
+        public static bool CanPlay(GameState s, int world, int level) => WorldOpen(s, world) && level >= 1 && level <= Math.Min(s.Worlds[world - 1].UnlockedLevel, LevelsPerWorld);
+
+        /// <summary>Bu bölümden sonra oynanacak yer: sıradaki bölüm ya da biten dünyadan sonraki dünyanın ilk bölümü; yoksa (0, 0).</summary>
+        public static (int world, int level) Next(GameState s, int world, int level)
+        {
+            if (level < LevelsPerWorld) return CanPlay(s, world, level + 1) ? (world, level + 1) : (0, 0);
+            return world < s.Worlds.Length && WorldOpen(s, world + 1) ? (world + 1, 1) : (0, 0);
+        }
+
+        public static long Cost(GameState s, BalanceTable t, UpgradeKind k) => Economy.UpgradeCost(t, k, s.Level(k), s.World);
 
         public static bool IsMaxed(GameState s, UpgradeKind k) => s.Level(k) >= BalanceTable.MaxUpgradeLevel;
 
@@ -35,7 +47,7 @@ namespace ApexBrake.Game
         public static long ApplyRaceResult(GameState s, BalanceTable t, int level, RaceResult r)
         {
             if (level < 1 || level > LevelsPerWorld) throw new ArgumentOutOfRangeException(nameof(level));
-            long reward = Economy.Reward(t, level, r, s.Level(UpgradeKind.Income));
+            long reward = Economy.Reward(t, level, r, s.Level(UpgradeKind.Income), s.World);
             s.Money = s.Money > long.MaxValue - reward ? long.MaxValue : s.Money + reward;
             if (!r.Out && r.Rank >= 1)
             {

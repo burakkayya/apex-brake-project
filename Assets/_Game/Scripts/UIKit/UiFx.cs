@@ -66,7 +66,7 @@ namespace ApexBrake.UIKit
         float _t;
         void Update()
         {
-            _t += Time.unscaledDeltaTime;
+            _t += Zaman.Dt;
             float s = 1f + amount * (0.5f + 0.5f * Mathf.Sin(_t * 2f * Mathf.PI / period));
             transform.localScale = new Vector3(s, s, 1f);
         }
@@ -81,46 +81,9 @@ namespace ApexBrake.UIKit
         void Awake() => _g = U.Group(gameObject);
         void Update()
         {
-            _t += Time.unscaledDeltaTime;
+            _t += Zaman.Dt;
             _g.alpha = Mathf.Lerp(min, max, 0.5f + 0.5f * Mathf.Sin(_t * 2f * Mathf.PI / period));
         }
-    }
-
-    /// <summary>Düğmenin üstünden periyodik geçen çapraz parıltı şeridi (maske içinde).</summary>
-    public sealed class Shine : MonoBehaviour
-    {
-        public RectTransform band;
-        public float period = 3.4f, sweep = 0.6f;
-        float _t;
-        void Update()
-        {
-            if (band == null) return;
-            _t += Time.unscaledDeltaTime;
-            float w = ((RectTransform)transform).rect.width + band.rect.width * 2f;
-            float u = Mathf.Repeat(_t, period) / sweep;
-            band.gameObject.SetActive(u <= 1f);
-            if (u <= 1f) band.anchoredPosition = new Vector2(-w * 0.5f + w * Tw.Evaluate(Ease.InOutSine, u), 0f);
-        }
-
-        /// <summary>Hedefin üstüne maske içinde parıltı şeridi ekler (etiket ve ikon üstte kalır).</summary>
-        public static void Add(RectTransform target, float alpha = 0.28f, params Component[] keepOnTop)
-        {
-            var mask = U.Stretch("ShineMask", target, 3f);
-            mask.gameObject.AddComponent<RectMask2D>();
-            var band = U.Rect("Band", mask, U.Center, Vector2.zero, new Vector2(90f, 600f));
-            var bs = U.Shape(band, new Color(1f, 1f, 1f, alpha), new Color(1f, 1f, 1f, alpha), 0f);
-            bs.Feather = 34f;
-            band.localRotation = Quaternion.Euler(0f, 0f, -24f);
-            mask.gameObject.AddComponent<Shine>().band = band;
-            foreach (var c in keepOnTop) if (c != null) c.transform.SetAsLastSibling();
-        }
-    }
-
-    /// <summary>Sürekli döndürür (ödül ışığı, yükleniyor).</summary>
-    public sealed class Spin : MonoBehaviour
-    {
-        public float degPerSec = 25f;
-        void Update() => transform.Rotate(0f, 0f, -degPerSec * Time.unscaledDeltaTime);
     }
 
     /// <summary>Yavaşça aşağı yukarı süzülür.</summary>
@@ -133,60 +96,8 @@ namespace ApexBrake.UIKit
         {
             var rt = (RectTransform)transform;
             if (!_init) { _base = rt.anchoredPosition; _init = true; }
-            phase += Time.unscaledDeltaTime * 2f * Mathf.PI / period;
+            phase += Zaman.Dt * 2f * Mathf.PI / period;
             rt.anchoredPosition = _base + new Vector2(0f, Mathf.Sin(phase) * amp);
-        }
-    }
-
-    /// <summary>
-    /// Açılır pencere: tam ekran karartma + ortada kart. Açılırken karartma belirir, kart hafifçe büyüyüp belirir (0.25 sn);
-    /// kapanırken tersi. Karartmaya dokunmak isteğe bağlı kapatır.
-    /// </summary>
-    public sealed class UiModal : MonoBehaviour
-    {
-        public RectTransform card;
-        public CanvasGroup dim, cardGroup;
-        public bool IsOpen { get; private set; }
-        public event Action Closed;
-
-        public static UiModal Create(Transform parent, string name, int order, Vector2 cardSize, bool closeOnDim, float dimAlpha = 0.78f)
-        {
-            var canvas = U.Canvas(name, parent, order);
-            var m = canvas.gameObject.AddComponent<UiModal>();
-            var dimRt = U.Stretch("Dim", canvas.transform);
-            var ds = U.Shape(dimRt, new Color(0.01f, 0.015f, 0.03f, dimAlpha * 0.85f), new Color(0.01f, 0.015f, 0.03f, dimAlpha), 0f, 0f, true);
-            ds.Feather = 0f;
-            if (closeOnDim) dimRt.gameObject.AddComponent<Button>().onClick.AddListener(m.Close);
-            m.dim = U.Group(dimRt.gameObject);
-            var safe = U.SafeArea(canvas);
-            m.card = U.Rect("Card", safe, U.Center, Vector2.zero, cardSize);
-            var cs = U.Card(m.card, Theme.Radius + 8f, true);
-            cs.SetGradient(Theme.Hex(0x1B2232), Theme.Hex(0x121826));
-            m.cardGroup = U.Group(m.card.gameObject);
-            canvas.gameObject.SetActive(false);
-            return m;
-        }
-
-        public void Open()
-        {
-            gameObject.SetActive(true);
-            IsOpen = true;
-            Tw.Kill(dim); Tw.Kill(card); Tw.Kill(cardGroup);
-            Tw.Fade(dim, 0f, 1f, 0.2f);
-            Tw.Fade(cardGroup, 0f, 1f, 0.2f);
-            Tw.Scale(card, 0.94f, 1f, 0.3f, Ease.OutCubic);
-            Tw.Move(card, new Vector2(0f, -24f), Vector2.zero, 0.3f, Ease.OutCubic);
-        }
-
-        public void Close()
-        {
-            if (!IsOpen) return;
-            IsOpen = false;
-            Tw.Kill(dim); Tw.Kill(card); Tw.Kill(cardGroup);
-            Tw.Fade(dim, dim.alpha, 0f, 0.16f);
-            Tw.Fade(cardGroup, cardGroup.alpha, 0f, 0.14f);
-            Tw.Scale(card, 1f, 0.96f, 0.16f, Ease.InQuad).OnComplete(() => { if (this != null && !IsOpen) gameObject.SetActive(false); });
-            Closed?.Invoke();
         }
     }
 
@@ -203,7 +114,7 @@ namespace ApexBrake.UIKit
             DontDestroyOnLoad(canvas.gameObject);
             _i = canvas.gameObject.AddComponent<SceneFade>();
             var rt = U.Stretch("Black", canvas.transform);
-            var s = U.Shape(rt, Theme.Bg0, Theme.Bg0, 0f);
+            var s = U.Shape(rt, Stil.Gece, Stil.Gece, 0f);
             s.Feather = 0f;
             _i._g = U.Group(canvas.gameObject);
             _i._g.blocksRaycasts = false; _i._g.interactable = false; _i._g.alpha = 0f;
@@ -229,7 +140,7 @@ namespace ApexBrake.UIKit
         sealed class P { public RectTransform Rt; public UiShape Shape; public Vector2 V; public float Spin, Life, Age, Gravity, Size; public bool Active; }
 
         readonly List<P> _pool = new List<P>();
-        static readonly Color[] ConfettiColors = { Theme.Accent, Theme.AccentHi, Theme.Gold, Color.white, Theme.Hex(0xE8EDF5), Theme.Cyan };
+        static readonly Color[] ConfettiColors = { Theme.Hex(0xFFC41F), Theme.Hex(0xE23A2A), Theme.Hex(0x3FC477), Theme.Hex(0x4BA6F5), Color.white };
 
         public static UiBurst On(RectTransform parent)
         {
@@ -291,7 +202,7 @@ namespace ApexBrake.UIKit
 
         void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Zaman.Dt;
             foreach (var p in _pool)
             {
                 if (!p.Active) continue;

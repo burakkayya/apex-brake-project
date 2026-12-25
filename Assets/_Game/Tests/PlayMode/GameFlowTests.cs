@@ -97,7 +97,7 @@ namespace ApexBrake.Tests.PlayMode
             float t = 0f;
             while (t < 1f) { t += Time.unscaledDeltaTime; yield return null; }   // para sayarak iner
             Assert.AreEqual(MoneyFormat.Short(500 - cost), main.moneyText.text);
-            StringAssert.Contains("SV 1", main.cards[0].levelText.text);
+            StringAssert.Contains("Sv 1", main.cards[0].levelText.text);
             Assert.IsTrue(SaveCodec.TryFromJson(_st.Files[SaveCodec.FileName], out var saved));
             Assert.AreEqual(500 - cost, saved.Money);
         }
@@ -219,10 +219,55 @@ namespace ApexBrake.Tests.PlayMode
             var pick = typeof(LevelMapPanel).GetMethod("Pick", BindingFlags.NonPublic | BindingFlags.Instance);
             pick.Invoke(main.Map, new object[] { 2 });
             Assert.AreEqual(2, main.ViewLevel);
-            Assert.IsFalse(main.Map.IsOpen, "seçince harita kapanır");
-            main.OpenMap();
+            Assert.IsTrue(main.Map.IsOpen, "seçince harita açık kalır: yarış alttaki panelden başlar");
             pick.Invoke(main.Map, new object[] { 9 });
             Assert.AreEqual(2, main.ViewLevel, "kilitli bölüm seçilmez");
+        }
+
+        [UnityTest]
+        public IEnumerator Worlds_LockedCannotOpen_OpenWorldShowsItsMap()
+        {
+            for (int i = 0; i < Progression.LevelsPerWorld; i++) S.State.Worlds[0].BestRank[i] = 1;
+            S.State.Worlds[0].UnlockedLevel = Progression.LevelsPerWorld; S.State.Worlds[0].Completed = true;
+            yield return Load(SceneFlow.Main);
+            var main = Object.FindAnyObjectByType<MainScreen>();
+            main.OpenWorlds();
+            yield return null;
+            main.Worlds.Sec(3);
+            main.Worlds.OpenLevels();
+            Assert.AreEqual(1, S.SelectedWorld, "önceki dünya bitmeden açılmaz");
+            Assert.IsFalse(main.Map.IsOpen);
+            main.Worlds.Sec(2);
+            main.Worlds.OpenLevels();
+            yield return null;
+            Assert.AreEqual(2, S.SelectedWorld);
+            Assert.IsTrue(main.Map.IsOpen);
+            Assert.AreEqual(1, main.ViewLevel, "yeni dünya ilk bölümden başlar");
+            Assert.AreEqual(2, main.garage.Dunya, "garaj yeni dünyada");
+        }
+
+        [UnityTest]
+        public IEnumerator Win_LastLevel_IntroducesNewWorld_ThenStartsIt()
+        {
+            S.State.UnlockedLevel = Progression.LevelsPerWorld;
+            for (int i = 0; i < Progression.LevelsPerWorld - 1; i++) S.State.BestRank[i] = 1;
+            SceneFlow.StartRace(S, Progression.LevelsPerWorld);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var panel = Object.FindAnyObjectByType<RewardPanel>();
+            Complete(panel, new RaceResult(1, false, 1.0, 50f));
+            Assert.IsTrue(panel.CanGoNext);
+            panel.Next();
+            yield return null;
+            Assert.IsNotNull(panel.NewWorld, "yeni dünya tanıtılır");
+            Assert.AreEqual(SceneFlow.Race, SceneManager.GetActiveScene().name);
+            panel.NewWorld.Go();
+            yield return null; yield return null;
+            yield return WaitScene(SceneFlow.Race);
+            yield return null;
+            var session = Object.FindAnyObjectByType<RaceSession>();
+            Assert.AreEqual(2, session.world);
+            Assert.AreEqual(1, session.Level);
         }
 
         [UnityTest]
@@ -310,12 +355,12 @@ namespace ApexBrake.Tests.PlayMode
             yield return null; yield return null;
             var tut = Object.FindAnyObjectByType<TutorialDirector>();
             Assert.IsTrue(tut.Active, "ilk kez bölüm 1: öğretici açık");
-            StringAssert.Contains("FREN", tut.CurrentHint);
+            StringAssert.Contains("fren", tut.CurrentHint);
             float t = 0f;
             while (!tut.SlowMotion && t < 40f) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.IsTrue(tut.SlowMotion, "ilk viraj öncesi ağır çekim");
             Assert.AreEqual(0.3f, Time.timeScale, 1e-3f);
-            StringAssert.Contains("FRENE BAS", tut.CurrentHint);
+            StringAssert.Contains("frene bas", tut.CurrentHint);
             var input = Object.FindAnyObjectByType<TouchBrakeInput>();
             input.ForceBrake = true;
             yield return null; yield return null;

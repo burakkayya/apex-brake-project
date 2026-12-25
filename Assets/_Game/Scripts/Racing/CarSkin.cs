@@ -106,7 +106,7 @@ namespace ApexBrake.Racing
             }
         }
 
-        static bool IsTire(string name)
+        public static bool IsTire(string name)
         {
             string l = name.ToLowerInvariant();
             return l.Contains("wheel") || l.Contains("tire") || l.Contains("tyre");

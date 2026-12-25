@@ -4,8 +4,7 @@ using UnityEngine;
 namespace ApexBrake.Racing
 {
     /// <summary>
-    /// Kodla üretilen kısa sesler ve müzik döngüsü (ses paketi gerektirmez; her klip bir kez üretilip saklanır). Gerçek kayıtlarla
-    /// değiştirilebilir: çağıranlar yalnızca AudioClip ister.
+    /// Oyunun kısa sesleri: ses bankasında kaydı olan oradan, olmayan (ya da banka yoksa) kodla üretilir; her klip bir kez üretilip saklanır.
     /// </summary>
     public static class SfxSynth
     {
@@ -25,17 +24,20 @@ namespace ApexBrake.Racing
             return c;
         }
 
+        static AudioClip Kayit(System.Func<SesBankasi, AudioClip> al) { var b = SesBankasi.I; var c = b != null ? al(b) : null; return c != null ? c : null; }
+
         static float Noise() => (float)(_rnd.NextDouble() * 2.0 - 1.0);
         static float Env(float t, float attack, float decay) => t < attack ? t / attack : Mathf.Exp(-(t - attack) / decay);
 
         /// <summary>Vites geçişi: kısa mekanik tık (alçak darbe + metal tıkırtı).</summary>
-        public static AudioClip GearClunk() => Make("gear_clunk", 0.14f, t =>
+        public static AudioClip GearClunk() => Kayit(b => b.vites) ?? Make("gear_clunk", 0.14f, t =>
             Env(t, 0.002f, 0.025f) * (0.8f * Mathf.Sin(2 * Mathf.PI * 95f * t) + 0.35f * Noise()) +
             Env(t, 0.001f, 0.008f) * 0.4f * Mathf.Sin(2 * Mathf.PI * 2100f * t));
 
         /// <summary>Turbo boşaltma: inen perdeli süzülmüş gürültü (pışş).</summary>
         public static AudioClip TurboBlowOff()
         {
+            var kayit = Kayit(b => b.turbo); if (kayit != null) return kayit;
             float lp = 0f;
             return Make("turbo_bov", 0.38f, t =>
             {
@@ -45,9 +47,10 @@ namespace ApexBrake.Racing
             });
         }
 
-        /// <summary>Çarpışma: gövde darbesi.</summary>
-        public static AudioClip Impact()
+        /// <summary>Çarpışma: gövde darbesi (şiddet 0..1).</summary>
+        public static AudioClip Impact(float siddet = .3f)
         {
+            var kayit = Kayit(b => SesBankasi.Kademe(b.carpma, siddet)); if (kayit != null) return kayit;
             float lp = 0f;
             return Make("impact", 0.35f, t =>
             {
@@ -56,11 +59,17 @@ namespace ApexBrake.Racing
             });
         }
 
+        /// <summary>Geri sayım vuruşu; <paramref name="son"/> ise BAŞLA.</summary>
+        public static AudioClip Countdown(bool son) => Kayit(b => son ? b.basla : b.geriSayim) ?? (son ? Beep(1320f, 0.35f) : Beep(660f, 0.18f));
+        public static AudioClip Upgrade() => Kayit(b => b.yukselt) ?? Purchase();
+        public static AudioClip Unlock() => Kayit(b => b.acilis) ?? FinishChime();
+        public static AudioClip Error() => Kayit(b => b.hata) ?? Beep(170f, 0.2f);
+
         public static AudioClip Beep(float freq, float seconds) => Make($"beep_{freq:0}_{seconds:0.00}", seconds, t =>
             0.45f * Env(t, 0.005f, seconds * 0.6f) * (Mathf.Sin(2 * Mathf.PI * freq * t) + 0.3f * Mathf.Sin(4 * Mathf.PI * freq * t)));
 
         /// <summary>Bitiş melodisi (yükselen üç nota).</summary>
-        public static AudioClip FinishChime() => Make("finish_chime", 0.9f, t =>
+        public static AudioClip FinishChime(bool kazandi = true) => Kayit(b => kazandi ? b.kazandin : b.kaybettin) ?? Make("finish_chime", 0.9f, t =>
         {
             float[] f = { 659.3f, 830.6f, 987.8f };
             float v = 0f;
@@ -68,9 +77,40 @@ namespace ApexBrake.Racing
             return v;
         });
 
-        public static AudioClip Click() => Make("ui_click", 0.05f, t => 0.5f * Env(t, 0.001f, 0.012f) * Mathf.Sin(2 * Mathf.PI * 1400f * t));
+        // tam sayı frekanslı kısmi seslerin toplamı: 1 saniyelik döngü dikişsiz döner
+        static AudioClip Dongu(string ad, int[] hz, float[] guc, float sikistir, float ses)
+        {
+            if (Cache.TryGetValue(ad, out var c) && c != null) return c;
+            var r = new System.Random(5); var d = new float[Rate];
+            for (int k = 0; k < hz.Length; k++)
+            {
+                double w = 2 * System.Math.PI * hz[k] / Rate, f = r.NextDouble() * 6.2831853; double cs = System.Math.Cos(w) * 2, a = System.Math.Sin(f - w), b = System.Math.Sin(f - 2 * w);
+                for (int i = 0; i < Rate; i++) { double x = cs * a - b; b = a; a = x; d[i] += (float)x * guc[k]; }
+            }
+            float en = 1e-4f; foreach (float x in d) en = Mathf.Max(en, Mathf.Abs(x));
+            for (int i = 0; i < Rate; i++) d[i] = (float)System.Math.Tanh(d[i] / en * sikistir) * ses;
+            c = AudioClip.Create(ad, Rate, 1, Rate, false); c.SetData(d, 0); Cache[ad] = c; return c;
+        }
 
-        public static AudioClip Purchase() => Make("ui_buy", 0.35f, t =>
+        /// <summary>Motor döngüsü (rölantide sekiz silindirli tını); devirle perdesi yükselir.</summary>
+        public static AudioClip EngineLoop()
+        {
+            var hz = new int[36]; var g = new float[36];
+            for (int k = 1; k <= 36; k++) { hz[k - 1] = 20 * k; float v = k % 4 == 0 ? 1f : k % 2 == 0 ? .42f : .16f; g[k - 1] = v / (1f + Mathf.Pow(k / 10f, 1.7f)) * (1f + .8f * Mathf.Exp(-(k - 13f) * (k - 13f) / 14f)); }
+            return Dongu("engine_loop", hz, g, 1.7f, .8f);
+        }
+
+        /// <summary>Kayan lastik döngüsü: iki tiz tepe çevresinde titreşen ses.</summary>
+        public static AudioClip ScreechLoop()
+        {
+            var r = new System.Random(9); var hz = new int[54]; var g = new float[54];
+            for (int k = 0; k < 54; k++) { bool ust = k % 3 == 0; float m = ust ? 1980f : 1010f, y = ust ? 190f : 95f, x = (float)(r.NextDouble() + r.NextDouble() - 1.0) * 2f; hz[k] = (int)(m + x * y); g[k] = Mathf.Exp(-x * x * 1.4f) * (ust ? .38f : 1f); }
+            return Dongu("screech_loop", hz, g, 1.3f, .6f);
+        }
+
+        public static AudioClip Click() => Kayit(b => b.tik) ?? Make("ui_click", 0.05f, t => 0.5f * Env(t, 0.001f, 0.012f) * Mathf.Sin(2 * Mathf.PI * 1400f * t));
+
+        public static AudioClip Purchase() => Kayit(b => b.satinal) ?? Make("ui_buy", 0.35f, t =>
         {
             float a = t < 0.09f ? Mathf.Sin(2 * Mathf.PI * 880f * t) : Mathf.Sin(2 * Mathf.PI * 1318.5f * t);
             return 0.4f * Env(t < 0.09f ? t : t - 0.09f, 0.004f, 0.12f) * a;
@@ -117,7 +157,7 @@ namespace ApexBrake.Racing
                 var go = new GameObject("UiSound");
                 Object.DontDestroyOnLoad(go);
                 _src = go.AddComponent<AudioSource>();
-                _src.spatialBlend = 0f;
+                _src.spatialBlend = 0f; _src.ignoreListenerPause = true;   // duraklatmada düğme sesi duyulsun
             }
             _src.PlayOneShot(clip, volume);
         }

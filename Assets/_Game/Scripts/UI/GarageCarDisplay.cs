@@ -1,72 +1,75 @@
+using System.Collections.Generic;
 using UnityEngine;
-using ApexBrake.Game;
-using ApexBrake.Racing;
+using UnityEngine.Rendering;
+using ApexBrake.Dunya;
+using ApexBrake.UIKit;
 
 namespace ApexBrake.UI
 {
     /// <summary>
-    /// Ana ekrandaki araç: seçili bölümün sınıf modelinin yalnızca görsel kopyası (oyuncu rengine boyalı), yavaş dönen platformda.
-    /// Paket yoksa basit bir kutu araç gösterilir.
+    /// Garaj: arkada dünyanın kendi manzarası (önceden çekilmiş resim), önünde seçili bölümün gerçek 3B arabası. Işık ve kamera resmin
+    /// çekildiği yerle aynıdır (<see cref="GarajPozu"/>), bu yüzden araba manzaraya oturur; gölgesi zemine düşer.
     /// </summary>
     public sealed class GarageCarDisplay : MonoBehaviour
     {
-        public CarModelLibrary carModels;
-        public Transform turntable;
-        public float spinDegPerSec = 18f;
-        public float carLength = 4.4f;
+        public Light gunes;
+        public Camera kamera;
 
-        GameObject _car;
-        string _shown;
+        DunyaPaketi _paket; DunyaIsigi _isik; DunyaAraba _araba; Transform _sahne; Material _tutar; Mesh _zemin;
+        int _dunya, _no = -1; float _gir = 1f;
+        UiFoto _fon;
 
-        public string ShownClassId => _shown;
+        public int Dunya => _dunya;
+        public int ArabaNo => _no;
 
-        public void Show(CarClass cls)
+        /// <summary>Dünyanın manzarasını ve o bölümün arabasını gösterir.</summary>
+        public void Goster(int dunya, int bolum)
         {
-            if (cls == null || cls.Id == _shown) return;
-            _shown = cls.Id;
-            if (_car != null) Destroy(_car);
-            var parent = turntable != null ? turntable : transform;
-            var entry = carModels != null ? carModels.Find(cls.Id) : null;
-            if (entry != null)
-            {
-                _car = Instantiate(entry.prefab, parent);
-                foreach (var c in _car.GetComponentsInChildren<Collider>(true)) Destroy(c);
-                foreach (var rb in _car.GetComponentsInChildren<Rigidbody>(true)) Destroy(rb);
-                foreach (var mb in _car.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(mb);
-                CarPaint.Apply(_car, entry.paintSeedUv, RaceManager.RacerColor(RaceManager.PlayerIndex));
-            }
-            else
-            {
-                _car = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                _car.transform.SetParent(parent, false);
-                _car.transform.localScale = new Vector3(1.8f, 0.8f, 4.1f);
-                var r = _car.GetComponent<Renderer>();
-                r.material.color = RaceManager.RacerColor(RaceManager.PlayerIndex);
-            }
-            _car.name = "GarageCar_" + cls.Id;
-            Fit();
+            int no = DunyaYonetici.ArabaNo(0, bolum); bool yeniDunya = dunya != _dunya;
+            if (!yeniDunya && no == _no) return;
+            if (yeniDunya) DunyaKur(dunya);
+            _no = no; if (_paket == null) return;
+            if (_araba != null) DunyaPaketi.Yok(_araba.gameObject);
+            _araba = DunyaAraba.Vitrin(_sahne, _paket, no, _bolum.Far); _gir = 0f; Yerlestir();
         }
 
-        void Fit()
+        DunyaBolum _bolum;
+        void DunyaKur(int dunya)
         {
-            var rs = _car.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return;
-            _car.transform.localPosition = Vector3.zero;
-            _car.transform.localRotation = Quaternion.identity;
-            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
-            float s = carLength / Mathf.Max(0.01f, Mathf.Max(b.size.x, b.size.z));
-            _car.transform.localScale *= s;
-            b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
-            var parent = _car.transform.parent;
-            var c = parent.InverseTransformPoint(b.center);
-            float minY = parent.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z)).y;
-            _car.transform.localPosition -= new Vector3(c.x, minY, c.z);
+            _dunya = dunya; _isik?.Dispose(); _isik = null; _paket?.Dispose(); _paket = DunyaPaketi.Yukle(dunya);
+            string ad = DunyaPaketi.Anahtarlar[dunya - 1]; if (_fon == null) FonKur(); Stil.Resim(_fon, "UI/Dunya/" + ad + "_garaj");
+            if (_paket == null) return;
+            var z = GarajPozu.Oku(ad); _bolum = _paket.Bolum(z.Bolum); _bolum.SisYogunlugu = 0f; _bolum.Islak = false;
+            _isik = new DunyaIsigi(_bolum, _bolum.Hamlar.Length > 0, 1024);
+            if (_sahne == null) { _sahne = new GameObject("Vitrin").transform; _sahne.SetParent(transform, false); ZeminKur(); }
+            _sahne.rotation = Quaternion.Euler(0f, z.Yon, 0f);
+            if (gunes != null) gunes.transform.rotation = Quaternion.LookRotation(-_bolum.Gunes);
+            var s = _bolum.GunesRengi * _bolum.GunesSiddeti * Mathf.Max(.05f, _bolum.Gunes.y); var g = (_bolum.IsikTepe * .7f + _bolum.IsikUfuk * .3f) * (2.4f * _bolum.GokSiddeti);
+            _tutar.SetVector("_Golge", new Vector4(g.x / (g.x + s.x), g.y / (g.y + s.y), g.z / (g.z + s.z), 1f));
+            RenderSettings.fog = false; RenderSettings.skybox = null; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.gray;
         }
 
-        void Update()
+        void FonKur()
         {
-            var t = turntable != null ? turntable : transform;
-            t.Rotate(0f, spinDegPerSec * Time.deltaTime, 0f, Space.World);
+            var c = U.BackdropCanvas("GarajFonu", kamera, 60f); c.sortingOrder = -10; c.transform.SetParent(transform, false); _fon = Stil.Foto("Manzara", c.transform, null);
         }
+
+        void ZeminKur()
+        {
+            _tutar = new Material(DunyaIsigi.Golge("DunyaGolgeTutar")) { hideFlags = HideFlags.DontSave }; const float n = 12f;
+            _zemin = new Mesh { name = "GolgeZemini", hideFlags = HideFlags.DontSave, vertices = new[] { new Vector3(-n, 0, -n), new Vector3(n, 0, -n), new Vector3(-n, 0, n), new Vector3(n, 0, n) }, normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }, triangles = new[] { 0, 2, 1, 1, 2, 3 } };
+            var go = new GameObject("GolgeZemini"); go.transform.SetParent(_sahne, false); go.AddComponent<MeshFilter>().sharedMesh = _zemin; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _tutar; r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        void Update() { if (_sahne != null) { GarajPozu.Kamera(kamera, _sahne.position, _sahne.rotation); _fon.transform.localScale = Vector3.one * GarajPozu.Buyume(kamera.aspect); } if (_gir < 1f) { _gir = Mathf.Min(1f, _gir + Zaman.Dt / .75f); Yerlestir(); } }
+
+        // araba geriden süzülüp durur, burnu hafifçe dalar
+        void Yerlestir()
+        {
+            if (_araba == null) return; float k = 1f - Mathf.Pow(1f - _gir, 3f), yol = Mathf.Lerp(-9f, 0f, k), dal = Mathf.Sin(Mathf.Clamp01((_gir - .55f) / .45f) * Mathf.PI) * 1.4f;
+            _araba.transform.localPosition = new Vector3(0f, 0f, yol); _araba.transform.localRotation = Quaternion.Euler(dal, 0f, 0f); _araba.TekerDondur(yol); _araba.FrenIsigi(_gir > .35f && _gir < 1f ? 1f : 0f);
+        }
+
+        void OnDestroy() { _isik?.Dispose(); _paket?.Dispose(); DunyaPaketi.Yok(_tutar); DunyaPaketi.Yok(_zemin); }
     }
 }

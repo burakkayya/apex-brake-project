@@ -107,10 +107,17 @@ namespace ApexBrake.Racing
             foreach (var e in _racers) ApplyClass(e);
         }
 
+        /// <summary>Araçları dışarıdan giydiren görünüm (dünya paketi); false dönerse yerleşik modeller kullanılır.</summary>
+        public Func<RacerEntry, bool> SkinOverride;
+
+        /// <summary>Bütün araçların görünümünü yeniden giydirir (dünya ya da bölüm değişince).</summary>
+        public void RefreshSkins() { foreach (var e in _racers) ApplyClass(e); }
+
         void ApplyClass(RacerEntry e)
         {
             var entry = CarClass != null && carModels != null ? carModels.Find(CarClass.Id) : null;
-            if (entry != null) CarSkin.Apply(e.Motor, entry.prefab, entry.yaw, Colors[e.Index], entry.paintSeedUv);
+            if (SkinOverride != null && SkinOverride(e)) { }
+            else if (entry != null) CarSkin.Apply(e.Motor, entry.prefab, entry.yaw, Colors[e.Index], entry.paintSeedUv);
             else if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(e.Motor, carSkins[e.Index % carSkins.Length], carSkinYaw);
             e.Motor.SetGearbox(CarClass != null ? CarClass.Gearbox() : null);
             var vfx = e.Motor.GetComponent<VehicleFx>();

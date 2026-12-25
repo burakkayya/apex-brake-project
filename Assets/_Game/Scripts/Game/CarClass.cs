@@ -38,14 +38,14 @@ namespace ApexBrake.Game
 
         public static readonly IReadOnlyList<CarClass> All = new[] { Van, Pickup, Hatchback, Classic, Police, Muscle, Sport };
 
-        /// <summary>Dünya 1'de bölüme göre sınıf: yavaş ve uzun vitesliden hızlı ve kısa vitesliye.</summary>
-        static readonly CarClass[] World1 = { Van, Pickup, Hatchback, Hatchback, Classic, Police, Police, Muscle, Sport, Sport };
+        /// <summary>Bölüme göre sınıf (her dünyada aynı sıra): yavaş ve uzun vitesliden hızlı ve kısa vitesliye. Görünen araba dünyanın paketinden gelir.</summary>
+        static readonly CarClass[] ByLevel = { Van, Pickup, Hatchback, Hatchback, Classic, Police, Police, Muscle, Sport, Sport };
 
         public static CarClass ForLevel(int world, int level)
         {
-            if (world != 1) throw new ArgumentOutOfRangeException(nameof(world));
-            if (level < 1 || level > World1.Length) throw new ArgumentOutOfRangeException(nameof(level));
-            return World1[level - 1];
+            if (world < 1 || world > LevelCatalog.WorldCount) throw new ArgumentOutOfRangeException(nameof(world));
+            if (level < 1 || level > ByLevel.Length) throw new ArgumentOutOfRangeException(nameof(level));
+            return ByLevel[level - 1];
         }
 
         public static CarClass Find(string id)

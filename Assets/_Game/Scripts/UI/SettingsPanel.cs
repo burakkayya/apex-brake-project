@@ -6,59 +6,35 @@ using ApexBrake.UIKit;
 
 namespace ApexBrake.UI
 {
-    /// <summary>
-    /// Ayarlar penceresi: başlık ve kapat; SES bölümünde ses efektleri, müzik, titreşim (aç/kapa anahtarları); DİL bölümünde
-    /// TR | EN seçici; altta sürüm. Ortada hafifçe büyüyerek açılır; karartmaya dokununca kapanır.
-    /// </summary>
+    /// <summary>Ayarlar sayfası: logo, ses efektleri, müzik, titreşim anahtarları ve dil seçimi.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
-        UiModal _modal;
-        TMP_Text _title, _sound, _music, _vibe, _audioHeader, _langHeader, _version;
-        ToggleSwitch _tSound, _tMusic, _tVibe;
-        SegmentedControl _lang;
-        public bool IsOpen => _modal != null && _modal.IsOpen;
+        Sayfa _sayfa; TMP_Text _baslik, _ses, _muzik, _titresim, _dil, _surum; KalipAnahtar _aSes, _aMuzik, _aTitresim; KalipDugme _tr, _en;
+        public bool IsOpen => _sayfa != null && _sayfa.Acik;
 
         public static SettingsPanel Create(Transform parent, int order = 30)
         {
-            var host = new GameObject("Settings");
-            host.transform.SetParent(parent, false);
-            var p = host.AddComponent<SettingsPanel>();
-            p.Build(parent, order);
-            return p;
+            var s = Sayfa.Kur(parent, "SettingsCanvas", order); var p = s.gameObject.AddComponent<SettingsPanel>(); p._sayfa = s; p.Build(); return p;
         }
 
-        void Build(Transform parent, int order)
+        void Build()
         {
-            _modal = UiModal.Create(transform, "SettingsCanvas", order, new Vector2(920f, 900f), true);
-            var card = _modal.card;
-            _title = U.Text("Title", card, U.TopLeft, new Vector2(56f + 280f, -78f), new Vector2(560f, 80f), 60f, Theme.Font.Title, Theme.Style.Plain, TextAlignmentOptions.Left);
-            _title.characterSpacing = 2f;
-            U.IconButton("Close", card, U.TopRight, new Vector2(-48f - 40f, -78f), 80f, Theme.IcClose, Close);
-            U.Shape("HeaderLine", card, U.Top, new Vector2(0f, -150f), new Vector2(920f, 2f), Theme.Stroke, Theme.Stroke, 0f).Feather = 0.5f;
+            Stil.Foto("Gok", _sayfa.Kok, "UI/gok"); var g = _sayfa.Guvenli;
+            Stil.Dugme("Geri", g, U.TopLeft, new Vector2(44f + 66f, -44f - 66f), new Vector2(133f, 133f), Ton.Koyu, null, "back", 60f, Close, 72f);
+            _baslik = Stil.Sert(Stil.Yazi("Baslik", g, U.TopLeft, new Vector2(210f + 350f, -110f), new Vector2(700f, 100f), 78f, Color.white, Theme.Font.Title, TextAlignmentOptions.Left));
+            var ust = U.Rect("LogoAlani", g, U.Center, Vector2.zero, Vector2.zero); ust.anchorMin = Vector2.zero; ust.anchorMax = Vector2.one; ust.offsetMin = new Vector2(0f, 1190f); ust.offsetMax = new Vector2(0f, -200f); Stil.Logo(ust, U.Center, Vector2.zero, 500f, false);
 
-            _audioHeader = U.Caption("AudioHeader", card, U.TopLeft, new Vector2(56f + 300f, -206f), new Vector2(600f, 36f), "", 24f, TextAlignmentOptions.Left, Theme.Text3);
-            _sound = Row(card, "Sound", -290f, Theme.IcVolume, out _tSound, on => GameSettings.SoundOn = on);
-            _music = Row(card, "Music", -410f, Theme.IcMusic, out _tMusic, on => GameSettings.MusicOn = on);
-            _vibe = Row(card, "Vibe", -530f, Theme.IcVibration, out _tVibe, on => { GameSettings.VibrationOn = on; if (on) Haptics.Pulse(0.8f); });
-
-            _langHeader = U.Caption("LangHeader", card, U.TopLeft, new Vector2(56f + 300f, -646f), new Vector2(600f, 36f), "", 24f, TextAlignmentOptions.Left, Theme.Text3);
-            _lang = U.Segmented("Lang", card, U.Top, new Vector2(0f, -746f), new Vector2(808f, 100f), new[] { "TÜRKÇE", "ENGLISH" },
-                i => SetLang(i == 0 ? LanguageService.Turkish : LanguageService.English));
-
-            _version = U.Caption("Version", card, U.Bottom, new Vector2(0f, 48f), new Vector2(800f, 32f), "", 22f, TextAlignmentOptions.Center, Theme.Text3, 6f);
+            _ses = Satir(g, 1005f, "sound_mavi", v => GameSettings.SoundOn = v, out _aSes); _muzik = Satir(g, 775f, "music_mavi", v => GameSettings.MusicOn = v, out _aMuzik); _titresim = Satir(g, 545f, "buzz_mavi", v => { GameSettings.VibrationOn = v; if (v) Haptics.Pulse(.8f); }, out _aTitresim);
+            var d = U.Rect("Dil", g, U.Bottom, new Vector2(0f, 252f), new Vector2(992f, 330f)); Stil.Panel(d);
+            _dil = Stil.Yazi("Yazi", d, U.TopLeft, new Vector2(55f + 300f, -74f), new Vector2(600f, 80f), 58f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Left);
+            _tr = Stil.Dugme("Turkce", d, U.Bottom, new Vector2(-229f, 50f + 75f), new Vector2(434f, 150f), Ton.Sari, "Türkçe", null, 55f, () => SetLang(LanguageService.Turkish)); _en = Stil.Dugme("Ingilizce", d, U.Bottom, new Vector2(229f, 50f + 75f), new Vector2(434f, 150f), Ton.Buz, "English", null, 55f, () => SetLang(LanguageService.English));
+            _surum = Stil.Yazi("Surum", g, U.Bottom, new Vector2(0f, 48f), new Vector2(800f, 44f), 34f, Color.white, Theme.Font.Body);
         }
 
-        TMP_Text Row(RectTransform card, string name, float y, string icon, out ToggleSwitch toggle, System.Action<bool> set)
+        TMP_Text Satir(RectTransform g, float y, string simge, System.Action<bool> yaz, out KalipAnahtar a)
         {
-            var row = U.Rect(name, card, U.Top, new Vector2(0f, y), new Vector2(808f, 104f));
-            var bg = U.Shape(row, new Color(1f, 1f, 1f, 0.04f), new Color(1f, 1f, 1f, 0.025f), 12f);
-            bg.Chamfer = true; bg.SetOutline(2f, Theme.Stroke, new Color(1f, 1f, 1f, 0.03f));
-            var ib = U.Rect("IconBox", row, U.Left, new Vector2(28f + 32f, 0f), new Vector2(64f, 64f));
-            var ibs = U.Shape(ib, new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.04f), 10f); ibs.Chamfer = true;
-            U.Icon("Icon", ib, U.Center, Vector2.zero, 38f, icon, Theme.Text2);
-            var label = U.Text("Label", row, U.Left, new Vector2(116f + 230f, 1f), new Vector2(460f, 70f), 40f, Theme.Font.Body, Theme.Style.Plain, TextAlignmentOptions.Left);
-            toggle = U.Toggle("Toggle", row, U.Right, new Vector2(-28f - 68f, 0f), set);
-            return label;
+            var r = U.Rect(simge, g, U.Bottom, new Vector2(0f, y), new Vector2(992f, 200f)); Stil.Panel(r); Stil.Simge(simge, r, U.Left, new Vector2(108f, 4f), 98f);
+            a = KalipAnahtar.Kur("Anahtar", r, U.Right, new Vector2(-44f - 116f, 4f), yaz); return Stil.Yazi("Yazi", r, U.Left, new Vector2(195f + 250f, 4f), new Vector2(500f, 90f), 58f, Stil.Murekkep, Theme.Font.Bold, TextAlignmentOptions.Left);
         }
 
         void SetLang(string code)
@@ -68,27 +44,14 @@ namespace ApexBrake.UI
             Redraw();
         }
 
-        public void Open()
-        {
-            Redraw();
-            _modal.Open();
-        }
-
-        public void Close() => _modal.Close();
+        public void Open() { Redraw(); _sayfa.Ac(); }
+        public void Close() => _sayfa.Kapat();
 
         void Redraw()
         {
-            _title.text = LanguageService.Get("set_title");
-            _sound.text = LanguageService.Get("set_sound");
-            _music.text = LanguageService.Get("set_music");
-            _vibe.text = LanguageService.Get("set_vibration");
-            _audioHeader.text = LanguageService.GetUpper("set_audio");
-            _langHeader.text = LanguageService.GetUpper("set_lang_label");
-            _version.text = "Apex Brake  ·  v" + Application.version;
-            _tSound.Set(GameSettings.SoundOn, false);
-            _tMusic.Set(GameSettings.MusicOn, false);
-            _tVibe.Set(GameSettings.VibrationOn, false);
-            _lang.Set(LanguageService.Current == LanguageService.Turkish ? 0 : 1, _modal.IsOpen);
+            _baslik.text = LanguageService.Get("set_title"); _ses.text = LanguageService.Get("set_sound"); _muzik.text = LanguageService.Get("set_music"); _titresim.text = LanguageService.Get("set_vibration"); _dil.text = LanguageService.Get("set_lang_label"); _surum.text = "Apex Brake  ·  v" + Application.version;
+            _aSes.Ayarla(GameSettings.SoundOn, false); _aMuzik.Ayarla(GameSettings.MusicOn, false); _aTitresim.Ayarla(GameSettings.VibrationOn, false);
+            bool tr = LanguageService.Current == LanguageService.Turkish; _tr.Ton = tr ? Ton.Sari : Ton.Buz; _en.Ton = tr ? Ton.Buz : Ton.Sari;
         }
     }
 }

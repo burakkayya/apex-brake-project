@@ -45,7 +45,6 @@ namespace ApexBrake.UI
                     s.SelectedLevel = unlock;
                 }
             }
-            float shown = Time.unscaledTime;
             Theme.Prewarm();
             SceneFade.Install();
             var bar = Splash();
@@ -53,12 +52,12 @@ namespace ApexBrake.UI
             LanguageService.Apply(GameSession.Instance.State.Language);
             if (_tagline != null) _tagline.text = LanguageService.Get("splash_tag");
             if (_loading != null) _loading.text = LanguageService.Get("splash_loading");
-            // logo animasyonu en az ~1,3 sn görünsün (çekim ve testler bekletilmez)
-            float minTime = capture ? 0.4f : 1.3f;
-            while (Time.unscaledTime - shown < minTime)
+            // logo animasyonu en az ~2 sn görünsün (çekim ve testler bekletilmez)
+            float minTime = capture ? 0.4f : 2.1f, gecen = 0f;
+            while (gecen < minTime)
             {
-                if (bar != null) bar.Fill = Mathf.Clamp01((Time.unscaledTime - shown) / minTime);
-                yield return null;
+                if (bar != null) bar.Fill = Mathf.Clamp01(gecen / minTime);
+                yield return null; gecen += Zaman.Dt;
             }
             if (bar != null) bar.Fill = 1f;
             if (capture)
@@ -71,31 +70,15 @@ namespace ApexBrake.UI
 
         TMPro.TMP_Text _tagline, _loading;
 
-        /// <summary>
-        /// Açılış: koyu zemin, ortada iki satırlık yazı logosu (APEX beyaz, BRAKE vurgu sarısı) zıt yönlerden kayarak gelir; altında
-        /// eğik vurgu çizgisi çizilir ve slogan belirir; en altta ince yükleme çubuğu.
-        /// </summary>
+        /// <summary>Açılış: şehirde bekleyen araba, dönen fren diskini sıkan kaliper, inen yazı; altta slogan ve yükleme çubuğu.</summary>
         UiShape Splash()
         {
-            var canvas = U.Canvas("SplashCanvas", transform);
-            U.Backdrop(canvas.transform);
-            var safe = U.SafeArea(canvas);
-            var apex = U.Text("Apex", safe, U.Center, new Vector2(-40f, 150f), new Vector2(1000f, 200f), 200f, Theme.Font.Title, Theme.Style.Shadow, TMPro.TextAlignmentOptions.Center, Color.white);
-            apex.text = "APEX"; apex.characterSpacing = 4f;
-            var brake = U.Text("Brake", safe, U.Center, new Vector2(40f, -20f), new Vector2(1000f, 200f), 200f, Theme.Font.Title, Theme.Style.Shadow, TMPro.TextAlignmentOptions.Center, Theme.Accent);
-            brake.text = "BRAKE"; brake.characterSpacing = 4f;
-            U.SlideIn((RectTransform)apex.transform, 0.05f, -260f);
-            U.SlideIn((RectTransform)brake.transform, 0.15f, 260f);
-            var line = U.Rect("Line", safe, U.Center, new Vector2(0f, -150f), new Vector2(560f, 10f));
-            var ls = U.Shape(line, Theme.AccentHi, Theme.Accent, 2f, 8f);
-            ls.Horizontal = true;
-            Tw.Scale(line, new Vector3(0f, 1f, 1f), Vector3.one, 0.45f, Ease.OutCubic, 0.35f);
-            _tagline = U.Caption("Tagline", safe, U.Center, new Vector2(0f, -214f), new Vector2(900f, 44f), "", 30f, TMPro.TextAlignmentOptions.Center, Theme.Text2, 14f);
-            U.PopIn((RectTransform)_tagline.transform, 0.5f, 1f, -10f);
-            _loading = U.Caption("Loading", safe, U.Bottom, new Vector2(0f, 250f), new Vector2(600f, 32f), "", 22f, TMPro.TextAlignmentOptions.Center, Theme.Text3, 10f);
-            var fill = U.Bar("Load", safe, U.Bottom, new Vector2(0f, 206f), new Vector2(440f, 6f), Theme.AccentHi, Theme.Accent, out _);
-            fill.Fill = 0f;
-            return fill;
+            var canvas = U.Canvas("SplashCanvas", transform); Stil.Foto("Resim", canvas.transform, "UI/acilis", .42f); Stil.Perde(canvas.transform, 430f, 230f, .6f); var safe = U.SafeArea(canvas);
+            Stil.Logo(safe, U.Top, new Vector2(0f, -500f), 803f, true);
+            _tagline = Stil.Yazi("Slogan", safe, U.Bottom, new Vector2(0f, 210f), new Vector2(980f, 70f), 55f, Color.white, Theme.Font.Bold); _tagline.characterSpacing = 6f; U.PopIn((RectTransform)_tagline.transform, .6f, 1f, -80f);
+            var yuva = U.Rect("Yuva", safe, U.Bottom, new Vector2(0f, 120f), new Vector2(860f, 46f)); U.Shape(yuva, Stil.Murekkep, Stil.Murekkep, 16f).Chamfer = true;
+            var ic = U.Stretch("Dolu", yuva, 9f); var d = U.Shape(ic, UiKalip.Renk(Ton.Sari, 0), UiKalip.Renk(Ton.Sari, 2), 10f); d.Chamfer = true; d.Fill = 0f;
+            _loading = Stil.Yazi("Yukleniyor", safe, U.Bottom, new Vector2(0f, 62f), new Vector2(600f, 44f), 32f, Stil.Soluk, Theme.Font.Body); return d;
         }
     }
 }
