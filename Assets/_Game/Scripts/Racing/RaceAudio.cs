@@ -34,7 +34,11 @@ namespace ApexBrake.Racing
 
         void OnRestarted() => System.Array.Clear(_fark, 0, _fark.Length);   // eski yarışın araları "geçti" sanılmasın
 
-        void Start() => MusicPlayer.Ensure(true);
+        void Start()
+        {
+            MusicPlayer.Ensure(true);
+            var d = FindAnyObjectByType<AudioListener>(); if (d != null && d.GetComponent<SesSiniri>() == null) d.gameObject.AddComponent<SesSiniri>();
+        }
 
         void Update()
         {

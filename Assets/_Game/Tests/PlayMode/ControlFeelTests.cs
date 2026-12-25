@@ -52,6 +52,13 @@ namespace ApexBrake.Tests.PlayMode
             Assert.AreEqual(.1f, _in.TakeSlide(), 1e-4f, "frende de çizgi seçilir");
         }
 
+        [Test]
+        public void LoudMoments_StayBelowFullScale_AndQuietSoundIsUntouched()
+        {
+            Assert.AreEqual(.5f, SesSiniri.Sinirla(.5f)); Assert.AreEqual(-.7f, SesSiniri.Sinirla(-.7f));
+            float once = .7f; for (float x = .75f; x < 4f; x += .05f) { float y = SesSiniri.Sinirla(x); Assert.Greater(y, once - 1e-6f); Assert.Less(y, 1f); Assert.AreEqual(-y, SesSiniri.Sinirla(-x), 1e-6f); once = y; }
+        }
+
         [UnityTest]
         public IEnumerator BrakeEnergy_PushesCar_MoreWithBetterEnergyClass()
         {

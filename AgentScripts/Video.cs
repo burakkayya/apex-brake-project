@@ -28,7 +28,7 @@ public static class Video
         var a = Bul<MainScreen>(); var q = s.Split(':');
         switch (q[0]) { case "araba": a.StepCar(int.Parse(q[1])); break; case "gun": a.OpenDaily(); break; case "gunkapa": a.DailyPage.Close(); break; case "harita": a.OpenMap(); break; case "haritakapa": a.Map.Close(); break; case "dunyalar": a.OpenWorlds(); break; case "sec": a.Worlds.Sec(int.Parse(q[1])); break; case "dunyakapa": a.Worlds.Close(); break; case "al": a.cards[int.Parse(q[1])].button.onClick.Invoke(); break; case "yaris": a.PressRace(); break; }
     }
-    static void Pilot(RaceManager r) { var p = ApexBrake.Simulation.BotProfile.Master(); p.MistakeChance = 0f; p.HeroChance = 1f; r.playerAutopilotProfile = p; r.playerAutopilot = true; }
+    static void Pilot(RaceManager r) { var p = ApexBrake.Simulation.BotProfile.Master(); p.MistakeChance = 0f; p.HeroChance = .3f; r.playerAutopilotProfile = p; r.SetPlayerAutopilot(true); }
     static void Yuklendi(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { var r = Bul<RaceManager>(); if (r != null) Pilot(r); }
     static bool Hazir(RaceManager r) => r != null && r.Player != null && r.State == RaceState.Racing;
 
