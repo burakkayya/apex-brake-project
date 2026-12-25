@@ -86,7 +86,7 @@ namespace ApexBrake.Racing
             _startDelay = (0.05f + 0.35f * _rnd.NextFloat()) * (1.3f - p.Skill);
             _wanderPeriod = 4f + 5f * _rnd.NextFloat();
             _wanderPhase = 2f * Mathf.PI * _rnd.NextFloat();
-            _brakeGuess = ReferenceBrake * (0.85f + 0.15f * p.Skill) * (1f + 0.03f * Form);
+            _brakeGuess = ReferenceBrake * (0.85f + 0.15f * p.Skill) * (1f + 0.05f * Form);
 
             int n = Track != null && Track.Layout != null ? Track.Layout.PieceCount : 0;
             _grip = new float[n]; _shift = new float[n]; _hero = new bool[n]; _mistake = new bool[n]; _counted = new bool[n];
@@ -94,7 +94,7 @@ namespace ApexBrake.Racing
             for (int k = 0; k < n; k++)
             {
                 float noise = (_rnd.NextFloat() + _rnd.NextFloat() - 1f);           // −1..+1, ortaya yığılı
-                float g = ReferenceGrip * p.Courage * (1f + 0.04f * Form) * (1f + spread * noise);
+                float g = ReferenceGrip * p.Courage * (1f + 0.06f * Form) * (1f + spread * noise);
                 float shift = (_rnd.NextFloat() * 2f - 1f) * (1f - p.Skill) * 6f;
                 float roll = _rnd.NextFloat();
                 float kind = _rnd.NextFloat(), amount = _rnd.NextFloat();

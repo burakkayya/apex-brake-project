@@ -26,7 +26,7 @@ public static class Video
     static void YapIc(string s)
     {
         var a = Bul<MainScreen>(); var q = s.Split(':');
-        switch (q[0]) { case "harita": a.OpenMap(); break; case "haritakapa": a.Map.Close(); break; case "dunyalar": a.OpenWorlds(); break; case "sec": a.Worlds.Sec(int.Parse(q[1])); break; case "dunyakapa": a.Worlds.Close(); break; case "al": a.cards[int.Parse(q[1])].button.onClick.Invoke(); break; case "yaris": a.PressRace(); break; }
+        switch (q[0]) { case "araba": a.StepCar(int.Parse(q[1])); break; case "gun": a.OpenDaily(); break; case "gunkapa": a.DailyPage.Close(); break; case "harita": a.OpenMap(); break; case "haritakapa": a.Map.Close(); break; case "dunyalar": a.OpenWorlds(); break; case "sec": a.Worlds.Sec(int.Parse(q[1])); break; case "dunyakapa": a.Worlds.Close(); break; case "al": a.cards[int.Parse(q[1])].button.onClick.Invoke(); break; case "yaris": a.PressRace(); break; }
     }
     static void Pilot(RaceManager r) { var p = ApexBrake.Simulation.BotProfile.Master(); p.MistakeChance = 0f; p.HeroChance = 1f; r.playerAutopilotProfile = p; r.playerAutopilot = true; }
     static void Yuklendi(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { var r = Bul<RaceManager>(); if (r != null) Pilot(r); }
@@ -34,8 +34,8 @@ public static class Video
 
     static IEnumerator Akis()
     {
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded += Yuklendi; UnityEngine.SceneManagement.SceneManager.LoadScene("Boot"); yield return null; Basla("a", 36f);
-        var l = new (float, string)[] { (5.6f, "dunyalar"), (7.0f, "sec:2"), (7.9f, "sec:3"), (8.8f, "sec:1"), (9.6f, "dunyakapa"), (10.2f, "harita"), (12.4f, "haritakapa"), (13.2f, "al:0"), (14.0f, "al:1"), (14.8f, "al:2"), (16.0f, "yaris") };
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += Yuklendi; UnityEngine.SceneManagement.SceneManager.LoadScene("Boot"); yield return null; Basla("a", 40f);
+        var l = new (float, string)[] { (5.4f, "araba:1"), (6.4f, "araba:1"), (7.4f, "araba:-1"), (8.0f, "araba:-1"), (9.0f, "gun"), (11.4f, "gunkapa"), (12.0f, "harita"), (14.2f, "haritakapa"), (14.9f, "al:0"), (15.6f, "al:3"), (16.6f, "yaris") };
         foreach (var (t, s) in l) { while (Gecen < t) yield return null; Yap(s); }
         while (!Bitti) yield return null; Bit("a");
         var r = Bul<RaceManager>(); var o = Bul<RaceSession>(); float t0;

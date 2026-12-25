@@ -240,6 +240,7 @@ namespace ApexBrake.Tests.PlayMode
             }, res, null, 250f);
             Log($"slide-then-brake: deviation 4 s after exit {devAfter:F2} m");
             Assert.IsFalse(res[0].LeftRoad);
+            Assert.Less(res[0].MaxSlip, 40f, "virajda fren arabayı kaydırır ama döndürmez");
             Assert.Less(devAfter, 1f);
         }
 

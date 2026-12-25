@@ -48,6 +48,8 @@ namespace ApexBrake.Racing
         /// <summary>Kademeli start: oyuncu en arkada (startDistance), botlar önünde birer gridStagger arayla (en güçlü bot en önde).</summary>
         public bool playerStartsLast = true;
         public float gridStagger = 10f;
+        /// <summary>Rakiplerin start sırası her yarışta tohumdan karışır (güçlüler çoğunlukla önde). Patron yarışında patron hep en öndedir.</summary>
+        [System.NonSerialized] public bool mixGrid;
         [Tooltip("Yarışçı sayısı (en çok 5; testler için daha az)")]
         public int racerCount = RacerCount;
         [Tooltip("Ev şeritleri (dizin = yarışçı); boşsa 2,0,1,3,4")]
@@ -275,6 +277,7 @@ namespace ApexBrake.Racing
             SetAllCollisions(true);
             _planner.Reset();
             CurrentSeed = raceSeed != 0 ? raceSeed : (int)(NextSeed() & 0x7fffffff) | 1;
+            MixGrid();
             foreach (var e in _racers)
             {
                 e.Finished = false; e.FinishTime = 0f; e.IsOut = false; e.OutReason = OutReason.None; e.IsRespawning = false;
@@ -301,11 +304,19 @@ namespace ApexBrake.Racing
             Restarted?.Invoke();
         }
 
+        readonly int[] _slot = new int[8];
+        void MixGrid()
+        {
+            var rng = new System.Random(CurrentSeed); int n = Mathf.Min(_racers.Count, _slot.Length); var key = new double[n];
+            for (int i = 0; i < n; i++) { _slot[i] = i; key[i] = i + (mixGrid ? rng.NextDouble() * 2.4 : 0.0); }
+            for (int i = 1; i < n; i++) { int s = 1; for (int j = 1; j < n; j++) if (key[j] < key[i]) s++; _slot[i] = s; }
+        }
+
         /// <summary>Yarışçının start mesafesi: oyuncu en arkada, bot 1 (Usta) en önde.</summary>
         public float GridDistance(int racer)
         {
             if (!playerStartsLast || racer == PlayerIndex) return startDistance;
-            return startDistance + gridStagger * (_racers.Count - racer);
+            return startDistance + gridStagger * (_racers.Count - (racer < _slot.Length ? _slot[racer] : racer));
         }
 
         void Place(RacerEntry e, float distance)

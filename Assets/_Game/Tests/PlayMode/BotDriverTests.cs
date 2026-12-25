@@ -211,12 +211,13 @@ namespace ApexBrake.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Reckless_GoesOutOnSomeSeeds()
+        public IEnumerator Reckless_MakesMistakes_ButMostlyFinishes()
         {
             var rs = new List<Runner>();
             yield return Solo("Reckless8", BotProfile.Reckless, EightSeeds, rs);
             int outs = rs.Count(r => r.Out);
-            Assert.That(outs, Is.InRange(1, 7), Describe(rs));
+            Assert.That(outs, Is.InRange(0, 4), "rakiplerin çoğu yarışı bitirir; " + Describe(rs));
+            Assert.GreaterOrEqual(rs.Sum(r => r.Bot.MistakeCount) + outs, 3, "ama hata yapar; " + Describe(rs));
         }
 
         [UnityTest]
@@ -304,7 +305,7 @@ namespace ApexBrake.Tests.PlayMode
         {
             var winners = new List<string>();
             var log = new List<string>();
-            using (var rig = new RaceRig(GrayboxLayouts.Race, m => m.raceSeed = 0))
+            using (var rig = new RaceRig(GrayboxLayouts.Race, m => { m.raceSeed = 0; m.mixGrid = true; }))
             {
                 for (int race = 0; race < 6; race++)
                 {
@@ -326,6 +327,7 @@ namespace ApexBrake.Tests.PlayMode
             using (var rig = new RaceRig(new[] { "Straight100", "Straight100", "Straight100", "Straight100", "Straight100", "Straight100", "Straight100", "Straight100" }, m =>
             {
                 m.racerCount = 2;
+                m.playerAutopilot = true;            // çizgiyi oyuncu seçer; burada sürücüsü geçişi kendi planlar
                 m.homeLanes = new[] { 2, 2 };
                 m.racerUpgrades = new[] { VehicleUpgrades.Base, new VehicleUpgrades { Engine = 0.8f, TopSpeed = 0.6f, Tire = 1f } };
                 m.raceSeed = 5;

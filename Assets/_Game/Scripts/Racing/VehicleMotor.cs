@@ -236,7 +236,12 @@ namespace ApexBrake.Racing
                 {
                     float axle = IsFront(i) ? config.frontBrakeShare : 1f - config.frontBrakeShare;
                     brake = config.brakeForce * BrakePressure * axle * 0.5f * config.wheelRadius;
-                    if (config.abs && wheels[i].GetGroundHit(out var h) && h.forwardSlip > config.absSlip) brake *= 0.5f;
+                    if (config.abs && wheels[i].GetGroundHit(out var h))
+                    {
+                        if (h.forwardSlip > config.absSlip) brake *= 0.5f;
+                        // Viraj ABS'i: arka lastik yan yükünü taşırken frene kalan pay sürtünme çemberinden gelir; yoksa arka kilitlenip savrulur.
+                        if (!IsFront(i)) { float yan = h.sidewaysSlip / config.sideExtremumSlip; brake *= Mathf.Sqrt(Mathf.Max(0f, 1f - yan * yan)); }
+                    }
                 }
                 wheels[i].brakeTorque = brake;
             }
