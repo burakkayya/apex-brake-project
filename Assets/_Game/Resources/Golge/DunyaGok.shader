@@ -24,7 +24,8 @@ Shader "ApexBrake/Dunya/Gok"
             {
                 float3 d = normalize(i.d); float2 u = DnGokUV(float3(d.x, max(d.y, 0.0004), d.z)); float3 k = SAMPLE_TEXTURE2D_LOD(_DnGok, sampler_DnGok, u, 0).rgb;
                 float a = atan2(d.x, d.z) - _DnSimsek.y; a = atan2(sin(a), cos(a)); k += _DnSimsek.x * float3(.75, .9, 1.25) * exp(-a * a * 14.) * exp(-max(d.y, 0.) * 6.) * (.3 + k * 2.);
-                return half4(DnTon(k, i.p), 1);
+                half g = saturate(dot(d, _DnGunes.xyz)); g *= g; g *= g; half gun = 0.10h * g * g + 0.24h * DnSs(0.91h, 0.995h, dot(d, _DnGunes.xyz));   // güneşin çevresi ışır
+                return half4(DnTon(k, i.p), DnIsima(gun + 0.5h * saturate(_DnSimsek.x), 0.0h));
             }
             ENDHLSL
         }

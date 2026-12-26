@@ -67,9 +67,9 @@ Shader "ApexBrake/Dunya/Araba"
                 {
                     half esik = i.c.r, dolu = DnSs(esik - 0.03h, esik + 0.03h, _Isik.y * 1.04h) * step(0.004h, _Isik.y) * step(esik, 0.98h);
                     half3 r = half3(0.50h, 0.006h, 0.005h) + half3(2.0h, 0.01h, 0.10h) * _Isik.x; r = lerp(r, half3(2.9h, 1.02h, 0.07h) * (0.75h + 0.25h * _Isik.x), dolu * 0.92h); r = lerp(r, half3(4.2h, 2.7h, 1.0h), _Isik.z * dolu);
-                    r *= 0.72h + 0.28h * nv; return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), 1);
+                    r *= 0.72h + 0.28h * nv; return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), DnIsima(0.30h + 0.55h * max(_Isik.x, dolu * 0.6h + _Isik.z * dolu), i.sis.a));
                 }
-                if (s == 5) return half4(DnTon(lerp(a * (1.6h + 0.8h * _DnGece.y), i.sis.rgb, i.sis.a), i.p), 1);
+                if (s == 5) return half4(DnTon(lerp(a * (1.6h + 0.8h * _DnGece.y), i.sis.rgb, i.sis.a), i.p), DnIsima(max(a.r, max(a.g, a.b)) * (0.45h + 0.45h * _DnGece.y), i.sis.a));
                 #endif
                 half lod = 1.6h, f0 = 0.045h, fk = 0.70h, dagit = 1.0h, parla = 1.0h, sedef = 0.0h, genis = 1.0h; half3 rf = 1.0h, isima = 0.0h; bool metal = false;
                 if (s == 0)
@@ -114,9 +114,10 @@ Shader "ApexBrake/Dunya/Araba"
                 #else
                     half3 r = a * (gun + orta) * dagit * (1.0h - f * (metal ? 0.0h : 1.0h));
                     r += yan * rf * f * (0.30h + 0.70h * ao) * 1.08h; if (parla > 0.5h || metal) { r += keskin * (metal ? rf : 1.0h); r += gun * lerp(a, 1.0h, metal ? 0.0h : 0.12h) * nh2 * nh2 * (metal ? 1.6h : 0.75h) * parla * temiz * genis; }   // dar vernik ışığı + geniş metalik ışık
-                    if (s == 6) { half k = _Isik.w; r += half3(3.4h, 0.34h, 0.02h) * k * k + half3(1.6h, 1.3h, 0.5h) * k * k * k * k * k; }   // kızaran disk
+                    half isi = saturate(max(keskin.r, max(keskin.g, keskin.b)) * 0.22h) * (parla > 0.5h ? 0.6h : 0.0h) + max(isima.r, max(isima.g, isima.b)) * 0.5h;   // boyada güneş pırıltısı, ışıyan desen
+                    if (s == 6) { half k = _Isik.w; isi = k * k; r += half3(3.4h, 0.34h, 0.02h) * k * k + half3(1.6h, 1.3h, 0.5h) * k * k * k * k * k; }   // kızaran disk
                     r += isima * temiz;
-                    return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), 1.0h);
+                    return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), DnIsima(isi, i.sis.a));
                 #endif
             }
             ENDHLSL

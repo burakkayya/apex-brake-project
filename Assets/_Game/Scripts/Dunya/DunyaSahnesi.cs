@@ -253,6 +253,7 @@ namespace ApexBrake.Dunya
             for (int i = 0; i < KatmanUzaklik.Length; i++) u[KatmanUfak + i] = KatmanUzaklik[i];
             c.layerCullDistances = u;
             if (_hava == null) _hava = DunyaHava.Kur(transform, Bolum, c.transform);
+            Parilti.Bagla(c, Bolum.Gunes);
         }
 
         void LateUpdate() => Canlandir(Time.time, Time.deltaTime);

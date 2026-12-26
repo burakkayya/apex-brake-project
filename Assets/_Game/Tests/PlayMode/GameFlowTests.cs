@@ -407,6 +407,32 @@ namespace ApexBrake.Tests.PlayMode
             Assert.GreaterOrEqual(birak, 2, "yarışta fren yapılıp bırakıldı"); Assert.Less(enFov, .5f, "görüş açısı tek karede sıçramaz");
         }
 
+        /// <summary>Kısa bir fren dokunuşunda kamera yukarı sıçramaz; uzun frende yine yükselip virajı gösterir.</summary>
+        [UnityTest]
+        public IEnumerator Camera_ShortBrakeTap_BarelyRises_LongBrakeStillRises()
+        {
+            S.State.TutorialDone = true; var sonuc = new List<string>(); float[] sure = { .12f, .25f, 1.1f }, yuk = new float[3], hiz = new float[3];
+            for (int i = 0; i < 3; i++)
+            {
+                SceneFlow.StartRace(S, 1);
+                yield return i == 0 ? WaitScene(SceneFlow.Race) : null; yield return null; yield return null;
+                if (i > 0) { yield return Load(SceneFlow.Race); yield return null; }
+                var race = Object.FindAnyObjectByType<RaceSession>().race; var cam = Object.FindAnyObjectByType<ChaseCameraRig>().transform; var input = Object.FindAnyObjectByType<TouchBrakeInput>();
+                Time.captureDeltaTime = 1f / 60f;
+                try
+                {
+                    float t = 0f; while (t < 2.2f) { yield return null; if (race.State == RaceState.Racing) t += Time.deltaTime; }
+                    float Y() => cam.position.y - race.Player.Motor.transform.position.y;
+                    float bas = Y(), once = bas; input.ForceBrake = true;
+                    for (t = 0f; t < 1.6f; t += Time.deltaTime) { if (t >= sure[i]) input.ForceBrake = false; yield return null; float y = Y(); yuk[i] = Mathf.Max(yuk[i], y - bas); hiz[i] = Mathf.Max(hiz[i], (y - once) / Time.deltaTime); once = y; }
+                }
+                finally { Time.captureDeltaTime = 0f; input.ForceBrake = false; }
+                sonuc.Add($"{sure[i]:0.00} sn fren: +{yuk[i]:0.00} m, en hızlı {hiz[i]:0.0} m/sn");
+            }
+            Debug.Log("[Kamera] " + string.Join(" | ", sonuc));
+            Assert.Less(yuk[0], .15f, "dokunuşta kamera yerinde kalır"); Assert.Less(yuk[1], .45f, "kısa frende hafif yükselir"); Assert.Greater(yuk[2], 1.3f, "uzun frende viraj görünür");
+        }
+
         [UnityTest]
         public IEnumerator Tutorial_NotShown_WhenDone()
         {

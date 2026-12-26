@@ -370,6 +370,7 @@ MonoBehaviour:
   brakeLookHeight: -0.85
   riseTime: 0.3
   fallTime: 0.75
+  holdForRise: 0.65
   cornerRise: 0.35
   cornerSeconds: 2.2
   pathLook: 0.45

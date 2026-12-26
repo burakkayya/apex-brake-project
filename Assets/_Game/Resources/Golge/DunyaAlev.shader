@@ -7,7 +7,7 @@ Shader "ApexBrake/Dunya/Alev"
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+4" "RenderPipeline" = "UniversalPipeline" }
         Pass
         {
-            Tags { "LightMode" = "UniversalForward" } Cull Off ZWrite Off Blend One OneMinusSrcAlpha
+            Tags { "LightMode" = "UniversalForward" } Cull Off ZWrite Off Blend One OneMinusSrcAlpha, Zero OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma target 3.0
             #pragma vertex V

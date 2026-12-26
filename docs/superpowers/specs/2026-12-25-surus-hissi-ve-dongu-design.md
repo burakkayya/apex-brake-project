@@ -72,3 +72,11 @@ Kullanıcı: "Spoilerlar çok kötü, oynanış keyifsiz ve zorluğu yok, araçl
 - **Çevre ve pist birlikte değişir:** `LevelCatalog` parça dizisi değişirse `ArtSource/bolumler/bolumler.json` da değişmeli, sonra `aktar.py <klasör> dünya:bölüm …` ve `unitypaket.py <klasör> dünya …`. 28 bölümde rampa sonrası düzlük uzatılmış, çevre eski yerinde kalmıştı (binalar yolda); düzeltildi. Koruma: `WorldRoadTests.EveryLevel_SceneryIsLaidOutForItsOwnTrack`, ayrıntı: `AgentScripts/yol_bos_mu.py`.
 - **Gevşek kenar daralan yolda incelir** (`TrackPieceGeometry.Shoulder`): 3 / 2,4 / 2,1 m.
 - **Kamera itmeleri yumuşak girer:** enerji boşalması kadrajı itiş sürdükçe açık tutar (0,4 sn'de açılır, 0,7 sn'de toplanır), vites itmesi ve temas sarsıntısı da birkaç karede büyür. Fren bırakılınca görüş açısı tek karede 5–7° sıçrıyordu, artık 0,1°'nin altında. Koruma: `GameFlowTests.Camera_EasesAfterBrakeRelease_WithoutJolt`; ölçüm: `AgentScripts/KameraIz.cs` + `kamera_ozet.py`.
+- **Kısa fren kamerayı kaldırmaz:** yükselme frene basma süresiyle büyür (`ChaseCameraRig.holdForRise` 0,65 sn). 0,12 sn'lik dokunuş 1,07 m yerine 0,05 m, uzun fren eskisi gibi 2,6 m kaldırır.
+
+## Ek (2026-12-27): ışık ve yüzey
+Kullanıcı bir listeden istedi: Normal, Roughness, Shadows, AO, Volumetric, Bloom, ACES. Gölge, AO (köşe başına pişmiş) ve ACES zaten vardı.
+
+- **Bloom ve güneş huzmesi:** `Parilti` + `DunyaParilti.shader`. HDR yok; ışıyan yüzey görüntünün alfasına 1 − ışıma yazar (`DnIsima`), yalnız onlar taşar: kar, bulut, beyaz duvar parlamaz. Yeni bir gölgelendirici opaksa alfaya 1, toplamalıysa 0 yazmalı. Huzme güneş kadrajdayken çıkar; iki geçişli süpürme (rastgele örnekleme kare deseni yapıyordu).
+- **Kabartma ve pürüz:** `DunyaYol.shader` yüzey dokusunun eğimini ve tona göre pürüzü yakında uygular; güç dünya başına `DunyaYol.Kabarti`. Zemin (`_ZEMIN`) hafif kabarır. Bina, ağaç ve araba düz renkli kalır: tarz bu.
+- **Maliyet:** ışıma ve huzme bilgisayarda 0,1 ms (`AgentScripts/PariltiOlc.cs`, aynı yarışta aç/kapa). Telefonda ölçülmedi.

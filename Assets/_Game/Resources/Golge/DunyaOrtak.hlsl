@@ -76,6 +76,17 @@ half3 DnTon(float3 q, float4 ekran)
     return DnLin(saturate(q));
 }
 
+// Işıma payı (0..1): görüntünün alfasına 1 - pay yazılır, Parilti geçişi yalnız bunları çevreye taşırır.
+half DnIsima(half g, half sis) { return 1.0h - saturate(g) * (1.0h - 0.75h * sis); }
+
+// Pürüzü değişen yüzeyde güneş parlaması (GGX, dağınık ışıkla aynı ölçek)
+half DnParlama(half3 n, half3 v, half nl, half puruz)
+{
+    half3 h = normalize(v + _DnGunes.xyz); half a = puruz * puruz, a2 = a * a, nh = saturate(dot(n, h)), vh = saturate(dot(v, h)), nv = max(dot(n, v), 0.05h);
+    half d = nh * nh * (a2 - 1.0h) + 1.0h, g = lerp(2.0h * nl * nv, nl + nv, a);
+    return min(a2 / (d * d + 1e-3h) * 0.5h / max(g, 0.05h) * (0.04h + 0.96h * exp2((-5.55473h * vh - 6.98316h) * vh)), 2.0h);
+}
+
 // ---- gölge ve derinlik geçişleri ----
 float3 _LightDirection;
 struct DnDerin { float4 p : SV_POSITION; };

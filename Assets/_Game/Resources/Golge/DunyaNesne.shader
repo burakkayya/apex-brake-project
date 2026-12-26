@@ -47,11 +47,16 @@ Shader "ApexBrake/Dunya/Nesne"
                 #ifdef _ZEMIN
                     half z1 = DnGurultu(i.w.xz * 0.35) * 0.6h + DnGurultu(i.w.xz * 1.3 + 37.0) * 0.4h;
                     half z2 = SAMPLE_TEXTURE2D(_DnGurultu, sampler_DnGurultu, i.w.xz * 0.36).g;
-                    a *= 0.90h + 0.20h * z1 + (z2 - 0.5h) * 0.22h * DnSs(26.0h, 3.0h, length(i.w - _WorldSpaceCameraPos));
+                    half yakin = DnSs(26.0h, 3.0h, length(i.w - _WorldSpaceCameraPos)); a *= 0.90h + 0.20h * z1 + (z2 - 0.5h) * 0.22h * yakin;
+                    if (yakin > 0.01h)      // hafif kabartma: toprak ve çim yakında düz levha gibi durmaz
+                    {
+                        float2 u = i.w.xz * 0.21; half k0 = SAMPLE_TEXTURE2D_LOD(_DnGurultu, sampler_DnGurultu, u, 1.0).g;
+                        n = normalize(n + half3(k0 - SAMPLE_TEXTURE2D_LOD(_DnGurultu, sampler_DnGurultu, u + float2(0.03, 0), 1.0).g, 0.0h, k0 - SAMPLE_TEXTURE2D_LOD(_DnGurultu, sampler_DnGurultu, u + float2(0, 0.03), 1.0).g) * (0.55h * yakin));
+                    }
                 #endif
                 half ndl = saturate(dot(n, _DnGunes.xyz)); half g = ndl > 0.0h ? DnGolgeAl(i.w) : 0.0h;
                 half3 gun = _DnGunesRenk.rgb * (ndl * g), r = a * gun, orta = DnOrtam(n, ao), v = normalize(_WorldSpaceCameraPos - i.w);
-                half c1 = 1.0h - saturate(dot(n, v)), c5 = c1 * c1; c5 *= c5 * c1;
+                half c1 = 1.0h - saturate(dot(n, v)), c5 = c1 * c1, isi = 0.0h; c5 *= c5 * c1;
                 #ifdef _ARABA
                     r += a * orta;
                     float3 y = reflect(-v, n); half f = 0.045h + 0.62h * c5;
@@ -65,15 +70,16 @@ Shader "ApexBrake/Dunya/Nesne"
                     {
                         float3 y = reflect(-v, n); r += DnYansima(y, 0.5h) * (0.16h + 0.84h * c5) * (0.3h + 0.7h * ao);
                         float3 ic = floor(i.w / float3(2.6, 3.1, 2.6)); half h = frac(sin(dot(ic, float3(12.9, 78.2, 37.7))) * 43758.5);
-                        r += _DnGece.x * step(0.52h, h) * step(abs(n.y), 0.5h) * lerp(half3(1.0h, 0.56h, 0.20h), half3(1.0h, 0.80h, 0.50h), frac(h * 7.0h));
+                        half yan = _DnGece.x * step(0.52h, h) * step(abs(n.y), 0.5h); isi = yan * 0.11h;
+                        r += yan * lerp(half3(1.0h, 0.56h, 0.20h), half3(1.0h, 0.80h, 0.50h), frac(h * 7.0h));
                     }
-                    else if (sinif == 2) r += _DnGece.y * half3(5.0h, 4.4h, 3.2h);
-                    else if (sinif == 3) r += _DnGece.z * a * half3(2.6h, 2.2h, 2.0h);
+                    else if (sinif == 2) { r += _DnGece.y * half3(5.0h, 4.4h, 3.2h); isi = _DnGece.y * 0.85h; }
+                    else if (sinif == 3) { r += _DnGece.z * a * half3(2.6h, 2.2h, 2.0h); isi = _DnGece.z * 0.75h * max(a.r, max(a.g, a.b)); }
                     else if (sinif == 5) { float3 y = reflect(-v, n); y.y = abs(y.y); r += min(DnYansima(y, 4.0h), 1.1h) * (0.04h + 0.70h * c5) * (0.55h + 0.45h * DnGurultu(i.w.xz * 0.25)); }
                     half mx = max(a.r, max(a.g, a.b)), mn = min(a.r, min(a.g, a.b));
-                    r += a * (_DnAyar.w * DnSs(0.35h, 0.8h, mx) * DnSs(0.55h, 0.9h, (mx - mn) / max(mx, 0.01h)));
+                    half canli = _DnAyar.w * DnSs(0.35h, 0.8h, mx) * DnSs(0.55h, 0.9h, (mx - mn) / max(mx, 0.01h)); r += a * canli; isi = max(isi, saturate(canli * 0.35h));
                 #endif
-                return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), 1.0h);
+                return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), DnIsima(isi, i.sis.a));
             }
             ENDHLSL
         }

@@ -50,13 +50,15 @@ public static class Video
         t0 = Gecen; while (Gecen < t0 + 4.2f && !Bitti) yield return null; var p = Bul<RewardPanel>(); if (p != null) p.Next();
         t0 = Gecen; while (Gecen < t0 + 4f && !Bitti) yield return null; var y = Bul<NewWorldPanel>(); if (y != null) y.Go(); while (!Bitti) yield return null; Bit("b");
     }
-    static IEnumerator Dunyalar(int ilk, int son, float sn)
+    static readonly int[] Bolumler = { 6, 4, 8, 10, 5, 9, 3, 10, 7, 8, 5, 6, 9, 7, 8, 10, 9 };
+    /// secim: "dünya:bölüm:başlangıç metresi,…" ; dünya başına bir çekim (d<dünya>)
+    static IEnumerator Dunyalar(string secim, float sn)
     {
-        int[] bolum = { 6, 4, 8, 10, 5, 9, 3, 10, 7, 8, 5, 6, 9, 7, 8, 10, 9 };
-        for (int w = ilk; w <= son; w++)
+        foreach (var s in secim.Split(','))
         {
-            var o = Bul<RaceSession>(); var r = Bul<RaceManager>(); Pilot(r); o.world = w; typeof(RaceSession).GetProperty("PlayerCar").SetValue(o, (w - 1) * 5 + (w * 2) % 5); Time.captureFramerate = 0; Time.timeScale = 1f; o.Load(bolum[w - 1]); yield return null; yield return null; Time.timeScale = 3f;
-            while (!Hazir(r) || r.Player.Distance < 70f) yield return null;
+            var q = Array.ConvertAll(s.Split(':'), int.Parse); int w = q[0];
+            var o = Bul<RaceSession>(); var r = Bul<RaceManager>(); Pilot(r); o.world = w; typeof(RaceSession).GetProperty("PlayerCar").SetValue(o, (w - 1) * 5 + (w * 2) % 5); Time.captureFramerate = 0; Time.timeScale = 1f; o.Load(q[1]); yield return null; yield return null; Time.timeScale = 3f;
+            while (!Hazir(r) || r.Player.Distance < q[2]) yield return null;
             Basla("d" + w, sn); while (!Bitti) yield return null; Bit("d" + w);
         }
     }
@@ -68,5 +70,6 @@ public static class Video
         System.IO.Directory.CreateDirectory("Logs/video"); System.IO.File.Delete("Logs/video/hepsi.txt"); EditorApplication.update += f; return "kuruldu";
     }
     public static string AkisBasla() => Sur(Akis());
-    public static string DunyaBasla(int ilk, int son, float sn) => Sur(Dunyalar(ilk, son, sn));
+    public static string DunyaBasla(int ilk, int son, float sn) { var l = new System.Collections.Generic.List<string>(); for (int w = ilk; w <= son; w++) l.Add($"{w}:{Bolumler[w - 1]}:70"); return Sur(Dunyalar(string.Join(",", l), sn)); }
+    public static string SecBasla(string secim, float sn) => Sur(Dunyalar(secim, sn));
 }

@@ -26,9 +26,9 @@ Shader "ApexBrake/Dunya/Parlak"
                     half kn = 1.0h - i.en * i.en; i.c.rgb *= kn * kn;
                 #endif
                 #ifdef _TOPLAMALI
-                    return half4(i.c.rgb * (1.0h - i.sis.a) * _DnAyar.x, 1);
+                    return half4(i.c.rgb * (1.0h - i.sis.a) * _DnAyar.x, 0);
                 #else
-                    return half4(DnTon(lerp(i.c.rgb, i.sis.rgb, i.sis.a), i.p), 1);
+                    return half4(DnTon(lerp(i.c.rgb, i.sis.rgb, i.sis.a), i.p), DnIsima((max(i.c.r, max(i.c.g, i.c.b)) - 0.75h) * 0.7h, i.sis.a));
                 #endif
             }
             ENDHLSL

@@ -34,6 +34,8 @@ namespace ApexBrake.Racing
         public float brakeFov = -10f, brakeLookHeight = -0.85f;
         [Tooltip("Yükselme ve geri alçalma süresi (sn)")]
         public float riseTime = 0.3f, fallTime = 0.75f;
+        [Tooltip("Fren bu kadar basılı kalınca kamera tam yükselir (sn): kısa dokunuşta yerinde kalır; bırakınca pay iki kat hızlı biter")]
+        public float holdForRise = 0.65f;
         [Range(0f, 1f), Tooltip("Fren yokken, yaklaşan viraj için yükselme payı")]
         public float cornerRise = 0.35f;
         public float cornerSeconds = 2.2f;
@@ -97,7 +99,7 @@ namespace ApexBrake.Racing
         float _yaw, _yawVel;
         Vector3 _pos, _posVel;
         bool _snap = true;
-        float _trauma, _sars, _rise, _riseVel, _release, _releaseVel, _roll, _rollVel, _look, _lookVel; float _edge;
+        float _trauma, _sars, _hold, _rise, _riseVel, _release, _releaseVel, _roll, _rollVel, _look, _lookVel; float _edge;
         /// <summary>Sakin kamera (Ayarlar): yatma, sarsıntı ve görüş açısı değişimi küçülür.</summary>
         public static bool Sakin => GameSettings.CalmOn;
         /// <summary>Kameranın yükselme miktarı (0..1).</summary>
@@ -198,8 +200,9 @@ namespace ApexBrake.Racing
             if (!_out) _yaw = Mathf.SmoothDampAngle(_yaw, yawWant, ref _yawVel, yawSmooth, Mathf.Infinity, dt);
 
             float calm = Sakin ? 0.35f : 1f, calmRise = Sakin ? 0.5f : 1f;
-            // Yükselme: fren basıncı kadar; fren yokken yaklaşan viraj için bir kısmı
-            float press = braking ? motor.BrakePressure : 0f, near = racing && !_out && !_finished ? CornerNear(speed) * cornerRise : 0f;
+            // Yükselme: fren ne kadar uzun basılı kalırsa o kadar; fren yokken yaklaşan viraj için bir kısmı
+            _hold = Mathf.MoveTowards(_hold, braking ? 1f : 0f, dt / Mathf.Max(0.01f, holdForRise) * (braking ? 1f : 2f));
+            float press = _hold * _hold * (3f - 2f * _hold), near = racing && !_out && !_finished ? CornerNear(speed) * cornerRise : 0f;
             float riseWant = Mathf.Max(press, near);
             _rise = Mathf.SmoothDamp(_rise, riseWant, ref _riseVel, riseWant > _rise ? riseTime : fallTime, Mathf.Infinity, dt);
             // Enerji itişi: kadraj itiş boyunca açık kalır, bitince toplanır. Fren alçalmasıyla aynı yönde akar, ileri geri vurmaz.
@@ -351,7 +354,7 @@ namespace ApexBrake.Racing
             _offset = slowOffset; _offsetVel = Vector3.zero;
             _fov = fovSlow; _fovVel = 0f;
             _shift = _shiftVel = _dutch = _dutchVel = _lift = _liftVel = 0f;
-            _rise = _riseVel = _release = _releaseVel = _fovKick = _kick = _kickVel = _roll = _rollVel = _look = _lookVel = _trauma = _sars = 0f;
+            _rise = _riseVel = _release = _releaseVel = _fovKick = _kick = _kickVel = _roll = _rollVel = _look = _lookVel = _trauma = _sars = _hold = 0f;
             _pos = t.position + Quaternion.Euler(0f, _yaw, 0f) * _offset; _posVel = Vector3.zero;
             _wasAir = false; _minAirVy = 0f;
         }

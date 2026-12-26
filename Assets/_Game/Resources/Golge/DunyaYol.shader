@@ -62,12 +62,22 @@ Shader "ApexBrake/Dunya/Yol"
 
                 half tane = SAMPLE_TEXTURE2D(_DnGurultu, sampler_DnGurultu, i.w.xz * 0.36).g; a *= 1.0h + (tane - 0.5h) * _Ek.x * uzak;
 
-                half3 n = normalize(i.n), v = normalize(_WorldSpaceCameraPos - i.w); half ndl = saturate(dot(n, _DnGunes.xyz)), g = ndl > 0.0h ? DnGolgeAl(i.w) : 0.0h; half3 gun = _DnGunesRenk.rgb * (ndl * g);
+                // kabartma: doku tonunun ve tekerlek izinin eğimi yüzeyi büker; pürüz tona ve parlaklığa göre değişir
+                half3 n = normalize(i.n), v = normalize(_WorldSpaceCameraPos - i.w); half yakin = DnSs(46.0h, 10.0h, length(i.w - _WorldSpaceCameraPos));
+                if (yakin > 0.01h)
+                {
+                    const float E = 0.09; float lod = max(1.5, log2(mp / 0.03125) + 0.6); float2 u0 = float2(l / 16.0 + 0.5, s / 32.0);      // yumuşak seviyeden: yakında doku kareleri görünmez
+                    half h0 = SAMPLE_TEXTURE2D_LOD(_Yuzey, sampler_Yuzey, u0, lod).r, hx = SAMPLE_TEXTURE2D_LOD(_Yuzey, sampler_Yuzey, u0 + float2(E / 16.0, 0), lod).r - h0, hs = SAMPLE_TEXTURE2D_LOD(_Yuzey, sampler_Yuzey, u0 + float2(0, E / 32.0), lod).r - h0;
+                    float det = dx.x * dy.y - dx.y * dy.x; float3 wx = ddx(i.w), wy = ddy(i.w); half3 T = normalize((wx * dy.y - wy * dx.y) * sign(det) + 1e-6), B = normalize((wy * dx.x - wx * dy.x) * sign(det) + 1e-6);
+                    n = normalize(n - (T * hx + B * hs) * (2.0h * _R0.a * yakin * (1.0h - 0.6h * ort)));
+                }
+                half puruz = clamp(0.80h - 0.50h * parlak + (0.5h - t.r) * 0.45h, 0.24h, 0.95h);
+                half ndl = saturate(dot(n, _DnGunes.xyz)), g = ndl > 0.0h ? DnGolgeAl(i.w) : 0.0h; half3 gun = _DnGunesRenk.rgb * (ndl * g);
                 half c1 = 1.0h - saturate(dot(n, v)), c5 = c1 * c1; c5 *= c5 * c1;
-                half3 r = a * gun + (a + 0.023h) * DnOrtam(n, 1.0h) + gun * DnMatParlama(n, v, ndl) * (1.0h - parlak);
+                half3 r = a * gun + (a + 0.023h) * DnOrtam(n, 1.0h) + gun * (DnMatParlama(n, v, ndl) * (1.0h - parlak) + DnParlama(n, v, ndl, puruz) * (0.35h + 0.65h * parlak) * (1.0h - 0.7h * ort));
                 if (parlak > 0.004h) { float3 y = reflect(-v, n); y.y = abs(y.y); r = r * (1.0h - 0.35h * parlak) + min(DnYansima(y, 3.0h - 2.2h * parlak), 1.6h) * parlak * (0.05h + 0.13h * DnSs(0.6h, 1.0h, parlak) + 0.80h * c5); }
                 r += _Cizgi.rgb * (m2 * _Cizgi.a * (1.0h - ort) * (_Ek.z > 0.0h ? DnSs(_Ek.z, _Ek.z * 0.25h, e) : 1.0h));
-                return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), 1.0h);
+                return half4(DnTon(lerp(r, i.sis.rgb, i.sis.a), i.p), DnIsima(m2 * _Cizgi.a * 0.5h * (1.0h - ort) * (_Ek.z > 0.0h ? DnSs(_Ek.z, _Ek.z * 0.25h, e) : 1.0h), i.sis.a));
             }
             ENDHLSL
         }

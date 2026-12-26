@@ -25,7 +25,7 @@ Shader "ApexBrake/Dunya/Hale"
                 o.p = v > .001 ? TransformWViewToHClip(q) : float4(2, 2, 2, 1);
                 o.u = sign(i.n.xy); o.c = (on ? _On.rgb * .55 * (.5 + .5 * _Far) : half3(1, .022, .012) * (.03 + .72 * _Fren * _Fren)) * v * _DnAyar.x; return o;
             }
-            half4 F(A i) : SV_Target { half r = saturate(1.0h - length(i.u)); return half4(i.c * pow(r, 6.5h), 1); }
+            half4 F(A i) : SV_Target { half r = saturate(1.0h - length(i.u)); return half4(i.c * pow(r, 6.5h), 0); }
             ENDHLSL
         }
     }

@@ -17,6 +17,8 @@ namespace ApexBrake.Dunya
         public float Uyum;
         public Color R0, R1, Yama, Cizgi, Iz, Ort, Kazik, KazikTepe;
         public float YamaP, CizgiI, IzP, Ortme = 1f, Kesik, Cift, IzEn = .27f, OrtG, Tane = .16f, Parlak, IsiKenar, Leke = .22f, Yigin;
+        /// <summary>Yakında yüzeyin kabartısı. Oluklu betonda az: enine çizgiler göz yormasın.</summary>
+        public float Kabarti = 1f;
         /// <summary>Arabaya bulaşan: 0 toz/çamur, 1 kar, 2 su; renk yolun kendisinden.</summary>
         public int Kir; public Color KirRenk;
 
@@ -33,7 +35,7 @@ namespace ApexBrake.Dunya
             ["liman"] = new DunyaYol { Ray = true, R0 = H(0x868d94), R1 = H(0x747c84), Yama = H(0x545c65), YamaP = .6f, Cizgi = H(0x474e56), Iz = H(0x4c5157), Ortme = .8f, Kesik = .5f, Cift = .7f, KirRenk = H(0x6a6258) },
             ["dag"] = new DunyaYol { Ham = true, Uyum = .12f, R0 = H(0x857e74), R1 = H(0x635d55), Yama = H(0x978d7c), Cizgi = H(0x57504a), Iz = H(0x4f4840), Kesik = .45f, Cift = .8f, Ort = H(0x8f8a7c), OrtG = 1.3f, Yigin = .18f, Kazik = H(0xd8322a), KazikTepe = H(0xf2f3ee), KirRenk = H(0x9c9484) },
             ["volkan"] = new DunyaYol { Ham = true, R0 = H(0x3d3537), R1 = H(0x2a2426), Yama = H(0x5a504f), Cizgi = H(0xff5a16), CizgiI = 3.2f, IsiKenar = 4.8f, Iz = H(0x1b1718), Kesik = .3f, Cift = .4f, Ort = H(0x231d1f), OrtG = 1.3f, Yigin = .24f, Kazik = H(0x2b2628), KazikTepe = H(0xff8a2a), KirRenk = H(0x4c4442) },
-            ["otoyol"] = new DunyaYol { R0 = H(0x54565c), R1 = H(0x606268), Yama = H(0x4a4c52), Cizgi = H(0x34363b), Iz = H(0x3a3c41), Ortme = .85f, Kesik = .1f, Cift = .5f, IzEn = .34f, KirRenk = H(0x57524a) },
+            ["otoyol"] = new DunyaYol { Kabarti = .2f, R0 = H(0x54565c), R1 = H(0x606268), Yama = H(0x4a4c52), Cizgi = H(0x34363b), Iz = H(0x3a3c41), Ortme = .85f, Kesik = .1f, Cift = .5f, IzEn = .34f, KirRenk = H(0x57524a) },
             ["kanyon"] = new DunyaYol { Ham = true, Uyum = .15f, R0 = H(0xb85a30), R1 = H(0x984523), Yama = H(0xd08250), Cizgi = H(0x6e2e18), Iz = H(0x7c361c), Kesik = .6f, Cift = .9f, Ort = H(0xcc7646), OrtG = 2.1f, Yigin = .26f, Kazik = H(0x5c3420), KazikTepe = H(0xf0dcb8), KirRenk = H(0xb0603a) },
             ["sanayi"] = new DunyaYol { R0 = H(0x74726e), R1 = H(0x625f5c), Yama = H(0x8b929a), YamaP = .8f, Cizgi = H(0x3a3836), Iz = H(0x3b3937), IzP = .15f, Ortme = .85f, Kesik = .45f, Cift = .6f, KirRenk = H(0x3e3a36) },
             ["metropol"] = new DunyaYol { R0 = H(0x2e3440), R1 = H(0x39404d), Yama = H(0x222834), YamaP = 1f, Parlak = .55f, Cizgi = H(0x1c212b), Iz = H(0x232934), Ortme = .7f, Kesik = .3f, Cift = .4f, Kir = 2, KirRenk = H(0x3a4048) },
@@ -57,7 +59,7 @@ namespace ApexBrake.Dunya
         public void Ayarla(Material m, DunyaBolum b, string dunya)
         {
             var z = Color.Lerp(b.Zemin1, b.Zemin2, .3f); m.SetTexture("_Yuzey", Resources.Load<Texture2D>("Yol/" + dunya));
-            m.SetVector("_R0", V(Uy(R0, z), 1f)); m.SetVector("_R1", V(Uy(R1, z), 1f)); m.SetVector("_Yama", V(Uy(Yama, z), YamaP)); m.SetVector("_Cizgi", V(Cizgi.linear, CizgiI)); m.SetVector("_Iz", V(Uy(Iz, z), IzP));
+            m.SetVector("_R0", V(Uy(R0, z), Kabarti)); m.SetVector("_R1", V(Uy(R1, z), 1f)); m.SetVector("_Yama", V(Uy(Yama, z), YamaP)); m.SetVector("_Cizgi", V(Cizgi.linear, CizgiI)); m.SetVector("_Iz", V(Uy(Iz, z), IzP));
             m.SetVector("_IzAyar", new Vector4(Ortme, Kesik, Cift, IzEn)); m.SetVector("_Ort", V(Yan(b), OrtG)); m.SetVector("_Ek", new Vector4(Tane, Mathf.Max(Parlak, b.Islak ? .5f : 0f), IsiKenar, Leke));
         }
     }
