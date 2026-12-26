@@ -1,0 +1,85 @@
+coupe|#E05E00|Kordon
+hatch|#1E62D0|Mavi Hat
+muscle|#C3201F|Kızıl Cadde
+sedan|#EDEFF2|Boğaz Rüzgârı
+wedge|#7FBF1E|Yeşil Işık
+gt|#0F55C4|Pol Pozisyonu
+turing|#F0F2F5|Son Tur
+kupa|#F2B40E|Kupa Avcısı
+prototip|#0B8F8A|Yirmi Dört Saat
+klasik|#0F4A2C|Eski Usta
+ralli|#CE1620|Kar Kurdu
+vagon|#1C6FA6|Kutup Rüzgârı
+kuyruk|#E9EDF0|Beyaz Sessizlik
+civili|#F0A810|Çivili Pençe
+buz|#0C2E4E|Buzkıran
+akin|#0A8F98|Çöl Akıncısı
+kamyonet|#D23A1E|Kızıl Kum
+vaha|#F2C230|Kum Böceği
+karavan_yarisi|#E9E2D0|Vaha Yolcusu
+ruzgar|#2B2F38|Kum Fırtınası
+orman_kurdu|#F4B81E|Orman Kurdu
+gecko|#F1F3F2|Huş Rüzgârı
+ayi|#8E2A1E|Tomruk Canavarı
+kizil_geyik|#1F6F9E|Mavi Geyik
+simsek|#5B2A86|Şimşek
+mercan|#F0624A|Mercan Kıyı
+dalga|#F4F6F8|Köpük
+sorfcu|#EFE3C4|Sörfçü
+kumsal|#19A7A0|Turkuaz Koy
+marina|#1F3F6A|Marina
+rihtim_kurdu|#F07A1C|Rıhtım Kurdu
+vinc|#F6B91A|Vinç Operatörü
+halat|#F2F5F7|Açık Deniz
+mavna|#14695A|Mavna
+fener|#D8232A|Liman Feneri
+zirve|#E5412B|Zirve Tırmanıcısı
+keci|#F2F3EE|Kaya Keçisi
+viraj_ustasi|#2456A6|Viraj Ustası
+tirmanis|#F6F7F8|Bulut Üstü
+gecit|#0F5A4A|Eski Geçit
+magma_yeni|#D8301A|Magma
+obsidyen|#3C3A56|Obsidyen
+kor_avcisi|#F2B91E|Kor Avcısı
+kul_firtinasi|#C9CCD0|Kül Fırtınası
+krater|#17A2A2|Krater
+serit_avcisi|#1D6FD1|Şerit Avcısı
+gece_kurdu|#2A2D36|Gece Kurdu
+rampa|#D9251C|Kızıl Rampa
+uzun_yol|#128A5B|Uzun Yol
+tam_gaz|#D5D9DD|Tam Gaz
+ucurum|#0FA3A3|Uçurum
+cakal|#EDB31C|Çakal
+demiryolu|#8E2430|Demiryolu
+yarik|#23407A|Yarık
+denge|#ECEBE6|Denge Taşı
+pres|#DCA010|Pres
+orsu|#4A525C|Örs
+kaynak|#1673D8|Kaynak Arkı
+vardiya|#ECEBE6|Gece Vardiyası
+turbo_s|#CC2320|Turbo
+saganak|#0FA3A8|Sağanak
+son_metro|#5B2E9A|Son Metro
+cati_kedisi|#DD3426|Çatı Kedisi
+gece_vardiyasi|#1F3F7A|Gece Ekspresi
+cam_kule|#EEF1F3|Cam Kule
+cevher|#C24A12|Cevher
+kazma|#1E6A48|Damar Avcısı
+granit|#8D99A6|Granit
+ocakbasi|#C8261E|Ocakbaşı
+elmas|#EFF1F2|Elmas Uç
+fenerci|#C75A0E|Fenerci
+ametist|#6E2FC0|Ametist
+sarkit|#1E5FB4|Sarkıt
+obruk|#C4241E|Obruk
+yeralti_isigi|#EFF1F2|Yeraltı Işığı
+lazer|#D81E78|Lazer
+gece_yarisi|#1D2A6A|Gece Yarısı
+uctan_uca|#0E9AA6|Turkuaz Gece
+mor_otesi|#5A22A8|Mor Ötesi
+yuksek_gerilim|#EFF1F2|Yüksek Gerilim
+yorunge|#EEF0F3|Yörünge
+astro_kupa|#0F7F8C|Kuyruklu Yıldız
+gezgin|#D89A18|Sarı Gezegen
+bulutsu|#5522A6|Bulutsu
+kizil_gezegen|#B8241C|Kızıl Gezegen

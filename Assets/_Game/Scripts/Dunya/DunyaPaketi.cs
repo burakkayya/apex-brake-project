@@ -33,7 +33,13 @@ namespace ApexBrake.Dunya
         public string Anahtar, Ad;
         public float TekerYaricapi;
         public bool SariFar;
-        public Color Boya;
+        public Color Boya, Boya2, Boya3;
+        /// <summary>Grafik: kare no (atlasta), var mı, ışıma, sedef.</summary>
+        public Vector4 Desen;
+        /// <summary>Hava freni: y, z, açı (rad), kalkış. Kapaklar: x, y, z, açı. Koltuk: y, z.</summary>
+        public Vector4 Kanat, Kapak; public Vector2 Koltuk;
+        /// <summary>Egzoz uçları: yer (xyz), yarıçap (w).</summary>
+        public Vector4[] Egzoz;
     }
 
     public struct DunyaNesne
@@ -55,7 +61,7 @@ namespace ApexBrake.Dunya
     /// <summary>Bir bölümün göğü, ışığı, zemini ve yerleşimi (stüdyoda onaylanan sahne; unitypaket.py yazar).</summary>
     public sealed class DunyaBolum
     {
-        public string Ad;
+        public string Ad, Dunya;      // Dunya: hangi pakete ait (yol yüzeyi buna göre)
         public float On, Son, Uzunluk;
         public Vector3 Gunes;
         public Color Zemin1, Zemin2, Yol, Kenar, Bordur, Toz;
@@ -124,13 +130,16 @@ namespace ApexBrake.Dunya
             Anahtar = anahtar;
             _veri = veri;
             var r = new Okur(veri);
-            if (r.I32() != 0x31594E44) throw new InvalidDataException("Dunya paketi degil: " + anahtar);   // "DNY1"
+            if (r.I32() != 0x32594E44) throw new InvalidDataException("Dunya paketi degil: " + anahtar);   // "DNY2"
             Ad = r.Yazi();
             _modelAdlari = new string[r.I32()];
             for (int i = 0; i < _modelAdlari.Length; i++) _modelAdlari[i] = r.Yazi();
             _arabalar = new DunyaArabaBilgi[r.I32()];
             for (int i = 0; i < _arabalar.Length; i++)
-                _arabalar[i] = new DunyaArabaBilgi { Anahtar = r.Yazi(), Ad = r.Yazi(), TekerYaricapi = r.F(), SariFar = r.U8() == 1, Boya = new Color(r.F(), r.F(), r.F()) };
+            {
+                var a = _arabalar[i] = new DunyaArabaBilgi { Anahtar = r.Yazi(), Ad = r.Yazi(), TekerYaricapi = r.F(), SariFar = r.U8() == 1, Boya = new Color(r.F(), r.F(), r.F()), Boya2 = new Color(r.F(), r.F(), r.F()), Boya3 = new Color(r.F(), r.F(), r.F()) };
+                a.Desen = r.V4(); a.Kanat = r.V4(); a.Kapak = r.V4(); a.Koltuk = new Vector2(r.F(), r.F()); a.Egzoz = new Vector4[r.U8()]; for (int k = 0; k < a.Egzoz.Length; k++) a.Egzoz[k] = r.V4();
+            }
             _bolumSayisi = r.I32();
             int n = r.I32();
             _yer = new int[n]; _boy = new int[n];
@@ -154,7 +163,7 @@ namespace ApexBrake.Dunya
             return _modeller[i] = ModelOku(Blok(i), _modelAdlari[i], okunur);
         }
         public DunyaModel Araba(int i) => _arabaModelleri[i] ?? (_arabaModelleri[i] = ModelOku(Blok(_modelAdlari.Length + i), _arabalar[i].Anahtar));
-        public DunyaBolum Bolum(int bolum) => BolumOku(Blok(_modelAdlari.Length + _arabalar.Length + bolum - 1));
+        public DunyaBolum Bolum(int bolum) { var b = BolumOku(Blok(_modelAdlari.Length + _arabalar.Length + bolum - 1)); b.Dunya = Anahtar; return b; }
 
         public void Dispose()
         {
@@ -299,6 +308,7 @@ namespace ApexBrake.Dunya
             public float F() { float v = BitConverter.ToSingle(Veri, Yer); Yer += 4; return v; }
             public float Yarim() => Mathf.HalfToFloat((ushort)U16());
             public Vector3 V3() => new Vector3(F(), F(), F());
+            public Vector4 V4() => new Vector4(F(), F(), F(), F());
             public Color Renk() => new Color(F(), F(), F(), 1f);
             public string Yazi() { int n = U16(); var s = Encoding.UTF8.GetString(Veri, Yer, n); Yer += n; return s; }
             public DunyaNesne Nesne()

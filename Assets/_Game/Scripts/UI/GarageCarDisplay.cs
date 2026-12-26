@@ -17,7 +17,7 @@ namespace ApexBrake.UI
         public Camera kamera;
 
         DunyaPaketi _paket, _misafir; DunyaIsigi _isik; DunyaAraba _araba; Transform _sahne; Material _tutar; Mesh _zemin;
-        int _dunya, _no = -1; float _gir = 1f;
+        int _dunya, _no = -1; float _gir = 1f, _dolu;
         UiFoto _fon;
 
         public int Dunya => _dunya;
@@ -68,13 +68,13 @@ namespace ApexBrake.UI
             var go = new GameObject("GolgeZemini"); go.transform.SetParent(_sahne, false); go.AddComponent<MeshFilter>().sharedMesh = _zemin; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _tutar; r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        void Update() { if (_sahne != null) { GarajPozu.Kamera(kamera, _sahne.position, _sahne.rotation); _fon.transform.localScale = Vector3.one * GarajPozu.Buyume(kamera.aspect); } if (_gir < 1f) { _gir = Mathf.Min(1f, _gir + Zaman.Dt / .75f); Yerlestir(); } }
+        void Update() { if (_sahne != null) { GarajPozu.Kamera(kamera, _sahne.position, _sahne.rotation); _fon.transform.localScale = Vector3.one * GarajPozu.Buyume(kamera.aspect); } if (_gir < 1f) { _gir = Mathf.Min(1f, _gir + Zaman.Dt / .75f); _dolu = .55f * _gir; Yerlestir(); } }
 
-        // araba geriden süzülüp durur, burnu hafifçe dalar
+        // araba geriden süzülüp durur: burnu dalar, kanadı kalkar, frenin enerjisi arka ışık yayına dolar
         void Yerlestir()
         {
             if (_araba == null) return; float k = 1f - Mathf.Pow(1f - _gir, 3f), yol = Mathf.Lerp(-9f, 0f, k), dal = Mathf.Sin(Mathf.Clamp01((_gir - .55f) / .45f) * Mathf.PI) * 1.4f;
-            _araba.transform.localPosition = new Vector3(0f, 0f, yol); _araba.transform.localRotation = Quaternion.Euler(dal, 0f, 0f); _araba.TekerDondur(yol); _araba.FrenIsigi(_gir > .35f && _gir < 1f ? 1f : 0f);
+            _araba.transform.localPosition = new Vector3(0f, 0f, yol); _araba.transform.localRotation = Quaternion.Euler(dal, 0f, 0f); _araba.TekerDondur(yol); _araba.Goster(_gir > .35f ? Mathf.Clamp01((1f - _gir) * 5f) : 0f, _dolu);
         }
 
         void OnDestroy() { _isik?.Dispose(); _paket?.Dispose(); _misafir?.Dispose(); DunyaPaketi.Yok(_tutar); DunyaPaketi.Yok(_zemin); }

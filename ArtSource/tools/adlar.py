@@ -26,15 +26,9 @@ EN = {
 
 
 def arabalar(w):
-    v = (KOK / f"Assets/_Game/Resources/Dunya/{w}.bytes").read_bytes(); y = 4
-
-    def yazi():
-        nonlocal y; n = struct.unpack_from("<H", v, y)[0]; s = v[y + 2:y + 2 + n].decode("utf8"); y += 2 + n; return s
-    yazi(); n = struct.unpack_from("<i", v, y)[0]; y += 4
-    for _ in range(n): yazi()
-    n = struct.unpack_from("<i", v, y)[0]; y += 4; o = []
-    for _ in range(n): k, a = yazi(), yazi(); y += 4 + 1 + 12; o.append(a)
-    return o
+    """Beş arabanın Türkçe adı (oto/arabalar.txt, dünya sırasıyla)."""
+    l = (Path(__file__).parent / "oto/arabalar.txt").read_text("utf8").split("\n"); i = [d["key"] for d in D].index(w) * 5
+    return [x.split("|")[2] for x in l[i:i + 5]]
 
 
 if __name__ == "__main__":

@@ -89,6 +89,144 @@ namespace ApexBrake.Editor
             }
         }
 
+        // ---- dünya kartı ve açılış: yolda yeni arabalar ------------------------------------------
+
+        static GameObject Araba(Sahne q, int no, float s, float yan, float fren = 0f, float don = 0f)
+        {
+            var kok = new GameObject("Araba"); kok.transform.SetPositionAndRotation(q.Yol.PointAt(s, yan), Quaternion.LookRotation(q.Yol.ForwardAt(s)) * Quaternion.Euler(0f, don, 0f)); kok.transform.localScale = Vector3.one * DunyaAraba.Olcek;
+            var a = DunyaAraba.Vitrin(kok.transform, q.Paket, no, q.S.Bolum.Far); a.TekerDondur(s * .37f); a.Goster(fren, .6f); return kok;
+        }
+
+        static void KartPozu(Sahne q, float s)
+        {
+            Vector3 y = q.Yol.PointAt(s, 0f), f = q.Yol.ForwardAt(s); f.y = 0f; f.Normalize(); var k = y - f * 7.6f + Vector3.up * 2.9f; q.Kam.fieldOfView = 47f; q.Kam.nearClipPlane = .3f; q.Kam.transform.SetPositionAndRotation(k, Quaternion.LookRotation(y + f * 16f + Vector3.up * 6.2f - k)); q.S.Canlandir(3f, 0f);
+        }
+
+        static void KartCek(Sahne q, float s, int gen, int yuk, string yol)
+        {
+            var l = new List<GameObject> { Araba(q, 0, s + 2.6f, -1.8f), Araba(q, 1, s + 10f, 2.7f), Araba(q, 2, s + 21f, -2.2f), Araba(q, 3, s + 31f, 1.6f) };
+            KartPozu(q, s); Yaz(q.Kam, gen, yuk, yol, 90); foreach (var g in l) Object.DestroyImmediate(g);
+        }
+
+        static void AcilisCek(Sahne q, float s, int no, int gen, int yuk, string yol)
+        {
+            var g = Araba(q, no, s, -.6f, 0f, 0f); var g2 = Araba(q, (no + 1) % 5, s - 9.5f, 2.6f); Vector3 y = q.Yol.PointAt(s, -.6f), f = q.Yol.ForwardAt(s); f.y = 0f; f.Normalize(); var r = new Vector3(f.z, 0f, -f.x);
+            var k = y + f * 6.3f - r * 3.1f + Vector3.up * 1.15f; q.Kam.fieldOfView = 58f; q.Kam.nearClipPlane = .3f; q.Kam.transform.SetPositionAndRotation(k, Quaternion.LookRotation(y + Vector3.up * 1.9f - k)); q.S.Canlandir(3f, 0f); Yaz(q.Kam, gen, yuk, yol, 90); Object.DestroyImmediate(g); Object.DestroyImmediate(g2);
+        }
+
+        /// <summary>Kart (ya da açılış) için aday yerler: Logs/kart altına küçük resimler.</summary>
+        public static string KartAday(int dunya, string bolumler, int enCok, bool acilis)
+        {
+            string o = "";
+            foreach (int b in bolumler.Split(',').Select(int.Parse))
+                using (var q = new Sahne(dunya, b))
+                {
+                    var l = Duzler(q.Yol); int n = Mathf.Min(enCok, l.Count); o += $"{b}:{l.Count} ";
+                    for (int i = 0; i < n; i++) { float s = l[Mathf.FloorToInt((i + .5f) * l.Count / n)]; string ad = $"Logs/kart/{dunya:00}_{b:00}_{s:0000}.jpg"; if (acilis) AcilisCek(q, s, 0, 270, 480, ad); else KartCek(q, s, 252, 276, ad); }
+                }
+            return o;
+        }
+
+        public static string Kart(int dunya, int bolum, float s) { using (var q = new Sahne(dunya, bolum)) { KartCek(q, s, 336, 368, Hedef + q.Paket.Anahtar + "_kart.jpg"); return q.Paket.Anahtar; } }
+        public static string Acilis(int dunya, int bolum, float s, int araba) { using (var q = new Sahne(dunya, bolum)) { AcilisCek(q, s, araba, 720, 1280, "Assets/_Game/Resources/UI/acilis.jpg"); return "ok"; } }
+
+        // ---- dünya adası ----------------------------------------------------------
+
+        // arkada manzara | üç bina | ağaçlar | önde duranlar | su var mı
+        static readonly Dictionary<string, string> _adalar = new Dictionary<string, string>
+        {
+            ["pist"] = "donme_dolap|pit_binasi kontrol_kulesi tribun_kivrik|mese kavak akcaagac|saat_kulesi heykel_lastik siralama_panosu|",
+            ["kar"] = "dag_sivri|ucgen_ev kayak_oteli kahve_evi|cam_karli cam_mavi cam_karli_ulu||", ["col"] = "masa_dag|kubbeli_ev kervansaray ruzgar_kuleli_ev|kaktus_dev kaktus yucca||",
+            ["orman"] = "selale_dev|orman_evi su_degirmeni yangin_kulesi|cam_uzun mese_guz cam_mavi||", ["sahil"] = "koy_kasabasi|kiyi_evleri sahil_oteli dondurmaci|palmiye_orta palmiye_ikiz muz||su",
+            ["liman"] = "dev_vincler|ambar_tugla kontrol_kulesi balik_hali|||su", ["dag"] = "yilan_yol|yayla_evi dag_sapeli gecit_hani|ladin karacam_altin ladin_genis||",
+            ["volkan"] = "yanardag_dev|bazalt_ev yanardag_gozlemevi lav_garaji|volkan_cami kor_agaci yanik_agac||", ["otoyol"] = "kablolu_viyaduk|akaryakit trafik_merkezi dinlenme_tesisi|cinar_oto akca_sari_oto akca_kizil_oto||",
+            ["kanyon"] = "tren_koprusu|istasyon tren_su_kulesi kanyon_oteli|ardic_k kavak_sari_k cam_k||", ["sanayi"] = "silo_sehri|fabrika celikhane rafineri|cinar_s sari_agac_s pas_agac_s||",
+            ["metropol"] = "deko_siluet|merkez_gar merdivenli_blok tiyatro_m|cinar_m kiraz_m gingko_m||", ["maden"] = "kristal_zirve|kuyu_kulesi kirici madenci_dukkani|cam_md yesil_agac_md hus_md||",
+            ["yeralti"] = "kristal_katedral|mantar_evleri maden_asansoru kaya_kapisi|dikit_obek isik_agaci_turkuaz kaya_sutunu||", ["neon"] = "neon_silueti|eriste_evi kapsul_otel oyun_salonu|kiraz_neon palmiye_neon mor_agac_n||",
+            ["uzay"] = "halkali_gezegen|yasam_kubbesi inis_kulesi silindir_us|turkuaz_agac mor_kure_agac mercan_agac||",
+        };
+        // şehir: önde kumsal, arkada bina sırası ve kuleler (ad x z ölçek y)
+        const string AdaSehir = "rowhouse_red -16.6 -9.2 1 0;rowhouse_cream -9.3 -9.2 1 0;walkup_corner .6 -9.2 1 0;cinema 13.2 -10.4 1 0;tower_marina -13.6 -20 .27 0;tower_garden -5.4 -20.4 .25 0;tower_navy 3.6 -20.4 .27 0;tower_blue 12.6 -20.2 .26 0;tree_blossom -15.4 -1.8 .9 0;tree_round -4 -1.8 .9 0;tree_autumn 8 -2 .9 0;promenade -16.4 11 1 0;promenade -8.2 11 1 0;promenade 0 11 1 0;promenade 8.2 11 1 0;promenade 16.4 11 1 0;palm_tall -14 13 1 -.4;palm_tall 5.4 13.2 1.1 -.4;palm_tall 17.4 12.6 .95 -.4;beach_set -9.6 13.9 1.1 -.4;beach_set .6 14.2 1.1 -.4;lifeguard 11 13.6 .9 -.4;sailboat -9.4 21 .85 -1.1;speedboat 5.6 21.4 1 -1.1";
+
+        /// <summary>Menüdeki dünya adası: köşeleri pahlı bir dünya parçası, yolunda yeni arabalar. Siyah ve beyaz zeminde iki resim yazar; saydamlığı AgentScripts/ada.py çıkarır.</summary>
+        public static string Ada(int dunya, int bolum)
+        {
+            using (var q = new Sahne(dunya, bolum))
+            {
+                var b = q.S.Bolum; string ad = q.Paket.Anahtar; var P = q.Paket; var r = new System.Random(5 + dunya); float F(float a, float c) => a + (c - a) * (float)r.NextDouble(); string eksik = "";
+                var no = new Dictionary<string, int>(); for (int i = 0; i < P.ModelSayisi; i++) { string m = P.ModelAdi(i); no[m.Substring(m.LastIndexOf('/') + 1)] = i; }
+                // modelin yola bakan yüzü: bölümlerdeki yerleşiminden
+                var on = new Dictionary<int, float>(); var kucuk = new List<int>();
+                foreach (var o in b.Nesneler)
+                {
+                    var yk = q.S.Zemin.EnYakin(o.Konum.x, o.Konum.z); var yone = o.Donus * Vector3.forward; var d = q.S.Zemin.Nokta(yk.S, 0f) - o.Konum; if (!on.ContainsKey(o.Model)) on[o.Model] = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - Mathf.Atan2(yone.x, yone.z) * Mathf.Rad2Deg;
+                    if (o.Tur != 0 || kucuk.Contains(o.Model) || Doga(P.ModelAdi(o.Model))) continue; var bo = P.Model(o.Model).Boyut; if (bo.x > 3f && bo.x < 11f && bo.z < 9f && bo.y > 2.4f && bo.y < 10f && yk.D > yk.Hw + 3f) kucuk.Add(o.Model);
+                }
+                q.S.Temizle(); Object.DestroyImmediate(q.S.gameObject); q.S = null;
+                var kok = new GameObject("Ada").transform; var yuz = DunyaYol.Al(ad); var z = new DunyaOrgu(); bool sehir = ad == "sehir"; var t = sehir ? null : _adalar[ad].Split('|'); bool su = sehir || t[4] == "su"; Color z1 = b.Zemin1, z2 = b.Zemin2;
+                Vector3 V(float x, float y, float zz) => new Vector3(x, y, -zz);      // yerleşimde z izleyiciye doğru
+                void Duvar(Vector3 a, Vector3 c, float y0, float y1, Color k) { Vector3 A = a, C = c; A.y = C.y = y1; Vector3 A0 = A, C0 = C; A0.y = C0.y = y0; var dis = (a + c) * .5f; dis.y = 0f; var n = Vector3.Cross(A0 - A, C - A); if (Vector3.Dot(n, dis) >= 0f) z.Dort(A, C, A0, C0, k, 0, false); else z.Dort(C, A, C0, A0, k, 0, false); }
+                void Sekiz(float w, float z0, float zs, float kose, float y0, float h, Color ust, Color yan)
+                {
+                    var l = new[] { V(-w + kose, y0, zs), V(w - kose, y0, zs), V(w, y0, zs - kose), V(w, y0, z0 + kose * .3f), V(w - kose * .3f, y0, z0), V(-w + kose * .3f, y0, z0), V(-w, y0, z0 + kose * .3f), V(-w, y0, zs - kose) };
+                    var o = V(0f, y0, (z0 + zs) * .5f); for (int i = 0; i < 8; i++) { z.Uc(o, l[i], l[(i + 1) % 8], ust); Duvar(l[i], l[(i + 1) % 8], y0 - h, y0, yan * F(.95f, 1.05f)); }
+                }
+                bool ot = z1.g > z1.r * 1.15f && z1.g > z1.b * 1.3f; Color toprak = ot ? new Color(.266f, .184f, .133f) : z1 * .46f, alt = ot ? new Color(.153f, .109f, .076f) : z1 * .22f;
+                Sekiz(21f, -25f, su ? 10.6f : 25f, su ? .4f : 3f, 0f, 1.5f, z1, su ? new Color(.55f, .50f, .42f) : z1 * .86f); Sekiz(21f, -25f, 25f, 3f, -1.5f, 1.6f, toprak, toprak); Sekiz(19.4f, -23.4f, 23.2f, 3f, -3.1f, 1.8f, alt, alt);
+                for (int i = 0; i < 16; i++)
+                {
+                    float x = F(-17f, 17f), y = su || i % 3 == 0 ? F(-8f, -2f) : F(11f, 21f), c = F(1.6f, 3.4f); var k = Color.Lerp(z1, z2, i % 2 == 0 ? .8f : .35f) * F(.96f, 1.08f); var o = V(x, .02f + i * .0012f, y); for (int j = 0; j < 7; j++) { float a0 = j / 7f * 6.283f + i, a1 = (j + 1) / 7f * 6.283f + i; z.Uc(o, o + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * c, o + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * c, k); }
+                }
+                if (su)
+                {
+                    float sag = sehir ? 14.6f : 10.6f; const int NX = 16; int nz = 8; float X(float zz) => Mathf.Min(20.95f, 42.9f - zz); Color Su(float d) => Color.Lerp(new Color(.05f, .52f, .56f), new Color(.005f, .28f, .42f), Mathf.Clamp01(d + F(-.18f, .18f)));
+                    var g = new Vector3[NX + 1, nz + 1]; for (int j = 0; j <= nz; j++) for (int i = 0; i <= NX; i++) { float zz = Mathf.Lerp(sag - 3f, 24.8f, j / (float)nz) + (j > 0 && j < nz ? F(-.5f, .5f) : 0f); g[i, j] = V(Mathf.Lerp(-X(zz), X(zz), i / (float)NX) + (i > 0 && i < NX ? F(-.6f, .6f) : 0f), -1.06f + (i > 0 && i < NX && j < nz ? F(-.05f, .14f) : 0f), zz); }
+                    for (int j = 0; j < nz; j++) for (int i = 0; i < NX; i++) { z.Uc(g[i, j], g[i + 1, j], g[i, j + 1], Su(j / (float)nz)); z.Uc(g[i + 1, j], g[i + 1, j + 1], g[i, j + 1], Su(j / (float)nz)); }
+                    for (int i = 0; i < NX; i++) Duvar(g[i, nz], g[i + 1, nz], -1.6f, -1.0f, new Color(.01f, .24f, .34f)); for (int j = 0; j < nz; j++) { Duvar(g[0, j], g[0, j + 1], -1.6f, -1.0f, new Color(.01f, .24f, .34f)); Duvar(g[NX, j], g[NX, j + 1], -1.6f, -1.0f, new Color(.01f, .24f, .34f)); }
+                    if (sehir) for (int i = 0; i < NX; i++) { float x0 = Mathf.Lerp(-20.95f, 20.95f, i / (float)NX), x1 = Mathf.Lerp(-20.95f, 20.95f, (i + 1) / (float)NX); float K(float x) => 15.4f + 1.1f * Mathf.Sin(x * .23f + .6f) + .5f * Mathf.Sin(x * .61f); void Kum(float o, float y, Color c) => z.Dort(V(x0, y, 10f), V(x1, y, 10f), V(x0, y - .14f, K(x0) + o), V(x1, y - .14f, K(x1) + o), c); Kum(1.3f, -.86f, new Color(.62f, .84f, .80f)); Kum(.5f, -.80f, new Color(.90f, .89f, .80f)); Kum(-.1f, -.60f, new Color(.66f, .47f, .22f)); Kum(-1.9f, -.34f, new Color(.75f, .58f, .32f)); }
+                }
+                // yol: dünyanın kendi yüzeyi
+                const float RZ = 4.5f, RW = 4.3f; var yan2 = yuz.Ham ? yuz.Yan(b) : new Color(.80f, .77f, .70f); z.Dort(V(-20.9f, .07f, RZ - 5f), V(20.9f, .07f, RZ - 5f), V(-20.9f, .07f, RZ + 5f), V(20.9f, .07f, RZ + 5f), yan2); foreach (float w in new[] { -5f, 5f }) z.Dort(V(-20.9f, .07f, RZ + w), V(20.9f, .07f, RZ + w), V(-20.9f, -.02f, RZ + w), V(20.9f, -.02f, RZ + w), yan2 * .8f, 0, w < 0f);
+                if (!yuz.Ham) for (int i = -4; i < 5; i++) z.Dort(V(i * 4.6f - 1.1f, .135f, RZ - .14f), V(i * 4.6f + 1.1f, .135f, RZ - .14f), V(i * 4.6f - 1.1f, .135f, RZ + .14f), V(i * 4.6f + 1.1f, .135f, RZ + .14f), new Color(.86f, .86f, .84f));
+                var ym = new Mesh { name = "Yol" }; ym.vertices = new[] { V(-20.95f, .11f, RZ + RW), V(-20.95f, .11f, RZ - RW), V(20.95f, .11f, RZ + RW), V(20.95f, .11f, RZ - RW) }; ym.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }; ym.SetUVs(0, new List<Vector4> { new Vector4(RW, 0f, 0f, RW), new Vector4(-RW, 0f, 0f, RW), new Vector4(RW, 41.9f, 0f, RW), new Vector4(-RW, 41.9f, 0f, RW) }); ym.triangles = new[] { 0, 1, 2, 2, 1, 3 };
+                var my = Mal("DunyaYol"); yuz.Ayarla(my, b, ad); var oa = my.GetVector("_Ort"); oa.w *= .5f; my.SetVector("_Ort", oa); Ciz(kok, ym, my, false);
+                var mz = Mal("DunyaNesne"); mz.EnableKeyword("_ZEMIN"); var zm = z.Bitir("Zemin"); Ciz(kok, zm, mz, true); var mn = Mal("DunyaNesne");
+                void Koy(string isim, int id, float x, float y, float zz, float olcek, Vector3 kutu, bool agac)
+                {
+                    if (id < 0 && !no.TryGetValue(isim, out id)) { eksik += isim + " "; return; }
+                    var m = P.Model(id); float q2 = olcek > 0f ? olcek : Mathf.Min(kutu.x / m.Boyut.x, kutu.y / m.Boyut.y, kutu.z / m.Boyut.z); on.TryGetValue(id, out float o); var g = new GameObject(m.Ad).transform; g.SetParent(kok, false); g.localPosition = V(x, y, zz); g.localRotation = Quaternion.Euler(0f, agac ? F(0f, 360f) : 180f - o, 0f); g.localScale = Vector3.one * q2;
+                    foreach (var pr in m.Parcalar) { var c = Ciz(g, pr.Mesh, mn, true); c.localPosition = pr.Pivot; }
+                }
+                if (sehir) foreach (var l in AdaSehir.Split(';')) { var c = l.Split(' '); float S(int i) => float.Parse(c[i], CultureInfo.InvariantCulture); Koy(c[0], -1, S(1), S(4), S(2), S(3), default, c[0].StartsWith("tree") || c[0].StartsWith("palm")); }
+                else
+                {
+                    Koy(t[0], -1, 0f, .02f, -16.2f, 0f, new Vector3(40.6f, 26f, 17f), false); var ev = t[1].Split(' '); for (int i = 0; i < 3; i++) Koy(ev[i], -1, new[] { -13.6f, 0f, 13.4f }[i], .02f, -5.2f, 0f, new Vector3(11.6f, 11.5f, 8.2f), false);
+                    var ag = t[2].Length > 0 ? t[2].Split(' ') : new string[0]; var es = kucuk.Where(i => !ev.Contains(P.ModelAdi(i).Substring(P.ModelAdi(i).LastIndexOf('/') + 1))).Take(3).ToArray(); if (t[3].Length > 0) es = t[3].Split(' ').Where(no.ContainsKey).Select(x => no[x]).ToArray();
+                    if (!su)
+                    {
+                        float[] ax = { -17.4f, -13.6f, -4.4f, 7.6f, 17.2f, 13.4f }, az = { 13.4f, 21f, 22f, 20.8f, 13.6f, 20f }; for (int i = 0; i < 6 && ag.Length > 0; i++) Koy(ag[i % ag.Length], -1, ax[i], 0f, az[i], 0f, new Vector3(5.6f, 7.2f + i % 3 * .8f, 9f), true);
+                        for (int i = 0; i < es.Length; i++) Koy("", es[i], new[] { -9.6f, 3.4f, 11.4f }[i], 0f, new[] { 17.6f, 17.4f, 15.4f }[i], 0f, new Vector3(6.4f, 5.2f, 5f), false);
+                    }
+                    else
+                    {
+                        for (int i = 0; i < 4 && ag.Length > 0; i++) Koy(ag[i % ag.Length], -1, new[] { -18.4f, -6.7f, 6.8f, 18.6f }[i], 0f, -1.6f, 0f, new Vector3(4.2f, 7f, 5f), true);
+                        var dz = no.Keys.Where(x => new[] { "yelkenli", "surat_teknesi", "motoryat", "romorkor", "balikci", "feribot", "kilavuz" }.Any(x.Contains) && !x.Contains("yaris")).Take(4).ToArray(); for (int i = 0; i < dz.Length; i++) Koy(dz[i], -1, new[] { -13f, -2.4f, 8.6f, 15.4f }[i], -1f, new[] { 17f, 20f, 16.4f, 21f }[i], 0f, new Vector3(8f, 8f, 9f), false);
+                    }
+                }
+                foreach (var c in new[] { new Vector3(0, -5.4f, 6.5f), new Vector3(1, 6.4f, 2.6f) })
+                { var g = new GameObject("Araba").transform; g.SetParent(kok, false); g.localPosition = V(c.y, .12f, c.z); g.localRotation = Quaternion.Euler(0f, 90f, 0f); g.localScale = Vector3.one * DunyaAraba.Olcek * 1.65f; var a = DunyaAraba.Vitrin(g, P, (int)c.x, 0f); a.TekerDondur(.4f); a.Goster(0f, .6f); }
+                kok.SetPositionAndRotation(new Vector3(0f, -3f, 0f), Quaternion.Euler(0f, 28.65f, 0f)); kok.localScale = Vector3.one * .46f;
+                b.Gunes = new Vector3(-.60f, .74f, -.50f).normalized; b.GunesSiddeti = Mathf.Max(b.GunesSiddeti, 1f); b.GunesYuksekligi = Mathf.Max(b.GunesYuksekligi, .5f); b.SisYogunlugu = 0f; b.Islak = false;
+                using (var isik = new DunyaIsigi(b, false, 512))
+                {
+                    q.Gunes.transform.rotation = Quaternion.LookRotation(-b.Gunes); var k = q.Kam; k.fieldOfView = 26f; k.aspect = 1f; k.nearClipPlane = 5f; k.farClipPlane = 300f; k.cullingMask = ~0; k.layerCullDistances = new float[32]; k.clearFlags = CameraClearFlags.SolidColor; k.transform.position = new Vector3(6.4f, 28.6f, -61.5f); k.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.2f, 0f) - k.transform.position);
+                    var u = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; float uz = u.shadowDistance; int kas = u.shadowCascadeCount; u.shadowDistance = 120f; u.shadowCascadeCount = 1;
+                    try { k.backgroundColor = Color.black; Yaz(k, 1200, 1200, $"Logs/ada/{ad}_s.jpg", 100); k.backgroundColor = Color.white; Yaz(k, 1200, 1200, $"Logs/ada/{ad}_b.jpg", 100); } finally { u.shadowDistance = uz; u.shadowCascadeCount = kas; }
+                }
+                Object.DestroyImmediate(kok.gameObject); foreach (var m in new Object[] { zm, ym, mz, my, mn }) Object.DestroyImmediate(m); return $"{ad} {(eksik.Length > 0 ? "eksik: " + eksik : "ok")}";
+            }
+        }
+
         // ---- harita ---------------------------------------------------------------
 
         const float En = 780f, Boy = 1688f, Metre = 167f, M = Metre / En, Egim = 62f;   // piksel başına metre; kameranın yatayla açısı
@@ -146,7 +284,9 @@ namespace ApexBrake.Editor
                 for (int i = 0; i + 1 < yol.Count; i++)
                 {
                     Vector2 a = yol[i], c = yol[i + 1], A = Dik(yol, i), C = Dik(yol, i + 1); void Serit(float l0, float l1, float h, Color k) => z.Dort(Px(a.x + A.x * l0, a.y + A.y * l0, h), Px(a.x + A.x * l1, a.y + A.y * l1, h), Px(c.x + C.x * l0, c.y + C.y * l0, h), Px(c.x + C.x * l1, c.y + C.y * l1, h), k);
-                    Serit(-50f, 50f, .08f, Color.Lerp(b.Zemin1, b.Yol, .45f)); Serit(-41f, 41f, .10f, b.Kenar * .9f); Serit(-36f, 36f, .12f, b.Yol * F(.97f, 1.04f)); if (i % 4 < 2) Serit(-1.8f, 1.8f, .14f, b.Kenar * .95f);
+                    var yz = DunyaYol.Al(q.Paket.Anahtar); var yr = yz.Orta(b) * F(.97f, 1.04f); Serit(-50f, 50f, .08f, Color.Lerp(b.Zemin1, yr, .45f));
+                    if (yz.Ham) { Serit(-41f, 41f, .10f, yz.Yan(b)); Serit(-36f, 36f, .12f, yr); foreach (float w in new[] { -13f, 13f }) Serit(w - 4f, w + 4f, .14f, Color.Lerp(yr, yz.Iz.linear, .8f)); }
+                    else { Serit(-41f, 41f, .10f, b.Kenar * .9f); Serit(-36f, 36f, .12f, yr); if (i % 4 < 2) Serit(-1.8f, 1.8f, .14f, b.Kenar * .95f); }
                 }
                 var mz = Mal("DunyaNesne"); mz.EnableKeyword("_ZEMIN"); var zm = z.Bitir("Zemin"); Ciz(kok.transform, zm, mz, false);
                 // modeller: önce büyükler

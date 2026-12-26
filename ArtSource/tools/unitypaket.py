@@ -131,12 +131,12 @@ def dunya(a):
     w, kl = a; D = [json.loads((Path(kl) / f"{w}_{i}.json").read_text("utf8")) for i in range(1, 11)]
     K = {}
     for x in {w, "ortak"}: K[x] = ({p["key"]: p for p in json.loads((YENI / x / "catalog.json").read_text("utf8"))["props"]}, np.array(Image.open(YENI / x / "palette.png").convert("RGB")))
-    kul = sorted({k for d in D for k in d["key"]}); ad2i = {k: i for i, k in enumerate(kul)}; blok = []; cars = json.loads((YENI / w / "catalog.json").read_text("utf8"))["cars"]
+    kul = sorted({k for d in D for k in d["key"]}); ad2i = {k: i for i, k in enumerate(kul)}; blok = []
     for k in kul: x, n = k.split("/"); blok.append(sikis(model(x, K[x][0][n], "Props", K[x][1])))
-    for c in cars: blok.append(sikis(model(w, c, "Cars", K[w][1], True)))
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "oto")); import yaz   # arabalar: oto/turler.py
+    ab, cars, _ = yaz.araclar(w); blok += cars
     for d in D: blok.append(sikis(bolum(d, ad2i)))
-    b = Yaz(); b.write(b"DNY1"); b.s(D[0]["ad"]); b.i(len(kul)); [b.s(k) for k in kul]; b.i(len(cars))
-    for c in cars: b.s(c["key"]); b.s(c["title"]); b.f(c["wheelRadius"]); b.u8(1 if c["far"] == "sari" else 0); b.f(*[int(c["paint"][i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    b = Yaz(); b.write(b"DNY2"); b.s(D[0]["ad"]); b.i(len(kul)); [b.s(k) for k in kul]; b.write(ab)
     b.i(len(D)); yer = b.tell() + 4 + 8 * len(blok); b.i(len(blok))
     for q in blok: b.i(yer); b.i(len(q)); yer += len(q)
     for q in blok: b.write(q)

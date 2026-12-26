@@ -19,6 +19,10 @@ public static class Is
     public static string Sahne() { ApexBrake.Editor.LevelSceneBuilder.Build(); return "sahne"; }
     public static string Cek(string yer, int dunya, int bolum) { ApexBrake.Editor.DunyaCekim.Bolum(dunya, bolum, System.Array.ConvertAll(yer.Split(','), float.Parse), "Logs/cekim", 720, 1280); return "cekildi"; }
     public static string GarajAday(int dunya, string bolumler, int n) => ApexBrake.Editor.DunyaResim.GarajAday(dunya, bolumler, n);
+    public static string KartAday(int dunya, string bolumler, int n, bool acilis) => ApexBrake.Editor.DunyaResim.KartAday(dunya, bolumler, n, acilis);
+    public static string Kart(int dunya, int bolum, float s) => ApexBrake.Editor.DunyaResim.Kart(dunya, bolum, s);
+    public static string Acilis(int dunya, int bolum, float s, int araba) => ApexBrake.Editor.DunyaResim.Acilis(dunya, bolum, s, araba);
+    public static string Ada(int dunya, int bolum) => ApexBrake.Editor.DunyaResim.Ada(dunya, bolum);
     public static string Garaj(int dunya, int bolum, float s) => ApexBrake.Editor.DunyaResim.Garaj(dunya, bolum, s);
     public static string Harita(int dunya, int bolum, int tohum, float kiyi, float gunes, bool kaydet, bool sehir) => ApexBrake.Editor.DunyaResim.Harita(dunya, bolum, tohum, kiyi, gunes, kaydet, sehir);
     public static string Kapat() { EditorApplication.delayCall += () => EditorApplication.Exit(0); return "kapaniyor"; }

@@ -185,9 +185,10 @@ namespace ApexBrake.UI
             KalipDugme Ok(string ad, float x, int yon) { var d = Stil.Dugme(ad, _safe, new Vector2(x < 0f ? 1f : 0f, 0f), new Vector2(x, 930f), new Vector2(120f, 150f), Ton.Koyu, null, "back", 60f, () => StepCar(yon), 66f); if (yon > 0) d.simge.transform.localScale = new Vector3(-1f, 1f, 1f); return d; }
             prevCar = Ok("Onceki", 100f, -1).button; nextCar = Ok("Sonraki", -100f, 1).button; _kilit = Stil.Simge("lock_sari", _safe, U.Bottom, new Vector2(0f, 960f), 170f); _kilit.gameObject.AddComponent<Floaty>().amp = 6f;
             var ar = U.Rect("ArabaBilgi", _safe, U.Bottom, new Vector2(0f, 722f), new Vector2(992f, 130f));
-            carText = Stil.Yazi("Araba", ar, U.TopLeft, new Vector2(370f, -32f), new Vector2(740f, 66f), 57f, Color.white, Theme.Font.Heavy, TextAlignmentOptions.Left); Stil.Sert(carText, .6f);
-            carInfo = Stil.Yazi("Huy", ar, U.TopLeft, new Vector2(496f, -94f), new Vector2(992f, 54f), 42f, Color.white, Theme.Font.Bold, TextAlignmentOptions.Left); Theme.Apply(carInfo, Theme.Font.Bold, Theme.Style.Shadow);
-            carCount = Stil.Yazi("Sayi", ar, U.TopRight, new Vector2(-125f, -32f), new Vector2(250f, 50f), 38f, Color.white, Theme.Font.Body, TextAlignmentOptions.Right); Theme.Apply(carCount, Theme.Font.Body, Theme.Style.Shadow);
+            var zemin = U.Rect("Zemin", ar, U.Center, Vector2.zero, new Vector2(992f, 134f)); var koyu = Stil.Murekkep; koyu.a = .84f; U.Shape(zemin, koyu, koyu, 24f).Chamfer = true;   // kar ve kumda da okunur
+            carText = Stil.Yazi("Araba", ar, U.TopLeft, new Vector2(396f, -35f), new Vector2(740f, 66f), 57f, Color.white, Theme.Font.Heavy, TextAlignmentOptions.Left); Stil.Sert(carText, .6f);
+            carInfo = Stil.Yazi("Huy", ar, U.TopLeft, new Vector2(512f, -97f), new Vector2(972f, 54f), 42f, Color.white, Theme.Font.Bold, TextAlignmentOptions.Left); Theme.Apply(carInfo, Theme.Font.Bold, Theme.Style.Shadow);
+            carCount = Stil.Yazi("Sayi", ar, U.TopRight, new Vector2(-151f, -35f), new Vector2(250f, 50f), 38f, Color.white, Theme.Font.Body, TextAlignmentOptions.Right); Theme.Apply(carCount, Theme.Font.Body, Theme.Style.Shadow);
             const float en = 231f, ara = 22.6f;
             for (int i = 0; i < 4; i++) cards.Add(UpgradeCard.Create(U.Rect("Kart" + i, _safe, U.Bottom, new Vector2((i - 1.5f) * (en + ara), 460f), new Vector2(en, 355f)), (UpgradeKind)i, this));
             _raceWrap = U.Rect("Dugmeler", _safe, U.Bottom, new Vector2(0f, 149f), new Vector2(992f, 210f));

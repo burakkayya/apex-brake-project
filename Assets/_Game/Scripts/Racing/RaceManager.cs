@@ -248,7 +248,7 @@ namespace ApexBrake.Racing
             {
                 var bot = e.Motor.gameObject.AddComponent<BotDriver>();
                 bot.Track = track; bot.Profile = ProfileFor(PlayerIndex);
-                e.Bot = bot;
+                e.Bot = bot; bot.Begin((uint)CurrentSeed * 7919u + (uint)e.Index * 104729u);   // yarış yüklendikten sonra açılırsa Restart onu başlatmaz
             }
             else if (!on && e.Bot != null) { Destroy(e.Bot); e.Bot = null; }
         }

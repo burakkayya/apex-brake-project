@@ -31,7 +31,7 @@ namespace ApexBrake.Dunya
         readonly List<Canli> _canli = new List<Canli>();
         readonly List<Object> _uretilen = new List<Object>();
         DunyaHava _hava; DunyaIsigi _isik; Texture2D _kiyi; Transform _gok, _bulut;
-        Material _mNesne, _mBitki, _mZemin, _mCizgi, _mNeon, _mTopla, _mIz;
+        Material _mNesne, _mBitki, _mZemin, _mCizgi, _mNeon, _mTopla, _mIz, _mYol;
 
         public static DunyaSahnesi Kur(Transform ebeveyn, DunyaPaketi paket, int bolum, TrackPath yol, IReadOnlyList<string> parcalar)
         {
@@ -62,8 +62,10 @@ namespace ApexBrake.Dunya
             _mNeon = Mal("DunyaParlak", m => m.SetFloat("_Carp", 2.4f));
             _mTopla = Mal("DunyaParlak", m => { m.EnableKeyword("_TOPLAMALI"); m.SetFloat("_Kay2", (float)BlendMode.One); m.SetFloat("_Hed", (float)BlendMode.One); m.SetFloat("_Yaz", 0f); m.SetFloat("_Kay", -5f); m.renderQueue = (int)RenderQueue.Transparent; });
 
+            _mYol = Mal("DunyaYol", m => Zemin.Yuzey.Ayarla(m, b, paket.Anahtar));
+
             var zk = Kok("Zemin");
-            Zemin.Kur((m, k) => { if (m == null) return; _uretilen.Add(m); Cizici(zk, m.name, m, k == 0 ? _mZemin : k == 1 ? _mCizgi : k == 2 ? _mNeon : k == 3 ? _mTopla : _mIz, false, k == 0); });
+            Zemin.Kur((m, k) => { if (m == null) return; _uretilen.Add(m); Cizici(zk, m.name, m, k == 0 ? _mZemin : k == 5 ? _mYol : k == 1 ? _mCizgi : k == 2 ? _mNeon : k == 3 ? _mTopla : _mIz, false, k == 0 || k == 5); });
             NesneleriKur(paket, b);
             KutulariKur(b);
             GokKur(paket, b);

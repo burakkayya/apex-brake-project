@@ -56,6 +56,7 @@ namespace ApexBrake.Dunya
 
         public readonly TrackPath Yol;
         public readonly DunyaBolum B;
+        public readonly DunyaYol Yuzey;
         readonly List<Dugum> _d = new List<Dugum>();          // s = -On .. Uzunluk+Son, 1 m
         readonly Dictionary<long, List<int>> _hash = new Dictionary<long, List<int>>();
         readonly System.Random _r = new System.Random(7);
@@ -68,7 +69,7 @@ namespace ApexBrake.Dunya
 
         public DunyaZemin(TrackPath yol, IReadOnlyList<string> parcalar, DunyaBolum b)
         {
-            Yol = yol; B = b; _on = b.On; _son = b.Son; _toplam = yol.TotalLength;
+            Yol = yol; B = b; Yuzey = DunyaYol.Al(b.Dunya); _on = b.On; _son = b.Son; _toplam = yol.TotalLength;
             _parca = new PieceShape[parcalar.Count]; _parcaBas = new float[parcalar.Count + 1];
             for (int i = 0; i < parcalar.Count; i++) { _parca[i] = PieceIds.Shape(parcalar[i]); _parcaBas[i + 1] = _parcaBas[i] + _parca[i].Length; }
             int n = Mathf.FloorToInt(_on + _toplam + _son);
@@ -158,13 +159,15 @@ namespace ApexBrake.Dunya
         static Color Lin(int h) => new Color(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f).linear;
         static Color Carp(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
 
-        public delegate void Ekle(Mesh m, int malzeme);   // 0 zemin, 1 zemin üstü çizgi, 2 ışıyan (neon), 3 eklenen ışık, 4 lastik izi
+        public delegate void Ekle(Mesh m, int malzeme);   // 0 zemin, 1 zemin üstü çizgi, 2 ışıyan (neon), 3 eklenen ışık, 4 lastik izi, 5 yol yüzeyi
 
         public void Kur(Ekle ekle)
         {
             YolSeridi(ekle);
             YolDokusu(ekle);
             Cizgiler(ekle);
+            if (Yuzey.Ham) Kaziklar(ekle);
+            if (Yuzey.Ray) Raylar(ekle);
             if (B.Kaldirim) Kaldirim(ekle);
             if (B.Bicim) Bant(ekle);
             Arazi(ekle);
@@ -180,24 +183,26 @@ namespace ApexBrake.Dunya
 
         void YolSeridi(Ekle ekle)
         {
-            var o = new DunyaOrgu(); Color rd = B.Yol, kaba = Color.Lerp(B.Zemin1, B.Zemin2, .35f); byte yolS = (byte)(B.Islak ? 5 : 0);
+            var o = new DunyaOrgu(); Color kaba = Color.Lerp(B.Zemin1, B.Zemin2, .35f), rd = B.Yol, yan = Yuzey.Yan(B); byte yolS = (byte)(B.Islak ? 5 : 0); bool ham = Yuzey.Ham; var y = new YuzeyOrgu();
             // kesit noktaları: 1,5 m aralık + rampa kenarları
             var S = new List<float>(); for (float s = S0; s < S1; s += 1.5f) S.Add(s);
             for (int i = 0; i < _parca.Length; i++) if (_parca[i].Kind == ShapeKind.Ramp)
             { float a = _parcaBas[i] + TrackPieceGeometry.RampTakeoffArc, b = _parcaBas[i] + TrackPieceGeometry.RampGapEndArc; S.RemoveAll(x => Mathf.Abs(x - a) < .5f || Mathf.Abs(x - b) < .5f); S.Add(a - .01f); S.Add(a + .02f); S.Add(b - .02f); S.Add(b + .01f); }
             S.Sort();
             var A = new Vector3[11]; var C = new Vector3[11]; float bas = S0;
-            Kesit(S[0], A);
+            Kesit(S[0], A); YuzeyKesiti(y, S[0]);
             for (int k = 0; k + 1 < S.Count; k++)
             {
-                float s = S[k], t = S[k + 1]; Kesit(t, C);
+                float s = S[k], t = S[k + 1]; Kesit(t, C); YuzeyKesiti(y, t);
                 bool bos0 = Bosluk(s), bos1 = Bosluk(t);
                 if (!bos0 && !bos1)
                 {
                     bool viraj = Mathf.Abs(At(s).Egri) > .012f;
+                    y.Bagla();
                     for (int i = 0; i < 10; i++)
                     {
-                        int u = i < 5 ? 4 - i : i - 5;
+                        int u = i < 5 ? 4 - i : i - 5; if (u <= 1 || ham && u == 2) continue;      // yüzeyin kendisi: YuzeyKesiti
+                        if (ham) { o.Dort(A[i], A[i + 1], C[i], C[i + 1], Carp(u == 3 ? yan : Color.Lerp(yan, kaba, .7f), .92f + .13f * R())); continue; }
                         Color c = u == 4 ? kaba : u == 3 ? Carp(rd, 1.12f) : u == 2 ? viraj ? (Mathf.FloorToInt((s + _on) / 3f) % 2 != 0 ? B.Kenar : B.Bordur) : rd : rd;
                         o.Dort(A[i], A[i + 1], C[i], C[i + 1], Carp(c, .93f + .12f * R()), u <= 3 ? yolS : (byte)0);
                     }
@@ -209,7 +214,7 @@ namespace ApexBrake.Dunya
                     for (int i = 0; i < 10; i++) o.Dort(U[i], U[i + 1], new Vector3(U[i].x, -.62f, U[i].z), new Vector3(U[i + 1].x, -.62f, U[i + 1].z), Carp(B.Kenar, .55f), 0, false);
                 }
                 (A, C) = (C, A);
-                if (t - bas > Dilim || k + 2 == S.Count) { ekle(o.Bitir("Yol"), 0); bas = t; }
+                if (t - bas > Dilim || k + 2 == S.Count) { ekle(o.Bitir("YolKenari"), 0); ekle(y.Bitir("Yol"), 5); bas = t; if (k + 2 < S.Count) YuzeyKesiti(y, t); }
             }
         }
 
@@ -221,53 +226,117 @@ namespace ApexBrake.Dunya
                 int o = Mathf.Abs(i - 5); float x = (o == 0 ? 0f : o == 1 ? w * .5f : o == 2 ? w : o == 3 ? w + .55f : o == 4 ? w + 1.5f : w + 6.5f) * (i < 5 ? -1f : 1f);
                 v[i] = Nokta(s, x);
                 if (o == 5) v[i].y = -.62f; else if (o >= 3) v[i].y += .04f;
+                if (o == 4 && Yuzey.Ham) v[i].y += Yuzey.Yigin * (.35f + .65f * Mathf.PerlinNoise(s * .37f + 9f, i * 3.1f));      // kenara itilmiş kar, kum, çamur
             }
+        }
+
+        /// <summary>Yarış çizgisinin yandaki yeri (m): tekerlek izi buradan geçer.</summary>
+        float YarisCizgisi(float s) => Mathf.Clamp(-At(s + 7f).Egri * 95f, -3.4f, 3.4f);
+
+        /// <summary>Yol yüzeyinin mesh'i: paylaşılan köşe, düz ışık; uv = (yan m, yol boyu m, yarış çizgisi m, yarı genişlik m).</summary>
+        sealed class YuzeyOrgu
+        {
+            readonly List<Vector3> _k = new List<Vector3>(), _n = new List<Vector3>(); readonly List<Vector4> _u = new List<Vector4>(); readonly List<int> _t = new List<int>(); int _s = 1;
+            public void Kesit(Vector3[] p, Vector3[] n, Vector4[] u) { _k.AddRange(p); _n.AddRange(n); _u.AddRange(u); _s = p.Length; }
+            /// <summary>Son iki kesiti birleştirir.</summary>
+            public void Bagla() { int b = _k.Count - _s, a = b - _s; if (a < 0) return; for (int i = 0; i + 1 < _s; i++) { _t.Add(a + i); _t.Add(b + i); _t.Add(a + i + 1); _t.Add(a + i + 1); _t.Add(b + i); _t.Add(b + i + 1); } }
+            public Mesh Bitir(string ad)
+            {
+                if (_t.Count == 0) { _k.Clear(); _n.Clear(); _u.Clear(); return null; }
+                var m = new Mesh { name = ad, hideFlags = HideFlags.DontSave }; m.SetVertices(_k); m.SetNormals(_n); m.SetUVs(0, _u); m.SetTriangles(_t, 0); m.UploadMeshData(true); _k.Clear(); _n.Clear(); _u.Clear(); _t.Clear(); return m;
+            }
+        }
+
+        static readonly float[] KolBoya = { -1f, -.5f, 0f, .5f, 1f }; readonly Vector3[][] _kk = new Vector3[2][]; Vector4[] _ku;
+        void YuzeyKesiti(YuzeyOrgu y, float s)
+        {
+            float w = s < 0f || s > _toplam ? 8f : Yol.HalfWidthAt(s), c = YarisCizgisi(s); int n = Yuzey.Ham ? 7 : 5; if (_ku == null) { _kk[0] = new Vector3[n]; _kk[1] = new Vector3[n]; _ku = new Vector4[n]; }
+            var ileri = Nokta(s + .6f, 0f) - Nokta(s - .6f, 0f);
+            for (int i = 0; i < n; i++)
+            {
+                float l = Yuzey.Ham ? i == 0 ? -w - .55f : i == 6 ? w + .55f : KolBoya[i - 1] * w : KolBoya[i] * w; _kk[0][i] = Nokta(s, l); if (Yuzey.Ham && (i == 0 || i == 6)) _kk[0][i].y += .04f;
+                _ku[i] = new Vector4(l, s + _on, c, w);
+            }
+            var up = Vector3.Cross(ileri, _kk[0][n - 1] - _kk[0][0]).normalized; if (up.y < 0f) up = -up; for (int i = 0; i < n; i++) _kk[1][i] = up;
+            y.Kesit(_kk[0], _kk[1], _ku);
+        }
+
+        /// <summary>Boyasız yolun kenar kazıkları: düzde 12 m, virajda 6 m arayla; virajı ve hızı uzaktan okutur.</summary>
+        void Kaziklar(Ekle ekle)
+        {
+            var o = new DunyaOrgu(); Color a = Yuzey.Kazik.linear, b = Yuzey.KazikTepe.linear; float bas = S0; var c = new Vector3[8];
+            void Kutu(Vector3 p, Vector3 x, Vector3 z, float y0, float y1, float r0, float r1, Color k)
+            {
+                for (int i = 0; i < 8; i++) { float r = i < 4 ? r0 : r1; c[i] = p + x * ((i & 1) == 0 ? -r : r) + z * ((i & 2) == 0 ? -r : r); c[i].y = p.y + (i < 4 ? y0 : y1); }
+                o.Dort(c[4], c[5], c[6], c[7], k); o.Dort(c[0], c[1], c[4], c[5], Carp(k, .92f), 0, false); o.Dort(c[3], c[2], c[7], c[6], Carp(k, .92f), 0, false); o.Dort(c[2], c[0], c[6], c[4], k, 0, false); o.Dort(c[1], c[3], c[5], c[7], k, 0, false);
+            }
+            for (int m = 0; m < (int)(S1 - S0) - 4; m += 6)
+            {
+                float s = S0 + m; var q = At(s); bool viraj = Mathf.Abs(q.Egri) > .012f; if (!viraj && m % 12 != 0 || Bosluk(s) || q.Tur == (int)ShapeKind.Ramp) continue;
+                var x = Sag(s); x.y = 0f; var z = new Vector3(-x.z, 0f, x.x);
+                foreach (float w in new[] { -1f, 1f })
+                {
+                    var p = Nokta(s, w * (q.Hw + 1.22f)); float r = Mathf.PerlinNoise(m * .7f, w * 5f + 7f) - .5f; p += z * r * .3f; var ust = p + x * r * .10f;
+                    Kutu(p, x, z, -.1f, .72f, .055f, .050f, a); Kutu(ust, x, z, .72f, .98f, .062f, .058f, viraj && m % 12 != 0 ? B.Bordur : b);
+                }
+                if (s - bas > Dilim) { ekle(o.Bitir("Kazik"), 0); bas = s; }
+            }
+            ekle(o.Bitir("Kazik"), 0);
+        }
+
+        /// <summary>Rıhtım boyunca betona gömülü vinç rayları.</summary>
+        void Raylar(Ekle ekle)
+        {
+            var o = new DunyaOrgu(); Color cel = new Color(.42f, .45f, .49f), yuva = new Color(.035f, .037f, .042f); float bas = S0;
+            for (float s = S0; s < S1 - 3f; s += 1.5f)
+            {
+                if (!Bosluk(s) && !Bosluk(s + 1.5f)) foreach (float l in new[] { -6.1f, -4.7f, 4.7f, 6.1f })
+                {
+                    if (Mathf.Abs(l) > At(s).Hw - .3f || Mathf.Abs(l) > At(s + 1.5f).Hw - .3f) continue;
+                    Vector3 P(float u, float k, float dy) { var p = Nokta(u, l + k); p.y += dy; return p; }
+                    o.Dort(P(s, -.13f, .018f), P(s, .13f, .018f), P(s + 1.5f, -.13f, .018f), P(s + 1.5f, .13f, .018f), yuva); o.Dort(P(s, -.045f, .026f), P(s, .045f, .026f), P(s + 1.5f, -.045f, .026f), P(s + 1.5f, .045f, .026f), cel, 1);
+                }
+                if (s - bas > Dilim) { ekle(o.Bitir("Ray"), 4); bas = s; }
+            }
+            ekle(o.Bitir("Ray"), 4);
         }
 
         void Cizgiler(Ekle ekle)
         {
-            var o = new DunyaOrgu(); var iz = new DunyaOrgu(); Color c = Carp(B.Kenar, .92f), kara = Carp(B.Yol, .80f);
-            float Cizgi(float s) => Mathf.Clamp(-At(s + 7f).Egri * 95f, -3.4f, 3.4f);
+            var o = new DunyaOrgu(); Color c = Carp(B.Kenar, .92f);
             Vector3 P(float s, float l, float dy) { var p = Nokta(s, l); p.y += dy; return p; }
             float bas = S0;
             for (float s = S0; s < S1 - 6f; s += 1f)
             {
                 int m = Mathf.RoundToInt(s + _on);
-                if (m % 2 == 0 && !Bosluk(s) && !Bosluk(s + 2f))
-                    foreach (float k in new[] { -.85f, .85f }) { float a = Cizgi(s) + k, b = Cizgi(s + 2f) + k; iz.Dort(P(s, a - .28f, .02f), P(s, a + .28f, .02f), P(s + 2f, b - .28f, .02f), P(s + 2f, b + .28f, .02f), kara); }
                 var q = At(s);
-                if (m % 9 < 3 && q.Tur != (int)ShapeKind.Narrow && !Bosluk(s) && !Bosluk(s + 1f))
+                if (!Yuzey.Ham && m % 9 < 3 && q.Tur != (int)ShapeKind.Narrow && !Bosluk(s) && !Bosluk(s + 1f))
                     foreach (float f in new[] { -.4f, .4f }) { float l = q.Hw * f; o.Dort(P(s, l - .09f, .035f), P(s, l + .09f, .035f), P(s + 1f, l - .09f, .035f), P(s + 1f, l + .09f, .035f), c); }
                 bool rampa = q.Tur == (int)ShapeKind.Ramp && q.U < 20f && Mathf.FloorToInt(q.U) % 4 == 2, tumsek = q.Tur == (int)ShapeKind.Bump && Mathf.FloorToInt(q.U) == 3;
                 if (rampa || tumsek)
                     foreach (float w in new[] { -1f, 1f }) { var k = Lin(rampa ? 0xc98f1c : 0xbdb9ae); o.Dort(P(s + 1.6f, 0f, .05f), P(s + .7f, 0f, .05f), P(s + .9f, w * 2.6f, .05f), P(s, w * 2.6f, .05f), k); }
-                if (s - bas > Dilim) { ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("LastikIzi"), 4); bas = s; }
+                if (s - bas > Dilim) { ekle(o.Bitir("Cizgi"), 1); bas = s; }
             }
             // start ve bitiş: damalı çizgi
             foreach (float s0 in new[] { StartCizgisi, _toplam - 1.6f })
                 for (int i = 0; i < 3; i++) for (int j = 0; j < 12; j++)
                 { float w = 8f / 6f, l = -8f + j * w; o.Dort(P(s0 + i * .8f, l, .045f), P(s0 + i * .8f, l + w, .045f), P(s0 + i * .8f + .8f, l, .045f), P(s0 + i * .8f + .8f, l + w, .045f), Lin((i + j) % 2 != 0 ? 0xf4f4f4 : 0x17181c)); }
-            ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("LastikIzi"), 4);
+            ekle(o.Bitir("Cizgi"), 1);
         }
 
         /// <summary>
-        /// Yolun yüzeyi: enine ekler, onarım yamaları, kenar kesikleri ve viraj öncesi sıklaşan fren çizgileri (gerçek pistteki gibi).
+        /// Yolun yüzeyi: enine ekler, kenar kesikleri ve viraj öncesi sıklaşan fren çizgileri (gerçek pistteki gibi).
         /// Hız bunların akışından okunur. Yazı ya da süs yoktur.
         /// </summary>
         void YolDokusu(Ekle ekle)
         {
-            var o = new DunyaOrgu(); var iz = new DunyaOrgu(); Color ek = Carp(B.Yol, .66f), cizgi = Carp(B.Kenar, .92f), fren = Color.Lerp(B.Yol, B.Kenar, .62f); float bas = S0;
+            var o = new DunyaOrgu(); var iz = new DunyaOrgu(); bool ham = Yuzey.Ham; Color ek = Carp(B.Yol, .66f), cizgi = Carp(B.Kenar, .92f), fren = ham ? Carp(Yuzey.Iz.linear, .80f) : Color.Lerp(B.Yol, B.Kenar, .62f); float bas = S0;
             Vector3 P(float s, float l, float dy) { var p = Nokta(s, l); p.y += dy; return p; }
-            void Dik(DunyaOrgu g, float s0, float s1, float l0, float l1, float dy, Color c)
-            {
-                for (float a = s0; a < s1 - .01f; a += 1.5f) { float b = Mathf.Min(s1, a + 1.5f); g.Dort(P(a, l0, dy), P(a, l1, dy), P(b, l0, dy), P(b, l1, dy), c); }
-            }
             bool Duz(float s) { int t = At(s).Tur; return t != (int)ShapeKind.Ramp && t != (int)ShapeKind.Bump && !Bosluk(s); }
-            for (float s = S0 + 6f; s < S1 - 8f; s += 1f)
+            for (float s = S0 + 6f; !ham && s < S1 - 8f; s += 1f)      // boyasız yolda ek ve şerit yok
             {
                 int m = Mathf.RoundToInt(s + _on); float hw = At(s).Hw;
                 if (m % 24 == 0 && Duz(s)) for (float l = -hw; l < hw - .01f; l += hw * .25f) iz.Dort(P(s, l, .015f), P(s, l + hw * .25f, .015f), P(s + .13f, l, .015f), P(s + .13f, l + hw * .25f, .015f), ek);
-                if (m % 34 == 11 && Duz(s) && Duz(s + 6f)) { float l = R(-hw + .6f, hw - 3.4f), en = R(1.6f, 2.8f), boy = R(2.4f, 5.6f); Dik(iz, s, s + boy, l, l + en, .012f, Carp(B.Yol, R() < .5f ? .84f : 1.14f)); }
                 if (m % 4 < 2 && Duz(s)) foreach (float w in new[] { -1f, 1f }) o.Dort(P(s, w * (hw - .42f), .03f), P(s, w * (hw - .24f), .03f), P(s + 1f, w * (hw - .42f), .03f), P(s + 1f, w * (hw - .24f), .03f), cizgi);
                 if (s - bas > Dilim) { ekle(o.Bitir("Cizgi"), 1); ekle(iz.Bitir("Yama"), 4); bas = s; }
             }

@@ -28,18 +28,18 @@ namespace ApexBrake.Game
             new[] { S100, L45_40, S25, R45_60, S50, S25, L45_60, S25, BUMP, S25, R45_40, S25, L45_40, S25, N3, S50, L45_40, S50, R45_60, S50, S25, R90_40, S50, R45_60, S50, S25, BUMP, S100, S50 },
             // 4 — 1320 m, 12 engel: ilk rampa (ardından viraj)
             new[] { S100, R90_60, S50, S25, R90_40, S50, S25, R45_60, S25, L90_40, S50, S25, L90_40, S50, L45_60, S50, BUMP, S50, L45_40, S50, N3, S100, RAMP, S25, BUMP, S25, R45_40, S50 },
-            // 5 — 1150 m, 13 engel: R 25'ler, rampadan R 25'e
-            new[] { S100, R45_40, S25, L45_40, S25, R45_40, S25, BUMP, S25, L90_40, S25, N3, S50, L45_40, S50, S25, RAMP, S25, L90_25, S50, BUMP, S25, R90_25, S50, S25, R90_25, S25, L90_40, S100 },
+            // 5 — 1175 m, 13 engel: R 25'ler, rampadan R 25'e
+            new[] { S100, R45_40, S25, L45_40, S25, R45_40, S25, BUMP, S25, L90_40, S25, N3, S50, L45_40, S50, S25, RAMP, S50, L90_25, S50, BUMP, S25, R90_25, S50, S25, R90_25, S25, L90_40, S100 },
             // 6 — 1391 m, 13 engel: dar daralma, iki rampa
             new[] { S100, L90_25, S25, R90_40, S100, N3, S50, BUMP, S50, S25, R45_40, S50, N2, S50, BUMP, S100, RAMP, S50, L90_25, S50, S25, L90_40, S100, RAMP, S25, R45_40, S25, BUMP, S50 },
-            // 7 — 1297 m, 13 engel: ilk 180° (rampadan)
-            new[] { S100, RAMP, S25, R180, S25, BUMP, S50, BUMP, S50, L90_25, S50, L90_25, S50, S25, RAMP, S25, L45_40, S50, N2, S50, S25, R45_60, S50, R45_40, S25, BUMP, S50, N3, S100 },
-            // 8 — 1285 m, 13 engel
-            new[] { S100, BUMP, S50, L180, S50, BUMP, S25, R45_60, S50, S25, RAMP, S25, R90_40, S50, S25, N3, S50, S25, RAMP, S25, R90_25, S25, L90_40, S25, BUMP, S25, N2, S50, L90_25, S50 },
-            // 9 — 1340 m, 14 engel: üç rampa
-            new[] { S100, R45_60, S25, L90_25, S50, BUMP, S50, S25, RAMP, S25, BUMP, S25, N3, S50, S25, RAMP, S25, R90_25, S100, RAMP, S25, R45_60, S50, BUMP, S25, L180, S50, N3, S50, BUMP, S50 },
-            // 10 — 1365 m, 14 engel: final
-            new[] { S100, R90_25, S50, S25, RAMP, S50, R45_60, S50, R90_25, S25, N2, S50, BUMP, S100, RAMP, S25, L45_60, S50, N3, S50, BUMP, S25, BUMP, S50, S25, RAMP, S25, R180, S25, BUMP, S50 },
+            // 7 — 1322 m, 13 engel: ilk 180° (rampadan)
+            new[] { S100, RAMP, S50, R180, S25, BUMP, S50, BUMP, S50, L90_25, S50, L90_25, S50, S25, RAMP, S25, L45_40, S50, N2, S50, S25, R45_60, S50, R45_40, S25, BUMP, S50, N3, S100 },
+            // 8 — 1310 m, 13 engel
+            new[] { S100, BUMP, S50, L180, S50, BUMP, S25, R45_60, S50, S25, RAMP, S25, R90_40, S50, S25, N3, S50, S25, RAMP, S50, R90_25, S25, L90_40, S25, BUMP, S25, N2, S50, L90_25, S50 },
+            // 9 — 1365 m, 14 engel: üç rampa
+            new[] { S100, R45_60, S25, L90_25, S50, BUMP, S50, S25, RAMP, S25, BUMP, S25, N3, S50, S25, RAMP, S50, R90_25, S100, RAMP, S25, R45_60, S50, BUMP, S25, L180, S50, N3, S50, BUMP, S50 },
+            // 10 — 1390 m, 14 engel: final
+            new[] { S100, R90_25, S50, S25, RAMP, S50, R45_60, S50, R90_25, S25, N2, S50, BUMP, S100, RAMP, S25, L45_60, S50, N3, S50, BUMP, S25, BUMP, S50, S25, RAMP, S50, R180, S25, BUMP, S50 },
         };
 
         /// <summary>Dünyanın son bölümü: patronla teke tek.</summary>
