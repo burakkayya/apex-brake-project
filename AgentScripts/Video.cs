@@ -19,7 +19,7 @@ public static class Video
         string d = "Logs/video/" + ad; if (System.IO.Directory.Exists(d)) System.IO.Directory.Delete(d, true); System.IO.Directory.CreateDirectory(d);
         var go = new GameObject("Video"); UnityEngine.Object.DontDestroyOnLoad(go); _c = go.AddComponent<GameplayCapture>();
         Yaz("_dir", d); Yaz("_maxFrames", (int)(sn * Fps)); Yaz("_rate", AudioSettings.outputSampleRate); Yaz("_channels", AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2);
-        Time.timeScale = 1f; Time.captureFramerate = Fps; Yaz("_audio", AudioRenderer.Start()); _c.enabled = true;
+        Time.timeScale = 1f; Time.captureFramerate = Fps; AudioRenderer.Stop(); Yaz("_audio", AudioRenderer.Start()); _c.enabled = true;
     }
     static void Bit(string ad) { Time.captureFramerate = 0; System.IO.File.WriteAllText("Logs/video/" + ad + "/bitti.txt", "ok"); }
     static void Yap(string s) { try { YapIc(s); } catch (Exception e) { Debug.LogException(e); } }
@@ -55,7 +55,7 @@ public static class Video
         int[] bolum = { 6, 4, 8, 10, 5, 9, 3, 10, 7, 8, 5, 6, 9, 7, 8, 10, 9 };
         for (int w = ilk; w <= son; w++)
         {
-            var o = Bul<RaceSession>(); var r = Bul<RaceManager>(); Pilot(r); o.world = w; Time.captureFramerate = 0; Time.timeScale = 1f; o.Load(bolum[w - 1]); yield return null; yield return null; Time.timeScale = 3f;
+            var o = Bul<RaceSession>(); var r = Bul<RaceManager>(); Pilot(r); o.world = w; typeof(RaceSession).GetProperty("PlayerCar").SetValue(o, (w - 1) * 5 + (w * 2) % 5); Time.captureFramerate = 0; Time.timeScale = 1f; o.Load(bolum[w - 1]); yield return null; yield return null; Time.timeScale = 3f;
             while (!Hazir(r) || r.Player.Distance < 70f) yield return null;
             Basla("d" + w, sn); while (!Bitti) yield return null; Bit("d" + w);
         }

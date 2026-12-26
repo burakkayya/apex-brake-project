@@ -24,7 +24,8 @@ namespace ApexBrake.Racing
             float r = GetPixelAdjustedRect().width * .5f, b = _fren;
             var hat = new Color(1f, Mathf.Lerp(1f, .33f, b), Mathf.Lerp(1f, .24f, b), .62f + .38f * b);
             var kal = b > .1f ? new Color(.925f, .227f, .157f, .75f + .25f * b) : new Color(1f, .769f, .122f, .92f);
-            var golge = new Color(.03f, .055f, .125f, .30f);
+            var golge = new Color(.03f, .055f, .125f, .58f);
+            Yay(vh, r * .69f, r * 1.38f, 0f, 360f, 48, new Color(.03f, .055f, .125f, .34f), 4f);   // koyu zemin: kar ve kumda da seçilir
             Yay(vh, r, r * .11f, 0f, 360f, 48, golge, 6f, -3f);
             Yay(vh, r, r * .11f, 0f, 360f, 48, hat, 1.2f);
             if (_enerji > .01f) { float z = 360f * _enerji; Yay(vh, r * 1.24f, r * .13f, 90f - z, 90f, 48, golge, 6f, -3f); Yay(vh, r * 1.24f, r * .13f, 90f - z, 90f, 48, Color.Lerp(new Color(1f, .77f, .12f, .95f), new Color(1f, .97f, .86f, 1f), _enerji), 1.2f); }

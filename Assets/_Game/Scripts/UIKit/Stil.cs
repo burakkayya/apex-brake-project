@@ -62,6 +62,18 @@ namespace ApexBrake.UIKit
             }
             t.fontSharedMaterial = s; return t;
         }
+        static readonly Dictionary<Material, Material> _kenar = new Dictionary<Material, Material>();
+        /// <summary>Yarış yazısı: harfin çevresinde lacivert kenar; kar ve kum üstünde de okunur.</summary>
+        public static TMP_Text Kenarli(TMP_Text t)
+        {
+            var m = t.fontSharedMaterial; if (m == null) return t;
+            if (!_kenar.TryGetValue(m, out var s) || s == null)
+            {
+                s = new Material(m) { name = m.name + " Kenar", hideFlags = HideFlags.DontSave }; s.EnableKeyword("UNDERLAY_ON"); s.SetColor(ShaderUtilities.ID_UnderlayColor, Murekkep);
+                s.SetFloat(ShaderUtilities.ID_UnderlaySoftness, .12f); s.SetFloat(ShaderUtilities.ID_UnderlayDilate, .62f); s.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f); s.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -.22f); _kenar[m] = s;
+            }
+            t.fontSharedMaterial = s; t.UpdateMeshPadding(); return t;
+        }
         public static TMP_Text Yazi(string ad, Transform p, Vector2 capa, Vector2 yer, Vector2 boy, float punto, Color c, Theme.Font f = Theme.Font.Bold, TextAlignmentOptions h = TextAlignmentOptions.Center)
         {
             var t = U.Text(ad, p, capa, yer, boy, punto, f, Theme.Style.Plain, h, c); t.enableAutoSizing = true; t.fontSizeMax = punto; t.fontSizeMin = punto * .5f; return t;

@@ -363,6 +363,7 @@ namespace ApexBrake.Racing
             _unitText = U.Text("Unit", alt, U.BottomRight, new Vector2(-Theme.Gutter - 60f, 116f), new Vector2(120f, 40f), 30f, Theme.Font.Body, Theme.Style.Shadow, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, .82f));
             _unitText.text = LanguageService.Get("hud_kmh");
             speedText = U.Text("Speed", alt, U.BottomRight, new Vector2(-Theme.Gutter - 92f - 110f, 128f), new Vector2(220f, 100f), 84f, Theme.Font.Title, Theme.Style.Shadow, TextAlignmentOptions.Right);
+            foreach (var y in new[] { rankText, _rankOf, _news, _unitText, speedText }) Stil.Kenarli(y);
 
             // ---- bölüm adı (yarış başında) ----
             _introRt = U.Rect("Intro", root, U.BottomLeft, U.BottomLeft, new Vector2(Theme.Gutter, IntroY), new Vector2(940f, 180f));
