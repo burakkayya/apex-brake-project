@@ -369,16 +369,17 @@ MonoBehaviour:
   brakeFov: -10
   brakeLookHeight: -0.85
   riseTime: 0.3
-  fallTime: 0.55
+  fallTime: 0.75
   cornerRise: 0.35
   cornerSeconds: 2.2
   pathLook: 0.45
   pathAheadMin: 14
   pathAheadPerSpeed: 0.35
   rollPerG: 2.8
-  releaseFov: 9
-  releaseBack: 0.9
-  releaseDecay: 0.7
+  releaseFov: 6
+  releaseBack: 0.6
+  releaseIn: 0.4
+  releaseOut: 0.7
   slideShiftMax: 1.4
   slideDutchMax: 4
   slipForFullEffect: 20
@@ -389,8 +390,9 @@ MonoBehaviour:
   hardLandingSpeed: 5
   rumbleAmplitude: 0.04
   rumbleFrom: 0.45
-  shiftFovKick: 3
+  shiftFovKick: 2
   shiftKickDecay: 0.5
+  shiftSmooth: 0.16
   outStopTime: 0.7
   outFov: -14
   finishOffset: {x: 5.5, y: 2.6, z: -5.5}

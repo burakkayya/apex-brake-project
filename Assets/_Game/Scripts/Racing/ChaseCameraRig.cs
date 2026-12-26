@@ -33,7 +33,7 @@ namespace ApexBrake.Racing
         public Vector3 brakeOffset = new Vector3(0f, 2.7f, -0.5f);
         public float brakeFov = -10f, brakeLookHeight = -0.85f;
         [Tooltip("Yükselme ve geri alçalma süresi (sn)")]
-        public float riseTime = 0.3f, fallTime = 0.55f;
+        public float riseTime = 0.3f, fallTime = 0.75f;
         [Range(0f, 1f), Tooltip("Fren yokken, yaklaşan viraj için yükselme payı")]
         public float cornerRise = 0.35f;
         public float cornerSeconds = 2.2f;
@@ -46,7 +46,9 @@ namespace ApexBrake.Racing
         public float rollPerG = 2.8f;
 
         [Header("Enerji boşalması")]
-        public float releaseFov = 9f, releaseBack = 0.9f, releaseDecay = 0.7f;
+        public float releaseFov = 6f, releaseBack = 0.6f;
+        [Tooltip("İtiş sürerken kadrajın açılma, bitince toplanma süresi (sn): anlık sıçrama yok")]
+        public float releaseIn = 0.4f, releaseOut = 0.7f;
 
         [Header("Kayma")]
         public float slideShiftMax = 1.4f;                          // m; viraj dışına
@@ -64,8 +66,8 @@ namespace ApexBrake.Racing
         [Tooltip("Yüksek hızda sürekli hafif titreme (m, tam hızda); rumbleFrom oranının altında yok")]
         public float rumbleAmplitude = 0.04f;
         [Range(0f, 1f)] public float rumbleFrom = 0.45f;
-        [Tooltip("Yukarı viteste güç geri gelince FOV itmesi (derece) ve sönme süresi (sn)")]
-        public float shiftFovKick = 3f, shiftKickDecay = 0.5f;
+        [Tooltip("Yukarı viteste güç geri gelince FOV itmesi (derece), sönme ve yumuşatma süresi (sn)")]
+        public float shiftFovKick = 2f, shiftKickDecay = 0.5f, shiftSmooth = 0.16f;
 
         [Header("Eleme")]
         public float outStopTime = 0.7f;
@@ -95,7 +97,7 @@ namespace ApexBrake.Racing
         float _yaw, _yawVel;
         Vector3 _pos, _posVel;
         bool _snap = true;
-        float _trauma, _rise, _riseVel, _release, _roll, _rollVel, _look, _lookVel; float _edge;
+        float _trauma, _sars, _rise, _riseVel, _release, _releaseVel, _roll, _rollVel, _look, _lookVel; float _edge;
         /// <summary>Sakin kamera (Ayarlar): yatma, sarsıntı ve görüş açısı değişimi küçülür.</summary>
         public static bool Sakin => GameSettings.CalmOn;
         /// <summary>Kameranın yükselme miktarı (0..1).</summary>
@@ -159,10 +161,9 @@ namespace ApexBrake.Racing
 
         /// <summary>Sarsıntı ekler (0..1).</summary>
         public void Shake(float scale) => _trauma = Mathf.Min(1f, _trauma + scale);
-        void OnRelease(float k) => _release = Mathf.Clamp01(.35f + .65f * k);
 
         VehicleMotor _gearMotor;
-        float _fovKick;
+        float _fovKick, _kick, _kickVel;
 
         void OnGear(int from, int to) { if (to > from) _fovKick = shiftFovKick; }
 
@@ -173,9 +174,9 @@ namespace ApexBrake.Racing
             _player = race.Player;
             if (_player.Motor != _gearMotor)
             {
-                if (_gearMotor != null) { _gearMotor.GearChanged -= OnGear; _gearMotor.ReleaseStarted -= OnRelease; }
+                if (_gearMotor != null) _gearMotor.GearChanged -= OnGear;
                 _gearMotor = _player.Motor;
-                if (_gearMotor != null) { _gearMotor.GearChanged += OnGear; _gearMotor.ReleaseStarted += OnRelease; }
+                if (_gearMotor != null) _gearMotor.GearChanged += OnGear;
             }
             var motor = _player.Motor; var tel = _player.Telemetry;
             if (motor == null) return;
@@ -201,8 +202,10 @@ namespace ApexBrake.Racing
             float press = braking ? motor.BrakePressure : 0f, near = racing && !_out && !_finished ? CornerNear(speed) * cornerRise : 0f;
             float riseWant = Mathf.Max(press, near);
             _rise = Mathf.SmoothDamp(_rise, riseWant, ref _riseVel, riseWant > _rise ? riseTime : fallTime, Mathf.Infinity, dt);
-            _release = Mathf.MoveTowards(_release, 0f, dt / Mathf.Max(0.05f, releaseDecay));
-            float burst = _release * _release * (3f - 2f * _release) * calm;
+            // Enerji itişi: kadraj itiş boyunca açık kalır, bitince toplanır. Fren alçalmasıyla aynı yönde akar, ileri geri vurmaz.
+            float push = racing && motor.Releasing && !_out && !_finished ? .35f + .65f * motor.ReleaseStrength : 0f;
+            _release = Mathf.SmoothDamp(_release, push, ref _releaseVel, push > _release ? releaseIn : releaseOut, Mathf.Infinity, dt);
+            float burst = _release * calm;
 
             float sp = Mathf.Clamp01(speed / Mathf.Max(fastSpeed, 0.01f));
             Vector3 offWant = Vector3.Lerp(slowOffset, fastOffset, sp * sp * (3f - 2f * sp) * 0.5f + sp * 0.5f);
@@ -230,6 +233,7 @@ namespace ApexBrake.Racing
 
             float fovWant = Mathf.Lerp(fovSlow, Sakin ? Mathf.Lerp(fovSlow, fovFast, 0.6f) : fovFast, sp) + brakeFov * _rise * sp * calm;
             _fovKick = Mathf.MoveTowards(_fovKick, 0f, shiftFovKick / Mathf.Max(shiftKickDecay, 0.01f) * dt);
+            _kick = Mathf.SmoothDamp(_kick, _fovKick, ref _kickVel, shiftSmooth, Mathf.Infinity, dt);
             if (_out) fovWant = _outFovBase + outFov * Mathf.Clamp01((Time.time - _outTime) / 2.5f);
             _fov = Mathf.SmoothDamp(_fov, fovWant, ref _fovVel, fovSmooth, Mathf.Infinity, dt);
 
@@ -291,9 +295,10 @@ namespace ApexBrake.Racing
             // Sarsıntı: güç biriktikçe karesiyle büyür, düzensiz gürültüyle sallar
             Vector3 shake = Vector3.zero; float shakeRoll = 0f, shakePitch = 0f;
             _trauma = Mathf.MoveTowards(_trauma, 0f, shakeDecay * dt);
-            if (_trauma > 0f)
+            _sars = Mathf.MoveTowards(_sars, _trauma * _trauma, 9f * dt);   // birkaç karede büyür: vuruş hissedilir, kadraj zıplamaz
+            if (_sars > 0f)
             {
-                float k = _trauma * _trauma * calm, tn = Time.time * 22f;
+                float k = _sars * calm, tn = Time.time * 22f;
                 shake = new Vector3(Mathf.PerlinNoise(tn, 3.1f) - .5f, Mathf.PerlinNoise(5.7f, tn) - .5f, 0f) * (2f * shakeAmplitude * k);
                 shakeRoll = (Mathf.PerlinNoise(tn, 9.4f) - .5f) * 2f * shakeDegrees * k; shakePitch = (Mathf.PerlinNoise(12.8f, tn) - .5f) * 2f * shakeDegrees * .7f * k;
             }
@@ -318,7 +323,7 @@ namespace ApexBrake.Racing
 
             var rot = Quaternion.LookRotation(lookAt - _pos, Vector3.up) * Quaternion.Euler(shakePitch, 0f, _dutch * calm + _roll + shakeRoll);
             transform.SetPositionAndRotation(_pos + rot * shake, rot);
-            _cam.fieldOfView = _fov + (_fovKick + releaseFov * _release * _release) * calm;   // itmeler yumuşatmadan sonra: hemen hissedilir
+            _cam.fieldOfView = _fov + _kick * calm + releaseFov * burst;
         }
 
         /// <summary>Önümüzdeki cornerSeconds içinde viraj ne kadar yakın ve keskin (0..1).</summary>
@@ -346,7 +351,7 @@ namespace ApexBrake.Racing
             _offset = slowOffset; _offsetVel = Vector3.zero;
             _fov = fovSlow; _fovVel = 0f;
             _shift = _shiftVel = _dutch = _dutchVel = _lift = _liftVel = 0f;
-            _rise = _riseVel = _release = _roll = _rollVel = _look = _lookVel = _trauma = 0f;
+            _rise = _riseVel = _release = _releaseVel = _fovKick = _kick = _kickVel = _roll = _rollVel = _look = _lookVel = _trauma = _sars = 0f;
             _pos = t.position + Quaternion.Euler(0f, _yaw, 0f) * _offset; _posVel = Vector3.zero;
             _wasAir = false; _minAirVy = 0f;
         }

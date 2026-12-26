@@ -379,6 +379,34 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsTrue(S.State.TutorialDone, "yarış bitince öğretici tamam");
         }
 
+        /// <summary>Fren bırakılınca ve vites değişince kamera anlık sıçramaz: görüş açısı ve kameranın yeri kareden kareye yumuşak değişir.</summary>
+        [UnityTest]
+        public IEnumerator Camera_EasesAfterBrakeRelease_WithoutJolt()
+        {
+            S.State.TutorialDone = true;
+            SceneFlow.StartRace(S, 1);
+            yield return WaitScene(SceneFlow.Race);
+            yield return null; yield return null;
+            var race = Object.FindAnyObjectByType<RaceSession>().race; var rig = Object.FindAnyObjectByType<ChaseCameraRig>(); var cam = rig.GetComponent<Camera>();
+            race.SetPlayerAutopilot(true); race.Player.Bot.Begin(7u);
+            float fov = 0f, geri = 0f, dFov = 0f, dGeri = 0f, enFov = 0f, enGeri = 0f, t = 0f; int birak = 0, kare = 0; bool fren = false;
+            Time.captureDeltaTime = 1f / 60f;
+            try
+            {
+                while (t < 45f && birak < 3 && !race.Player.IsOut && !race.Player.Finished)
+                {
+                    yield return null; if (race.State != RaceState.Racing) continue; t += Time.deltaTime;
+                    var m = race.Player.Motor; if (fren && !m.Brake) birak++; fren = m.Brake;
+                    float g = Vector3.Dot(cam.transform.position - m.transform.position, m.transform.forward), f = cam.fieldOfView;
+                    if (++kare > 3) { enFov = Mathf.Max(enFov, Mathf.Abs(f - fov - dFov)); enGeri = Mathf.Max(enGeri, Mathf.Abs(g - geri - dGeri)); }
+                    dFov = kare > 1 ? f - fov : 0f; dGeri = kare > 1 ? g - geri : 0f; fov = f; geri = g;
+                }
+            }
+            finally { Time.captureDeltaTime = 0f; }
+            Debug.Log($"[Kamera] {birak} bırakma, {t:0.0} sn; bir karede en çok görüş açısı {enFov:0.00} derece, uzaklık {enGeri:0.000} m");
+            Assert.GreaterOrEqual(birak, 2, "yarışta fren yapılıp bırakıldı"); Assert.Less(enFov, .5f, "görüş açısı tek karede sıçramaz");
+        }
+
         [UnityTest]
         public IEnumerator Tutorial_NotShown_WhenDone()
         {

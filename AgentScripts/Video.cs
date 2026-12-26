@@ -62,8 +62,9 @@ public static class Video
     }
     static string Sur(IEnumerator e)
     {
+        // çekim bitince ya da oyun kapanınca otomatik sürücü bağlantısı kalkar: sonraki oturuma taşmasın
         EditorApplication.CallbackFunction f = null; int kare = -1;
-        f = () => { if (!EditorApplication.isPlaying) { EditorApplication.update -= f; UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Yuklendi; return; }   // çekim bitince otomatik sürücü kalmasın if (Time.frameCount == kare) return; kare = Time.frameCount; bool v; try { v = e.MoveNext(); } catch (Exception x) { Debug.LogException(x); v = false; } if (!v) { EditorApplication.update -= f; UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Yuklendi; System.IO.File.WriteAllText("Logs/video/hepsi.txt", "ok"); } };
+        f = () => { if (!EditorApplication.isPlaying) { EditorApplication.update -= f; UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Yuklendi; return; } if (Time.frameCount == kare) return; kare = Time.frameCount; bool v; try { v = e.MoveNext(); } catch (Exception x) { Debug.LogException(x); v = false; } if (!v) { EditorApplication.update -= f; UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Yuklendi; System.IO.File.WriteAllText("Logs/video/hepsi.txt", "ok"); } };
         System.IO.Directory.CreateDirectory("Logs/video"); System.IO.File.Delete("Logs/video/hepsi.txt"); EditorApplication.update += f; return "kuruldu";
     }
     public static string AkisBasla() => Sur(Akis());
