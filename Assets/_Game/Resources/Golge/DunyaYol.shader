@@ -23,7 +23,7 @@ Shader "ApexBrake/Dunya/Yol"
                 half4 _Yama;            // renk, parlaklık
                 half4 _Cizgi;           // renk, ışıma
                 half4 _Iz;              // renk, parlaklık
-                half4 _IzAyar;          // örtme, kesiklik, ikinci iz çifti, iz yarı eni (m)
+                half4 _IzAyar;          // örtme, kesiklik, ikinci iz çifti, iz yarı eni (m; gerçek lastik 0,11-0,15)
                 half4 _Ort;             // kenar örtüsü rengi, genişliği (m)
                 half4 _Ek;              // tane, bütün yüzeyin parlaklığı, ışıma yalnız kenarda (m; 0 her yer), büyük leke
             CBUFFER_END
@@ -53,7 +53,8 @@ Shader "ApexBrake/Dunya/Yol"
                 half sert = clamp(0.16h / mp, 5.0h, 30.0h), kes = saturate((DnGurultu(float2(l * 2.6, s * 0.75) + 31.0) - 0.36h) * sert + 0.5h), kes2 = saturate((DnGurultu(float2(l * 1.7, s * 0.30) + 131.0) - 0.50h) * sert + 0.5h);
                 half yum = max(mp, 0.03h), iz = saturate(d1 / yum + 0.5h) * lerp(1.0h, kes, _IzAyar.y), iz2 = saturate(d2 / yum + 0.5h) * kes2 * _IzAyar.z;
                 half dudak = saturate(1.0h - abs(d1 + 0.05h) / max(0.05h, mp)) * _IzAyar.y;
-                iz = max(iz, iz2) * _IzAyar.x; a = lerp(a, _Iz.rgb * (0.90h + 0.20h * t.r), iz); a *= 1.0h + 0.10h * dudak; parlak = max(parlak * (1.0h - iz), iz * _Iz.a);
+                iz = max(iz, iz2) * _IzAyar.x * saturate(2.4h * _IzAyar.w / mp);      // iz lastik eni kadar; uzakta kalınlaşmaz, solar
+                a = lerp(a, _Iz.rgb * (0.90h + 0.20h * t.r), iz); a *= 1.0h + 0.10h * dudak; parlak = max(parlak * (1.0h - iz), iz * _Iz.a);
 
                 // çevre yola taşar: kar yığını, kum dili, ot
                 half e = i.u.w - abs(l), kn = DnGurultu(float2(s * 0.42, sign(l) * 23.0 + 50.0)) * 0.65h + g2 * 0.35h, ort = _Ort.a > 0.0h ? saturate((_Ort.a * (kn * 1.9h - 0.45h) - e) / max(mp, 0.03h) + 0.5h) : 0.0h;

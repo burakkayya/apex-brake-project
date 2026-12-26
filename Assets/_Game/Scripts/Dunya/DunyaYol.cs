@@ -16,7 +16,7 @@ namespace ApexBrake.Dunya
         /// <summary>Zemin tonunun ne kadarı bölümün kendi toprağından gelir.</summary>
         public float Uyum;
         public Color R0, R1, Yama, Cizgi, Iz, Ort, Kazik, KazikTepe;
-        public float YamaP, CizgiI, IzP, Ortme = 1f, Kesik, Cift, IzEn = .27f, OrtG, Tane = .16f, Parlak, IsiKenar, Leke = .22f, Yigin;
+        public float YamaP, CizgiI, IzP, Ortme = 1f, Kesik, Cift, IzEn = .12f, OrtG, Tane = .16f, Parlak, IsiKenar, Leke = .22f, Yigin;
         /// <summary>Yakında yüzeyin kabartısı. Oluklu betonda az: enine çizgiler göz yormasın.</summary>
         public float Kabarti = 1f;
         /// <summary>Arabaya bulaşan: 0 toz/çamur, 1 kar, 2 su; renk yolun kendisinden.</summary>
@@ -27,7 +27,7 @@ namespace ApexBrake.Dunya
         static readonly Dictionary<string, DunyaYol> T = new Dictionary<string, DunyaYol>
         {
             ["sehir"] = new DunyaYol { R0 = H(0x37353d), R1 = H(0x434149), Yama = H(0x2b2a31), Cizgi = H(0x211f25), Iz = H(0x29272e), Ortme = .75f, Kesik = .35f, Cift = .5f, KirRenk = H(0x4a443c) },
-            ["pist"] = new DunyaYol { R0 = H(0x3a3c42), R1 = H(0x45474e), Yama = H(0x33353b), Cizgi = H(0x2a2b30), Iz = H(0x232428), Ortme = .9f, Kesik = .15f, IzEn = .36f, KirRenk = H(0x3a3733) },
+            ["pist"] = new DunyaYol { R0 = H(0x3a3c42), R1 = H(0x45474e), Yama = H(0x33353b), Cizgi = H(0x2a2b30), Iz = H(0x232428), Ortme = .9f, Kesik = .15f, IzEn = .14f, KirRenk = H(0x3a3733) },
             ["kar"] = new DunyaYol { Ham = true, R0 = H(0xdfeaf4), R1 = H(0xc3d5e6), Yama = H(0x8fc0dc), YamaP = .75f, Cizgi = H(0xf4f9fd), Iz = H(0x59687a), IzP = .35f, Kesik = .8f, Cift = 1f, Ort = H(0xf2f7fc), OrtG = 2.0f, Yigin = .34f, Tane = .07f, Leke = .12f, Kazik = H(0xe8501e), KazikTepe = H(0xf4f6f8), Kir = 1, KirRenk = H(0xd9e4ef) },
             ["col"] = new DunyaYol { Ham = true, Uyum = .45f, R0 = H(0xcf9a58), R1 = H(0xb98145), Yama = H(0xe3bb7e), Cizgi = H(0xa9743c), Iz = H(0x80552c), Kesik = .7f, Cift = 1f, Ort = H(0xe6c189), OrtG = 2.6f, Yigin = .24f, Kazik = H(0x7a5230), KazikTepe = H(0xe8622a), KirRenk = H(0xc79a62) },
             ["orman"] = new DunyaYol { Ham = true, Uyum = .10f, R0 = H(0x6a4528), R1 = H(0x4f321c), Yama = H(0x2c2620), YamaP = 1f, Cizgi = H(0x7a5636), Iz = H(0x341f10), IzP = .45f, Kesik = .55f, Cift = 1f, Ort = H(0x4f6b2f), OrtG = 1.7f, Yigin = .20f, Kazik = H(0x6b4a2c), KazikTepe = H(0xf0ead8), KirRenk = H(0x4a2f1a) },
@@ -35,7 +35,7 @@ namespace ApexBrake.Dunya
             ["liman"] = new DunyaYol { Ray = true, R0 = H(0x868d94), R1 = H(0x747c84), Yama = H(0x545c65), YamaP = .6f, Cizgi = H(0x474e56), Iz = H(0x4c5157), Ortme = .8f, Kesik = .5f, Cift = .7f, KirRenk = H(0x6a6258) },
             ["dag"] = new DunyaYol { Ham = true, Uyum = .12f, R0 = H(0x857e74), R1 = H(0x635d55), Yama = H(0x978d7c), Cizgi = H(0x57504a), Iz = H(0x4f4840), Kesik = .45f, Cift = .8f, Ort = H(0x8f8a7c), OrtG = 1.3f, Yigin = .18f, Kazik = H(0xd8322a), KazikTepe = H(0xf2f3ee), KirRenk = H(0x9c9484) },
             ["volkan"] = new DunyaYol { Ham = true, R0 = H(0x3d3537), R1 = H(0x2a2426), Yama = H(0x5a504f), Cizgi = H(0xff5a16), CizgiI = 3.2f, IsiKenar = 4.8f, Iz = H(0x1b1718), Kesik = .3f, Cift = .4f, Ort = H(0x231d1f), OrtG = 1.3f, Yigin = .24f, Kazik = H(0x2b2628), KazikTepe = H(0xff8a2a), KirRenk = H(0x4c4442) },
-            ["otoyol"] = new DunyaYol { Kabarti = .2f, R0 = H(0x54565c), R1 = H(0x606268), Yama = H(0x4a4c52), Cizgi = H(0x34363b), Iz = H(0x3a3c41), Ortme = .85f, Kesik = .1f, Cift = .5f, IzEn = .34f, KirRenk = H(0x57524a) },
+            ["otoyol"] = new DunyaYol { Kabarti = .2f, R0 = H(0x54565c), R1 = H(0x606268), Yama = H(0x4a4c52), Cizgi = H(0x34363b), Iz = H(0x3a3c41), Ortme = .85f, Kesik = .1f, Cift = .5f, IzEn = .13f, KirRenk = H(0x57524a) },
             ["kanyon"] = new DunyaYol { Ham = true, Uyum = .15f, R0 = H(0xb85a30), R1 = H(0x984523), Yama = H(0xd08250), Cizgi = H(0x6e2e18), Iz = H(0x7c361c), Kesik = .6f, Cift = .9f, Ort = H(0xcc7646), OrtG = 2.1f, Yigin = .26f, Kazik = H(0x5c3420), KazikTepe = H(0xf0dcb8), KirRenk = H(0xb0603a) },
             ["sanayi"] = new DunyaYol { R0 = H(0x74726e), R1 = H(0x625f5c), Yama = H(0x8b929a), YamaP = .8f, Cizgi = H(0x3a3836), Iz = H(0x3b3937), IzP = .15f, Ortme = .85f, Kesik = .45f, Cift = .6f, KirRenk = H(0x3e3a36) },
             ["metropol"] = new DunyaYol { R0 = H(0x2e3440), R1 = H(0x39404d), Yama = H(0x222834), YamaP = 1f, Parlak = .55f, Cizgi = H(0x1c212b), Iz = H(0x232934), Ortme = .7f, Kesik = .3f, Cift = .4f, Kir = 2, KirRenk = H(0x3a4048) },
