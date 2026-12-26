@@ -16,9 +16,9 @@ namespace ApexBrake.Racing
     public sealed class BotDriver : MonoBehaviour
     {
         /// <summary>Sürücülerin bu araç için "referans" viraj tutunması kanaati (m/s²); bkz. ledger Ruling (ölçümle ayarlandı).</summary>
-        public static float ReferenceGrip = 10.5f;
+        public static float ReferenceGrip = 9.45f;
         /// <summary>Referans fren yavaşlaması kanaati (m/s²).</summary>
-        public static float ReferenceBrake = 11.5f;
+        public static float ReferenceBrake = 10.8f;
         /// <summary>Yerçekimi kanaati (aracın ağırlık hissi; tepe/tümsek için) (m/s²).</summary>
         public const float FeltGravity = 9.8f;
         /// <summary>Dış kenara hiç yer kalmamışken tutunma kanaatinin çarpanı (yer arttıkça 1'e çıkar).</summary>
@@ -197,8 +197,8 @@ namespace ApexBrake.Racing
                     if (Mathf.Abs(c) < 0.004f) continue;
                     float r = 1f / Mathf.Abs(c) - Mathf.Sign(c) * lineLat;
                     // Dış kenara az yer kaldıysa (dış şerit) daha temkinli: kayarsa gidecek yer yok.
-                    float room = path.HalfWidthAt(s) + TrackPieceGeometry.ShoulderWidth + Mathf.Sign(c) * lineLat - 1f;
-                    float caution = Mathf.Lerp(OutsideCaution, 1f, Mathf.Clamp01(room / 6f));
+                    float room = path.HalfWidthAt(s) + Mathf.Sign(c) * lineLat - 1f;
+                    float caution = Mathf.Lerp(OutsideCaution, 1f, Mathf.Clamp01(room / 4.5f));
                     allow = Mathf.Sqrt(_grip[k] * tire * caution * Mathf.Max(r, 5f));
                 }
                 else if (span.Def.Kind == PieceKind.Bump)

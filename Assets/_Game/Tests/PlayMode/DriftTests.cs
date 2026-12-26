@@ -63,7 +63,8 @@ namespace ApexBrake.Tests.PlayMode
             yield return Drive(1.0f, x => a = x);
             Debug.Log($"[Drift] cesaret 1,00: {a.maxAngle:0}° drift {a.driftTime:0.0}s bitti {a.finished}");
             Assert.IsTrue(a.finished);
-            Assert.Less(a.maxAngle, 15f, "doğru frenleyen araç tutunarak döner");
+            Assert.Less(a.maxAngle, 20f, "doğru frenleyen araç savrulmaz; çıkışta gazla kuyruğu biraz kayabilir");
+            Assert.Less(a.driftTime, 1f, "virajı tutunarak döner");
         }
 
         [UnityTest, Timeout(120000)]

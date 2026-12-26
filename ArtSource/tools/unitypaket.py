@@ -136,7 +136,7 @@ def dunya(a):
     sys.path.insert(0, str(Path(__file__).resolve().parent / "oto")); import yaz   # arabalar: oto/turler.py
     ab, cars, _ = yaz.araclar(w); blok += cars
     for d in D: blok.append(sikis(bolum(d, ad2i)))
-    b = Yaz(); b.write(b"DNY2"); b.s(D[0]["ad"]); b.i(len(kul)); [b.s(k) for k in kul]; b.write(ab)
+    b = Yaz(); b.write(b"DNY3"); b.s(D[0]["ad"]); b.i(len(kul)); [b.s(k) for k in kul]; b.write(ab)
     b.i(len(D)); yer = b.tell() + 4 + 8 * len(blok); b.i(len(blok))
     for q in blok: b.i(yer); b.i(len(q)); yer += len(q)
     for q in blok: b.write(q)

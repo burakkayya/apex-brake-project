@@ -9,7 +9,7 @@ Shader "ApexBrake/Dunya/Araba"
         _Desen ("Kare no, var, isima, sedef", Vector) = (0,0,0,0)
         _Kir ("Kir: miktar, tur (0 toz 1 kar 2 su), tohum", Vector) = (0,0,0,0) _KirRenk ("Kir rengi", Vector) = (0.2,0.15,0.1,0)
         _Isik ("Fren, enerji, bosalma, disk isisi", Vector) = (0,0,0,0)
-        _KanatP ("Kanat y, z, aci, kalkis", Vector) = (1,-2,0,0) _KapakP ("Kapak x, y, z, aci", Vector) = (0,0,0,0) _Kokpit ("Koltuk y, z", Vector) = (0,0,0,0)
+        _KanatP ("Kanat y, z, aci, kalkis", Vector) = (1,-2,0,0) _KapakP ("Kapak x, y, z, aci", Vector) = (0,0,0,0) _Kokpit ("Koltuk y, z, x", Vector) = (0,0,0,0)
         _Kip ("Kanat, kapak, direksiyon, yatma", Vector) = (0,0,0,0) _Kip2 ("Kafa donusu, akis", Vector) = (0,0,0,0)
         [Toggle(_CAM)] _Cam ("Cam", Float) = 0 [Enum(UnityEngine.Rendering.BlendMode)] _Kay2 ("Kaynak", Float) = 1 [Enum(UnityEngine.Rendering.BlendMode)] _Hed ("Hedef", Float) = 0 _Yaz ("ZWrite", Float) = 1 [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Yuz", Float) = 0
     }
@@ -25,9 +25,9 @@ Shader "ApexBrake/Dunya/Araba"
             if (b == 0) return;
             if (b == 1) { float a = _KanatP.z * _Kip.x; float2 q = p.yz - _KanatP.xy, m = n.yz; Don(q, a); Don(m, a); p.yz = q + _KanatP.xy; n.yz = m; p.y += _KanatP.w * _Kip.x; return; }
             if (b <= 3) { float y = b == 2 ? -1.0 : 1.0; float2 q = float2(p.x * y - _KapakP.x, p.z - _KapakP.z), m = float2(n.x * y, n.z); Don(q, _KapakP.w * _Kip.y); Don(m, _KapakP.w * _Kip.y); p.x = (q.x + _KapakP.x) * y; p.z = q.y + _KapakP.z; n.x = m.x * y; n.z = m.y; return; }
-            if (b == 6) { float3 k = float3(0, 0.4067, -0.9135), o = float3(0, _Kokpit.x + 0.33, _Kokpit.y + 0.30), q = p - o; float s, c; sincos(_Kip.z, s, c); p = q * c + cross(k, q) * s + k * dot(k, q) * (1 - c) + o; n = n * c + cross(k, n) * s + k * dot(k, n) * (1 - c); return; }
-            if (b == 5) { float2 o = float2(0, _Kokpit.y - 0.17), q = p.xz - o, m = n.xz; Don(q, -_Kip2.x); Don(m, -_Kip2.x); p.xz = q + o; n.xz = m; }
-            float2 q2 = float2(p.x, p.y - _Kokpit.x), m2 = n.xy; Don(q2, -_Kip.w); Don(m2, -_Kip.w); p.xy = float2(q2.x, q2.y + _Kokpit.x); n.xy = m2;
+            if (b == 6) { float3 k = float3(0, 0.4067, -0.9135), o = float3(_Kokpit.z, _Kokpit.x + 0.33, _Kokpit.y + 0.30), q = p - o; float s, c; sincos(_Kip.z, s, c); p = q * c + cross(k, q) * s + k * dot(k, q) * (1 - c) + o; n = n * c + cross(k, n) * s + k * dot(k, n) * (1 - c); return; }
+            if (b == 5) { float2 o = float2(_Kokpit.z, _Kokpit.y - 0.17), q = p.xz - o, m = n.xz; Don(q, -_Kip2.x); Don(m, -_Kip2.x); p.xz = q + o; n.xz = m; }
+            float2 o2 = _Kokpit.zx, q2 = p.xy - o2, m2 = n.xy; Don(q2, -_Kip.w); Don(m2, -_Kip.w); p.xy = q2 + o2; n.xy = m2;
         }
     ENDHLSL
     SubShader

@@ -1,4 +1,4 @@
-"""Stüdyodaki bölüm yerleşimlerini Unity için yazar: python aktar.py <çıktı klasörü> [dünya ...]   → <dünya>_<bölüm>.json
+"""Stüdyodaki bölüm yerleşimlerini Unity için yazar: python aktar.py <çıktı klasörü> [dünya | dünya:bölüm ...]   → <dünya>_<bölüm>.json
 Bir başsız Chrome bölümleri sırayla açar; üç Chrome aynı anda çalışır."""
 import json, subprocess, sys, tempfile, threading, time, shutil
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +35,7 @@ def run(isler):
 
 
 if __name__ == "__main__":
-    t = time.time(); hepsi = [(w, b) for w in D for b in range(1, 11)]; n = 3; bol = [hepsi[i::n] for i in range(n)] if len(hepsi) <= 10 else [hepsi[len(hepsi) * i // n:len(hepsi) * (i + 1) // n] for i in range(n)]
+    t = time.time(); hepsi = [(w.split(":")[0], b) for w in D for b in ([int(w.split(":")[1])] if ":" in w else range(1, 11))]; n = 3; bol = [hepsi[i::n] for i in range(n)] if len(hepsi) <= 10 else [hepsi[len(hepsi) * i // n:len(hepsi) * (i + 1) // n] for i in range(n)]
     with ThreadPoolExecutor(n) as ex:
         for r in ex.map(run, [b for b in bol if b]): print(ascii(r), flush=True)
     print(f"{time.time() - t:.0f} sn")

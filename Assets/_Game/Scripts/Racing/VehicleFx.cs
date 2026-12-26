@@ -35,7 +35,7 @@ namespace ApexBrake.Racing
         readonly AudioSource[] _gazB = new AudioSource[4], _bosB = new AudioSource[4]; float _azami = 7000f, _devir = .2f, _sarjSes;
         /// <summary>Geri sayımın ilerleyişi (0..1); yarış başlayınca −1. Araçlar beklerken gaza basıp bırakır.</summary>
         public static float GeriSayim = -1f;
-        bool _kayitli, _frendi; float _hava, _dusus, _surt, _sonCarpma;
+        bool _kayitli, _frendi; float _hava, _dusus, _surt, _sonCarpma, _kenar, _kenarTitre;
         SkinWheels _skinWheels;
         float _shiftDip, _gaz;
 
@@ -213,7 +213,8 @@ namespace ApexBrake.Racing
                 {
                     if (grounded) ps.transform.position = hit.point + Vector3.up * 0.12f;
                     var em = ps.emission;
-                    em.rateOverTime = k * _fx.smokeRate * (VehicleMotor.IsFront(i) ? 0.5f : 1f);
+                    float toz = grounded && speed > 5f && Track.TrackLayers.FrictionRatio(hit.collider) < 0.99f ? Mathf.Clamp01(speed / 22f) : 0f;   // gevşek zemin tozutur
+                    em.rateOverTime = Mathf.Max(k, toz) * _fx.smokeRate * (VehicleMotor.IsFront(i) ? 0.5f : 1f);
                 }
 
                 // Yalnızca arka tekerler iz bırakır (ön teker izleri dağınık ve çirkin görünüyor).
@@ -232,7 +233,10 @@ namespace ApexBrake.Racing
         {
             var b = SesBankasi.I; if (b == null || _zemin == null) return;
             float sfx = GameSettings.Sfx, hiz = Mathf.Clamp(speed / 40f, 0f, 1.3f);
-            _zemin.volume = Mathf.MoveTowards(_zemin.volume, yerde > 0 ? 0.52f * hiz * sfx : 0f, dt * 3f); _zemin.pitch = 0.65f + 0.6f * hiz;
+            int gevsek = _tel != null ? _tel.ShoulderWheels + _tel.GroundContactWheels : 0;
+            _kenar = Mathf.MoveTowards(_kenar, gevsek / 4f * Mathf.Clamp01(speed / 14f), dt * 6f);   // gevşek kenar: kaba, pürüzlü ses ve titreşim
+            _zemin.volume = Mathf.MoveTowards(_zemin.volume, yerde > 0 ? (0.52f * hiz + 0.42f * _kenar) * sfx : 0f, dt * 4f); _zemin.pitch = (0.65f + 0.6f * hiz) * (1f - _kenar * (0.18f + 0.3f * Mathf.PerlinNoise(Time.time * 19f, 0.4f)));
+            if (_kenar > 0.15f && Time.time > _kenarTitre) { _kenarTitre = Time.time + 0.11f; Haptics.Pulse(0.12f + 0.22f * _kenar); }
             _ruzgar.volume = Mathf.Min(1f, 0.70f * Mathf.Pow(hiz, 1.5f)) * sfx; _ruzgar.pitch = 0.7f + 0.55f * hiz;
             // fren enerjisi: basınçla açılır, perdesi doluluğu söyler
             float dolu = _motor.Charge; _sarjSes = Mathf.MoveTowards(_sarjSes, _motor.EngineOn ? _motor.BrakePressure * Mathf.Clamp01(speed / 12f) * (.25f + .75f * dolu) : 0f, dt * 6f);

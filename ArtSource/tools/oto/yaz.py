@@ -1,5 +1,5 @@
 """Yeni arabaları oyunun dünya paketlerine yazar (çevre ve bölümler olduğu gibi kalır): python yaz.py [dünya ...] [--cikti klasör]
-unitypaket.py da aynı `araclar` işlevini kullanır. Paket biçimi "DNY2": araba başına boya, grafik, hava freni, kapak, koltuk ve egzoz bilgisi."""
+unitypaket.py da aynı `araclar` işlevini kullanır. Paket biçimi "DNY3": araba başına boya, grafik, hava freni, kapak, koltuk (y, z, yan) ve egzoz bilgisi."""
 import struct, sys, time, zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -17,7 +17,7 @@ def blok(m):
     return U.sikis(b.getvalue()), r, lo, bz
 def bilgi(b, m, r, lo):
     q = m.bilgi; b.s(m.key); b.s(m.title); b.f(r); b.u8(0); b.f(*lin3(q["boya"])); b.f(*lin3(q["b2"])); b.f(*lin3(q["b3"])); b.f(q.get("desen", 0), 1 if q.get("desen", 0) >= 0 else 0, q.get("isima", 0), q.get("sedef", 0))
-    k = q.get("kanat"); b.f(*((k[0]-lo, k[1], math.radians(k[2]), k[3]) if k else (0, 0, 0, 0))); k = q.get("kapak"); b.f(*((k[0], k[1]-lo, k[2], math.radians(k[3])) if k else (0, 0, 0, 0))); b.f(q["kokpit"][0]-lo, q["kokpit"][1]); b.u8(len(q["egzoz"])); [b.f(-x, y-lo, z, rr) for x, y, z, rr in q["egzoz"]]
+    k = q.get("kanat"); b.f(*((k[0]-lo, k[1], math.radians(k[2]), k[3]) if k else (0, 0, 0, 0))); k = q.get("kapak"); b.f(*((k[0], k[1]-lo, k[2], math.radians(k[3])) if k else (0, 0, 0, 0))); b.f(q["kokpit"][0]-lo, q["kokpit"][1], -(q["kokpit"][2] if len(q["kokpit"]) > 2 else 0)); b.u8(len(q["egzoz"])); [b.f(-x, y-lo, z, rr) for x, y, z, rr in q["egzoz"]]
 def tek(k):
     """Bir araba: (bilgi yazısı, sıkıştırılmış ağ, döküm satırı)."""
     import turler
@@ -29,15 +29,15 @@ def araclar(w):
     return birlestir([tek(k) for k in turler.liste([w])])
 
 def degistir(a):
-    w, cik, arac = a; f = U.CIKTI/f"{w}.bytes"; v = f.read_bytes(); y = 4; eski = v[:4]; assert eski in (b"DNY1", b"DNY2")
+    w, cik, arac = a; f = U.CIKTI/f"{w}.bytes"; v = f.read_bytes(); y = 4; eski = v[:4]; assert eski in (b"DNY1", b"DNY2", b"DNY3")
     def i32(): nonlocal y; y += 4; return struct.unpack_from("<i", v, y-4)[0]
     def yazi(): nonlocal y; n = struct.unpack_from("<H", v, y)[0]; y += 2+n; return v[y-n:y]
     yazi(); n = i32(); [yazi() for _ in range(n)]; bas = v[4:y]; na = i32()
     for _ in range(na):
         yazi(); yazi(); y += 4+1+12
-        if eski == b"DNY2": y += 24+16*3+8; q = v[y]; y += 1+16*q
+        if eski != b"DNY1": y += 24+16*3+(12 if eski == b"DNY3" else 8); q = v[y]; y += 1+16*q
     nb = i32(); nk = i32(); yer = [struct.unpack_from("<ii", v, y+8*i) for i in range(nk)]; bl = [v[o:o+k] for o, k in yer]; h, yeni, say = arac; bl[n:n+na] = yeni
-    b = U.Yaz(); b.write(b"DNY2"); b.write(bas); b.write(h); b.i(nb); b.i(len(bl)); yer = b.tell()+8*len(bl)
+    b = U.Yaz(); b.write(b"DNY3"); b.write(bas); b.write(h); b.i(nb); b.i(len(bl)); yer = b.tell()+8*len(bl)
     for q in bl: b.i(yer); b.i(len(q)); yer += len(q)
     for q in bl: b.write(q)
     cik.mkdir(parents=True, exist_ok=True); (cik/f"{w}.bytes").write_bytes(b.getvalue()); return f"{w}: {len(v)/1e6:.2f} -> {len(b.getvalue())/1e6:.2f} MB | "+" ; ".join(say)

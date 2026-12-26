@@ -71,7 +71,7 @@ namespace ApexBrake.Game
     public static class WorldPhysics
     {
         //                                 şehir pist  kar   çöl   orman sahil liman dağ   volkan otoyol kanyon sanayi yağmur maden yeraltı neon uzay
-        static readonly double[] Tutunma = { 1.00, 1.06, 0.80, 0.88, 0.92, 0.96, 0.98, 1.00, 0.95, 1.05, 0.94, 0.98, 0.85, 0.90, 0.90, 1.04, 0.93 };
+        static readonly double[] Tutunma = { 1.00, 1.05, 0.70, 0.82, 0.86, 0.94, 0.97, 0.95, 0.92, 1.04, 0.89, 0.96, 0.80, 0.86, 0.87, 1.02, 0.90 };
         public static double Grip(int world) => Tutunma[Math.Max(1, Math.Min(Tutunma.Length, world)) - 1];
     }
 }

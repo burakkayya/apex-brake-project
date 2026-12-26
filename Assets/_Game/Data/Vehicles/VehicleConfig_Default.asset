@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: VehicleConfig_Default
   m_EditorClassIdentifier: ApexBrake.Racing::ApexBrake.Racing.VehicleConfig
   mass: 1000
-  centerOfMassHeight: 0.3
+  centerOfMassHeight: 0.46
   centerOfMassForward: 0
   bodySize: {x: 1.8, y: 0.5, z: 4.1}
   bodyGroundClearance: 0.3
@@ -33,8 +33,8 @@ MonoBehaviour:
   tcsGain: 0.6
   tcsRecover: 4
   stabilityControl: 1
-  escGrip: 10
-  escMargin: 0.9
+  escGrip: 9.2
+  escMargin: 0.95
   brakeForce: 14000
   frontBrakeShare: 0.65
   abs: 1
@@ -57,13 +57,13 @@ MonoBehaviour:
   fwdExtremumValue: 1
   fwdAsymptoteSlip: 0.8
   fwdAsymptoteValue: 0.65
-  fwdStiffness: 1.15
+  fwdStiffness: 1.08
   sideExtremumSlip: 0.2
   sideExtremumValue: 1
-  sideAsymptoteSlip: 0.9
-  sideAsymptoteValue: 0.88
-  frontSideStiffness: 1.22
-  rearSideStiffness: 1.3
+  sideAsymptoteSlip: 0.75
+  sideAsymptoteValue: 0.82
+  frontSideStiffness: 1.1
+  rearSideStiffness: 1.17
   maxSteerAngle: 34
   steerRate: 200
   gravityMultiplier: 1

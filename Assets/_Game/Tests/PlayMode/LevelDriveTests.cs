@@ -132,6 +132,20 @@ namespace ApexBrake.Tests.PlayMode
             }
         }
 
+        /// <summary>Frene hiç basmayan sürücü pisti bitiremez: her bölümde bir virajda yoldan çıkar. Kural değil, tutunma sınırı.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator WithoutBraking_NobodyFinishes([NUnit.Framework.Values(1, 5, 10)] int level)
+        {
+            using (var rig = new BotDriverTests.SoloRig(LevelCatalog.Get(1, level).Pieces.ToArray()))
+            {
+                var p = BotProfile.Master(); p.Courage = 50f; p.MistakeChance = p.HeroChance = 0f;
+                var r = rig.Add(p, 7, 2); r.Motor.Apply(VehicleUpgrades.From(Cars.Class(1, 0).Factors));
+                yield return rig.Race(90f);
+                Debug.Log($"[LevelDrive] frensiz bölüm {level}: {(r.Finished ? "bitirdi" : r.Reason + " " + r.OutDistance.ToString("0") + " m")}");
+                Assert.IsFalse(r.Finished, "frensiz bitirilebiliyor: viraj zor değil"); Assert.IsTrue(r.Out);
+            }
+        }
+
         /// <summary>
         /// Usta profilli bot tek başına, 2 tohumla, iki güçte: rakip seviyesi ve en üst yükseltme.
         /// Dünyanın ilk arabasıyla (vites kutusu ve huyu). Her güçte en az 1/2 bitirir; bitiş süresi 30–62 sn. Süreler test çıktısına yazılır.

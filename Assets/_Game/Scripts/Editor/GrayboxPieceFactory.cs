@@ -113,10 +113,8 @@ namespace ApexBrake.Editor
             var mesh = mf.sharedMesh;
             string meshPath = $"{PrefabDir}/{assetName}.mesh.asset";
             AssetDatabase.DeleteAsset(meshPath);
-            AssetDatabase.DeleteAsset($"{PrefabDir}/{assetName}.shoulder.asset");   // eski ayrı banket meshi
             AssetDatabase.CreateAsset(mesh, meshPath);
-            var mc = go.GetComponentInChildren<MeshCollider>(true);
-            mc.sharedMesh = mesh;
+            foreach (var mc in go.GetComponentsInChildren<MeshCollider>(true)) AssetDatabase.AddObjectToAsset(mc.sharedMesh, meshPath);
 
             string prefabPath = $"{PrefabDir}/{assetName}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);

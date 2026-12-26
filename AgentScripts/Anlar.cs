@@ -28,4 +28,19 @@ public static class Anlar
         };
         EditorApplication.update += u; return "kuruldu";
     }
+    /// Gevşek kenarda sürüş: yarış başladıktan sonra düzlükte araba kenar şeridine alınır, üç kare çekilir.
+    public static string Kenar(string ad, float yon)
+    {
+        foreach (var f in System.IO.Directory.GetFiles("Logs/menu", ad + "_kn*")) System.IO.File.Delete(f);
+        Object.FindAnyObjectByType<ApexBrake.UI.MainScreen>().PressRace(); int n = 0; float bas = Time.realtimeSinceStartup, t = 0f; int kare = -1; string k = "";
+        EditorApplication.CallbackFunction u = null; u = () =>
+        {
+            if (!EditorApplication.isPlaying || Time.realtimeSinceStartup - bas > 40f || n >= 3) { EditorApplication.update -= u; System.IO.File.WriteAllText($"Logs/menu/{ad}_kn.txt", k + "bitti\n"); return; }
+            if (Time.frameCount == kare) return; kare = Time.frameCount; var r = Object.FindAnyObjectByType<RaceManager>(); if (r == null || r.Player == null || r.Player.Motor == null) return; var p = r.Player;
+            if (p.Bot == null && !p.IsOut) { r.SetPlayerAutopilot(true); p.Bot.Begin(7u); } if (r.State != RaceState.Racing || p.Distance < 55f) return;
+            float hw = r.track.Path.HalfWidthAt(p.Distance); p.TargetLateralOverride = yon * (hw + .7f); if (Mathf.Abs(p.Lateral) > hw - .5f) t += Time.deltaTime;
+            if (t > .15f + .3f * n) { k += $"{n} yan={p.Lateral:0.0} kenar={p.Telemetry.ShoulderWheels} hiz={p.Telemetry.SpeedKmh:0}\n"; ScreenCapture.CaptureScreenshot($"Logs/menu/{ad}_kn{n++}.png"); }
+        };
+        EditorApplication.update += u; return "kuruldu";
+    }
 }

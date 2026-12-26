@@ -145,6 +145,7 @@ namespace ApexBrake.Racing
             if (SkinOverride != null && SkinOverride(e)) { }
             else if (entry != null) CarSkin.Apply(e.Motor, entry.prefab, entry.yaw, Colors[e.Index], entry.paintSeedUv);
             else if (carSkins != null && carSkins.Length > 0) CarSkin.Apply(e.Motor, carSkins[e.Index % carSkins.Length], carSkinYaw);
+            e.Motor.SetBody(e.Car >= 0 ? Cars.Body(e.Car) : null);
             e.Motor.SetGearbox(cls != null ? cls.Gearbox() : null);
             var vfx = e.Motor.GetComponent<VehicleFx>();
             if (vfx != null) vfx.SetClassPitch(cls != null ? (float)cls.SoundPitch : 1f);
@@ -482,7 +483,7 @@ namespace ApexBrake.Racing
         }
 
         /// <summary>Ekran genişliği kadar kaydırma yolda bu kadar metredir (%12 ≈ bir şerit).</summary>
-        public const float SlideMeters = 27f;
+        public const float SlideMeters = 23f;
         /// <summary>Oyuncunun çizgisi yol kenarına bundan yakın olamaz (m).</summary>
         public const float PlayerEdge = 1.05f;
         /// <summary>Oyuncunun çizgi değiştirmesi: en yüksek yanal hız (ileri hızın oranı ve üst sınır) ve yanal ivme (m/s²).</summary>

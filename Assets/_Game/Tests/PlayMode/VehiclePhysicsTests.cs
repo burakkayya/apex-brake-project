@@ -199,7 +199,7 @@ namespace ApexBrake.Tests.PlayMode
             float brakeT = 0f;
             yield return DriveCorner(r, 40f, true, 400f, (toStart, toEnd) =>
             {
-                if (toStart >= -60f && brakeT < 1.6f) { r.Motor.Brake = true; brakeT += 0.02f; }
+                if (toStart >= -88f && brakeT < 2.5f) { r.Motor.Brake = true; brakeT += 0.02f; }
                 else r.Motor.Brake = false;
             }, res);
             Assert.IsFalse(res[0].LeftRoad);
@@ -221,9 +221,9 @@ namespace ApexBrake.Tests.PlayMode
             var res = new CornerResult[1];
             float held = 0f, afterExit = -1f, devAfter = 99f;
             bool braking = false;
-            yield return DriveCorner(r, 40f, true, 75f, (toStart, toEnd) =>
+            yield return DriveCorner(r, 40f, true, 55f, (toStart, toEnd) =>
             {
-                // Oyuncu gibi: kayma başlayınca frene bas, kayma geçince bırak.
+                // Sınırın beşte biri kadar hızlı giriş (yaklaşık 88 km/sa); oyuncu gibi: kayma başlayınca frene bas, kayma geçince bırak.
                 if (!braking && toStart > 0f && r.Tel.IsSliding) { braking = true; held = 0f; }
                 if (braking)
                 {
@@ -299,7 +299,7 @@ namespace ApexBrake.Tests.PlayMode
                 {
                     float d = r.Driver.Distance;
                     if (d < lip) { takeoff[i] = r.Speed; r.Motor.Brake = braked && d > rs - 80f && r.Speed > 72f / 3.6f; }
-                    else r.Motor.Brake = false;
+                    else r.Motor.Brake = braked && d < cEnd && r.Tel.GroundedWheels >= 3 && r.Speed > 68f / 3.6f;   // indikten sonra da virajın hızında tutar
                     off |= OffRoad(r);
                 });
                 outcome[i] = !off && r.Driver.Distance > cEnd + 60f;

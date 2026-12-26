@@ -8,13 +8,16 @@ namespace ApexBrake.Track
 {
     /// <summary>
     /// Pist parçalarının gerçek geometrisi: çizgi (yükseklik profili dahil) ve çizgi boyunca üretilen yol + banket +
-    /// yan etek yüzeyi (tek MeshCollider, katman Road). Editor fabrikası ve testler aynı kodu kullanır.
+    /// yan etek yüzeyi (katman Road; gevşek kenar şeridi ayrı MeshCollider: sürtünmesi başka). Editor fabrikası ve testler aynı kodu kullanır.
     /// Parça yerel uzayı: çizgi (0,0,0)'dan +Z yönünde başlar; yolun taban seviyesi y = 0.
     /// </summary>
     public static class TrackPieceGeometry
     {
-        public const float LaneWidth = 3.2f;
-        public const float ShoulderWidth = 1.5f;
+        /// <summary>Beş şerit = 13 m: gerçek yarış pisti genişliği. Kenarda 3 m gevşek zemin.</summary>
+        public const float LaneWidth = 2.6f;
+        public const float ShoulderWidth = 3f;
+        /// <summary>Daralan yolda gevşek kenar da incelir: 5 şeritte 3 m, 3 şeritte 2,4 m, 2 şeritte 2,1 m. Bariyer ve direklerin yeri buna göredir.</summary>
+        public static float Shoulder(float halfWidth) => 1.5f + halfWidth * (1.5f / (LaneWidth * 2.5f));
         public const float GroundDrop = 0.5f;        // Ground üst yüzeyi yol tabanının bu kadar altında
         public const float NarrowTaper = 15f;        // daralan parçanın iki ucundaki geçiş
         public const float SampleStep = 0.5f;        // yüzey örnekleme aralığı (m)
@@ -197,8 +200,10 @@ namespace ApexBrake.Track
             roadGo.transform.SetParent(go.transform, false);
             roadGo.AddComponent<MeshFilter>().sharedMesh = mesh;
             roadGo.AddComponent<MeshRenderer>().sharedMaterials = new[] { mats.Road, mats.Shoulder, mats.Skirt };
-            var col = roadGo.AddComponent<MeshCollider>();
-            col.sharedMesh = mesh;
+            roadGo.AddComponent<MeshCollider>().sharedMesh = Part(mesh, name + "_RoadCol", 0, 2);
+            var side = new GameObject(ShoulderName) { layer = TrackLayers.Road };
+            side.transform.SetParent(go.transform, false);
+            side.AddComponent<MeshCollider>().sharedMesh = Part(mesh, name + "_ShoulderCol", 1);
             return go;
         }
 
@@ -219,6 +224,22 @@ namespace ApexBrake.Track
             CreatePiece(name, ProfileKnots(BumpLength, BumpProfile), 5, null, mats);
 
         // ---- yüzey meshi ------------------------------------------------------------
+
+        public const string ShoulderName = "Shoulder";
+
+        /// <summary>Yüzey meshinin seçilen alt meshlerinden çarpışma meshi.</summary>
+        static Mesh Part(Mesh src, string name, params int[] subs)
+        {
+            var v = src.vertices; var nv = new List<Vector3>(); var nt = new List<int>(); var map = new Dictionary<int, int>();
+            foreach (int s in subs)
+                foreach (int i in src.GetTriangles(s))
+                {
+                    if (!map.TryGetValue(i, out int k)) { map[i] = k = nv.Count; nv.Add(v[i]); }
+                    nt.Add(k);
+                }
+            var m = new Mesh { name = name, indexFormat = nv.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(nv); m.SetTriangles(nt, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
 
         sealed class MeshAccum
         {
@@ -279,8 +300,8 @@ namespace ApexBrake.Track
                     int j = i + 1;
                     Vector3 L0 = c[i] - rt[i] * hw[i], L1 = c[j] - rt[j] * hw[j];
                     Vector3 R0 = c[i] + rt[i] * hw[i], R1 = c[j] + rt[j] * hw[j];
-                    Vector3 LO0 = c[i] - rt[i] * (hw[i] + ShoulderWidth), LO1 = c[j] - rt[j] * (hw[j] + ShoulderWidth);
-                    Vector3 RO0 = c[i] + rt[i] * (hw[i] + ShoulderWidth), RO1 = c[j] + rt[j] * (hw[j] + ShoulderWidth);
+                    Vector3 LO0 = c[i] - rt[i] * (hw[i] + Shoulder(hw[i])), LO1 = c[j] - rt[j] * (hw[j] + Shoulder(hw[j]));
+                    Vector3 RO0 = c[i] + rt[i] * (hw[i] + Shoulder(hw[i])), RO1 = c[j] + rt[j] * (hw[j] + Shoulder(hw[j]));
                     // UV: yol yüzeyinde u = soldan şerit sayısı (şerit sınırları tam sayılarda), v = metre / RoadUvPeriod;
                     // banket yüzeyinde u ve v metre / ShoulderUvTile (döşeme dokusu için).
                     float di = Mathf.Lerp(from, to, i / (float)segs), dj = Mathf.Lerp(from, to, j / (float)segs);
@@ -288,11 +309,11 @@ namespace ApexBrake.Track
                     float ui = 2f * hw[i] / LaneWidth, uj = 2f * hw[j] / LaneWidth;
                     acc.Quad(0, L0, L1, R1, R0, Vector3.up,
                         new Vector2(0f, vi), new Vector2(0f, vj), new Vector2(uj, vj), new Vector2(ui, vi));
-                    float si = di / ShoulderUvTile, sj = dj / ShoulderUvTile, sw = ShoulderWidth / ShoulderUvTile;
+                    float si = di / ShoulderUvTile, sj = dj / ShoulderUvTile, sw = Shoulder(hw[i]) / ShoulderUvTile, sx = Shoulder(hw[j]) / ShoulderUvTile;
                     acc.Quad(1, LO0, LO1, L1, L0, Vector3.up,
-                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sw, sj), new Vector2(sw, si));
+                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sx, sj), new Vector2(sw, si));
                     acc.Quad(1, R0, R1, RO1, RO0, Vector3.up,
-                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sw, sj), new Vector2(sw, si));
+                        new Vector2(0f, si), new Vector2(0f, sj), new Vector2(sx, sj), new Vector2(sw, si));
                     // yan etekler: yol kenarından Ground'un altına kadar
                     acc.Quad(2, RO0, RO1, Floor(RO1, floor), Floor(RO0, floor), rt[i]);
                     acc.Quad(2, LO0, LO1, Floor(LO1, floor), Floor(LO0, floor), -rt[i]);
@@ -315,7 +336,7 @@ namespace ApexBrake.Track
 
         static void Cap(MeshAccum acc, Vector3 c, Vector3 rt, float hw, float floor, Vector3 outward)
         {
-            Vector3 a = c - rt * (hw + ShoulderWidth), b = c + rt * (hw + ShoulderWidth);
+            Vector3 a = c - rt * (hw + Shoulder(hw)), b = c + rt * (hw + Shoulder(hw));
             acc.Quad(2, a, b, Floor(b, floor), Floor(a, floor), outward);
         }
 

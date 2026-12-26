@@ -14,7 +14,7 @@ namespace ApexBrake.Racing
         [Header("Govde")]
         public float mass = 1000f;                          // kg
         [Tooltip("Ağırlık merkezi: teker temas düzleminin üstünde (m)")]
-        public float centerOfMassHeight = 0.30f;
+        public float centerOfMassHeight = 0.46f;
         [Tooltip("Ağırlık merkezi: dingil ortasından ileri (m)")]
         public float centerOfMassForward = 0f;
         public Vector3 bodySize = new Vector3(1.8f, 0.5f, 4.1f);
@@ -52,9 +52,9 @@ namespace ApexBrake.Racing
         [Tooltip("Stabilite kontrolü (yalnızca motor): yanal ivme tutunma bütçesini kullanınca itiş sürtünme çemberine sığacak kadar kısılır")]
         public bool stabilityControl = true;
         [Tooltip("Sistemin bildiği lastik tutunması (m/s², taban lastikte); Lastik yükseltmesiyle ölçeklenir")]
-        public float escGrip = 10f;
+        public float escGrip = 9.2f;
         [Tooltip("Bütçenin kullanılan oranı (1'in altı: sınıra pay bırakır)")]
-        public float escMargin = 0.9f;
+        public float escMargin = 0.95f;
 
         [Header("Fren")]
         [Tooltip("Dört tekerde toplam fren kuvveti (N)")]
@@ -97,15 +97,15 @@ namespace ApexBrake.Racing
         public float fwdExtremumValue = 1f;
         public float fwdAsymptoteSlip = 0.8f;
         public float fwdAsymptoteValue = 0.65f;
-        public float fwdStiffness = 1.15f;
+        public float fwdStiffness = 1.08f;
 
         [Header("Lastik (yanal)")]
         public float sideExtremumSlip = 0.2f;
         public float sideExtremumValue = 1f;
-        public float sideAsymptoteSlip = 0.9f;
-        public float sideAsymptoteValue = 0.88f;
-        public float frontSideStiffness = 1.22f;
-        public float rearSideStiffness = 1.30f;             // önden biraz yüksek (yol arabası gibi sınırda önden kayar); geç frende ağırlık öne geçince arka hafifler
+        public float sideAsymptoteSlip = 0.75f;
+        public float sideAsymptoteValue = 0.82f;
+        public float frontSideStiffness = 1.10f;
+        public float rearSideStiffness = 1.17f;             // önden biraz yüksek (yol arabası gibi sınırda önden kayar); geç frende ağırlık öne geçince arka hafifler
 
         [Header("Direksiyon")]
         public float maxSteerAngle = 34f;                   // derece

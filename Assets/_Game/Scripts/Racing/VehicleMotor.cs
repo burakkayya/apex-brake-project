@@ -89,6 +89,16 @@ namespace ApexBrake.Racing
             ConfigureBody();
         }
 
+        /// <summary>Gövde türünün fiziği (ağırlık merkezi, çekiş payı, hava, yay); null = config'teki değerler.</summary>
+        public Game.CarBody Chassis { get; private set; }
+        public void SetBody(Game.CarBody b) { Chassis = b; ConfigureBody(); }
+        /// <summary>Hava direnci ve bastırma: frende kanat kalktıkça artar.</summary>
+        float Drag => Chassis == null ? config.dragCoefficient : Chassis.Drag + Chassis.WingDrag * BrakePressure;
+        float Downforce => Chassis == null ? config.downforceCoefficient : Chassis.Downforce + Chassis.WingLoad * BrakePressure;
+        /// <summary>Yüksek arabalar frende ve virajda arkasını hafifletir; gerçekte olduğu gibi arka lastikleri bunu karşılayacak kadar geniştir.</summary>
+        float RearTire => Chassis == null ? 1f : 1f + 0.7f * Mathf.Max(0f, Chassis.ComHeight - 0.46f);
+        float RearShare => Chassis == null ? config.rearDriveShare : Chassis.RearShare;
+
         public void Apply(VehicleUpgrades u)
         {
             Upgrades = u;
@@ -105,7 +115,8 @@ namespace ApexBrake.Racing
             Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             Body.linearDamping = 0f;
             Body.angularDamping = 0.05f;
-            Body.centerOfMass = new Vector3(0f, config.centerOfMassHeight, config.centerOfMassForward);
+            float yay = Chassis == null ? 1f : Chassis.Spring;
+            Body.centerOfMass = new Vector3(0f, Chassis == null ? config.centerOfMassHeight : Chassis.ComHeight, Chassis == null ? config.centerOfMassForward : Chassis.ComForward);
             foreach (var w in wheels)
             {
                 if (w == null) continue;
@@ -113,7 +124,7 @@ namespace ApexBrake.Racing
                 w.radius = config.wheelRadius;
                 w.suspensionDistance = config.suspensionDistance;
                 w.forceAppPointDistance = 0f;
-                w.suspensionSpring = new JointSpring { spring = config.spring, damper = config.damper, targetPosition = config.targetPosition };
+                w.suspensionSpring = new JointSpring { spring = config.spring * yay, damper = config.damper * Mathf.Sqrt(yay), targetPosition = config.targetPosition };
                 w.wheelDampingRate = 0.25f;
             }
             if (wheels[0] != null) wheels[0].ConfigureVehicleSubsteps(5f, 12, 15);
@@ -152,7 +163,7 @@ namespace ApexBrake.Racing
             {
                 extremumSlip = config.sideExtremumSlip, extremumValue = config.sideExtremumValue,
                 asymptoteSlip = config.sideAsymptoteSlip, asymptoteValue = config.sideAsymptoteValue,
-                stiffness = (IsFront(i) ? config.frontSideStiffness : config.rearSideStiffness) * tire * sideScale,
+                stiffness = (IsFront(i) ? config.frontSideStiffness : config.rearSideStiffness * RearTire) * tire * sideScale,
             };
         }
 
@@ -250,13 +261,13 @@ namespace ApexBrake.Racing
             Vector3 v = rb.linearVelocity;
             float g = Physics.gravity.magnitude;
             rb.AddForce(Physics.gravity * (config.gravityMultiplier - 1f), ForceMode.Acceleration);
-            rb.AddForce(-v * v.magnitude * config.dragCoefficient * (1f - MaxDraftReduction * Mathf.Clamp01(DraftFactor)), ForceMode.Force);
+            rb.AddForce(-v * v.magnitude * Drag * (1f - MaxDraftReduction * Mathf.Clamp01(DraftFactor)), ForceMode.Force);
             float vf = Vector3.Dot(v, transform.forward);
             int grounded = 0;
             foreach (var w in wheels) if (w.isGrounded) grounded++;
             GroundedWheels = grounded;
             if (grounded == 0) AirStabilize(rb, v);
-            rb.AddForce(-transform.up * config.downforceCoefficient * vf * vf, ForceMode.Force);
+            rb.AddForce(-transform.up * Downforce * vf * vf, ForceMode.Force);
             if (grounded > 0)
             {
                 if (v.sqrMagnitude > 0.01f)
@@ -279,7 +290,7 @@ namespace ApexBrake.Racing
             if (_keKnown && EngineOn && BrakePressure > 0f && GroundedWheels >= 2)
             {
                 float g = Physics.gravity.magnitude * config.gravityMultiplier;
-                float other = (config.dragCoefficient * v * v + config.rollingResistance * config.mass * g) * v * dt + config.mass * g * (y - _heightBefore);
+                float other = (Drag * v * v + config.rollingResistance * config.mass * g) * v * dt + config.mass * g * (y - _heightBefore);
                 float braked = Mathf.Clamp(_keBefore - ke - other, 0f, config.brakeForce * BrakePressure * v * dt);   // temasla kaybolan hız sayılmaz
                 Energy = Mathf.Min(Capacity, Energy + Mathf.Min((float)LapModel.MaxRecover, config.recoverShare * Upgrades.EnergyFactor) * braked);
             }
@@ -380,7 +391,7 @@ namespace ApexBrake.Racing
             {
                 case DriveLayout.RearWheel: return IsFront(i) ? 0f : 0.5f;
                 case DriveLayout.FrontWheel: return IsFront(i) ? 0.5f : 0f;
-                default: return (IsFront(i) ? 1f - config.rearDriveShare : config.rearDriveShare) * 0.5f;
+                default: return (IsFront(i) ? 1f - RearShare : RearShare) * 0.5f;
             }
         }
 

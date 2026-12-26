@@ -15,7 +15,7 @@ namespace ApexBrake.Game
         /// <summary>Bitişik olmayan parçaların yol kenarları (banket dahil) arası en az mesafe.</summary>
         public const float EdgeClearance = 10f;
         /// <summary>5 şeritli yolun banket dahil yarı genişliği (8 + 1,5).</summary>
-        public const float RoadHalfWidthWithShoulder = 5 * 3.2f * 0.5f + 1.5f;
+        public const float RoadHalfWidthWithShoulder = 5 * 2.6f * 0.5f + 3f;
         /// <summary>Çizgi üzerinde bu kadardan uzak noktalar "bitişik değil" sayılır (R 25'te kiriş 29 m'yi bu mesafeden önce aşar).</summary>
         public const float NeighbourArc = 40f;
         const float SampleStep = 1f;

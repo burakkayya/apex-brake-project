@@ -71,6 +71,19 @@ namespace ApexBrake.Tests.EditMode
             Assert.AreEqual(170, yarisma);
         }
 
+        [Test] public void EveryCar_HasItsOwnBodyPhysics()
+        {
+            float suv = 0f, hiper = 9f; bool fark = false;
+            for (int i = 0; i < Cars.Count; i++)
+            {
+                var b = Cars.Body(i); Assert.IsNotNull(b, "araba " + i);
+                Assert.That(b.ComHeight, Is.InRange(.33f, .66f), "ağırlık merkezi gerçek araba aralığında"); Assert.That(b.RearShare, Is.InRange(.4f, .9f));
+                Assert.Greater(b.Downforce, 0f); Assert.That(b.Drag, Is.InRange(.3f, .65f)); Assert.That(b.Spring, Is.InRange(.7f, 1.6f));
+                suv = System.Math.Max(suv, b.ComHeight); hiper = System.Math.Min(hiper, b.ComHeight); fark |= b.ComForward < -.05f;
+            }
+            Assert.Greater(suv, hiper + .15f, "cip süper arabadan belirgin yüksek"); Assert.IsTrue(fark, "arkadan motorlu arabalar var");
+        }
+
         [Test] public void MoneyFormat_Short()
         {
             Assert.AreEqual("0", MoneyFormat.Short(0)); Assert.AreEqual("950", MoneyFormat.Short(950)); Assert.AreEqual("9999", MoneyFormat.Short(9999));

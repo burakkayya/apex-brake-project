@@ -1,5 +1,6 @@
 """Hızlı önizleme: python onizle.py <çıktı.jpg> <anahtar ...|dünya> [--ry 205,35] [--rx 14] [--cols 4] ; oyundaki son görünüm için AgentScripts/Arkadan.cs"""
 import json, subprocess, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from cekirdek import *
 import turler
@@ -16,5 +17,5 @@ def dok(m):
     return dict(key=m.key, title=m.title, cat="araç", tris=len(d["P"]), pal=list(PAL), parts=out)
 if __name__ == "__main__":
     A = [a for a in sys.argv[1:] if not a.startswith("--")]; o = dict(zip([a[2:] for a in sys.argv if a.startswith("--")], [sys.argv[i+1] for i, a in enumerate(sys.argv) if a.startswith("--")])); A = [a for a in A if a not in o.values()]
-    L = [turler.yap(k) for k in turler.liste(A[1:])]; [fren(m) for m in L if "fren" in o]; t = Path(tempfile.mkdtemp(prefix="oto_")); (t/"oto.json").write_text(json.dumps([dok(m) for m in L])); [print(m.key, len(m.T), "üçgen", [round(float(x), 2) for x in m.son["P"].reshape(-1, 3).max(0)-m.son["P"].reshape(-1, 3).min(0)]) for m in L]
+    L = list(ProcessPoolExecutor(6).map(turler.yap, turler.liste(A[1:]))); [fren(m) for m in L if "fren" in o]; t = Path(tempfile.mkdtemp(prefix="oto_")); (t/"oto.json").write_text(json.dumps([dok(m) for m in L])); [print(m.key, len(m.T), "üçgen", [round(float(x), 2) for x in m.son["P"].reshape(-1, 3).max(0)-m.son["P"].reshape(-1, 3).min(0)]) for m in L]
     q = "&".join([f"s={o.get('s', 640)}", f"h={o.get('h', 400)}", f"ry={o.get('ry', '205,32')}", f"rx={o.get('rx', 14)}", f"cols={o.get('cols', 2)}", f"z={o.get('z', .52)}", f"bg=%23{o.get('bg', 'b9c6d2')}"]); subprocess.run([sys.executable, str(Path(T)/"studio/studio.py"), str(t), "bak:oto&"+q], check=True); (t/"oto.jpg").replace(A[0]); print(A[0])

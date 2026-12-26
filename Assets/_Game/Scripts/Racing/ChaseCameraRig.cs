@@ -95,7 +95,7 @@ namespace ApexBrake.Racing
         float _yaw, _yawVel;
         Vector3 _pos, _posVel;
         bool _snap = true;
-        float _trauma, _rise, _riseVel, _release, _roll, _rollVel, _look, _lookVel;
+        float _trauma, _rise, _riseVel, _release, _roll, _rollVel, _look, _lookVel; float _edge;
         /// <summary>Sakin kamera (Ayarlar): yatma, sarsıntı ve görüş açısı değişimi küçülür.</summary>
         public static bool Sakin => GameSettings.CalmOn;
         /// <summary>Kameranın yükselme miktarı (0..1).</summary>
@@ -307,6 +307,13 @@ namespace ApexBrake.Racing
                     float tt = Time.time * 14f;
                     shake += new Vector3(Mathf.PerlinNoise(tt, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, tt) - 0.5f, 0f) * (2f * rumbleAmplitude * rk * rk * calm);
                 }
+            }
+
+            // Gevşek kenar: tekerler çakıla, kuma, kara basınca kamera da sarsılır.
+            if (racing && !_out && !_finished && tel != null)
+            {
+                float kk = tel.ShoulderWheels / 4f * Mathf.Clamp01(sp * 2.2f); _edge = Mathf.MoveTowards(_edge, kk, dt * 6f);
+                if (_edge > 0.01f) { float te = Time.time * 27f; shake += new Vector3(Mathf.PerlinNoise(te, 6.2f) - .5f, Mathf.PerlinNoise(8.3f, te) - .5f, 0f) * (0.17f * _edge * calm); }
             }
 
             var rot = Quaternion.LookRotation(lookAt - _pos, Vector3.up) * Quaternion.Euler(shakePitch, 0f, _dutch * calm + _roll + shakeRoll);

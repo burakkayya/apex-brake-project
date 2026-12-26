@@ -36,7 +36,7 @@ namespace ApexBrake.Tests.EditMode
                 var cars = new[] { Car(100f, 0f, 35f), Car(112f, blockerLat, 25f) };
                 float t = p.Plan(0, 0f, Wide, cars, Dt);
                 Assert.IsTrue(p.IsOvertaking(0), "lat " + blockerLat);
-                float expected = blockerLat > 0f ? blockerLat - 2.8f : blockerLat + 2.8f;
+                float expected = blockerLat > 0f ? blockerLat - (p.CarWidth + p.Gap) : blockerLat + p.CarWidth + p.Gap;
                 Assert.AreEqual(expected, t, 1e-4f, "lat " + blockerLat);
             }
 
@@ -45,7 +45,7 @@ namespace ApexBrake.Tests.EditMode
             var c3 = new[] { Car(100f, 0f, 35f), Car(112f, 0.8f, 25f), Car(104f, -2.2f, 34f) };
             float t3 = q.Plan(0, 0f, Wide, c3, Dt);
             Assert.IsTrue(q.IsOvertaking(0));
-            Assert.AreEqual(3.6f, t3, 1e-4f);
+            Assert.AreEqual(0.8f + q.CarWidth + q.Gap, t3, 1e-4f);
         }
 
         [Test]

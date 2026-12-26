@@ -87,7 +87,7 @@ namespace ApexBrake.Tests.PlayMode
                     for (int i = 0; i < Cars.PerWorld; i++)
                     {
                         var b = p.Araba(i).Boyut; float hacim = b.x * b.y * b.z; string ad = $"{p.Anahtar} {i} {b}";
-                        Assert.That(b.z, Is.InRange(3.8f, 5.3f), ad); Assert.That(b.x, Is.InRange(1.95f, 2.35f), ad); Assert.That(b.y, Is.InRange(1.2f, 2.4f), ad);   // yüksek olanlar arazi araçları
+                        Assert.That(b.z, Is.InRange(3.8f, 5.3f), ad); Assert.That(b.x, Is.InRange(1.95f, 2.35f), ad); Assert.That(b.y, Is.InRange(1.05f, 2.4f), ad);   // alçak olanlar süper araba ve prototip, yüksek olanlar arazi araçları
                         if (hacim < enAz) { enAz = hacim; az = ad; } if (hacim > enCok) { enCok = hacim; cok = ad; }
                     }
                 yield return null;

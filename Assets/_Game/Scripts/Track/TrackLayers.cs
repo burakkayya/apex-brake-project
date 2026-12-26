@@ -23,10 +23,15 @@ namespace ApexBrake.Track
         /// <summary>Yol dışı zemin (çakıl/çim): araç burada tutunamaz.</summary>
         public const float GroundFriction = 0.4f;
 
-        static PhysicsMaterial _road, _ground;
+        /// <summary>Yolun iki yanındaki gevşek şerit (çakıl, kum, kar yığını): teker burada yolun bu kadarı tutunur.</summary>
+        public const float ShoulderFriction = 0.6f;
+
+        static PhysicsMaterial _road, _ground, _shoulder;
 
         public static PhysicsMaterial RoadMaterial => _road != null ? _road : (_road = Make("Road", RoadFriction));
         public static PhysicsMaterial GroundMaterial => _ground != null ? _ground : (_ground = Make("Ground", GroundFriction));
+
+        public static PhysicsMaterial ShoulderMaterial => _shoulder != null ? _shoulder : (_shoulder = Make("Shoulder", ShoulderFriction));
 
         static PhysicsMaterial Make(string name, float mu) => new PhysicsMaterial(name)
         {

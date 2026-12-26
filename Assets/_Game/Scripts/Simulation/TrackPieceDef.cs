@@ -10,6 +10,6 @@ namespace ApexBrake.Simulation
         public int TurnSign;        // Corner: -1 sola, +1 sağa; diğerleri 0
         public float Radius;        // Corner: > 0 zorunlu. Diğerleri 0.
 
-        public float HalfWidth => LaneCount * 3.2f / 2f;   // yol yarı genişliği (m)
+        public float HalfWidth => LaneCount * 2.6f / 2f;   // yol yarı genişliği (m)
     }
 }

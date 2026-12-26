@@ -22,16 +22,18 @@ namespace ApexBrake.Tests.PlayMode
             foreach (float d in new[] { 25f, 50f + 31f, 120f })
             {
                 float hw = path.HalfWidthAt(d);
-                Assert.AreEqual(8f, hw, 0.01f);
+                Assert.AreEqual(TrackPieceGeometry.HalfWidth(5), hw, 0.01f);
                 foreach (float side in new[] { -1f, 1f })
                 {
-                    Assert.IsTrue(TestTrackKit.RayDown(path.PointAt(d, side * (hw + 1.4f)), out var hit), $"d={d} side={side}: shoulder");
+                    Assert.IsTrue(TestTrackKit.RayDown(path.PointAt(d, side * (hw + TrackPieceGeometry.ShoulderWidth - 0.1f)), out var hit), $"d={d} side={side}: shoulder");
                     Assert.AreEqual(TrackLayers.Road, hit.collider.gameObject.layer, $"d={d} side={side}: shoulder layer");
-                    Assert.IsTrue(TestTrackKit.RayDown(path.PointAt(d, side * (hw + 2.0f)), out hit), $"d={d} side={side}: beyond");
+                    Assert.AreEqual(TrackLayers.ShoulderFriction, TrackLayers.FrictionRatio(hit.collider), 0.001f, "kenar şeridi gevşek zemindir");
+                    Assert.IsTrue(TestTrackKit.RayDown(path.PointAt(d, side * (hw + TrackPieceGeometry.ShoulderWidth + 0.5f)), out hit), $"d={d} side={side}: beyond");
                     Assert.AreEqual(TrackLayers.Ground, hit.collider.gameObject.layer, $"d={d} side={side}: beyond layer");
                 }
                 Assert.IsTrue(TestTrackKit.RayDown(path.PointAt(d, 0f), out var c));
                 Assert.AreEqual(TrackLayers.Road, c.collider.gameObject.layer);
+                Assert.AreEqual(1f, TrackLayers.FrictionRatio(c.collider), 0.001f, "yolun kendisi tam tutunur");
             }
         }
 

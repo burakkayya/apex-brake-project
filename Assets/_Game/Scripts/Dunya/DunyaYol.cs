@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ApexBrake.Dunya
 {
     /// <summary>
-    /// Her dünyanın yol yüzeyi. Asfalt yalnız şehir, pist, otoyol, metropol ve neonda; ötekilerin kendi zemini var. Yalnız görünüştür: tutuş ve fizik aynıdır.
+    /// Her dünyanın yol yüzeyi. Asfalt yalnız şehir, pist, otoyol, metropol ve neonda; ötekilerin kendi zemini var. Tutunma dünyaya göre Goals.WorldPhysics'ten gelir; yolun kenarındaki gevşek şerit fizikte de kaygandır (TrackLayers.ShoulderFriction).
     /// Doku ArtSource/tools/yol/yol.py, gölgelendirici Resources/Golge/DunyaYol.shader.
     /// </summary>
     public sealed class DunyaYol

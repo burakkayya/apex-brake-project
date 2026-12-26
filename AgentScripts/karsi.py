@@ -8,7 +8,7 @@ cikti, dunyalar, akis = sys.argv[1], sys.argv[2].split(','), sys.argv[3:]; l = [
 v.etiket('ESKİ', f'{K}/_e.png'); v.etiket('YENİ', f'{K}/_y.png')
 for w in dunyalar:
     p = f'{K}/_k{w}.mp4'; l.append(p)
-    ff('-i', f'{K}/eski/d{w}.mp4', '-i', f'{K}/d{w}.mp4', '-i', f'{K}/_e.png', '-i', f'{K}/_y.png', '-filter_complex',
+    ff('-i', f"{K}/{os.environ.get('ESKI', 'eski')}/d{w}.mp4", '-i', f'{K}/d{w}.mp4', '-i', f'{K}/_e.png', '-i', f'{K}/_y.png', '-filter_complex',
        '[0:v]scale=720:1280,setsar=1[a];[1:v]scale=720:1280,setsar=1[b];[a][2:v]overlay=(W-w)/2:H-h-26[a2];[b][3:v]overlay=(W-w)/2:H-h-26[b2];[a2][b2]hstack[v]', '-map', '[v]', '-map', '1:a', '-shortest', '-crf', '25', *son, p)
 for i, a in enumerate(akis):
     p = f'{K}/_a{i}.mp4'; l.append(p)

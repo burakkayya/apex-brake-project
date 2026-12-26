@@ -60,3 +60,14 @@ Takılan araç oyun dışı sayılır. Bariyere çarpan parçalar dağılır, sa
 
 ## Sıra
 A: §1–4 (his) → B: §5–6 → C: §7 → test, eski/yeni video, push.
+
+## Ek (2026-12-26): zorluk, gerçek fizik, gerçekçi arabalar
+Kullanıcı: "Spoilerlar çok kötü, oynanış keyifsiz ve zorluğu yok, araçlar gerçek fizik davranışlarına uymalı", "modelleri daha gerçekçi hale getir".
+
+- **Neden kolaydı:** yol kenarlarıyla 19 m tam tutunuyordu; 45° virajlar frensiz neredeyse düz geçiliyordu (frensiz sürücü 666 m gidip liderdi).
+- **Yol:** beş şerit × 2,6 m = 13 m; iki yanda 3 m gevşek zemin (`TrackLayers.ShoulderFriction` 0,6; toz, kaba ses, titreşim, sarsıntı). Toplam 19 m değişmedi, bölüm çevreleri geçerli.
+- **Lastik ve gövde:** ağırlık merkezi 0,30 → 0,46 m, viraj tutunması ≈ 1 g, kopunca daha yumuşak kayma. 19 gövde türünün kendi ağırlık merkezi, çekiş payı, hava direnci, bastırması ve yayı var (`CarBody`). Yüksek arabalar (jip, SUV, pikap) frende arkasını hafiflettiği için arka lastikleri biraz daha geniştir (`VehicleMotor.RearTire`). Dünya tutunmaları 0,70 (kar) – 1,05 (pist).
+- **Arabalar:** `ArtSource/tools/oto/sac.py` sac gövde; oranlar gerçek otomobil. Büyük kanat yalnız yarış sınıflarında, diğerlerinde bagaj ya da tavan çıkıntısı.
+- **Ölçü (1.–16. dünya):** frensiz sürücü ilk virajda çıkar; ortalama sürücü 1.–4.; iyi sürücü çoğunlukla kazanır.
+- **Çevre ve pist birlikte değişir:** `LevelCatalog` parça dizisi değişirse `ArtSource/bolumler/bolumler.json` da değişmeli, sonra `aktar.py <klasör> dünya:bölüm …` ve `unitypaket.py <klasör> dünya …`. 28 bölümde rampa sonrası düzlük uzatılmış, çevre eski yerinde kalmıştı (binalar yolda); düzeltildi. Koruma: `WorldRoadTests.EveryLevel_SceneryIsLaidOutForItsOwnTrack`, ayrıntı: `AgentScripts/yol_bos_mu.py`.
+- **Gevşek kenar daralan yolda incelir** (`TrackPieceGeometry.Shoulder`): 3 / 2,4 / 2,1 m.

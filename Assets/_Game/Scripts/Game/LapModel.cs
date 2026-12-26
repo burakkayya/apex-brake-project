@@ -9,7 +9,7 @@ namespace ApexBrake.Game
     /// </summary>
     public static class LapModel
     {
-        const double Mass = 1000, Engine = 9000, Top = 56, Drag = 0.42, Rolling = 0.12, Corner = 10.5, Brake = 10.5, Launch = 9.0, Start = 10;
+        const double Mass = 1000, Engine = 9000, Top = 56, Drag = 0.42, Rolling = 0.12, Corner = 9.45, Brake = 9.9, Launch = 9.0, Start = 10;
         const double Recover = 0.35, Capacity = 160000, Release = 80000, ShiftLoss = 0.94;
         /// <summary>Frenin aldığı enerjinin depoya girebilecek en büyük payı.</summary>
         public const double MaxRecover = 0.9;

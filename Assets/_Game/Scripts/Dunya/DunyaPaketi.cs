@@ -36,8 +36,8 @@ namespace ApexBrake.Dunya
         public Color Boya, Boya2, Boya3;
         /// <summary>Grafik: kare no (atlasta), var mı, ışıma, sedef.</summary>
         public Vector4 Desen;
-        /// <summary>Hava freni: y, z, açı (rad), kalkış. Kapaklar: x, y, z, açı. Koltuk: y, z.</summary>
-        public Vector4 Kanat, Kapak; public Vector2 Koltuk;
+        /// <summary>Hava freni: y, z, açı (rad), kalkış. Kapaklar: x, y, z, açı. Koltuk: y, z, yan (x).</summary>
+        public Vector4 Kanat, Kapak; public Vector3 Koltuk;
         /// <summary>Egzoz uçları: yer (xyz), yarıçap (w).</summary>
         public Vector4[] Egzoz;
     }
@@ -130,7 +130,7 @@ namespace ApexBrake.Dunya
             Anahtar = anahtar;
             _veri = veri;
             var r = new Okur(veri);
-            if (r.I32() != 0x32594E44) throw new InvalidDataException("Dunya paketi degil: " + anahtar);   // "DNY2"
+            if (r.I32() != 0x33594E44) throw new InvalidDataException("Dunya paketi degil: " + anahtar);   // "DNY3"
             Ad = r.Yazi();
             _modelAdlari = new string[r.I32()];
             for (int i = 0; i < _modelAdlari.Length; i++) _modelAdlari[i] = r.Yazi();
@@ -138,7 +138,7 @@ namespace ApexBrake.Dunya
             for (int i = 0; i < _arabalar.Length; i++)
             {
                 var a = _arabalar[i] = new DunyaArabaBilgi { Anahtar = r.Yazi(), Ad = r.Yazi(), TekerYaricapi = r.F(), SariFar = r.U8() == 1, Boya = new Color(r.F(), r.F(), r.F()), Boya2 = new Color(r.F(), r.F(), r.F()), Boya3 = new Color(r.F(), r.F(), r.F()) };
-                a.Desen = r.V4(); a.Kanat = r.V4(); a.Kapak = r.V4(); a.Koltuk = new Vector2(r.F(), r.F()); a.Egzoz = new Vector4[r.U8()]; for (int k = 0; k < a.Egzoz.Length; k++) a.Egzoz[k] = r.V4();
+                a.Desen = r.V4(); a.Kanat = r.V4(); a.Kapak = r.V4(); a.Koltuk = r.V3(); a.Egzoz = new Vector4[r.U8()]; for (int k = 0; k < a.Egzoz.Length; k++) a.Egzoz[k] = r.V4();
             }
             _bolumSayisi = r.I32();
             int n = r.I32();

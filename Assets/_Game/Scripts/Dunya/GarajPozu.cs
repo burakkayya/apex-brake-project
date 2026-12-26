@@ -35,6 +35,6 @@ namespace ApexBrake.Dunya
         }
 
         /// <summary>Manzaranın ekran oranına göre büyütmesi (1 = uzun telefon).</summary>
-        public static float Buyume(float oran) => Mathf.Lerp(1f, 1.16f, Mathf.InverseLerp(.48f, .5625f, oran));
+        public static float Buyume(float oran) => Mathf.Lerp(1f, 1.23f, Mathf.InverseLerp(.48f, .5625f, oran));
     }
 }

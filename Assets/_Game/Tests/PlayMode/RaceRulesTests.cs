@@ -115,7 +115,7 @@ namespace ApexBrake.Tests.PlayMode
             {
                 Assert.AreEqual(r.Race.GridDistance(i), r[i].Distance, 0.3f, "grid " + i);
                 if (i > 0) Assert.Greater(r[i].Distance, r[0].Distance, "player starts behind " + i);
-                Assert.AreEqual(LaneMap.LateralOffset(r[i].HomeLane, 5, 3.2f), r[i].Lateral, 0.3f, "home line " + i);
+                Assert.AreEqual(LaneMap.LateralOffset(r[i].HomeLane, 5, TrackPieceGeometry.LaneWidth), r[i].Lateral, 0.3f, "home line " + i);
             }
             yield return r.Run(2f);
             for (int i = 0; i < 5; i++) Assert.Greater(Vector3.Distance(start[i], r[i].Motor.Body.position), 3f, "moves after go " + i);   // ≈ 0,7 g kalkış + bot tepki gecikmesi
@@ -159,13 +159,13 @@ namespace ApexBrake.Tests.PlayMode
             yield return r.UntilRacing(1f);
             yield return DropBehind(r);
             float hw = r.Track.Path.HalfWidthAt(100f);
-            // araç 2 m/sn ile kayarak banketin üstüne çıkar (tümüyle banket: 1,5 m banket, gövde yarı genişliği 0,9 m)
-            float target = r[0].Lateral, maxLat = 0f;
+            // araç 2 m/sn ile kayarak gevşek kenar şeridine çıkar
+            float target = r[0].Lateral, maxLat = 0f; int gevsek = 0;
             yield return r.Run(6f, null, () =>
             {
                 target = Mathf.Min(hw - 0.15f, target + 2f * 0.02f);   // takip ~0,7 m dışa taşar: merkez ≈ hw + 0,55, dış tekerler banket üstünde
                 r[0].TargetLateralOverride = target;
-                maxLat = Mathf.Max(maxLat, r[0].Lateral);
+                maxLat = Mathf.Max(maxLat, r[0].Lateral); gevsek = Mathf.Max(gevsek, r[0].Telemetry.ShoulderWheels);
             });
             yield return r.Run(5f, null, () =>
             {
@@ -174,12 +174,13 @@ namespace ApexBrake.Tests.PlayMode
             });
             r[0].TargetLateralOverride = null;
             yield return r.Run(2f);
+            Assert.GreaterOrEqual(gevsek, 2, "dış tekerler gevşek zemini gördü");
             Assert.Greater(maxLat, hw + 0.3f, "precondition: car was on the shoulder");
             Assert.Less(maxLat, hw + TrackPieceGeometry.ShoulderWidth - 0.85f, "precondition: wheels stayed on the shoulder");
             string outs = string.Join(", ", r.Outs.Select(o => $"{o.racer}:{o.reason}@{o.t:0.00}"));
             Assert.IsFalse(r.Outs.Any(o => o.racer == 0), $"outs {outs}; maxLat {maxLat:0.00} hw {hw:0.00}");
             Assert.IsFalse(r[0].IsOut);
-            Assert.Less(Mathf.Abs(r[0].Lateral - LaneMap.LateralOffset(2, 5, 3.2f)), 1f, "back on its line");
+            Assert.Less(Mathf.Abs(r[0].Lateral - LaneMap.LateralOffset(2, 5, TrackPieceGeometry.LaneWidth)), 1f, "back on its line");
         }
 
         [UnityTest]
@@ -358,7 +359,7 @@ namespace ApexBrake.Tests.PlayMode
             Assert.IsFalse(r[0].IsOut);
             Assert.IsFalse(r[0].IsRespawning);
             Assert.AreEqual(outD - 30f, r[0].Distance, 1.5f);
-            Assert.AreEqual(LaneMap.LateralOffset(2, 5, 3.2f), r[0].Lateral, 0.3f);
+            Assert.AreEqual(LaneMap.LateralOffset(2, 5, TrackPieceGeometry.LaneWidth), r[0].Lateral, 0.3f);
             Assert.Greater(r[0].Telemetry.UpDot, 0.95f);
             Assert.AreEqual(0f, speedAtRespawn, 0.01f, "placed at rest");
             var fwd = r[0].Motor.transform.forward; fwd.y = 0f;

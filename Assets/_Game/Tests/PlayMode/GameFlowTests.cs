@@ -363,7 +363,8 @@ namespace ApexBrake.Tests.PlayMode
             StringAssert.Contains("fren", tut.CurrentHint);
             float t = 0f;
             while (!tut.SlowMotion && t < 40f) { t += Time.unscaledDeltaTime; yield return null; }
-            Assert.IsTrue(tut.SlowMotion, "ilk viraj öncesi ağır çekim");
+            var yaris = tut.session.race;
+            Assert.IsTrue(tut.SlowMotion, $"ilk viraj öncesi ağır çekim (otomatik sürücü {yaris.playerAutopilot}, durum {yaris.State}, yer {yaris.Player.Distance:0} m, ipucu '{tut.CurrentHint}', açık {tut.enabled})");
             Assert.AreEqual(0.3f, Time.timeScale, 1e-3f);
             StringAssert.Contains("frenle", tut.CurrentHint);
             var input = Object.FindAnyObjectByType<TouchBrakeInput>();

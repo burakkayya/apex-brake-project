@@ -50,12 +50,12 @@ namespace ApexBrake.Tests.EditMode
         {
             var l = new TrackLayout(new List<TrackPieceDef> { S(100), S(60, 2), S(100) });
             var t = new SimTuning();
-            Assert.AreEqual(6.4f, LaneMap.LateralAt(l, 4, 50f, t), 0.01f);
-            Assert.AreEqual(4.0f, LaneMap.LateralAt(l, 4, 90f, t), 0.01f);
-            Assert.AreEqual(1.6f, LaneMap.LateralAt(l, 4, 100f, t), 0.01f);
-            Assert.AreEqual(1.6f, LaneMap.LateralAt(l, 4, 130f, t), 0.01f);
-            Assert.AreEqual(4.0f, LaneMap.LateralAt(l, 4, 150f, t), 0.01f);
-            Assert.AreEqual(6.4f, LaneMap.LateralAt(l, 4, 160f, t), 0.01f);
+            Assert.AreEqual(2f * t.LaneWidth, LaneMap.LateralAt(l, 4, 50f, t), 0.01f);
+            Assert.AreEqual(1.25f * t.LaneWidth, LaneMap.LateralAt(l, 4, 90f, t), 0.01f);
+            Assert.AreEqual(0.5f * t.LaneWidth, LaneMap.LateralAt(l, 4, 100f, t), 0.01f);
+            Assert.AreEqual(0.5f * t.LaneWidth, LaneMap.LateralAt(l, 4, 130f, t), 0.01f);
+            Assert.AreEqual(1.25f * t.LaneWidth, LaneMap.LateralAt(l, 4, 150f, t), 0.01f);
+            Assert.AreEqual(2f * t.LaneWidth, LaneMap.LateralAt(l, 4, 160f, t), 0.01f);
         }
 
         [Test]

@@ -18,13 +18,13 @@ namespace ApexBrake.Racing
     /// </summary>
     public sealed class OvertakePlanner
     {
-        public const float DefaultEdgeMargin = 1.3f;
+        public const float DefaultEdgeMargin = 1.2f;
         public const float DefaultHold = 0.5f;
 
         public float Look = 40f;            // m; öndeki araca bakış (gerçek tutunmada yana geçiş daha uzun sürer)
         public float CarLength = 4.5f;
         public float CarWidth = 2f;
-        public float Gap = 0.8f;            // m; geçerken yanal boşluk
+        public float Gap = 0.55f;           // m; geçerken yanal boşluk
         public float MinSpeedDiff = 1.5f;   // m/s; "belirgin yavaş"
         public float Hold = DefaultHold;
         public float EdgeMargin = DefaultEdgeMargin;

@@ -110,7 +110,7 @@ namespace ApexBrake.Track
                     foreach (var col in go.GetComponentsInChildren<Collider>(true))
                     {
                         col.gameObject.layer = TrackLayers.Road;
-                        col.sharedMaterial = TrackLayers.RoadMaterial;
+                        col.sharedMaterial = col.name == TrackPieceGeometry.ShoulderName ? TrackLayers.ShoulderMaterial : TrackLayers.RoadMaterial;
                     }
 
                     float length = container.Splines[0].GetLength();
@@ -150,7 +150,7 @@ namespace ApexBrake.Track
         /// </summary>
         void BuildRunOut()
         {
-            float total = Path.TotalLength, half = Mathf.Max(8f, Path.HalfWidthAt(total)) + TrackPieceGeometry.ShoulderWidth;
+            float total = Path.TotalLength, half = Mathf.Max(TrackPieceGeometry.HalfWidth(5), Path.HalfWidthAt(total)) + TrackPieceGeometry.ShoulderWidth;
             var f = Path.ForwardAt(total); f.y = 0f; f.Normalize();
             const float thickness = 1f, overlap = 0.5f;
             var go = new GameObject("RunOut") { layer = TrackLayers.Road };

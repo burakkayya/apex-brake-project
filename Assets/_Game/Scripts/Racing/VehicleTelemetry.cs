@@ -21,6 +21,8 @@ namespace ApexBrake.Racing
         public int GroundContactWheels { get; private set; }
         /// <summary>Road katmanına değen teker sayısı.</summary>
         public int RoadContactWheels { get; private set; }
+        /// <summary>Yolun gevşek kenarına (tam tutunmayan zemine) değen teker sayısı.</summary>
+        public int ShoulderWheels { get; private set; }
         /// <summary>Gövde (sac) Ground katmanına değiyor (son fizik adımında; uyuyan gövdede son değer korunur).</summary>
         public bool BodyOnGround { get; private set; }
         /// <summary>Teker ya da gövde yol dışı zemine değiyor.</summary>
@@ -81,20 +83,21 @@ namespace ApexBrake.Racing
             Vector3 fv = new Vector3(v.x, 0f, v.z), ff = new Vector3(fwd.x, 0f, fwd.z);
             SlipAngleDeg = fv.sqrMagnitude > 1f && ff.sqrMagnitude > 1e-4f ? Vector3.SignedAngle(ff, fv, Vector3.up) : 0f;
 
-            int grounded = 0, onGround = 0, onRoad = 0;
+            int grounded = 0, onGround = 0, onRoad = 0, onShoulder = 0;
             foreach (var w in _motor.Wheels)
             {
                 if (w == null || !w.GetGroundHit(out var hit)) continue;
                 grounded++;
                 int layer = hit.collider.gameObject.layer;
                 if (layer == TrackLayers.Ground) onGround++;
-                else if (layer == TrackLayers.Road) onRoad++;
+                else if (layer == TrackLayers.Road) { onRoad++; if (TrackLayers.FrictionRatio(hit.collider) < 0.99f) onShoulder++; }
             }
             if (!rb.IsSleeping()) { BodyOnGround = _bodyGroundThisStep; BodyOnSurface = _bodySurfaceThisStep; }
             _bodyGroundThisStep = false; _bodySurfaceThisStep = false;
             GroundedWheels = grounded;
             GroundContactWheels = onGround;
             RoadContactWheels = onRoad;
+            ShoulderWheels = onShoulder;
             _airTime = grounded == 0 ? _airTime + Time.fixedDeltaTime : 0f;
             IsAirborne = _airTime >= AirborneDelay - 1e-4f;
             IsSliding = Mathf.Abs(SlipAngleDeg) >= SlideAngle && SpeedKmh >= SlideMinKmh;

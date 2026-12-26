@@ -53,7 +53,7 @@ namespace ApexBrake.Editor
             var l = new List<float>();
             for (float s = 60f; s < y.TotalLength - 60f; s += 10f)
             {
-                bool iyi = y.HalfWidthAt(s) > 6.5f; float y0 = y.PointAt(s, 0f).y;
+                bool iyi = y.HalfWidthAt(s) > 6f; float y0 = y.PointAt(s, 0f).y;
                 for (float d = -16f; d <= 16f && iyi; d += 4f) iyi = Mathf.Abs(y.CurvatureAt(s + d)) < .002f && Mathf.Abs(y.PointAt(s + d, 0f).y - y0) < .06f;
                 if (iyi) { l.Add(s); s += 30f; }
             }
