@@ -221,9 +221,9 @@ namespace ApexBrake.Tests.PlayMode
             var res = new CornerResult[1];
             float held = 0f, afterExit = -1f, devAfter = 99f;
             bool braking = false;
-            yield return DriveCorner(r, 40f, true, 55f, (toStart, toEnd) =>
+            yield return DriveCorner(r, 40f, true, 44f, (toStart, toEnd) =>
             {
-                // Sınırın beşte biri kadar hızlı giriş (yaklaşık 88 km/sa); oyuncu gibi: kayma başlayınca frene bas, kayma geçince bırak.
+                // Sınırın biraz üstünde giriş; oyuncu gibi: kayma başlayınca frene bas, kayma geçince bırak. Daha hızlısı: CornerBrakeTests.
                 if (!braking && toStart > 0f && r.Tel.IsSliding) { braking = true; held = 0f; }
                 if (braking)
                 {

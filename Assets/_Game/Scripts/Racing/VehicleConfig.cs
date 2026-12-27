@@ -60,17 +60,21 @@ namespace ApexBrake.Racing
         [Tooltip("Dört tekerde toplam fren kuvveti (N)")]
         public float brakeForce = 14000f;                   // ABS ile ≈ 1,2 g
         [Range(0f, 1f)] public float frontBrakeShare = 0.65f; // geç frende ağırlık öne kayar, arka hafifler (gerçek drift başlangıcı)
+        [Tooltip("Fren basıncının lastik yüküne göre tavanı: 1 = düz yolda tepe tutunma")]
+        public float brakeBalance = 1.15f;
         [Tooltip("Kilitlenen tekerin fren torkunu kısar (yalnızca tork sınırlar)")]
         public bool abs = true;
         public float absSlip = 0.3f;
+        [Range(0f, 1f), Tooltip("ABS'in basıncı en çok ne kadar bıraktığı (yan yüksüz lastikte)")]
+        public float absRelease = 0.85f;
         [Tooltip("Motor kapalıyken (geri sayım) tekerleri tutan tork (Nm)")]
         public float holdBrakeTorque = 4000f;
         [Tooltip("Fren basıncının dolma / boşalma süresi (sn): gerçek hidrolik gibi")]
         public float brakeRise = 0.09f, brakeFall = 0.05f;
 
         [Header("Fren enerjisi (geri kazanım)")]
-        [Range(0f, 1f), Tooltip("Frenin araçtan aldığı kinetik enerjinin depoya giden payı")]
-        public float recoverShare = 0.35f;
+        [Range(0f, 1f), Tooltip("Dönen tekerin frene yaptığı işin depoya giden payı (düzlükte frende hız enerjisinin ≈ %35'i)")]
+        public float recoverShare = 0.45f;
         [Tooltip("Deponun aldığı en çok enerji (J)")]
         public float energyCapacity = 160000f;
         [Tooltip("Fren bırakılınca tekerlere verilen ek güç (W)")]

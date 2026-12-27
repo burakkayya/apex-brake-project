@@ -80,3 +80,15 @@ Kullanıcı bir listeden istedi: Normal, Roughness, Shadows, AO, Volumetric, Blo
 - **Bloom ve güneş huzmesi:** `Parilti` + `DunyaParilti.shader`. HDR yok; ışıyan yüzey görüntünün alfasına 1 − ışıma yazar (`DnIsima`), yalnız onlar taşar: kar, bulut, beyaz duvar parlamaz. Yeni bir gölgelendirici opaksa alfaya 1, toplamalıysa 0 yazmalı. Huzme güneş kadrajdayken çıkar; iki geçişli süpürme (rastgele örnekleme kare deseni yapıyordu).
 - **Kabartma ve pürüz:** `DunyaYol.shader` yüzey dokusunun eğimini ve tona göre pürüzü yakında uygular; güç dünya başına `DunyaYol.Kabarti`. Zemin (`_ZEMIN`) hafif kabarır. Bina, ağaç ve araba düz renkli kalır: tarz bu.
 - **Maliyet:** ışıma ve huzme bilgisayarda 0,1 ms (`AgentScripts/PariltiOlc.cs`, aynı yarışta aç/kapa). Telefonda ölçülmedi.
+
+## Ek (2026-12-27): virajda fren cezası (deneme)
+Kullanıcı: "virajdan önce frenleyebilsek ama virajda frenleyemesek daha hesaplı ve zevkli olmaz mı?" Kilit ya da kural yerine "fizik cezalandırsın" seçildi.
+
+- **Neden eskiden ceza yoktu:** Unity'nin tekeri ileri ve yan tutunmayı ayrı hesaplar; tam fren ile tam viraj aynı anda ≈ 1,6 g veriyordu. ABS de hiç çalışmamıştı: `WheelHit.forwardSlip` frende eksi, gazda artıdır, kod artı bekliyordu.
+- **Tek lastik, tek tutunma payı** (`VehicleMotor.ShareGrip`): fren payı viraj payından, viraj payı fren payından düşer (sürtünme çemberi). Yan yükü dolu ön teker fren altında kilitlenir, araba düz gider; arka teker yan yükü kadar az frenlenir, savrulmaz. Düzlükte ve şerit değiştirirken ABS tutar, direksiyon çalışır.
+- **Enerji:** yalnız dönen tekerin frene yaptığı iş depoya girer; kilitli teker enerji toplamaz.
+- **Kilitli iniş:** WheelCollider'da duran teker en küçük fren torkuyla bile yeniden dönmez. Havada frene basılı inen araba bu yüzden kilitli kayardı; ABS tam kilitte basıncı sıfırlar.
+- **Ölçü (R 40, 90°, tutunma sınırının katı giriş hızı):** düzlükte frenleyen her hızda çizgide kalır (≈ 0,1 m). Virajın içinde frenleyen ×1,1'de 1,2 m, ×1,2'de 3,3 m açılır, ×1,3 ve üstünde yoldan çıkar. Önceden ×1,3'e kadar bedelsizdi (en çok 1,9 m).
+- **Her viraj düzlükte frenlenebilir:** pist kuralı virajlar arasında en az 25 m düzlük ister.
+- **Rakipler** (`BotDriver.Dab`): freni düzlükte bitirir, tepki sürelerini hesaba katar; virajda ancak gerçekten hızlı girmişse kesik kesik dokunur.
+- **Koruma:** `CornerBrakeTests`. Video: `Video.FrenBasla`.

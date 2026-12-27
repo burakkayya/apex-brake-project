@@ -18,7 +18,7 @@ namespace ApexBrake.Racing
         /// <summary>Sürücülerin bu araç için "referans" viraj tutunması kanaati (m/s²); bkz. ledger Ruling (ölçümle ayarlandı).</summary>
         public static float ReferenceGrip = 9.45f;
         /// <summary>Referans fren yavaşlaması kanaati (m/s²).</summary>
-        public static float ReferenceBrake = 10.8f;
+        public static float ReferenceBrake = 9.6f;
         /// <summary>Yerçekimi kanaati (aracın ağırlık hissi; tepe/tümsek için) (m/s²).</summary>
         public const float FeltGravity = 9.8f;
         /// <summary>Dış kenara hiç yer kalmamışken tutunma kanaatinin çarpanı (yer arttıkça 1'e çıkar).</summary>
@@ -102,8 +102,8 @@ namespace ApexBrake.Racing
                 {
                     // Büyük hata: ya virajı olduğundan kolay sanır ya da fren noktasını kaçırır.
                     _mistake[k] = true;
-                    if (kind < 0.5f) g *= 1.15f + 0.35f * amount;
-                    else shift = Mathf.Max(shift, 0f) + 5f + 9f * amount;
+                    if (kind < 0.5f) g *= 1.12f + 0.22f * amount;
+                    else shift = Mathf.Max(shift, 0f) + 2f + 6f * amount;       // virajda fren kurtarmaz: birkaç metre geç kalmak bile dışarı açar
                 }
                 else if (roll > 1f - p.HeroChance)
                 {
@@ -162,7 +162,7 @@ namespace ApexBrake.Racing
                     _slideBrakeUntil = _t + hold;
                 }
             }
-            if (_slideBrakeUntil > _t) { _motor.Brake = true; Reason = "slide"; return; }
+            if (_slideBrakeUntil > _t) { _motor.Brake = Dab(path, d, v, p); Reason = "slide"; return; }
 
             // Önündeki engel için karar (kusursuz geçişte güncel durumla, değilse tepki süresi kadar eskiyle)
             Delayed(out float d0, out float v0);
@@ -171,8 +171,24 @@ namespace ApexBrake.Racing
             if (need) { _brakeHoldUntil = _t + 0.1f; Reason = why; }
             bool brake = need || _t < _brakeHoldUntil;
             if (!brake) Reason = "";
-            _motor.Brake = brake;
+            _motor.Brake = brake && Dab(path, d, v, p);
         }
+
+        /// <summary>
+        /// Virajda fren: lastik yan yükle doluyken basılı tutulan fren ön tekerleri kilitler ve araba düz gider. Sürücü bunu bilir: araba çizgide
+        /// tutunuyorsa frene dokunmaz, bir sonraki virajın frenini düzlüğe bırakır; gerçekten hızlı girdiyse kesik kesik dokunur (teker kilitlenmeden
+        /// bırakır). Usta kısa dokunur, acemi pedalda fazla kalır ve dışarı açılır.
+        /// </summary>
+        bool Dab(TrackPath path, float d, float v, BotProfile p)
+        {
+            float load = Mathf.Abs(path.CurvatureAt(d)) * v * v / (ReferenceGrip * _motor.Upgrades.Tire);
+            if (load < 0.45f) return true;
+            if (load < 1.2f) return false;
+            return Mathf.Repeat(_t, DabPeriod) < DabPeriod * Mathf.Lerp(0.75f, 0.35f, p.Skill);
+        }
+        const float DabPeriod = 0.26f;
+        /// <summary>Basıncın dolma payı (sn) ve sürücünün kendi gecikmesinin hesaba kattığı kısmı.</summary>
+        const float PedalTime = 0.08f, Anticipation = 0.85f;
 
         bool NeedsBrake(TrackPath path, TrackLayout layout, float dNow, float vNow, float d0, float v0, out string why)
         {
@@ -215,7 +231,8 @@ namespace ApexBrake.Racing
                 if (vv <= allow) continue;
                 CountFeature(k);
                 float dist = s - dd + _shift[k] - AirborneBetween(layout, dd, s, vv);
-                float needDist = (vv * vv - allow * allow) / (2f * _brakeGuess * tire) + vv * 0.04f;
+                // Sürücü kendi tepki süresini ve basıncın dolmasını da hesaba katar: fren viraja girmeden bitmelidir.
+                float needDist = (vv * vv - allow * allow) / (2f * _brakeGuess * tire) + vv * (PedalTime + (hero ? 0f : Anticipation * p.ReactionTime));
                 if (needDist >= dist)
                 {
                     why = span.Def.Kind == PieceKind.Corner ? "corner" : "crest";

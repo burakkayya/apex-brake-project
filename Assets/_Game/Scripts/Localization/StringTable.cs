@@ -74,9 +74,9 @@ namespace ApexBrake.Localization
             ["tut_controls"] = ("Gaz kendiliğinden.\n<color=#C8231C>Basılı tut: fren</color>\n<color=#1F6FD6>Yana kaydır: çizgini seç</color>", "Gas is automatic.\n<color=#C8231C>Hold: brake</color>\n<color=#1F6FD6>Swipe: pick your line</color>"),
             ["tut_slide"] = ("Yana kaydır,\nöndekinin yanından geç", "Swipe sideways\nto pass the car ahead"),
             ["tut_brake"] = ("Viraj geliyor!\n<color=#C8231C>Basılı tut: frenle, enerji topla</color>", "Corner ahead!\n<color=#C8231C>Hold: brake and store energy</color>"),
-            ["tut_release"] = ("Virajın ortasında bırak:\nenerjin seni ileri fırlatır", "Let go mid-corner:\nyour energy launches you"),
+            ["tut_release"] = ("Viraja girmeden bırak:\nenerjin seni ileri fırlatır", "Let go before you turn in:\nyour energy launches you"),
             ["tut_boost"] = ("İşte atılım!\nNe kadar frenlersen o kadar güçlü", "That's a boost!\nThe more you brake, the stronger"),
-            ["tut_drift"] = ("Kayıyorsun! Çok hızlı girersen\nyoldan çıkarsın", "You're sliding! Enter too fast\nand you leave the road"),
+            ["tut_drift"] = ("Kayıyorsun!\nFreni viraja girmeden bitir", "You're sliding!\nBrake before you turn in"),
             ["tut_draft"] = ("Rakibin arkasında kal:\nrüzgârı o keser, sen hızlanırsın", "Stay behind a rival:\nthey cut the wind, you speed up"),
 
             // araba huyları

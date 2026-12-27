@@ -148,7 +148,7 @@ namespace ApexBrake.Racing
             for (int i = 0; i < 4; i++) SetFriction(i, 1f);
         }
 
-        void SetFriction(int i, float surface, float sideScale = 1f)
+        void SetFriction(int i, float surface, float forwardScale = 1f, float sideScale = 1f)
         {
             var w = wheels[i];
             if (w == null) return;
@@ -157,7 +157,7 @@ namespace ApexBrake.Racing
             {
                 extremumSlip = config.fwdExtremumSlip, extremumValue = config.fwdExtremumValue,
                 asymptoteSlip = config.fwdAsymptoteSlip, asymptoteValue = config.fwdAsymptoteValue,
-                stiffness = config.fwdStiffness * tire,
+                stiffness = config.fwdStiffness * tire * forwardScale,
             };
             w.sidewaysFriction = new WheelFrictionCurve
             {
@@ -179,7 +179,7 @@ namespace ApexBrake.Racing
             Body.rotation = rotation;
             SteerAngle = 0f;
             Gearbox?.Reset();
-            BrakePressure = 0f; Energy = 0f; Releasing = false; _keKnown = false;
+            BrakePressure = 0f; Energy = 0f; Releasing = false; _keKnown = false; _brakeWork = 0f;
             SetDrift(false);
             foreach (var w in wheels) if (w != null) { w.steerAngle = 0f; w.motorTorque = 0f; w.brakeTorque = config != null ? config.holdBrakeTorque : 0f; }
             Physics.SyncTransforms();
@@ -200,9 +200,10 @@ namespace ApexBrake.Racing
             // Yüzey sürtünmesi: her tekerin değdiği malzemenin sürtünme oranı (WheelCollider malzemeyi kendisi okumaz).
             for (int i = 0; i < 4; i++)
             {
-                float surface = 1f;
-                if (wheels[i].GetGroundHit(out var hit)) surface = TrackLayers.FrictionRatio(hit.collider);
-                SetFriction(i, surface);
+                float surface = 1f, ileri = 1f, yan = 1f;
+                if (wheels[i].GetGroundHit(out var hit)) { surface = TrackLayers.FrictionRatio(hit.collider); if (EngineOn && BrakePressure > 0f) ShareGrip(hit, out ileri, out yan); }
+                _surface[i] = surface;
+                SetFriction(i, surface, ileri, yan);
             }
 
             // Direksiyon: açı ve dönüş hızı sınırlı; driftte kayma açısı kadar otomatik kontra direksiyon.
@@ -237,6 +238,7 @@ namespace ApexBrake.Racing
             if (release) Energy = Mathf.Max(0f, Energy - extra * cut * Mathf.Max(1f, rb.linearVelocity.magnitude) * dt);
             force *= cut;
             DriveForce = drive ? force : 0f;
+            _brakeWork = 0f;
             for (int i = 0; i < 4; i++)
             {
                 float share = DriveShare(i);
@@ -249,12 +251,19 @@ namespace ApexBrake.Racing
                     brake = config.brakeForce * BrakePressure * axle * 0.5f * config.wheelRadius;
                     if (config.abs && wheels[i].GetGroundHit(out var h))
                     {
-                        if (h.forwardSlip > config.absSlip) brake *= 0.5f;
-                        // Viraj ABS'i: arka lastik yan yükünü taşırken frene kalan pay sürtünme çemberinden gelir; yoksa arka kilitlenip savrulur.
-                        if (!IsFront(i)) { float yan = h.sidewaysSlip / config.sideExtremumSlip; brake *= Mathf.Sqrt(Mathf.Max(0f, 1f - yan * yan)); }
+                        // Fren lastiğin yüküne göre ayarlıdır; tepeyi biraz aşar, fazlasını ABS alır. "kalan": yan yükten artan pay (sürtünme çemberi).
+                        float yuk = Mathf.Min(1f, Mathf.Abs(h.sidewaysSlip) / config.sideExtremumSlip), kalan = Mathf.Sqrt(1f - yuk * yuk);
+                        brake = Mathf.Min(brake, config.brakeBalance * config.fwdStiffness * Upgrades.Tire * _surface[i] * h.force * config.wheelRadius);
+                        // ABS kayma arttıkça basıncı bırakır ama düz gidişe göre ayarlıdır: viraj yükü altındaki ön tekere yetişemez, teker kilitlenir ve
+                        // araba dönmeyi bırakıp düz gider. Arka frenin payı baştan kısılır (fren dengesi); yoksa arka kilitlenip savrulur.
+                        // Duran teker (havada frenle kilitlenip yere inen) en küçük frenle bile yeniden dönmez (WheelCollider): tam kilitte basınç sıfıra iner.
+                        float kayma = BrakeSlip(h);
+                        float coz = config.absRelease * Mathf.InverseLerp(config.absSlip, 1.8f * config.absSlip, kayma) + (1.35f - config.absRelease) * Mathf.InverseLerp(0.9f, 0.98f, kayma);
+                        brake *= IsFront(i) ? Mathf.Max(0f, 1f - coz * kalan) : Mathf.Max(0f, 1f - coz) * kalan;
                     }
                 }
                 wheels[i].brakeTorque = brake;
+                if (EngineOn) _brakeWork += brake * Mathf.Abs(wheels[i].rpm) * (2f * Mathf.PI / 60f) * dt;
             }
 
             // Yerçekimi çarpanı, hava direnci, aşağı bastırma, yuvarlanma direnci
@@ -279,10 +288,35 @@ namespace ApexBrake.Racing
             AntiRoll(2, 3);
         }
 
+        readonly float[] _surface = { 1f, 1f, 1f, 1f };
+
+        /// <summary>
+        /// Birleşik kayma: lastiğin tutunması tektir, frenle yan kuvvet arasında bölünür. WheelCollider iki yönü ayrı hesapladığından (aynı anda tam
+        /// fren ve tam yan tutunma verir) iki kayma birleştirilip pay yönüne göre dağıtılır. Gaz tarafını stabilite kontrolü böler.
+        /// </summary>
+        void ShareGrip(in WheelHit h, out float forward, out float side)
+        {
+            forward = side = 1f;
+            float f = BrakeSlip(h) / config.fwdExtremumSlip, y = Mathf.Abs(h.sidewaysSlip) / config.sideExtremumSlip, r = Mathf.Sqrt(f * f + y * y);
+            if (f < 0.01f || r < 0.02f) return;
+            float ka = config.fwdAsymptoteSlip / config.fwdExtremumSlip, ya = config.sideAsymptoteSlip / config.sideExtremumSlip;
+            forward = f / r * Curve(r, ka, config.fwdAsymptoteValue) / Curve(f, ka, config.fwdAsymptoteValue);
+            side = y < 0.01f ? Curve(r, ya, config.sideAsymptoteValue) / (2f * r) : y / r * Curve(r, ya, config.sideAsymptoteValue) / Curve(y, ya, config.sideAsymptoteValue);
+        }
+
+        /// <summary>Frendeki kayma (0 = dönüyor, 1 = kilitli). WheelHit.forwardSlip frende eksi, gazda artıdır (ölçüldü: Logs/viraj_iz).</summary>
+        static float BrakeSlip(in WheelHit h) => Mathf.Max(0f, -h.forwardSlip);
+
+        /// <summary>Lastik eğrisi (tepe = 1): kaymayla tepeye çıkar, ötesinde kayma sürtünmesine iner.</summary>
+        static float Curve(float slip, float asymptoteAt, float asymptote)
+            => slip < 1f ? slip * (2f - slip) : Mathf.Lerp(1f, asymptote, Mathf.SmoothStep(0f, 1f, (slip - 1f) / Mathf.Max(0.01f, asymptoteAt - 1f)));
+
+        float _brakeWork;           // son adımda frenlerin dönen tekerlerden aldığı iş (J)
         float _keBefore, _heightBefore; bool _keKnown;
         /// <summary>
         /// Geri kazanım: son adımda kaybolan kinetik enerjiden hava ve yuvarlanma direncinin ve yokuşun payı düşülür; kalan, frenin
-        /// aldığı enerjidir. Sabit bir payı depoya girer. Eşik ya da zamanlama kuralı yoktur: ne kadar frenlenirse o kadar birikir.
+        /// aldığı enerjidir; dönen tekerin frene yaptığı işi aşamaz (kilitlenen teker dönmez, enerjisi lastikte ısıya gider). Sabit bir payı
+        /// depoya girer. Eşik ya da zamanlama kuralı yoktur: ne kadar frenlenirse o kadar birikir.
         /// </summary>
         void Recover(Rigidbody rb, float dt)
         {
@@ -291,7 +325,7 @@ namespace ApexBrake.Racing
             {
                 float g = Physics.gravity.magnitude * config.gravityMultiplier;
                 float other = (Drag * v * v + config.rollingResistance * config.mass * g) * v * dt + config.mass * g * (y - _heightBefore);
-                float braked = Mathf.Clamp(_keBefore - ke - other, 0f, config.brakeForce * BrakePressure * v * dt);   // temasla kaybolan hız sayılmaz
+                float braked = Mathf.Clamp(_keBefore - ke - other, 0f, _brakeWork);   // temasla kaybolan hız sayılmaz
                 Energy = Mathf.Min(Capacity, Energy + Mathf.Min((float)LapModel.MaxRecover, config.recoverShare * Upgrades.EnergyFactor) * braked);
             }
             _keBefore = ke; _heightBefore = y; _keKnown = true;

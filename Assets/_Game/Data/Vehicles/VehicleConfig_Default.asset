@@ -42,7 +42,7 @@ MonoBehaviour:
   holdBrakeTorque: 4000
   brakeRise: 0.09
   brakeFall: 0.05
-  recoverShare: 0.35
+  recoverShare: 0.45
   energyCapacity: 160000
   releasePower: 80000
   dragCoefficient: 0.42

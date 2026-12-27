@@ -62,6 +62,28 @@ public static class Video
             Basla("d" + w, sn); while (!Bitti) yield return null; Bit("d" + w);
         }
     }
+    /// Viraj freni karşılaştırması: rakipsiz, oyuncu frenini betik basar. secim: "ad:dünya:bölüm:başlangıç:bitiş:frenBaş-frenSon[/frenBaş-frenSon…],…"
+    static IEnumerator Frenler(string secim)
+    {
+        foreach (var s in secim.Split(','))
+        {
+            var q = s.Split(':'); var c = System.Globalization.CultureInfo.InvariantCulture; int w = int.Parse(q[1]); float bas = float.Parse(q[3], c), son = float.Parse(q[4], c);
+            var bolge = Array.ConvertAll(q[5].Split('/'), z => Array.ConvertAll(z.Split('-'), x => float.Parse(x, c)));
+            var o = Bul<RaceSession>(); var r = Bul<RaceManager>(); r.SetPlayerAutopilot(false); o.world = w; typeof(RaceSession).GetProperty("PlayerCar").SetValue(o, (w - 1) * 5 + (w * 2) % 5); Time.captureFramerate = 0; Time.timeScale = 1f; o.Load(int.Parse(q[2])); yield return null; yield return null;
+            foreach (var e in r.Racers) if (!e.IsPlayer) e.Motor.gameObject.SetActive(false);
+            var sb = new System.Text.StringBuilder(); bool cekiyor = false; float bitis = -1f;
+            while (true)
+            {
+                if (!Hazir(r) && !cekiyor) { yield return null; continue; }
+                float d = r.Player.Distance; bool fren = false; foreach (var z in bolge) fren |= d >= z[0] && d <= z[1]; r.input.ForceBrake = fren;
+                if (!cekiyor && d >= bas) { cekiyor = true; Basla(q[0], 12f); }
+                if (cekiyor) sb.Append($"{d:0} {r.Player.Lateral:0.0} {r.Player.Telemetry.SpeedKmh:0}k{(fren ? "F" : "")} | ");
+                if (cekiyor && bitis < 0f && (d >= son || r.Player.IsOut)) bitis = Gecen + (r.Player.IsOut ? 1.6f : 0f);
+                if (cekiyor && (Bitti || (bitis >= 0f && Gecen >= bitis))) break; yield return null;
+            }
+            r.input.ForceBrake = false; Debug.Log($"[Video] {q[0]} dışarı={r.Player.IsOut}: {sb}"); Yaz("_maxFrames", 0); while (!Bitti) yield return null; Bit(q[0]);
+        }
+    }
     static string Sur(IEnumerator e)
     {
         // çekim bitince ya da oyun kapanınca otomatik sürücü bağlantısı kalkar: sonraki oturuma taşmasın
@@ -71,5 +93,6 @@ public static class Video
     }
     public static string AkisBasla() => Sur(Akis());
     public static string DunyaBasla(int ilk, int son, float sn) { var l = new System.Collections.Generic.List<string>(); for (int w = ilk; w <= son; w++) l.Add($"{w}:{Bolumler[w - 1]}:70"); return Sur(Dunyalar(string.Join(",", l), sn)); }
+    public static string FrenBasla(string secim) => Sur(Frenler(secim));
     public static string SecBasla(string secim, float sn) => Sur(Dunyalar(secim, sn));
 }
